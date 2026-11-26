@@ -1,0 +1,55 @@
+TAP version 13
+# Subtest: offline reload after update fault: app.js disconnect
+ok 1 - offline reload after update fault: app.js disconnect
+  ---
+  duration_ms: 21189.831792
+  type: 'test'
+  ...
+# {"fault":{"file":"app.js","drop":true},"hits":4,"states":["installing","redundant"],"old":{"release":"264","keys":["leren-be-v264"],"model":true,"missing":[],"files":73,"next":"comm:phrases:5"},"after":{"release":"264","keys":["leren-be-v264","leren-be-v273"],"model":true,"missing":[],"files":73,"next":"comm:phrases:5"},"saved":{"xp":25,"completed":{"comm:phrases:0":5},"rewards":{"comm:phrases:0":5}},"canStart":true,"errors":[]}
+# Subtest: offline reload after update fault: modules/learning-path/core.js 503
+not ok 2 - offline reload after update fault: modules/learning-path/core.js 503
+  ---
+  duration_ms: 30281.706333
+  type: 'test'
+  location: '/private/tmp/codex-leren273-recheck-20261126/tests/diagnostics/lerenbe273-recheck-sw.cjs:23:4'
+  failureType: 'testCodeFailure'
+  error: 'the installed offline route must open a lesson'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/private/tmp/codex-leren273-recheck-20261126/tests/diagnostics/lerenbe273-recheck-sw.cjs:70:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# {"fault":{"file":"modules/learning-path/core.js","drop":false},"hits":1,"states":["installing","installed","activating","activated"],"old":{"release":"264","keys":["leren-be-v264"],"model":true,"missing":[],"files":73,"next":"comm:phrases:5"},"after":{"release":"273","keys":["leren-be-v273"],"model":false,"missing":["/modules/learning-path/core.js"],"files":78,"next":null},"saved":{"xp":25,"completed":{"comm:phrases:0":5},"rewards":{"comm:phrases:0":5}},"canStart":false,"errors":["Cannot set properties of undefined (setting 'mount')","LerenLearningPath is not defined"]}
+# Subtest: offline reload after update fault: modules/learning-path/ui.js disconnect
+not ok 3 - offline reload after update fault: modules/learning-path/ui.js disconnect
+  ---
+  duration_ms: 26848.407375
+  type: 'test'
+  location: '/private/tmp/codex-leren273-recheck-20261126/tests/diagnostics/lerenbe273-recheck-sw.cjs:23:4'
+  failureType: 'testCodeFailure'
+  error: 'the installed offline route must open a lesson'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/private/tmp/codex-leren273-recheck-20261126/tests/diagnostics/lerenbe273-recheck-sw.cjs:70:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# {"fault":{"file":"modules/learning-path/ui.js","drop":true},"hits":5,"states":["installing","installed","activating","activated"],"old":{"release":"264","keys":["leren-be-v264"],"model":true,"missing":[],"files":73,"next":"comm:phrases:5"},"after":{"release":"273","keys":["leren-be-v273"],"model":false,"missing":["/modules/learning-path/ui.js"],"files":78,"next":null},"saved":{"xp":25,"completed":{"comm:phrases:0":5},"rewards":{"comm:phrases:0":5}},"canStart":false,"errors":["LerenLearningPath.mount is not a function"]}
+1..3
+# tests 3
+# suites 0
+# pass 1
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 78641.761459

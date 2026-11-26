@@ -1,0 +1,268 @@
+TAP version 13
+# Subtest: two open tabs: worse replay cannot lower the best result or pay twice
+not ok 1 - two open tabs: worse replay cannot lower the best result or pay twice
+  ---
+  duration_ms: 2177.637166
+  type: 'test'
+  location: '/private/tmp/codex-leren273-recheck-20261126/tests/diagnostics/lerenbe273-recheck.cjs:7:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    2 !== 5
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 5
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/private/tmp/codex-leren273-recheck-20261126/tests/diagnostics/lerenbe273-recheck.cjs:17:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# {"xp":25,"completed":{"comm:phrases:0":2},"rewards":{"comm:phrases:0":5}}
+# Subtest: three open tabs: independently earned lessons survive a stale navigation write
+not ok 2 - three open tabs: independently earned lessons survive a stale navigation write
+  ---
+  duration_ms: 2007.445375
+  type: 'test'
+  location: '/private/tmp/codex-leren273-recheck-20261126/tests/diagnostics/lerenbe273-recheck.cjs:20:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+    + {}
+    - {
+    -   'comm:phrases:0': 5,
+    -   'comm:phrases:5': 3
+    - }
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    comm:phrases:0: 5
+    comm:phrases:5: 3
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/private/tmp/codex-leren273-recheck-20261126/tests/diagnostics/lerenbe273-recheck.cjs:33:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# {"before":{"xp":40,"completed":{"comm:phrases:5":3},"rewards":{"comm:phrases:0":5,"comm:phrases:5":3}},"after":{"xp":40,"completed":{},"rewards":{"comm:phrases:0":5,"comm:phrases:5":3}}}
+# Subtest: two writers launched together: both completions and their XP survive reload
+not ok 3 - two writers launched together: both completions and their XP survive reload
+  ---
+  duration_ms: 1661.947083
+  type: 'test'
+  location: '/private/tmp/codex-leren273-recheck-20261126/tests/diagnostics/lerenbe273-recheck.cjs:36:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+      {
+        completed: {
+    -     'comm:phrases:0': 5,
+          'comm:phrases:5': 5
+        },
+        rewards: {
+    -     'comm:phrases:0': 5,
+          'comm:phrases:5': 5
+        },
+    +   xp: 25
+    -   xp: 50
+      }
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    xp: 50
+    completed:
+      comm:phrases:0: 5
+      comm:phrases:5: 5
+    rewards: <Circular>
+  actual:
+    xp: 25
+    completed:
+      comm:phrases:5: 5
+    rewards:
+      comm:phrases:5: 5
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/private/tmp/codex-leren273-recheck-20261126/tests/diagnostics/lerenbe273-recheck.cjs:44:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# {"xp":25,"completed":{"comm:phrases:5":5},"rewards":{"comm:phrases:5":5}}
+# Subtest: failed XP writes: retry after reload recovers one reward
+not ok 4 - failed XP writes: retry after reload recovers one reward
+  ---
+  duration_ms: 1650.075209
+  type: 'test'
+  location: '/private/tmp/codex-leren273-recheck-20261126/tests/diagnostics/lerenbe273-recheck.cjs:47:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+      {
+        completed: {
+          'comm:phrases:0': 5
+        },
+        rewards: {
+          'comm:phrases:0': 5
+        },
+    +   xp: 0
+    -   xp: 25
+      }
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    xp: 25
+    completed:
+      comm:phrases:0: 5
+    rewards:
+      comm:phrases:0: 5
+  actual:
+    xp: 0
+    completed:
+      comm:phrases:0: 5
+    rewards:
+      comm:phrases:0: 5
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/private/tmp/codex-leren273-recheck-20261126/tests/diagnostics/lerenbe273-recheck.cjs:63:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# {"partial":{"xp":0,"completed":{"comm:phrases:0":5},"rewards":{"comm:phrases:0":5}},"retry":{"xp":0,"completed":{"comm:phrases:0":5},"rewards":{"comm:phrases:0":5}}}
+# Subtest: profile cannot acknowledge a rejected write as Saved
+not ok 5 - profile cannot acknowledge a rejected write as Saved
+  ---
+  duration_ms: 1592.441042
+  type: 'test'
+  location: '/private/tmp/codex-leren273-recheck-20261126/tests/diagnostics/lerenbe273-recheck.cjs:66:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input was expected to not match the regular expression /^Saved$|^Збережено$/i. Input:
+
+    'Saved'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: 'Saved'
+  operator: 'doesNotMatch'
+  stack: |-
+    TestContext.<anonymous> (/private/tmp/codex-leren273-recheck-20261126/tests/diagnostics/lerenbe273-recheck.cjs:89:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# {"denied":2,"name":"","status":"Saved"}
+# Subtest: conversation readiness after three lessons at 0/5
+not ok 6 - conversation readiness after three lessons at 0/5
+  ---
+  duration_ms: 1643.534792
+  type: 'test'
+  location: '/private/tmp/codex-leren273-recheck-20261126/tests/diagnostics/lerenbe273-recheck.cjs:92:30'
+  failureType: 'testCodeFailure'
+  error: '0/5 in every lesson must not unlock the conversation'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/private/tmp/codex-leren273-recheck-20261126/tests/diagnostics/lerenbe273-recheck.cjs:103:24)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# {"coverage":0.8,"ready":true,"completed":{"comm:phrases:0":0,"comm:phrases:5":0,"comm:phrases:10":0}}
+# Subtest: conversation readiness after three lessons at 5/5
+ok 7 - conversation readiness after three lessons at 5/5
+  ---
+  duration_ms: 1598.63025
+  type: 'test'
+  ...
+# {"coverage":0.8,"ready":true,"completed":{"comm:phrases:0":5,"comm:phrases:5":5,"comm:phrases:10":5}}
+# Subtest: daily plan round-trips 12 steps, paid IDs and summary
+ok 8 - daily plan round-trips 12 steps, paid IDs and summary
+  ---
+  duration_ms: 1741.881292
+  type: 'test'
+  ...
+# Subtest: daily plan round-trips 13 steps, paid IDs and summary
+not ok 9 - daily plan round-trips 13 steps, paid IDs and summary
+  ---
+  duration_ms: 1782.23225
+  type: 'test'
+  location: '/private/tmp/codex-leren273-recheck-20261126/tests/diagnostics/lerenbe273-recheck.cjs:107:33'
+  failureType: 'testCodeFailure'
+  error: 'today() discarded 13 persisted steps'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: ~
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/private/tmp/codex-leren273-recheck-20261126/tests/diagnostics/lerenbe273-recheck.cjs:128:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: daily plan round-trips 15 steps, paid IDs and summary
+not ok 10 - daily plan round-trips 15 steps, paid IDs and summary
+  ---
+  duration_ms: 1784.835875
+  type: 'test'
+  location: '/private/tmp/codex-leren273-recheck-20261126/tests/diagnostics/lerenbe273-recheck.cjs:107:33'
+  failureType: 'testCodeFailure'
+  error: 'today() discarded 15 persisted steps'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: ~
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/private/tmp/codex-leren273-recheck-20261126/tests/diagnostics/lerenbe273-recheck.cjs:128:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: three open tabs retry the same full result: only one grant
+ok 11 - three open tabs retry the same full result: only one grant
+  ---
+  duration_ms: 1823.863458
+  type: 'test'
+  ...
+# {"gains":[25,0,0],"saved":{"xp":25,"completed":{"comm:phrases:0":5},"rewards":{"comm:phrases:0":5}}}
+# Subtest: rejected daily completion: caller may retry until the paid marker is durable
+not ok 12 - rejected daily completion: caller may retry until the paid marker is durable
+  ---
+  duration_ms: 1700.095125
+  type: 'test'
+  location: '/private/tmp/codex-leren273-recheck-20261126/tests/diagnostics/lerenbe273-recheck.cjs:144:1'
+  failureType: 'testCodeFailure'
+  error: 'a rejected completion cannot acknowledge payment'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/private/tmp/codex-leren273-recheck-20261126/tests/diagnostics/lerenbe273-recheck.cjs:165:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# {"denied":1,"first":true,"durableBeforeRetry":false,"retried":false,"paid":[]}
+1..12
+# tests 12
+# suites 0
+# pass 3
+# fail 9
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21493.490083
