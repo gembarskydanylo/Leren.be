@@ -10,7 +10,7 @@
   comm:['👋','Знайомство','Introductions','Présentations','التعارف'],people:['👨‍👩‍👧','Люди навколо','People around you','Les autres','الناس من حولك'],nums:['🔢','Числа, ціни й погода','Numbers, prices and weather','Nombres, prix et météo','الأعداد والأسعار والطقس'],travelTime:['🕒','Котра година?','Telling the time','Quelle heure est-il ?','كم الساعة؟'],birthday:['🎂','День народження','Birthdays','Anniversaires','أعياد الميلاد'],opening:['🗓️','Дні та години роботи','Days and opening hours','Jours et horaires','الأيام وساعات العمل'],forms:['📝','Анкети й документи','Forms and documents','Formulaires et documents','الاستمارات والوثائق'],dag:['☀️','Мій звичайний день','My daily routine','Ma journée','يومي المعتاد'],plans:['🎟️','Плани й запрошення','Plans and invitations','Projets et invitations','الخطط والدعوات'],health:['🩺','Здоров’я та лікар','Health and the doctor','Santé et médecin','الصحة والطبيب'],food:['🥗','Їжа та корисні звички','Food and healthy habits','Alimentation et habitudes','الغذاء والعادات الصحية'],shopping:['🛒','Покупки та продукти','Shopping and groceries','Courses et produits','التسوق والمنتجات'],past:['⏪','Розповідаємо про минуле','Talking about the past','Parler du passé','الحديث عن الماضي'],holiday:['🧳','Сім’я та відпустка','Family and holidays','Famille et vacances','العائلة والعطلة'],travel:['🚆','Подорожі','Travel','Voyages','السفر'],service:['🛍️','Магазини й покупки','Shops and purchases','Magasins et achats','المتاجر والمشتريات'],wonen:['🏡','Житло','Housing','Logement','السكن'],contact:['✉️','Повідомлення й зустрічі','Messages and appointments','Messages et rendez-vous','الرسائل والمواعيد'],reading:['📰','Читання і відповіді','Reading and responding','Lire et répondre','القراءة والرد'],grammar2:['📘','Граматика в житті','Grammar in everyday life','Grammaire au quotidien','القواعد في الحياة اليومية'],daily:['🧺','Побут і повсякденне життя','Home life and daily tasks','Vie quotidienne et ménage','الحياة اليومية والأعمال المنزلية'],work:['💼','Робота й професії','Work and jobs','Travail et métiers','العمل والمهن'],zorg:['💊','Аптека й лікар','Pharmacy and GP','Pharmacie et généraliste','الصيدلية والطبيب'],stad:['🗺️','Місто й орієнтування','Finding your way in town','S’orienter en ville','التنقل في المدينة'],school:['🎒','Школа й навчання','School and learning','École et formation','المدرسة والتعلم'],vrijetijd:['⚽','Дозвілля','Free time','Loisirs','أوقات الفراغ'],sociaal:['🤝','Спілкування з людьми','Getting along with people','Les contacts avec les gens','التواصل مع الناس'],future:['🔜','Плани на майбутнє','Plans for the future','Projets d’avenir','خطط للمستقبل']
  };
  function mount(root,bridge){
-  const course=LerenLearningPath.catalog(bridge.data,bridge.curriculum),model=LerenLearningPath.create(course,{getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)});
+  const course=LerenLearningPath.catalog(bridge.data,bridge.curriculum),model=LerenLearningPath.create(course,{getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)},{repair:()=>bridge.repairAllowed?.()!==false});
   // Guided three-turn conversation after a lesson (offline, no AI); saved only on this device.
   const talkOk=!!globalThis.LerenLessonConversation?.createView;
   const conversation=talkOk?LerenLessonConversation.create(course,{getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)}):null;
@@ -137,11 +137,40 @@
    beginTalk(last);
   }
   // After a finished lesson or review: true when it was the current step of today's session (then the session screens take over).
-  function guidedFinished(result,gain,topic){
-   if(!guidedOn())return false;const st=todayState(),step=G.current(st);if(!step)return false;
-   const match=step.kind==='review'?result.kind==='review':step.kind==='lesson'&&result.kind==='lesson'&&(!step.lesson||step.lesson===result.id);if(!match)return false;
+  // LerenBe 276: marking today's step is part of the lesson's commit (finishCommit); the screens come after it succeeded.
+  function guidedMark(result,gain){
+   if(!guidedOn())return null;const st=todayState(),step=G.current(st);if(!step)return null;
+   const match=step.kind==='review'?result.kind==='review':step.kind==='lesson'&&result.kind==='lesson'&&(!step.lesson||step.lesson===result.id);if(!match)return null;
    if(step.kind==='lesson'&&!step.lesson)G.bind(store,st,step.id,result.id);
-   G.complete(store,st,step.id,{correct:result.correct,total:result.total,gain});guidedScreen();guidedAfter(st,{correct:result.correct,all:result.total,gain,topic});return true;
+   G.complete(store,st,step.id,{correct:result.correct,total:result.total,gain});return st;
+  }
+  function guidedFinished(st,result,gain,topic){if(!st)return false;guidedScreen();guidedAfter(st,{correct:result.correct,all:result.total,gain,topic});return true}
+  // LerenBe 276 (Codex NO-GO of 275): the finished lesson (route), its points and today's step are saved together or not
+  // at all. On a refused write everything stored is put back (bridge.transaction), the lesson is taken out of memory again
+  // (model.undoFinish) and today's plan is read from storage again (G.forget): the page shows what a reload would show,
+  // never «+25 XP» or a finished step that was not saved. The session stays on its last card, so «Try again» retries.
+  function finishCommit(){
+   const tx=bridge.transaction?.()||null,f0=model.fails,g0=G?.fails??0;let result,gain,st;
+   try{
+    result=model.finish();if(!result){tx?.abort();return null}
+    gain=result.kind==='lesson'?bridge.complete(result.id,result.correct,result.total):0;
+    st=guidedMark(result,gain);
+   }catch(e){tx?.abort();model.undoFinish();G?.forget?.();throw e} // never leave a commit open or half applied
+   const ok=model.fails===f0&&(G?.fails??0)===g0;
+   if(tx?tx.commit(ok):ok)return {result,gain,st};
+   model.undoFinish();G?.forget?.();return {failed:true,result};
+  }
+  const SAVE_T={uk:['Результат не збережено','Браузер не зміг записати урок. Бали й крок дня не нараховано, щоб нічого не загубилося. Звільни місце в браузері й спробуй ще раз.','Спробувати ще раз'],
+   en:['Result not saved','The browser could not save the lesson. No points or daily step were counted, so nothing gets lost. Free some browser storage and try again.','Try again'],
+   fr:['Résultat non enregistré','Le navigateur n’a pas pu enregistrer la leçon. Aucun point ni étape du jour n’ont été comptés, pour ne rien perdre. Libère de l’espace dans le navigateur et réessaie.','Réessayer'],
+   ar:['لم تُحفظ النتيجة','تعذّر على المتصفح حفظ الدرس. لم تُحتسب النقاط ولا خطوة اليوم حتى لا يضيع شيء. حرّر مساحة في المتصفح وحاول مجدداً.','حاول مجدداً']};
+  function saveFailed(box){
+   const tt=SAVE_T[lang]||SAVE_T.uk,alert=node('div','lp-save-failed');alert.setAttribute('role','alert');alert.dataset.save='failed';alert.dataset.commit='failed';
+   Object.assign(alert.style,{margin:'8px 0',padding:'12px',borderRadius:'12px',background:'#fdecea',color:'#7a1d12',lineHeight:'1.4'});
+   alert.append(node('strong','',tt[0]),node('p','',tt[1]));box.appendChild(alert);
+   const retry=button(tt[2],()=>render(),true);retry.dataset.action='retry-save';
+   if(focusOn()){root.append(box,FL.actions(retry));FL.toTask();return}
+   box.append(retry,button(t('home'),()=>go('home')));root.appendChild(box);
   }
   function guidedPracticeDone(){
    if(!guidedOn())return false;const st=todayState(),step=G.current(st);if(step?.kind!=='practice')return false;
@@ -311,8 +340,9 @@
      box.append(node('h3','',t('stepDone')),node('p','',t('phaseHint')[s.phase+1]),nx);root.appendChild(box);return}
     // Was the lesson's topic already complete before this finish? Then the "topic complete" card is not shown again (repeat, page reload).
     const ch0=s.kind==='lesson'?chapter(model.lesson(s.lesson)):null,st0=ch0?model.stats(ch0.id):null,wasDone=!!st0&&st0.done===st0.total;
-    const result=model.finish(),gain=result.kind==='lesson'?bridge.complete(result.id,result.correct,result.total):0;
-    if(guidedFinished(result,gain,result.kind==='lesson'&&ch0&&!wasDone&&model.stats(ch0.id).done===model.stats(ch0.id).total?title(ch0):''))return;
+    const fin=finishCommit();if(!fin){go('home');return}if(fin.failed){saveFailed(box);return}
+    const {result,gain}=fin;
+    if(guidedFinished(fin.st,result,gain,result.kind==='lesson'&&ch0&&!wasDone&&model.stats(ch0.id).done===model.stats(ch0.id).total?title(ch0):''))return;
     // Topic complete: a celebration card on top with the next topic and one clear next step. Last topic of a level = block complete.
     let topicCard=false;
     if(result.kind==='lesson'&&ch0&&!wasDone){const st1=model.stats(ch0.id);if(st1.done===st1.total){topicCard=true;

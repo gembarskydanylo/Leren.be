@@ -86,8 +86,23 @@
   }
   // Reads what is stored now; null when nothing changed since this tab last read or wrote it (or it cannot be read).
   function fresh(){let v;try{v=storage.getItem(key)}catch{return null}if(v===seen)return null;let r=null;try{r=JSON.parse(v||'null')}catch{}seen=v;return obj(r)&&r.version===1?r:null}
-  function sync(follow=true){const r=fresh();if(!r)return false;const changed=absorb(r,follow);base={mistakes:Array.isArray(r.mistakes)?r.mistakes.filter(id=>cardIds.has(id)):[],entries:obj(r.entries)?{...r.entries}:{},session:JSON.stringify(state.session)};return changed}
-  function save(){const r=fresh();if(r)absorb(r);try{const text=JSON.stringify(state);storage.setItem(key,text);seen=text;base=snap()}catch{persistent=false}}
+  // LerenBe 276 (Codex NO-GO of 275): the read-merge-write above is not atomic across tabs. Each tab runs in its own
+  // renderer process with its own copy of localStorage, and a write reaches the other tabs a few milliseconds later. Two
+  // tabs that finish a lesson within that window each merge with the old value, and the second write erases the first
+  // tab's lesson. The tab whose lesson was lost gets a storage event with the winning value; sync() then sees that the
+  // stored route lacks something this tab holds (a finished lesson or a better result, started, warm-up day) and writes
+  // the merge back. All these fields only grow and the merge is idempotent, so the tabs converge after one extra write
+  // and never write back and forth. opts.repair() can stop this (another tab replaced the whole progress: account switch).
+  const canRepair=typeof opts.repair==='function'?opts.repair:()=>true;
+  function behind(r){
+   const done=obj(r.completed)?r.completed:{};
+   return Object.entries(state.completed).some(([id,v])=>!(done[id]>=v))||state.started&&r.started!==true||typeof state.warmed==='string'&&!(r.warmed>=state.warmed);
+  }
+  function sync(follow=true){const r=fresh();if(!r)return false;const changed=absorb(r,follow);base={mistakes:Array.isArray(r.mistakes)?r.mistakes.filter(id=>cardIds.has(id)):[],entries:obj(r.entries)?{...r.entries}:{},session:JSON.stringify(state.session)};if(behind(r)&&canRepair())save();return changed}
+  // Returns whether the write succeeded. A failed write leaves this tab's copy in memory (persistent=false, fails+1);
+  // the next successful write clears the warning again.
+  let fails=0;
+  function save(){const r=fresh();if(r)absorb(r);try{const text=JSON.stringify(state);storage.setItem(key,text);seen=text;base=snap();persistent=true;return true}catch{persistent=false;fails++;return false}}
   base=snap();
   const entryOf=level=>state.entries[level]||courseLessons(level)[0]?.id;
   function recommended(level=state.course){
@@ -123,10 +138,16 @@
   function finish(){
    const s=state.session;if(!s||s.index!==s.ids.length||s.phase!==2)return null;
    const result={kind:s.kind,id:s.lesson,total:s.ids.length,correct:s.answers.filter(Boolean).length};
+   undo=s.kind==='lesson'?{id:s.lesson,had:Object.hasOwn(state.completed,s.lesson),prev:state.completed[s.lesson]}:null;
    if(s.kind==='lesson')state.completed[s.lesson]=Math.max(state.completed[s.lesson]||0,result.correct);
    // Keep the complete session for a stable result screen after refresh.
    save();return result;
   }
+  // LerenBe 276: the finish of a lesson is one commit with its XP and today's step (app.js progressTx). When any of these
+  // writes is refused, the stored values are put back and this takes the finished lesson out of memory again, so the tab
+  // shows exactly what a reload would show. The open session stays on its last card: finishing again retries the commit.
+  let undo=null;
+  function undoFinish(){if(!undo)return false;const u=undo;undo=null;if(u.had)state.completed[u.id]=u.prev;else delete state.completed[u.id];try{seen=storage.getItem(key)}catch{}base=snap();return true}
   function continueRoute(){state.session=null;save();const l=recommended();if(l)begin(l.id);return l}
   function start(){state.started=true;state.entries[state.course]=courseLessons(state.course)[0].id;state.entry=state.entries[state.course];state.session=null;state.placement=null;save()}
   function place(){state.placement={answers:[]};save()}
@@ -137,7 +158,7 @@
    const first=answers.indexOf(false),index=first<0?12:first;
    state.entry=course.chapters[index].lessons[0].id;state.course=lessonLevel(state.entry);state.entries[state.course]=state.entry;state.started=true;state.session=null;state.placement=null;save();return true;
   }
-  return {state,course,phases,get persistent(){return persistent},save,sync,key,recommended,begin,beginReview,current,advance,nextPhase,finish,continueRoute,start,place,placementCard,placementAnswer,acceptPlacement,
+  return {state,course,phases,get persistent(){return persistent},get fails(){return fails},undoFinish,save,sync,key,recommended,begin,beginReview,current,advance,nextPhase,finish,continueRoute,start,place,placementCard,placementAnswer,acceptPlacement,
    home(){state.session=null;save()},cancelPlacement(){state.placement=null;save()},lesson:id=>byId.get(id),
    stats(chapter){const ls=chapter?course.chapters.find(c=>c.id===chapter).lessons:courseLessons(state.course);return {done:ls.filter(l=>Object.hasOwn(state.completed,l.id)).length,total:ls.length}},
    courseStats(level){const ls=courseLessons(level);return {done:ls.filter(l=>Object.hasOwn(state.completed,l.id)).length,total:ls.length}},

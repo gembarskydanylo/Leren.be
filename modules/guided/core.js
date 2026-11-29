@@ -16,8 +16,10 @@
  const get=(storage,k)=>{try{return storage.getItem(k)}catch{return null}};
  // LerenBe 273 (Codex P2-03): the result of the last write is kept (saveOk) so the screens can say «not saved» instead of
  // pretending; a plan that could not be written stays usable in memory for this page (see today()).
- let lastOk=true,unsaved=null;
- const set=(storage,k,v)=>{try{storage.setItem(k,v);lastOk=true;return true}catch{lastOk=false;return false}};
+ // LerenBe 276: fails counts refused writes, so a commit spanning several stores (app.js progressTx) can tell whether this
+ // module's part was written; forget() drops the in-memory plan after such a commit was rolled back.
+ let lastOk=true,unsaved=null,fails=0;
+ const set=(storage,k,v)=>{try{storage.setItem(k,v);lastOk=true;return true}catch{lastOk=false;fails++;return false}};
  const del=(storage,k)=>{try{storage.removeItem(k)}catch{}};
  const day=(now=new Date())=>now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
 
@@ -96,6 +98,7 @@
  }
  function summary(state){const out={correct:0,total:0,gain:0,steps:0,minutes:0};if(!state)return out;if(obj(state.carry))for(const k of Object.keys(out))out[k]+=count(state.carry[k]);for(const s of state.steps)if(s.done){out.steps++;out.minutes+=s.min;if(s.result){out.correct+=s.result.correct;out.total+=s.result.total;out.gain+=s.result.gain}}return out}
  function clear(storage){unsaved=null;del(storage,TODAY_KEY)}
+ function forget(){unsaved=null}
 
- globalThis.LerenGuided={PROFILE_KEY,NAME_KEY,TODAY_KEY,GOALS,PACES,GOAL_MIN,MINUTES,day,cleanName,name,setName,setForAI,clearName,profile,saveProfile,askName,lessonCount,plan,today,start,extend,current,position,finished,bind,complete,summary,clear,MAX_STEPS,get saveOk(){return lastOk}};
+ globalThis.LerenGuided={PROFILE_KEY,NAME_KEY,TODAY_KEY,GOALS,PACES,GOAL_MIN,MINUTES,day,cleanName,name,setName,setForAI,clearName,profile,saveProfile,askName,lessonCount,plan,today,start,extend,current,position,finished,bind,complete,summary,clear,MAX_STEPS,forget,get saveOk(){return lastOk},get fails(){return fails}};
 })();
