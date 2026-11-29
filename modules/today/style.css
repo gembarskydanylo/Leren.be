@@ -1,5 +1,6 @@
 /* TEST-050 «Today with Lexi». App tokens only (index.html :root), so the dark theme follows. Touch targets ≥ 44 px, main button ≥ 56 px.
-   White text sits on --td-action (#B04A00 light: 5.49:1; #9A4100 dark): the brand orange #EB6A00 is only 3.18:1. */
+   The main button's text is --on-oranje on --td-action: white on the deep orange in the light theme, dark ink on the light
+   peach of the dark theme (the design system maps --oranje-deep to --lb-brand-hover there; white on it was only 1.5:1). */
 :root{--td-action:var(--oranje-deep,#B04A00);--td-action-edge:#7A3300}
 :root[data-theme="dark"]{--td-action-edge:#5E2800}
 .learning-path .td-home,.td-card{display:flex;flex-direction:column;gap:.75rem;width:min(100%,560px);margin-inline:auto;font-family:var(--font-body)}
@@ -25,7 +26,7 @@
 .td-step-label{flex:1;min-width:0;overflow-wrap:anywhere}
 .td-step-min{font-size:.85rem;color:var(--ink-2);white-space:nowrap}
 .td-btn{min-height:2.75rem;padding:.4rem 1rem;border-radius:var(--r-md);border:2px solid var(--line);background:var(--surface);color:var(--ink);font:700 1rem var(--font-body);cursor:pointer;touch-action:manipulation}
-.td-primary{border:0;background:var(--td-action);color:#fff;box-shadow:0 4px 0 var(--td-action-edge);font-weight:800}
+.td-primary{border:0;background:var(--td-action);color:var(--on-oranje,#fff);box-shadow:0 4px 0 var(--td-action-edge);font-weight:800}
 .td-primary:active{transform:translateY(3px);box-shadow:0 1px 0 var(--td-action-edge)}
 .td-start{min-height:3.6rem;font-size:1.2rem;border-radius:var(--r-lg)}
 .td-ghost{border-color:var(--td-action);color:var(--td-action);background:transparent}
