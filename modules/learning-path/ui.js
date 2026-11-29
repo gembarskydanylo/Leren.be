@@ -333,7 +333,9 @@
     const next=button(t('nextQ'),()=>{clearTimeout(autoNext);feedback=null;render()},true);
     // A right answer: the praise stays for a moment, then the next question opens by itself (no extra tap, no scrolling down to
     // «Далі» on a phone). Not while Lexi's window is open or the tab is hidden: then the button stays the way on.
-    if(feedback.ok&&typeof setTimeout==='function'){const shown=feedback;clearTimeout(autoNext);autoNext=setTimeout(()=>{const d=root.ownerDocument;if(feedback!==shown||!next.isConnected||d?.hidden||d?.querySelector('.lexi-host'))return;feedback=null;render()},AUTO_NEXT_MS)}
+    if(feedback.ok&&typeof setTimeout==='function'){const shown=feedback;clearTimeout(autoNext);autoNext=setTimeout(()=>{const d=root.ownerDocument;if(feedback!==shown||!next.isConnected||d?.hidden||d?.querySelector('.lexi-host'))return;feedback=null;render()},AUTO_NEXT_MS);
+     // The learner taps something in the answer (🔊 the word again, Lexi): they stay here, «Далі» goes on (the sound is not cut).
+     fb.addEventListener('pointerdown',()=>clearTimeout(autoNext),{capture:true});fb.addEventListener('keydown',()=>clearTimeout(autoNext),{capture:true})}
     if(focusOn()){box.appendChild(fb);root.append(box,FL.actions(next));FL.toTask();next.focus({preventScroll:true});return}
     box.append(fb,next);root.appendChild(box);next.focus({preventScroll:true});
     // A mistake: the right answer and «Далі» in view without swiping the screen.

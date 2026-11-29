@@ -37,7 +37,12 @@ const now=page=>page.evaluate(()=>({index:learningPath.model.state.session.index
   const i3=await answer(page,true);await page.waitForSelector('#learningPath .lp-feedback.lp-correct');
   await page.evaluate(()=>{const h=document.createElement('div');h.className='lexi-host';document.body.appendChild(h)});await page.waitForTimeout(1800);
   st=await now(page);assert.match(st.feedback,/lp-correct/,'Lexi open: no automatic step');assert.equal(st.index,i3+1);
+  await page.evaluate(()=>{document.querySelector('.lexi-host')?.remove();[...document.querySelectorAll('#learningPath .lp-primary')].at(-1).click()});await page.waitForSelector('#learningPath .lp-options button');
+  // 5. A tap on 🔊 in the answer: the learner listens, the lesson waits for «Далі» (the sound is not cut after a second).
+  const i4=await answer(page,true);await page.waitForSelector('#learningPath .lp-feedback.lp-correct');
+  await page.locator('#learningPath .lp-feedback button').first().click();await page.waitForTimeout(1800);
+  st=await now(page);assert.match(st.feedback,/lp-correct/,'tap in the answer: no automatic step');assert.equal(st.index,i4+1);
   assert.deepEqual(errors,[]);await ctx.close();
-  console.log('PASS: auto next — a right answer opens the next question by itself (~1 s), a wrong one waits with «Далі» on screen (360×740), a quick tap moves one step, an open Lexi window stops it');
+  console.log('PASS: auto next — a right answer opens the next question by itself (~1 s), a wrong one waits with «Далі» on screen (360×740), a quick tap moves one step, an open Lexi window or a tap in the answer (🔊) stops it');
  }finally{await browser.close();server.close()}
 })().catch(e=>{console.error(e);server.close();process.exit(1)});
