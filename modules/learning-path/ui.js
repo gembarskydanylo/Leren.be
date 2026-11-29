@@ -31,7 +31,7 @@
   function beginTalk(id){if(!talkOk||!model.lesson(id))return;if(conversation.state.lesson===id&&conversation.state.index<3)conversation.resume();else conversation.begin(id);talkView.clear();go('talk')}
   // A started but unfinished conversation (left for another screen or closed the app) is offered on the home screen.
   const talkOpen=()=>talkOk&&!!model.lesson(conversation.state.lesson)&&conversation.state.index<3&&!conversation.state.completed.includes(conversation.state.lesson);
-  const languages=['uk','en','fr','ar'];let lang=bridge.language(),screen='home',feedback=null,mapLevel='A1.1',mapChapter=null,autoSaid=null;
+  const languages=['uk','en','fr','ar'];let lang=bridge.language(),screen='home',feedback=null,mapLevel='A1.1',mapChapter=null,autoSaid=null,autoNext=null;const AUTO_NEXT_MS=1100;
   const t=k=>copy[lang][k],word=id=>course.cards.get(id),translation=w=>w[lang]||w.uk,title=ch=>(names[ch.id]||['📖',ch.nl,ch.nl,ch.nl,ch.nl])[languages.indexOf(lang)+1],icon=ch=>(names[ch.id]||['📖'])[0];
   const node=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
   const button=(label,fn,primary=false)=>{const b=node('button',primary?'lp-button lp-primary':'lp-button',label);b.type='button';b.onclick=fn;return b};
@@ -330,9 +330,15 @@
       else{const choices=node('div','lp-options');for(const o of options(w,false)){const choice=button(o.text,()=>{if(o.ok){feedback.practiceDone=true;render()}else{choice.disabled=true;choice.classList.add('lp-wrong')}});choice.lang='nl';choice.dir='ltr';choices.appendChild(choice)}practice.appendChild(choices)}fb.appendChild(practice);
      }
     }
-    const next=button(t('nextQ'),()=>{feedback=null;render()},true);
+    const next=button(t('nextQ'),()=>{clearTimeout(autoNext);feedback=null;render()},true);
+    // A right answer: the praise stays for a moment, then the next question opens by itself (no extra tap, no scrolling down to
+    // «Далі» on a phone). Not while Lexi's window is open or the tab is hidden: then the button stays the way on.
+    if(feedback.ok&&typeof setTimeout==='function'){const shown=feedback;clearTimeout(autoNext);autoNext=setTimeout(()=>{const d=root.ownerDocument;if(feedback!==shown||!next.isConnected||d?.hidden||d?.querySelector('.lexi-host'))return;feedback=null;render()},AUTO_NEXT_MS)}
     if(focusOn()){box.appendChild(fb);root.append(box,FL.actions(next));FL.toTask();next.focus({preventScroll:true});return}
-    box.append(fb,next);root.appendChild(box);next.focus({preventScroll:true});return;
+    box.append(fb,next);root.appendChild(box);next.focus({preventScroll:true});
+    // A mistake: the right answer and «Далі» in view without swiping the screen.
+    if(!feedback.ok)try{next.scrollIntoView({block:'nearest',behavior:'instant'})}catch{try{next.scrollIntoView(false)}catch{}}
+    return;
    }
    if(s.index===s.ids.length){
     if(s.phase<2){const nx=button(t('nextStep')+' → '+t(['study','listen','check'][s.phase+1]),()=>{model.nextPhase();render()},true);
