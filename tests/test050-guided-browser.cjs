@@ -114,8 +114,33 @@ const root = path.join(__dirname, '..');
    await page.waitForFunction(() => document.querySelector('#learningPath')?.dataset.screen === 'talk', null, {timeout: 6000});
    await page.reload(); await page.waitForFunction(() => window.learningPath); await page.waitForSelector('#learningPath .td-home');
    assert.equal(await page.evaluate(() => score), xp1, 'XP kept after reload'); t = await today(page); assert.equal(t.paid.length, 1, 'no second payment');
-   await page.click('#learningPath [data-action=start]'); await finishTalk(page);
+   await page.click('#learningPath [data-action=start]');
+   const beforePractice = await today(page);
+   await page.evaluate(() => {
+    const write = Storage.prototype.setItem;
+    window.restoreDailyWrites = () => { Storage.prototype.setItem = write };
+    window.refusedDailyWrites = 0;
+    Storage.prototype.setItem = function(key, value) {
+     if (this === localStorage && key === LerenGuided.TODAY_KEY) {
+      window.refusedDailyWrites++;
+      throw new DOMException('test quota', 'QuotaExceededError');
+     }
+     return write.call(this, key, value);
+    };
+   });
+   await finishTalk(page);
+   assert.equal(await page.evaluate(() => window.refusedDailyWrites), 1);
+   assert.equal(await page.locator('.td-result, .td-step-done').count(), 0, 'no success screen for a rejected practice step');
+   assert(await page.locator('#learningPath [data-action=retry-save]').isVisible());
+   assert.deepEqual(await today(page), beforePractice, 'the previous lesson and pending practice survive');
+   await page.evaluate(() => window.restoreDailyWrites());
+   await page.click('#learningPath [data-action=retry-save]');
    await page.waitForSelector('#learningPath .td-result');
+   await page.reload(); await page.waitForFunction(() => window.learningPath);
+   const saved = await today(page);
+   assert.deepEqual(saved.paid, saved.steps.map(s => s.id), 'both steps confirmed once after reload');
+   assert(saved.steps.every(s => s.done));
+   assert.equal(Number(await ls(page, 'poly_score')), xp1);
    assert.equal(await page.evaluate(() => score), xp1, 'practice adds no XP and nothing is paid twice');
    assert.deepEqual(errors, []); report.push('talk ready after 3 lessons: lesson → step done → practice (reload keeps XP) → result'); await ctx.close();
   }
