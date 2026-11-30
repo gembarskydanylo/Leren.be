@@ -124,7 +124,7 @@ const finishOpen=p=>p.evaluate(()=>{const m=learningPath.model,s=m.state.session
     await a.evaluate(k=>{const st=Storage.prototype.setItem;window.__refuse=true;Storage.prototype.setItem=function(kk,v){if(this===localStorage&&window.__refuse&&kk===k){const e=new Error('quota');e.name='QuotaExceededError';throw e}return st.call(this,kk,v)}},refuse);
     await finishOpen(a);await a.waitForTimeout(1000);
     // Both tabs check again (shown again after the back/forward cache, or a tab switch).
-    await a.evaluate(()=>{window.__refuse=false;progressRepair()});await b.evaluate(()=>progressRepair());await a.waitForTimeout(500);
+    await a.evaluate(()=>{window.__refuse=false;progressRepair()});await b.evaluate(()=>{progressRepair();learningPath.model.sync();learningPath.model.home()}); // Codex P1: B syncs again and navigates normallyawait a.waitForTimeout(500);
     const s1=await stored(a),step=t=>t?.steps?.find(x=>x.kind==='lesson'&&x.lesson===lesson);
     assert(await a.evaluate(()=>!!document.querySelector('#learningPath [data-save="failed"]')),'«not saved» alert in A');
     assert.deepEqual({lesson:s1.completed[lesson]||0,xp:s1.xp,reward:s1.rewards[lesson]||0,step:!!step(s1.today)?.done},{lesson:0,xp:0,reward:0,step:false},'nothing of the rolled-back finish is stored');

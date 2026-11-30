@@ -28,6 +28,19 @@ check('276 D1: two tabs finish two lessons inside the propagation window → bot
  assert.deepEqual({...JSON.parse(w.disk.get('leren_path_v1')).completed},{a:2,b:2},'both lessons stored');
  assert.deepEqual({...P.create(course,{getItem:k=>w.disk.get(k)??null,setItem(){}}).state.completed},{a:2,b:2},'after reload');
 });
+check('276 P1 (Codex 30.11): a finish rolled back in tab A never comes back through tab B (sync, then normal navigation)',()=>{
+ const w=processes(),A=w.tab(),B=w.tab(),a=P.create(course,A.storage),b=P.create(course,B.storage);
+ for(const [t,m] of [[A,a],[B,b]])t.listeners.push(k=>{if(k===m.key)m.sync()});
+ play(b,'b');w.settle(); // a valid lesson of B, stored and seen by A
+ const before=A.storage.getItem(a.key);play(a,'a');w.settle();assert.equal(b.state.completed.a,2,'B has taken A’s finish in');
+ A.storage.setItem(a.key,before);a.undoFinish();w.settle(); // A's commit is refused elsewhere and rolled back (progressTx)
+ b.sync();b.home();w.settle(); // B synchronises again and navigates normally (home() saves)
+ const disk=()=>({...JSON.parse(w.disk.get('leren_path_v1')).completed});
+ assert.deepEqual(disk(),{b:2},'the rolled-back lesson a stays gone, B’s own lesson b stays');
+ assert.equal(b.state.completed.a,undefined,'B no longer shows lesson a');
+ assert.deepEqual({...P.create(course,{getItem:k=>w.disk.get(k)??null,setItem(){}}).state.completed},{b:2},'after reload');
+ play(a,'a');w.settle();assert.deepEqual(disk(),{a:2,b:2},'A finishes the lesson again: both lessons stored');
+});
 check('276 D1: three tabs, each finishes a lesson at the same time',()=>{
  const w=processes(),T=[w.tab(),w.tab(),w.tab()],M=T.map(t=>P.create(course,t.storage));
  T.forEach((t,i)=>t.listeners.push(k=>{if(k===M[i].key)M[i].sync()}));

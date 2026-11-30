@@ -67,6 +67,8 @@
   function absorb(r,follow=true){
    let changed=false;
    if(obj(r.completed))for(const [id,v] of Object.entries(r.completed))if(byId.has(id)&&Number.isInteger(v)&&v>=0&&v<=byId.get(id).ids.length&&!(state.completed[id]>=v)){state.completed[id]=v;changed=true}
+   // A lesson taken in from another tab that storage no longer has was rolled back there: drop it (own lessons stay).
+   const dk=obj(r.completed)?r.completed:{};for(const [id,v] of Object.entries(state.completed)){const k=Math.max(ownDone[id]??-1,Number.isInteger(dk[id])?dk[id]:-1);if(k<v){if(k<0)delete state.completed[id];else state.completed[id]=k;changed=true}}
    if(Array.isArray(r.mistakes)){
     const disk=[...new Set(r.mistakes.filter(id=>cardIds.has(id)))],had=new Set(base.mistakes),on=new Set(disk);
     const next=[...new Set([...state.mistakes.filter(id=>!had.has(id)||on.has(id)),...disk.filter(id=>!had.has(id))])];
