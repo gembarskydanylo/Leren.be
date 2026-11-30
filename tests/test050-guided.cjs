@@ -85,6 +85,36 @@ console.log('PASS: personalisation — session size follows daily goal and pace,
 }
 console.log('PASS: session — resume after reload, a step pays once, «continue» extends, new day = new plan');
 
+// A rejected daily write must leave both the on-screen plan and the persisted plan retryable.
+{
+ const s = storage(), steps = G.plan({review: 2, goal: 10, practice: true});
+ const plan = G.start(s, {steps, course: 'A1.1'});
+ const [review, lesson] = plan.steps;
+ assert(G.complete(s, plan, review.id, {total: 2, correct: 2}));
+ const before = s.getItem(G.TODAY_KEY), write = s.setItem;
+ let rejected = 0;
+ s.setItem = (key, value) => {
+  if (key === G.TODAY_KEY) { rejected++; throw new Error('quota'); }
+  write(key, value);
+ };
+ const result = {gain: 25, total: 5, correct: 5};
+ assert.equal(G.complete(s, plan, lesson.id, result), false, 'refused completion is not confirmed');
+ assert.equal(rejected, 1);
+ assert.equal(G.saveOk, false);
+ assert.equal(G.current(plan).id, lesson.id);
+ assert.equal(G.current(G.today(s)).id, lesson.id);
+ assert.equal(G.summary(plan).gain, 0);
+ assert.equal(s.getItem(G.TODAY_KEY), before);
+ s.setItem = write;
+ assert.equal(G.complete(s, plan, lesson.id, result), true, 'same step is retryable');
+ assert.equal(G.complete(s, plan, lesson.id, result), false);
+ const reloaded = JSON.parse(s.getItem(G.TODAY_KEY));
+ deq(reloaded.paid, [review.id, lesson.id]);
+ assert.equal(G.summary(reloaded).gain, 25);
+ assert.equal(G.current(reloaded).kind, 'practice');
+}
+console.log('PASS: rejected daily completion, retry, one reward and retained earlier steps');
+
 // ---- wiring in app.js / index.html / sw.js
 const app = read('app.js'), html = read('index.html'), sw = read('sw.js'), lp = read('modules/learning-path/ui.js'), ui = read('modules/today/ui.js'), core = read('modules/guided/core.js');
 const skip = app.match(/const SYNC_SKIP=new Set\(\[([^\]]*)\]/)[1];
