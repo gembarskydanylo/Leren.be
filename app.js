@@ -1471,13 +1471,14 @@ let txAfter=null;
 function progressAfter(fn){if(txAfter)txAfter.push(fn);else fn()}
 function progressTx(extra=[]){
  if(txAfter)return {commit:()=>true,abort(){}}; // nested: the outer commit decides
- const keys=[...TX_KEYS,...extra],before={},fails0=storageFails,rewards0={...pathSessionRewards},course0={...courseSessionRewards};
+ const keys=[...TX_KEYS,...extra],before={},fails0=storageFails,rewards0={...pathSessionRewards},course0={...courseSessionRewards},known0=JSON.stringify(rewardsKnown);
  for(const k of keys){try{before[k]=localStorage.getItem(k)}catch(e){before[k]=null}}
  txAfter=[];
  const restore=()=>{
   for(const k of Object.keys(courseSessionRewards))delete courseSessionRewards[k];Object.assign(courseSessionRewards,course0);
   for(const k of keys){try{const now=localStorage.getItem(k);if(now===before[k])continue;if(before[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,before[k])}catch(e){}}
   for(const k of Object.keys(pathSessionRewards))delete pathSessionRewards[k];Object.assign(pathSessionRewards,rewards0);
+  rewardsKnown=JSON.parse(known0);
   let x=null;try{x=JSON.parse(localStorage.getItem("leren_xp_v2"))}catch(e){}xpKnown=LerenMerge.cleanXp(x);score=LerenMerge.xpTotal(xpStored());
  };
  return {
@@ -1499,14 +1500,12 @@ let rewardsKnown={};
 function progressRepair(){
  if(!progressEpochOk())return false;let wrote=false;
  const disk=LerenMerge.cleanXp(lsGet("leren_xp_v2",null)),merged=LerenMerge.xpMerge(disk,xpKnown);
+ // Only this tab's own writes are repaired: another tab's rolled-back finish must stay gone.
  if(LerenMerge.xpTotal(merged)>LerenMerge.xpTotal(disk)){if(lsSet("leren_xp_v2",merged)){wrote=true;try{localStorage.setItem("poly_score",String(LerenMerge.xpTotal(xpStored())))}catch(e){}}}
- else xpKnown=merged;
- if(wrote)xpKnown=merged;
  for(const [k,mine] of Object.entries(rewardsKnown)){
   let best=lsGet(k,{});if(!best||typeof best!=="object"||Array.isArray(best))best={};let miss=false;
   for(const [id,v] of Object.entries(mine))if(Number.isInteger(v)&&!(best[id]>=v)){best[id]=v;miss=true}
   if(miss&&lsSet(k,best))wrote=true;
-  rewardsKnown[k]={...best};
  }
  const s=LerenMerge.xpTotal(xpStored());if(s!==score){score=s;updateStats()}
  return wrote;

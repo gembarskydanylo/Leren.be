@@ -113,6 +113,28 @@ const finishOpen=p=>p.evaluate(()=>{const m=learningPath.model,s=m.state.session
     assert.deepEqual(errors,[],'no page errors');await ctx.close();
    });
   }
+  // ---------------- D4 (audit 30.11): a rolled-back finish while a second tab is open ----------------
+  // 276 before the fix: tab B took tab A's finished lesson / points in from the storage events, saw the rollback as a lost
+  // concurrent write and wrote that part back: a lesson saved with 0 XP, or 25 XP and the best result without the lesson.
+  for(const refuse of ['leren_today_v1','poly_score','leren_path_v1']){
+   await run('D4 refused write of '+refuse+' with a second tab open',async()=>{
+    const ctx=await newCtx(),errors=[];const a=await open(ctx,errors);
+    await a.evaluate(s=>{for(const [k,v] of Object.entries(s))localStorage.setItem(k,v)},SEED);await reload(a);const b=await open(ctx,errors);
+    const lesson=await a.evaluate(()=>{learningPath.start();return learningPath.model.state.session.lesson});await b.waitForTimeout(300);
+    await a.evaluate(k=>{const st=Storage.prototype.setItem;window.__refuse=true;Storage.prototype.setItem=function(kk,v){if(this===localStorage&&window.__refuse&&kk===k){const e=new Error('quota');e.name='QuotaExceededError';throw e}return st.call(this,kk,v)}},refuse);
+    await finishOpen(a);await a.waitForTimeout(1000);
+    // Both tabs check again (shown again after the back/forward cache, or a tab switch).
+    await a.evaluate(()=>{window.__refuse=false;progressRepair()});await b.evaluate(()=>progressRepair());await a.waitForTimeout(500);
+    const s1=await stored(a),step=t=>t?.steps?.find(x=>x.kind==='lesson'&&x.lesson===lesson);
+    assert(await a.evaluate(()=>!!document.querySelector('#learningPath [data-save="failed"]')),'«not saved» alert in A');
+    assert.deepEqual({lesson:s1.completed[lesson]||0,xp:s1.xp,reward:s1.rewards[lesson]||0,step:!!step(s1.today)?.done},{lesson:0,xp:0,reward:0,step:false},'nothing of the rolled-back finish is stored');
+    await a.click('#learningPath [data-action="retry-save"]');await a.waitForTimeout(500);
+    const s2=await stored(a);assert.deepEqual({lesson:s2.completed[lesson],xp:s2.xp,reward:s2.rewards[lesson],step:step(s2.today)?.done},{lesson:5,xp:25,reward:5,step:true},'«Try again» saves all of it once');
+    await reload(b);assert.equal((await stored(b)).xp,25,'tab B after reload: 25 XP');
+    assert.deepEqual(errors,[],'no page errors');await ctx.close();
+   });
+  }
+
   // ---------------- The same commit in the English course player (route key leren_path_v1@en) ----------------
   await run('D2 refused write in the English course: lesson and points together',async()=>{
    const ctx=await newCtx(),errors=[];const p=await open(ctx,errors);

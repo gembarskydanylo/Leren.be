@@ -62,6 +62,7 @@
   // lesson follows the stored one unless this tab changed it. The paused lessons of other courses, the active course and a
   // placement belong to this tab. XP is not here: it is a keyed ledger (app.js addXP).
   let seen=value,base=null;
+  const ownDone={...state.completed};
   const snap=()=>({mistakes:[...state.mistakes],entries:{...state.entries},session:JSON.stringify(state.session)});
   function absorb(r,follow=true){
    let changed=false;
@@ -94,9 +95,10 @@
   // the merge back. All these fields only grow and the merge is idempotent, so the tabs converge after one extra write
   // and never write back and forth. opts.repair() can stop this (another tab replaced the whole progress: account switch).
   const canRepair=typeof opts.repair==='function'?opts.repair:()=>true;
+  // Only lessons this tab loaded or finished are repaired (ownDone): another tab's rolled-back finish must stay gone.
   function behind(r){
    const done=obj(r.completed)?r.completed:{};
-   return Object.entries(state.completed).some(([id,v])=>!(done[id]>=v))||state.started&&r.started!==true||typeof state.warmed==='string'&&!(r.warmed>=state.warmed);
+   return Object.entries(ownDone).some(([id,v])=>!(done[id]>=v))||state.started&&r.started!==true||typeof state.warmed==='string'&&!(r.warmed>=state.warmed);
   }
   function sync(follow=true){const r=fresh();if(!r)return false;const changed=absorb(r,follow);base={mistakes:Array.isArray(r.mistakes)?r.mistakes.filter(id=>cardIds.has(id)):[],entries:obj(r.entries)?{...r.entries}:{},session:JSON.stringify(state.session)};if(behind(r)&&canRepair())save();return changed}
   // Returns whether the write succeeded. A failed write leaves this tab's copy in memory (persistent=false, fails+1);
@@ -140,6 +142,7 @@
    const result={kind:s.kind,id:s.lesson,total:s.ids.length,correct:s.answers.filter(Boolean).length};
    undo=s.kind==='lesson'?{id:s.lesson,had:Object.hasOwn(state.completed,s.lesson),prev:state.completed[s.lesson]}:null;
    if(s.kind==='lesson')state.completed[s.lesson]=Math.max(state.completed[s.lesson]||0,result.correct);
+   if(s.kind==='lesson'){undo.own=Object.hasOwn(ownDone,s.lesson);undo.ownPrev=ownDone[s.lesson];ownDone[s.lesson]=state.completed[s.lesson]}
    // Keep the complete session for a stable result screen after refresh.
    save();return result;
   }
@@ -147,7 +150,7 @@
   // writes is refused, the stored values are put back and this takes the finished lesson out of memory again, so the tab
   // shows exactly what a reload would show. The open session stays on its last card: finishing again retries the commit.
   let undo=null;
-  function undoFinish(){if(!undo)return false;const u=undo;undo=null;if(u.had)state.completed[u.id]=u.prev;else delete state.completed[u.id];try{seen=storage.getItem(key)}catch{}base=snap();return true}
+  function undoFinish(){if(!undo)return false;const u=undo;undo=null;if(u.had)state.completed[u.id]=u.prev;else delete state.completed[u.id];if(u.own)ownDone[u.id]=u.ownPrev;else delete ownDone[u.id];try{seen=storage.getItem(key)}catch{}base=snap();return true}
   function continueRoute(){state.session=null;save();const l=recommended();if(l)begin(l.id);return l}
   function start(){state.started=true;state.entries[state.course]=courseLessons(state.course)[0].id;state.entry=state.entries[state.course];state.session=null;state.placement=null;save()}
   function place(){state.placement={answers:[]};save()}
