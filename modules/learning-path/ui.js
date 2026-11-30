@@ -124,7 +124,7 @@
   }
   function runStep(st){
    const step=G.current(st);if(!step){if(G.finished(st))guidedResult(st);else go('home');return} // all done (e.g. the lesson was finished before the app closed): the summary, never a silent home
-   const skip=()=>{G.complete(store,st,step.id,{});runStep(st)};
+   const skip=()=>{if(G.complete(store,st,step.id,{}))runStep(st);else stepSaveFailed(()=>runStep(todayState()||st))};
    if(step.kind==='review'){if(model.state.session?.kind==='review'){go('lesson');return}if(model.beginWarmup(bridge.due?bridge.due():[])){go('lesson');return}skip();return}
    if(step.kind==='lesson'){
     let l=step.lesson?model.lesson(step.lesson):null;const s=model.state.session;
@@ -164,17 +164,20 @@
    en:['Result not saved','The browser could not save the lesson. No points or daily step were counted, so nothing gets lost. Free some browser storage and try again.','Try again'],
    fr:['Résultat non enregistré','Le navigateur n’a pas pu enregistrer la leçon. Aucun point ni étape du jour n’ont été comptés, pour ne rien perdre. Libère de l’espace dans le navigateur et réessaie.','Réessayer'],
    ar:['لم تُحفظ النتيجة','تعذّر على المتصفح حفظ الدرس. لم تُحتسب النقاط ولا خطوة اليوم حتى لا يضيع شيء. حرّر مساحة في المتصفح وحاول مجدداً.','حاول مجدداً']};
-  function saveFailed(box){
+  // A daily step that could not be saved: no success screen, the step stays open, «Try again» repeats it.
+  function stepSaveFailed(again){G.forget?.();guidedScreen();saveFailed(node('div','lp-exercise'),again)}
+  function saveFailed(box,again=()=>render()){
    const tt=SAVE_T[lang]||SAVE_T.uk,alert=node('div','lp-save-failed');alert.setAttribute('role','alert');alert.dataset.save='failed';alert.dataset.commit='failed';
    Object.assign(alert.style,{margin:'8px 0',padding:'12px',borderRadius:'12px',background:'#fdecea',color:'#7a1d12',lineHeight:'1.4'});
    alert.append(node('strong','',tt[0]),node('p','',tt[1]));box.appendChild(alert);
-   const retry=button(tt[2],()=>render(),true);retry.dataset.action='retry-save';
+   const retry=button(tt[2],again,true);retry.dataset.action='retry-save';
    if(focusOn()){root.append(box,FL.actions(retry));FL.toTask();return}
    box.append(retry,button(t('home'),()=>go('home')));root.appendChild(box);
   }
   function guidedPracticeDone(){
    if(!guidedOn())return false;const st=todayState(),step=G.current(st);if(step?.kind!=='practice')return false;
-   conversation.pause();G.complete(store,st,step.id,{});guidedScreen();guidedAfter(st,{correct:0,all:0,gain:0});return true;
+   conversation.pause();if(!G.complete(store,st,step.id,{})){stepSaveFailed(()=>{if(!guidedPracticeDone())go('home')});return true}
+   guidedScreen();guidedAfter(st,{correct:0,all:0,gain:0});return true;
   }
   function guidedAfter(st,r){
    if(G.finished(st)){guidedResult(st);return}

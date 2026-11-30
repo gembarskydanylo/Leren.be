@@ -135,6 +135,28 @@ const finishOpen=p=>p.evaluate(()=>{const m=learningPath.model,s=m.state.session
    });
   }
 
+  // ---------------- D5 (Codex audit 30.11): a daily step skipped automatically while its write is refused ----------------
+  // A review step with nothing to review is skipped (marked done without a reward). complete() used to return true for a
+  // refused write; now it returns false, and the skip must show «not saved» with «Try again» instead of looping.
+  await run('D5 refused write of an automatically skipped daily step',async()=>{
+   const ctx=await newCtx(),errors=[];const p=await open(ctx,errors);
+   await p.evaluate(s=>{for(const [k,v] of Object.entries(s))localStorage.setItem(k,v)},SEED);
+   await p.evaluate(()=>{const d=LerenGuided.day();localStorage.setItem('leren_today_v1',JSON.stringify({v:1,date:d,course:'A1.1',round:1,paid:[],badges:[],
+    steps:[{id:d+':0:review',kind:'review',min:2,words:3,done:false},{id:d+':1:lesson',kind:'lesson',min:6,done:false}]}))});
+   await reload(p);await p.waitForSelector('#learningPath [data-action=start]');
+   const before=await p.evaluate(()=>localStorage.getItem('leren_today_v1'));
+   await p.evaluate(()=>{const st=Storage.prototype.setItem;window.__refused=0;window.__ok=()=>{Storage.prototype.setItem=st};Storage.prototype.setItem=function(k,v){if(this===localStorage&&k==='leren_today_v1'){window.__refused++;throw new DOMException('quota','QuotaExceededError')}return st.call(this,k,v)}});
+   await p.click('#learningPath [data-action=start]');await p.waitForTimeout(300);
+   assert.equal(await p.evaluate(()=>window.__refused),1,'one refused write, no loop');
+   assert(await p.locator('#learningPath [data-action=retry-save]').isVisible(),'«Try again» shown');
+   assert.equal(await p.evaluate(()=>localStorage.getItem('leren_today_v1')),before,'the stored plan is unchanged');
+   assert.equal(await p.evaluate(()=>LerenGuided.current(LerenGuided.today(localStorage)).kind),'review','the review step stays open');
+   await p.evaluate(()=>window.__ok());await p.click('#learningPath [data-action=retry-save]');await p.waitForTimeout(300);
+   const t=await p.evaluate(()=>JSON.parse(localStorage.getItem('leren_today_v1')));
+   assert.deepEqual([t.steps[0].done,t.paid.length,t.steps[1].done],[true,1,false],'after «Try again» the review is done once, the lesson is next');
+   assert.deepEqual(errors,[],'no page errors');await ctx.close();
+  });
+
   // ---------------- The same commit in the English course player (route key leren_path_v1@en) ----------------
   await run('D2 refused write in the English course: lesson and points together',async()=>{
    const ctx=await newCtx(),errors=[];const p=await open(ctx,errors);
@@ -177,5 +199,5 @@ const finishOpen=p=>p.evaluate(()=>{const m=learningPath.model,s=m.state.session
  }finally{await browser.close();server.close()}
  for(const r of results)console.log('  '+r);for(const f of fails)console.log('  FAIL '+f);
  if(fails.length){console.log('FAIL: release 276 progress — '+fails.length+' of '+(results.length+fails.length)+' scenarios');process.exitCode=1}
- else console.log('PASS: release 276 progress — '+results.length+' scenarios (D1 two tabs at the same time, D2/D3 refused writes of every finish key and all keys, XP outside a lesson)');
+ else console.log('PASS: release 276 progress — '+results.length+' scenarios (D1 two tabs at the same time, D2/D3 refused writes of every finish key and all keys, D4 rollback with a second tab open, D5 skipped daily step, XP outside a lesson)');
 })().catch(e=>{console.error(e);process.exitCode=1});

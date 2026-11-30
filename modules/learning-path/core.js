@@ -87,13 +87,9 @@
   }
   // Reads what is stored now; null when nothing changed since this tab last read or wrote it (or it cannot be read).
   function fresh(){let v;try{v=storage.getItem(key)}catch{return null}if(v===seen)return null;let r=null;try{r=JSON.parse(v||'null')}catch{}seen=v;return obj(r)&&r.version===1?r:null}
-  // LerenBe 276 (Codex NO-GO of 275): the read-merge-write above is not atomic across tabs. Each tab runs in its own
-  // renderer process with its own copy of localStorage, and a write reaches the other tabs a few milliseconds later. Two
-  // tabs that finish a lesson within that window each merge with the old value, and the second write erases the first
-  // tab's lesson. The tab whose lesson was lost gets a storage event with the winning value; sync() then sees that the
-  // stored route lacks something this tab holds (a finished lesson or a better result, started, warm-up day) and writes
-  // the merge back. All these fields only grow and the merge is idempotent, so the tabs converge after one extra write
-  // and never write back and forth. opts.repair() can stop this (another tab replaced the whole progress: account switch).
+  // LerenBe 276: read-merge-write is not atomic across tabs (a write reaches other tabs ms later). A tab whose own lesson
+  // was erased by a concurrent write gets a storage event; sync() writes the merge back once (fields only grow).
+  // opts.repair() stops this after an account switch. See docs/release-276/FIXES.md.
   const canRepair=typeof opts.repair==='function'?opts.repair:()=>true;
   // Only lessons this tab loaded or finished are repaired (ownDone): another tab's rolled-back finish must stay gone.
   function behind(r){

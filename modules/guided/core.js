@@ -91,10 +91,13 @@
  const position=state=>{if(!state)return null;const i=state.steps.findIndex(s=>!s.done);return {index:i<0?state.steps.length:i,total:state.steps.length}};
  const finished=state=>!!state&&state.steps.every(s=>s.done);
  function bind(storage,state,stepId,lessonId){const s=state?.steps.find(x=>x.id===stepId);if(!s||s.done)return false;s.lesson=lessonId;save(storage,state);return true}
- /* Marks a step done exactly once: a repeated call (double tap, reload, back button) changes nothing and returns false. */
+ /* Marks a step done exactly once: a repeated call (double tap, reload, back button) changes nothing and returns false.
+    A refused write also returns false and leaves the step open (memory = storage), so the same call can be retried. */
  function complete(storage,state,stepId,result={}){
   const s=state?.steps.find(x=>x.id===stepId);if(!s||state.paid.includes(stepId))return false;
-  s.done=true;s.result={correct:Math.max(0,result.correct|0),total:Math.max(0,result.total|0),gain:Math.max(0,result.gain|0)};state.paid.push(stepId);save(storage,state);return true;
+  const was={...s};s.done=true;s.result={correct:Math.max(0,result.correct|0),total:Math.max(0,result.total|0),gain:Math.max(0,result.gain|0)};state.paid.push(stepId);
+  if(save(storage,state))return true;
+  state.paid.pop();delete s.result;Object.assign(s,was);return false;
  }
  function summary(state){const out={correct:0,total:0,gain:0,steps:0,minutes:0};if(!state)return out;if(obj(state.carry))for(const k of Object.keys(out))out[k]+=count(state.carry[k]);for(const s of state.steps)if(s.done){out.steps++;out.minutes+=s.min;if(s.result){out.correct+=s.result.correct;out.total+=s.result.total;out.gain+=s.result.gain}}return out}
  function clear(storage){unsaved=null;del(storage,TODAY_KEY)}

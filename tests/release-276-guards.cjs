@@ -57,7 +57,7 @@ check('276 D2: save() reports a refused write; undoFinish() takes the lesson out
 check('276 D3: a refused step write is counted, forget() drops the plan kept in memory',()=>{
  const m0=new Map();let refuse=false;const s={getItem:k=>m0.get(k)??null,setItem:(k,v)=>{if(refuse)throw Error('quota');m0.set(k,String(v))},removeItem:k=>m0.delete(k)};
  const st=G.start(s,{steps:G.plan({goal:10})});const id=st.steps[0].id;refuse=true;const f0=G.fails;
- assert.equal(G.complete(s,st,id,{correct:2,total:2,gain:10}),true);assert.equal(G.fails,f0+1);assert.equal(G.today(s).steps[0].done,true,'kept in memory (page-only plan)');
+ assert.equal(G.complete(s,st,id,{correct:2,total:2,gain:10}),false,'Codex P0: a refused step is not confirmed');assert.equal(G.fails,f0+1);assert.equal(G.today(s).steps[0].done,false,'memory = storage: the step stays open');assert.equal(st.paid.length,0,'nothing paid');
  G.forget();assert.equal(G.today(s).steps[0].done,false,'after a rolled-back commit the stored plan is shown');refuse=false;
  const again=G.today(s);assert.equal(G.complete(s,again,id,{correct:2,total:2,gain:10}),true,'the step can be completed after the retry');assert.equal(G.today(s).paid.length,1);
 });

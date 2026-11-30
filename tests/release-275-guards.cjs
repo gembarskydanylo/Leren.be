@@ -84,7 +84,7 @@ check('P2-01 a stored plan longer than the limit is still refused (corrupt data)
 check('P2-03 a write that fails is reported (saveOk=false) and the plan stays usable on this page',()=>{
  const s={getItem:()=>null,setItem:()=>{const e=Error('quota');e.name='QuotaExceededError';throw e},removeItem(){}};
  const st=G.start(s,{steps:G.plan({date:G.day(now),goal:10}),course:'A1.1',now});assert.equal(G.saveOk,false);
- assert.equal(G.today(s,now),st,'in-memory plan on this page');G.complete(s,st,st.steps[0].id,{correct:1,total:1});assert.equal(G.today(s,now).steps[0].done,true);
+ assert.equal(G.today(s,now),st,'in-memory plan on this page');assert.equal(G.complete(s,st,st.steps[0].id,{correct:1,total:1}),false,'276 (Codex P0): a refused step is not confirmed');assert.equal(G.today(s,now).steps[0].done,false,'the step stays open, so it can be retried');
  assert.equal(G.saveProfile(s,{pace:'calm'}),null,'profile save reports failure');assert.equal(G.setName(s,'Olena'),'','name save reports failure');
  const ok=memory();G.start(ok,{steps:G.plan({date:G.day(now),goal:10}),course:'A1.1',now});assert.equal(G.saveOk,true,'a later successful write clears it');
  assert.equal(G.today(ok,now).course,'A1.1');
