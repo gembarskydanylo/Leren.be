@@ -22,7 +22,7 @@ let chromium;try{({chromium}=require('playwright'))}catch{console.log('SKIP: Pla
 const root=process.env.ROOT?path.resolve(process.env.ROOT):path.join(__dirname,'..');
 const MIME={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.json':'application/json','.svg':'image/svg+xml','.webmanifest':'application/manifest+json','.woff2':'font/woff2'};
 const server=http.createServer((q,r)=>{let f=path.join(root,decodeURIComponent(new URL(q.url,'http://x').pathname));if(f.endsWith(path.sep))f+='index.html';if(!f.startsWith(root)||!fs.existsSync(f)||!fs.statSync(f).isFile()){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream','cache-control':'no-store'});fs.createReadStream(f).pipe(r)});
-const SEED={poly_ui:'uk',leren_welcome_seen:'true',leren_tour_done:'true',leren_level_asked:'true',leren_onboarding_language_v1:'1',leren_start_known_v1:'"zero"',leren_release_seen:'"276"',leren_profile_v1:JSON.stringify({v:1,pace:'balanced',namePrompt:'done',source:'existing'})};
+const SEED={poly_ui:'uk',leren_welcome_seen:'true',leren_tour_done:'true',leren_level_asked:'true',leren_onboarding_language_v1:'1',leren_start_known_v1:'"zero"',leren_release_seen:'"277"',leren_profile_v1:JSON.stringify({v:1,pace:'balanced',namePrompt:'done',source:'existing'})};
 const KEYS=['leren_path_v1','leren_path_rewards_v1','leren_xp_v2','poly_score','poly_daily','leren_today_v1'];
 // What the app has stored (and what a reload would show).
 const stored=p=>p.evaluate(()=>{const j=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};

@@ -66,6 +66,9 @@
   const snap=()=>({mistakes:[...state.mistakes],entries:{...state.entries},session:JSON.stringify(state.session)});
   function absorb(r,follow=true){
    let changed=false;
+   // A lesson only read from the store (not loaded or finished here) that the store no longer lists was taken back elsewhere: drop it, or the next save writes it again.
+   const stored=obj(r.completed)?r.completed:{};
+   for(const id of Object.keys(state.completed)){const own=ownDone[id];if(state.completed[id]>(own??-1)&&!(stored[id]>=state.completed[id])){if(own===undefined)delete state.completed[id];else state.completed[id]=own;changed=true}}
    if(obj(r.completed))for(const [id,v] of Object.entries(r.completed))if(byId.has(id)&&Number.isInteger(v)&&v>=0&&v<=byId.get(id).ids.length&&!(state.completed[id]>=v)){state.completed[id]=v;changed=true}
    if(Array.isArray(r.mistakes)){
     const disk=[...new Set(r.mistakes.filter(id=>cardIds.has(id)))],had=new Set(base.mistakes),on=new Set(disk);
