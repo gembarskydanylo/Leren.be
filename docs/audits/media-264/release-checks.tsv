@@ -1,0 +1,16 @@
+Перевірка	PR #68	PR #74
+two open tabs: worse replay cannot lower the best result or pay twice	PASS	PASS
+three open tabs: independently earned lessons survive a stale navigation write	PASS	PASS
+two writers launched together: both completions and their XP survive reload	FAIL	PASS
+failed XP writes: retry after reload recovers one reward	FAIL	PASS
+profile cannot acknowledge a rejected write as Saved	PASS	PASS
+conversation readiness after three lessons at 0/5	PASS	PASS
+conversation readiness after three lessons at 5/5	PASS	PASS
+daily plan round-trips 12 steps, paid IDs and summary	PASS	PASS
+daily plan round-trips 13 steps, paid IDs and summary	PASS	PASS
+daily plan round-trips 15 steps, paid IDs and summary	PASS	PASS
+three open tabs retry the same full result: only one grant	PASS	PASS
+rejected daily completion: caller may retry until the paid marker is durable	FAIL	FAIL
+offline reload after update fault: app.js disconnect	PASS	PASS
+offline reload after update fault: modules/learning-path/core.js 503	PASS	PASS
+offline reload after update fault: modules/learning-path/ui.js disconnect	PASS	PASS

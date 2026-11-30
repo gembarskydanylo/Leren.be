@@ -277,6 +277,11 @@ main[data-ghome="1"] .meta,main[data-ghome="1"] .bar{display:none} /* games home
 .lp-word-art:has(>img.card-3d.scene-3d){width:min(100%,210px);height:210px}
 @media(max-width:620px){.lp-exercise .lp-word-art:has(>img.card-3d.scene-3d){width:min(100%,156px);height:156px}}
 @media(max-width:620px) and (max-height:780px){.lp-exercise .lp-word-art:has(>img.card-3d.scene-3d){width:min(100%,144px);height:144px}}
+@media(max-width:620px) and (max-height:680px){
+ .lp-exercise > .lp-word-art:has(>img.card-3d.scene-3d){display:grid;float:inline-start;width:64px;height:64px;margin:0;margin-inline-end:8px}
+ .lp-exercise > .lp-word-art:has(>.scene-3d) + .fh-word-row{min-height:64px}
+ .lp-exercise > .lp-meaning{clear:both}
+}
 #card .q h2.kt-sent{font-size:1.3rem;line-height:1.5;white-space:pre-line}
 .q h2{font-family:var(--font-display);font-size:clamp(24px,7vw,34px);font-weight:700;line-height:1.15;margin:4px 0 0;letter-spacing:-.01em;overflow-wrap:anywhere}
 .q h2.sm{font-size:clamp(18px,5vw,22px)}

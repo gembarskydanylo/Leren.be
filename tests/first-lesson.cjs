@@ -51,8 +51,29 @@ const root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(r
   assert.match(await lessonTitle(page), /Фрази та привітання · Частина 1\/5|Phrases|Частина 1/, label + ': the first A1.1 lesson');
   assert.match(await page.locator('#learningPath').textContent(), /hallo/, label + ': the lesson\'s first word');
   assert.equal(await page.evaluate(() => view), 'path', label + ': lesson view, not the home');
+  const picture = page.locator('#learningPath .lp-word-art img').first();
+  assert(await picture.isVisible(), label + ': greeting illustration is visible');
+  assert.equal(await picture.getAttribute('src'), './img/scenes/phr_1.webp', label + ': hallo uses its own illustration');
+  assert.equal(await picture.evaluate(async img => { await img.decode(); return img.naturalWidth }), 512, label + ': greeting image decodes');
  }
  try {
+  {
+   const {ctx, page} = await open(320, 640);
+   await step(page, 1); await page.click('.onb-next'); await page.click('[data-choice="zero"]');
+   await firstLessonOpen(page, 'short phone');
+   assert(await noHScroll(page), 'short phone: illustration and word fit');
+   for (const [i, word] of ['hallo', 'goedemorgen', 'goedemiddag', 'goedenavond', 'goedenacht'].entries()) {
+    const picture = page.locator('.lp-exercise > .lp-word-art img.scene-3d');
+    assert.equal(await page.locator('.fh-word-row .lp-word').textContent(), word);
+    assert.equal(await picture.getAttribute('src'), './img/scenes/phr_' + (i + 1) + '.webp');
+    await picture.evaluate(img => img.decode());
+    const bounds = await picture.boundingBox();
+    assert(bounds && bounds.width > 0 && bounds.width <= 64, 'short phone: ' + word + ' has a compact scene');
+    assert(await noHScroll(page), 'short phone: ' + word + ' fits');
+    if (i < 4) await page.locator('.fh-study-actions .lp-primary').click();
+   }
+   await ctx.close();
+  }
   // ---- 1 brand-new learner, three answers, phone + desktop
   for (const [w, h, tag] of [[390, 844, 'mobile'], [1280, 800, 'desktop']]) {
    // «Починаю з нуля» → the first lesson right away
