@@ -128,3 +128,12 @@
 }
 @media(max-width:340px){main>header{padding-inline:6px}main>header .brand{gap:4px}main>header .brand::before{width:22px;height:22px;border-radius:7px}main>header .header-language .hl-box{min-width:46px;padding:0 4px}}
 @media(min-width:651px) and (max-width:1000px){main>header .brand{flex:0 0 200px}main>header .brand h1{font-size:18px}main>header .comp-header-route{min-width:0;flex:1 1 0;overflow:hidden}}
+@media(max-width:650px){
+ .fh-topic-grid,.fh-preview-grid{gap:7px}
+ .fh-topic,.fh-preview-grid .fh-topic{padding:9px 10px;grid-template-columns:48px minmax(0,1fr);gap:9px}
+ .fh-topic .fh-topic-picture,.fh-preview-grid .fh-topic-picture{width:48px;height:48px}
+ .fh-topic .fh-topic-body,.fh-preview-grid .fh-topic-body{gap:3px}
+ .fh-topic .fh-topic-foot{gap:4px;margin:0}
+ .fh-topic .fh-topic-cta{padding:4px 8px;min-height:32px}
+ .fh-topic .fh-meter{height:6px}
+}

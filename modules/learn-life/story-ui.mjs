@@ -109,7 +109,7 @@ function renderStage() {
  stage.replaceChildren(); stage.classList.toggle('has-art', !!bg);
  if (bg) stage.append(picture(bg, v.alt, 'ls-stage-bg', () => { BROKEN.add(bg.mobile); BROKEN.add(bg.desktop); renderStage() }));
  else { const ph = el('div', 'ls-stage-ph'); ph.setAttribute('role', 'img'); ph.setAttribute('aria-label', T(v.alt) || current.scene.title); ph.append(el('span', 'ls-stage-icon', current.scene.icon)); stage.append(ph) }
- for (const c of v.characters.slice(0, 3)) {
+ for (const c of (bg && VIS?.stories?.[story.id]?.scenes?.[current.scene.id]?.backgroundHasCharacters ? [] : v.characters.slice(0, 3))) {
   if (!c.src) { stage.append(standIn(c)); continue }
   const img = el('img', 'ls-stage-char is-' + c.position + (c.id === spoken?.who ? ' is-speaking' : '') + (c.protagonist ? ' is-hero' : '')); img.src = c.src; img.alt = T(c.alt); img.dataset.character = c.id; img.dataset.emotion = c.emotion;
   img.onerror = () => { BROKEN.add(c.src); renderStage() }; stage.append(img) }

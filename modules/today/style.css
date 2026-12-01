@@ -103,3 +103,10 @@
 @media (prefers-reduced-motion:reduce){.td-primary:active{transform:none}}
 /* TEST-050 RC: on narrow phones the dock tabs share the width by their label (long «Навчання», «Aujourd’hui» get more room than «Ще»), so no label is clipped at 320 px. */
 @media (max-width:420px){html body #modeButtons button{flex:1 1 auto;min-width:48px;padding-inline:3px}}
+@media(max-width:650px){
+ .learning-path .td-home,.td-ask,.td-today{gap:6px}
+ .td-ask,.td-today{padding:10px}
+ .td-bubble{padding:6px 9px}
+ .td-start,.td-ask-actions .td-btn{min-height:44px}
+ .td-step{min-height:28px}
+}
