@@ -1,5 +1,6 @@
-// P0 privacy hotfix drill: production 264 → 275 (live 27–28.11.2026) → hotfix 278 (= the 264 code with its own, unused cache
-// name and the two keys 275 keeps on the device: leren_learner_name, leren_today_v1) → 275 again. Real Service Worker, Chromium on localhost (emulated phone), no network,
+// Rollback drill for the public beta: production 264 → this release (guided learning, cache of this tree) → the privacy hotfix 278
+// (= the 264 code with its own cache name and the two keys kept on the device: leren_learner_name, leren_today_v1) → this release again.
+// 278 is the only safe rollback target: going back to 264 code would send the learner name to Firestore again. Real Service Worker, Chromium on localhost (emulated phone), no network,
 // no Firebase, no AI. Each move is the update bar + one tap, as a learner sees it.
 // After the rollback: every learner key 273 left is still there byte for byte (nothing deleted, nothing rewritten), XP and
 // finished lessons are equal, the 264 interface works online and offline, there is only the rollback cache, and the name /
@@ -8,20 +9,21 @@
 // OLD / NEW are git refs (defaults: the 264 merge commit and 800cf79a, the 275 that was live on 27–28.11.2026; NEW=af4002b for the 273 RC); the rollback build is this tree.
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http'), os = require('node:os'), assert = require('node:assert/strict'), {execSync} = require('node:child_process');
 const repo = path.join(__dirname, '..');
-const OLD = process.env.OLD || '1312d866fdc28c22302ca977c2845f79ef128d1f', NEW = process.env.NEW || '800cf79a';
+const OLD = process.env.OLD || '1312d866fdc28c22302ca977c2845f79ef128d1f', BACK = process.env.BACK || '1e940cce0a84e1c379e5dc5b92fa9841d1c50c75';
 const cacheOf = s => (s.match(/const CACHE_NAME = "(leren-be-v\d+)"/) || [])[1];
 // release bookkeeping and clock-driven keys: allowed to change when the release changes
 const CHANGES = /^(leren_release_seen|leren_upd_done|leren_sync_at|leren_sync_base|leren_sync_backup|leren_persist_asked)$/;
 const DEVICE_ONLY = ['leren_learner_name', 'leren_today_v1'];
 (async () => {
- for (const ref of [OLD, NEW]) try { execSync(`git -C "${repo}" cat-file -e ${ref}^{commit}`, {stdio: 'ignore'}) } catch { console.log('SKIP: ' + ref + ' not available (shallow clone?)'); return }
+ for (const ref of [OLD, BACK]) try { execSync(`git -C "${repo}" cat-file -e ${ref}^{commit}`, {stdio: 'ignore'}) } catch { console.log('SKIP: ' + ref + ' not available (shallow clone?)'); return }
  let chromium; try { ({chromium} = require('playwright')) } catch { console.log('SKIP: Playwright is not installed'); return }
- const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lerenbe-rollback-')), R = {old: path.join(tmp, 'old'), new: path.join(tmp, 'new'), back: repo};
- for (const [k, ref] of [['old', OLD], ['new', NEW]]) { fs.mkdirSync(R[k]); execSync(`git -C "${repo}" archive ${ref} | tar -x -C "${R[k]}"`, {maxBuffer: 1 << 30}) }
+ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lerenbe-rollback-')), R = {old: path.join(tmp, 'old'), new: repo, back: path.join(tmp, 'back')};
+ for (const [k, ref] of [['old', OLD], ['back', BACK]]) { fs.mkdirSync(R[k]); execSync(`git -C "${repo}" archive ${ref} | tar -x -C "${R[k]}"`, {maxBuffer: 1 << 30}) }
  const C = Object.fromEntries(Object.entries(R).map(([k, d]) => [k, cacheOf(fs.readFileSync(path.join(d, 'sw.js'), 'utf8'))]));
- assert.equal(C.old, 'leren-be-v264'); assert(/^leren-be-v27[35]$/.test(C.new), 'NEW is the guided release (273 RC or the 275 that was live 27–28.11): ' + C.new); assert.equal(C.back, 'leren-be-v278', 'the rollback build has its own cache name');
- const appBack = fs.readFileSync(path.join(repo, 'app.js'), 'utf8');
+ assert.equal(C.old, 'leren-be-v264'); assert(+C.new.replace(/\D/g, '') > 278, 'this tree is a release above 278: ' + C.new); assert.equal(C.back, 'leren-be-v278', 'the rollback target is hotfix 278');
+ const appBack = fs.readFileSync(path.join(R.back, 'app.js'), 'utf8'), appNew = fs.readFileSync(path.join(repo, 'app.js'), 'utf8');
  for (const k of DEVICE_ONLY) assert(new RegExp('const SYNC_SKIP=new Set\\(\\[[^\\]]*"' + k + '"').test(appBack), 'rollback build keeps ' + k + ' on the device');
+ for (const k of DEVICE_ONLY) assert(new RegExp('const SYNC_SKIP=new Set\\(\\[[^\\]]*"' + k + '"').test(appNew), 'this release keeps ' + k + ' on the device');
  let root = R.old, offline = false;
  const T = {'.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.m4a': 'audio/mp4', '.mp3': 'audio/mpeg'};
  const server = http.createServer((q, r) => { if (offline) { q.socket.destroy(); return }
