@@ -2042,9 +2042,7 @@ function say(text,button,onDone){
  sayTTS(text,button,onDone);
 }
 // Device speech. Chrome can hang: after a blocked call (speech before the first tap → "not-allowed") or a cancel()
-// it may stay "speaking" forever and never start anything again. So: never speak before the first tap, give cancel()
-// a moment, keep the utterances referenced (Chrome drops events of collected ones), and if nothing starts within
-// 2.5 s reset the queue and retry once with the default voice; if that fails too, tell the learner how to fix it.
+// (details: docs/APP-JS-NOTES.md)
 const TTS={tok:0,keep:null};
 const ttsAllowed=()=>{const a=navigator.userActivation;return !a||a.hasBeenActive};
 function ttsSpeak(list,retried){
@@ -5603,10 +5601,7 @@ function storyAnswer(k,spoken,loose){
 }
 
 // ========== AI CHAT with {N} (hidden until AI_ENDPOINT is set; server: tools/ai-worker.js) ==========
-// For local testing of tools/ai-worker.js: localStorage.leren_ai_endpoint="http://localhost:8787" (works on localhost only).
-// TEST-031 · Lexi (app/modules/lexi/engine.js) is the one AI tutor: every AI request below goes through LerenLexi, which
-// adds the identity, the minimal learning context and the scenario, and keeps the beta snapshot off the production AI
-// (prodServices(): lerenbe.com without the leren-env=beta marker). A local endpoint works on localhost only (tests).
+// (details: docs/APP-JS-NOTES.md)
 const AI_LOCAL=location.hostname==="localhost"&&lsGet("leren_ai_endpoint","")||"";
 const AI_URL=AI_LOCAL||"https://leren-ai.gembarsky-d.workers.dev/";
 // The engine is a deferred script (not needed for the first screen): configured on first use.
@@ -5623,10 +5618,7 @@ function lexiBlocked(title){const L=lexi(),a=L?L.availability():{ok:false,code:"
  if(a.code==="offline"){const r=el("button","btn primary",({uk:"Спробувати ще раз",en:"Try again",fr:"Réessayer",ar:"حاول مرة أخرى"})[uiLang]||"Try again");r.type="button";r.onclick=()=>{if(gState&&gState.lexiRetry)gState.lexiRetry()};card.appendChild(r)}
  return true}
 // Opens Lexi from anywhere (UI contract): scenario free | grammar | roleplay | lesson | speaking; ctx: {topic, lesson, question, answer, scene, send}.
-// TEST-032: this is the chat designed in TEST-030 (modules/lexi/chat.js, generated from design-lab/test-030/lexi by
-// tools/lexi-ui-port.cjs), loaded on first use and shown full screen over the app in a shadow root (its styles cannot
-// touch the app, the app's cannot touch it). It talks only to LerenLexi; XP, the mistakes list and notes keep the rules
-// of the old chat. The A1.1 speaking exam and the exam writing check keep their own screens (aiStartExam / askStartExam).
+// (details: docs/APP-JS-NOTES.md)
 const LEXI_V="264";
 const LEXI_SCENE={super:"shop",huisarts:"doctor",station:"transport",gemeente:"municipality",werk:"work",school:"school"}; // worker id → chat id
 const LEXI_OLD_SCENES={cafe:{uk:"Кафе",en:"Café",fr:"Café",ar:"مقهى"},apotheek:{uk:"Аптека",en:"Pharmacy",fr:"Pharmacie",ar:"صيدلية"},buren:{uk:"Сусіди",en:"Neighbours",fr:"Voisins",ar:"الجيران"}};
@@ -6272,11 +6264,7 @@ function recordPathResult(id,correct,total){
 }
 
 // ========== OTHER LANGUAGES: English (and later French/German) lessons and exams feed the shared progress ==========
-// Same rules as the Dutch route: points only for answers above the learner's own best in that lesson (+5 each) or in
-// that exam skill (+10 each, like Toets), recorded in the course's own rewards key (leren_path_rewards_v1@en) and
-// granted with a record key (p@en:…, x@en:…) so two devices never count the same lesson twice (sync keeps the
-// maximum per record key). Minutes, the daily goal and the streak count by themselves: the course player opens on top
-// of the route screen, which is a learning screen. The Dutch rewards key and the Dutch route are never touched.
+// (details: docs/APP-JS-NOTES.md)
 const courseSessionRewards={};
 function courseRewardsKey(lang){return LerenCourses.key("leren_path_rewards_v1",lang)}
 function courseBest(lang){const b=lsGet(courseRewardsKey(lang),{});return b&&typeof b==="object"&&!Array.isArray(b)?b:{}}
@@ -6318,11 +6306,7 @@ function absorbLifeXP(){
 globalThis.addEventListener?.("pageshow",e=>{if(e.persisted)absorbLifeXP()}); // back from a story page kept in the back/forward cache
 
 // ========== TEXT GAPS: no glued words when the page is read as plain text ==========
-// Labels and hints, numbers and units, titles and counters are separate elements that the layout keeps apart (flex/grid
-// gaps, separate lines). Their markup has no space between them, so copy & paste, reader modes, search snippets, some
-// screen readers and text audits read them glued together: "0балів", "Автоозвученняслово", "(скоро)Вивчено", "ui1 / 3".
-// One ordinary space is added between such neighbours — only where the layout ignores it (a flex or grid parent, or two
-// block-level neighbours), so nothing moves on screen. It runs on the whole page and on everything the app renders later.
+// (details: docs/APP-JS-NOTES.md)
 const TEXT_GAP_SKIP=new Set(["SCRIPT","STYLE","TEXTAREA","INPUT","SELECT","OPTION","PRE","CODE","svg","SVG","BR"]);
 const TEXT_GAP_BLOCK=/^(block|flex|grid|list-item|table|flow-root)$/;
 function textGaps(root){

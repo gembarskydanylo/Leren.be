@@ -6,7 +6,7 @@ const root=path.join(__dirname,'../app');
  assert.equal(files.length,4);const titles=new Set(),descriptions=new Set(),headings=new Set();
  for(const file of files){const s=fs.readFileSync(path.join(dir,file),'utf8');
   titles.add(s.match(/<title>(.*?)<\/title>/)[1]);descriptions.add(s.match(/name="description" content="([^"]+)"/)[1]);headings.add(s.match(/<h1>(.*?)<\/h1>/)[1]);
-  assert.equal((s.match(/<h1>/g)||[]).length,1);assert(s.includes('noindex,nofollow'));
+  assert.equal((s.match(/<h1>/g)||[]).length,1);assert(!s.includes('noindex')&&s.includes('rel="canonical"'),'indexable with canonical (PR #72): '+file);
   assert((s.match(/<section/g)||[]).length>=5);assert(s.includes('<details>')&&s.includes('lang="nl"'));
   assert(s.replace(/<[^>]+>/g,' ').split(/\s+/).length>250,'useful content: '+file);
   assert(!/<script|AggregateRating|Review"/.test(s),'no heavy scripts or fabricated reviews');

@@ -238,6 +238,7 @@ export const DICT = {
 '🟡 Практика': ['🟡 Practice', '🟡 Pratique', '🟡 تدريب'],
 '🔴 Реальне життя': ['🔴 Real life', '🔴 Vraie vie', '🔴 الحياة الواقعية'],
 'Завантаження…': ['Loading…', 'Chargement…', 'جارٍ التحميل…'],
+'LerenBe LIFE — історії з життя в Бельгії': ['LerenBe LIFE — stories from life in Belgium', 'LerenBe LIFE — histoires de la vie en Belgique', 'LerenBe LIFE — قصص من الحياة في بلجيكا'],
 'LerenBe LIFE: інтерактивні історії з життя в Бельгії. Перший день у Генті: вокзал, трамвай, квартира, сусід. Нідерландська для початківців.': ['LerenBe LIFE: interactive stories from life in Belgium. First day in Ghent: the station, the tram, the flat, the neighbour. Dutch for beginners.', 'LerenBe LIFE : des histoires interactives de la vie en Belgique. Premier jour à Gand : la gare, le tram, l’appartement, le voisin. Le néerlandais pour débutants.', 'LerenBe LIFE: قصص تفاعلية من الحياة في بلجيكا. اليوم الأول في خنت: المحطة والترام والشقة والجار. الهولندية للمبتدئين.'],
 'Рівень допомоги': ['Help level', 'Niveau d’aide', 'مستوى المساعدة'],
 };

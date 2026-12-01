@@ -9,7 +9,7 @@ import {createStorySession, recordXp, XP_PER_STEP} from './story-engine.mjs?v=26
 import {loadVisuals, sceneVisual, storyCover, characterImage, characterAlt, protagonistId, empty} from './visuals.mjs?v=3';
 import {T, localize, loadDict, translateDom, withLang} from './i18n.mjs?v=1';
 // en / fr / ar: the dictionary comes first, so every text below is already in the page's language (uk loads nothing).
-await loadDict(() => import('./i18n-story.mjs?v=1'));
+await loadDict(() => import('./i18n-story.mjs?v=2'));
 translateDom();
 
 const $ = id => document.getElementById(id);

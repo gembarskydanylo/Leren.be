@@ -13,7 +13,7 @@ for (const name of Object.keys(versions)) {
 for (const name of ['tokens', 'foundation', 'home', 'learning', 'engagement']) assert(html.includes(css(name)));
 for (const file of ['app/learn-life.html', 'app/learn-life-story.html', 'life/learn-life-story.html']) assert(read(file).includes(css('life')), file + ' uses the cached LIFE theme');
 for (const file of fs.readdirSync(path.join(repo, 'app/guides')).filter(f => f.endsWith('.html'))) {
- const s = read('app/guides/' + file); assert(s.includes('noindex,nofollow')); assert(s.includes('design-system/tokens.css?v=2') && s.includes('design-system/guides.css?v=1'));
+ const s = read('app/guides/' + file); assert(!s.includes('noindex') && s.includes('rel="canonical"'), file + ' is indexable with a canonical URL (owner decision 26.11.2026, PR #72)'); assert(s.includes('design-system/tokens.css?v=2') && s.includes('design-system/guides.css?v=1'));
 }
 assert.equal(sw.match(/leren-be-v(\d+)/)[1], read('app/app.js').match(/RELEASE_VERSION="(\d+)"/)[1]);
 console.log('PASS design foundation: shared styles, offline references, no remote assets, robots and release');
