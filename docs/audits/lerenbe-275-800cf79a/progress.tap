@@ -1,0 +1,177 @@
+TAP version 13
+# Subtest: two open tabs: worse replay cannot lower the best result or pay twice
+ok 1 - two open tabs: worse replay cannot lower the best result or pay twice
+  ---
+  duration_ms: 3174.188083
+  type: 'test'
+  ...
+# {"xp":25,"completed":{"comm:phrases:0":5},"rewards":{"comm:phrases:0":5}}
+# Subtest: three open tabs: independently earned lessons survive a stale navigation write
+ok 2 - three open tabs: independently earned lessons survive a stale navigation write
+  ---
+  duration_ms: 2098.664625
+  type: 'test'
+  ...
+# {"before":{"xp":40,"completed":{"comm:phrases:0":5,"comm:phrases:5":3},"rewards":{"comm:phrases:0":5,"comm:phrases:5":3}},"after":{"xp":40,"completed":{"comm:phrases:0":5,"comm:phrases:5":3},"rewards":{"comm:phrases:0":5,"comm:phrases:5":3}}}
+# Subtest: two writers launched together: both completions and their XP survive reload
+not ok 3 - two writers launched together: both completions and their XP survive reload
+  ---
+  duration_ms: 1682.301042
+  type: 'test'
+  location: '/Users/danylohembarskyi/Projects/LerenBe-273-independent-recheck/tests/diagnostics/lerenbe273-recheck.cjs:36:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      {
+        completed: {
+    -     'comm:phrases:0': 5,
+          'comm:phrases:5': 5
+        },
+        rewards: {
+    -     'comm:phrases:0': 5,
+          'comm:phrases:5': 5
+        },
+    +   xp: 25
+    -   xp: 50
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    xp: 50
+    completed:
+      comm:phrases:0: 5
+      comm:phrases:5: 5
+    rewards: <Circular>
+  actual:
+    xp: 25
+    completed:
+      comm:phrases:5: 5
+    rewards:
+      comm:phrases:5: 5
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/Users/danylohembarskyi/Projects/LerenBe-273-independent-recheck/tests/diagnostics/lerenbe273-recheck.cjs:44:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# {"xp":25,"completed":{"comm:phrases:5":5},"rewards":{"comm:phrases:5":5}}
+# Subtest: failed XP writes: retry after reload recovers one reward
+not ok 4 - failed XP writes: retry after reload recovers one reward
+  ---
+  duration_ms: 1794.409333
+  type: 'test'
+  location: '/Users/danylohembarskyi/Projects/LerenBe-273-independent-recheck/tests/diagnostics/lerenbe273-recheck.cjs:47:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      {
+        completed: {
+          'comm:phrases:0': 5
+        },
+        rewards: {
+          'comm:phrases:0': 5
+        },
+    +   xp: 0
+    -   xp: 25
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    xp: 25
+    completed:
+      comm:phrases:0: 5
+    rewards:
+      comm:phrases:0: 5
+  actual:
+    xp: 0
+    completed:
+      comm:phrases:0: 5
+    rewards:
+      comm:phrases:0: 5
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/Users/danylohembarskyi/Projects/LerenBe-273-independent-recheck/tests/diagnostics/lerenbe273-recheck.cjs:63:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# {"partial":{"xp":0,"completed":{"comm:phrases:0":5},"rewards":{"comm:phrases:0":5}},"retry":{"xp":0,"completed":{"comm:phrases:0":5},"rewards":{"comm:phrases:0":5}}}
+# Subtest: profile cannot acknowledge a rejected write as Saved
+ok 5 - profile cannot acknowledge a rejected write as Saved
+  ---
+  duration_ms: 1704.0375
+  type: 'test'
+  ...
+# {"denied":2,"name":"","status":"Could not save: browser storage is unavailable. Changes last only while this page is open."}
+# Subtest: conversation readiness after three lessons at 0/5
+ok 6 - conversation readiness after three lessons at 0/5
+  ---
+  duration_ms: 1587.749209
+  type: 'test'
+  ...
+# {"coverage":0,"ready":false,"completed":{"comm:phrases:0":0,"comm:phrases:5":0,"comm:phrases:10":0}}
+# Subtest: conversation readiness after three lessons at 5/5
+ok 7 - conversation readiness after three lessons at 5/5
+  ---
+  duration_ms: 1510.828958
+  type: 'test'
+  ...
+# {"coverage":0.4,"ready":false,"completed":{"comm:phrases:0":5,"comm:phrases:5":5,"comm:phrases:10":5}}
+# Subtest: daily plan round-trips 12 steps, paid IDs and summary
+ok 8 - daily plan round-trips 12 steps, paid IDs and summary
+  ---
+  duration_ms: 1523.025666
+  type: 'test'
+  ...
+# Subtest: daily plan round-trips 13 steps, paid IDs and summary
+ok 9 - daily plan round-trips 13 steps, paid IDs and summary
+  ---
+  duration_ms: 1704.144125
+  type: 'test'
+  ...
+# Subtest: daily plan round-trips 15 steps, paid IDs and summary
+ok 10 - daily plan round-trips 15 steps, paid IDs and summary
+  ---
+  duration_ms: 1804.624625
+  type: 'test'
+  ...
+# Subtest: three open tabs retry the same full result: only one grant
+ok 11 - three open tabs retry the same full result: only one grant
+  ---
+  duration_ms: 1713.992791
+  type: 'test'
+  ...
+# {"gains":[25,0,0],"saved":{"xp":25,"completed":{"comm:phrases:0":5},"rewards":{"comm:phrases:0":5}}}
+# Subtest: rejected daily completion: caller may retry until the paid marker is durable
+not ok 12 - rejected daily completion: caller may retry until the paid marker is durable
+  ---
+  duration_ms: 1432.269375
+  type: 'test'
+  location: '/Users/danylohembarskyi/Projects/LerenBe-273-independent-recheck/tests/diagnostics/lerenbe273-recheck.cjs:144:1'
+  failureType: 'testCodeFailure'
+  error: 'a rejected completion cannot acknowledge payment'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/Users/danylohembarskyi/Projects/LerenBe-273-independent-recheck/tests/diagnostics/lerenbe273-recheck.cjs:165:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# {"denied":1,"first":true,"durableBeforeRetry":true,"retried":false,"paid":["2026-11-27:0:lesson"]}
+1..12
+# tests 12
+# suites 0
+# pass 9
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 22092.914083

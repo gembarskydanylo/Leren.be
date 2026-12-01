@@ -1,0 +1,16 @@
+PASS denylist excludes both keys from snapshot, merge, apply; own values byte-preserved
+PASS cloud restore strips both keys and cleans existing blob without progress loss
+PASS first push omits both private keys; local name/today preserved
+PASS cleanup handles 412 conflict and preserves concurrent progress
+PASS failed cleanup does not claim cloud clean; retry succeeds without XP loss
+PASS backup v3 import filters both private keys, preserves own name and all progress
+PASS backup v4 import filters both private keys, preserves own name and all progress
+PASS export file and clipboard body omit both private keys and sentinel values
+PASS device A→cloud→device B / backup preserve independent private records
+EVIDENCE stale 264 recontaminated sanitized fake cloud; same updated session syncPush skips unchanged snapshot
+PASS old 264 client CAN reintroduce private keys after updated-client cleanup (residual reproduced)
+PASS account-switch decline defers cleanup to post-reload pull (residual)
+PASS mutation removes denylist and restores leak in snapshot (negative control)
+EVIDENCE 7 AI request bodies captured, synthetic fetch only
+PASS all Lexi scenarios + memo/report send neither key nor synthetic learner name
+TOTAL 13 independent checks PASS; residual risk explicitly reproduced
