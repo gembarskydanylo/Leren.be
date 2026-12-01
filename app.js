@@ -1,31 +1,33 @@
 /* lerenbe.com main app script (was inline in index.html until v181: an external file lets the CSP drop 'unsafe-inline').
    Classic script, loaded right after course-curriculum.js; top-level names stay global as before. */
 "use strict";
+// LerenBe 276: refused localStorage writes, counted by lsSet, saveStore and addXP (see progressTx).
+let storageFails=0;
 const $=id=>document.getElementById(id);
 const LANGS=["nl","en","fr"],UI_LANGS=["uk","en","fr","ar"],PER_ROUND=10;
 const NL_ONLY_TABS=["dehet","klanken","vervoegen"];
 const tabVisible=k=>targetLang==="nl"||!NL_ONLY_TABS.includes(k);
 
 const UI={
- uk:{build:"Складання",buildLevel:"Рівень",studySub:"Запам’ятай слово",buildSub:"Склади речення з карток",byEar:"🎧 На слух",hint:"💡 Підказка",roles:{Q:"питання",V:"дієслово",S:"підмет",R:"решта",T:"початок (час)",I:"в кінці"},tagline:"A1.1",target:"Вчу",ui:"Пояснення",learned:"Вивчено",review:"До повторення",round:"Раунд",listen:"🔊 Прослухати",repeat:"🔊 Ще раз",autoOn:"🔊 Авто: увімкнено",autoOff:"🔇 Авто: вимкнено",autoOnShort:"🔊 Авто",autoOffShort:"🔇 Авто",speechPlaying:"Зараз звучить",voiceSettings:"🎙️ Голос",voiceTitle:"Налаштування голосу",voiceLabel:"Голос для озвучення",voiceDefault:"Голос пристрою за замовчуванням",voiceRecorded:"🎙 Голос Пітера · Бельгія",voiceRecordedF:"🎙 Голос Дафни · Бельгія",voiceRecHint:"Записаний голос однаковий на всіх пристроях. Голос пристрою залежить від телефону чи браузера; кращі голоси можна встановити в налаштуваннях системи. Вибір збережеться на цьому пристрої.",voiceSample:"▶ Прослухати зразок",voiceClose:"Готово",voiceHint:"Доступні голоси залежать від пристрою та браузера. Вибір збережеться на цьому пристрої.",voiceMissing:"Для цієї мови не знайдено голосів на пристрої.",voiceSampleText:"Hallo! Dit is een voorbeeld van de Nederlandse uitspraak.",next:"Далі",study:"Вивчати",quiz:"Тест",audio:"Аудіювання",reviewMode:"Повторити",correct:"Правильно! Чудова робота.",incorrect:"Не зовсім. Правильна відповідь:",meaning:"Переклад",noSpeech:"Озвучування недоступне або немає голосу для цієї мови.",speechHelp:"Нідерландський голос не знайдено. На Android відкрий Налаштування → Спеціальні можливості → Виведення тексту в мовлення → Встановити голосові дані та завантаж потрібну мову. Потім повернись у lerenbe.com і натисни «Повторити».",speechAndroidHelp:"Інструкція Android",speechStore:"Speech Services у Google Play",nextTopic:"Наступна тема",again:"Ще раз",accuracy:"точність",finished:"Раунд завершено!",points:"Балів за раунд",right:"Правильні",emptyReview:"Поки немає слів для повторення. Пройди тест, щоб додати слова.",noItems:"У цій темі поки немає слів.",footer:"Тренажер для вивчення та повторення мови: рівні A1.1 і A1.2.",rights:"Усі права захищено",privacy:"Конфіденційність",reportBug:"⚠ Повідомити про помилку",exportProg:"💾 Зберегти прогрес",importProg:"📥 Відновити прогрес",searchPh:"Шукати слово…",searchEmpty:"Нічого не знайдено",searchTitle:"Пошук / перекладач",light:"Світла",dark:"Темна",oranje:"Помаранчева",glass:"Скло",markKnown:"Далі",markAgain:"Повторити пізніше",correctWord:"Правильна відповідь",lessonProgress:"Питання",all:"Усе",
+ uk:{build:"Складання",buildLevel:"Рівень",studySub:"Запам’ятай слово",buildSub:"Склади речення з карток",byEar:"🎧 На слух",hint:"💡 Підказка",roles:{Q:"питання",V:"дієслово",S:"підмет",R:"решта",T:"початок (час)",I:"в кінці"},tagline:"A1.1",target:"Вчу",ui:"Пояснення",learned:"Вивчено",review:"До повторення",round:"Раунд",listen:"🔊 Прослухати",repeat:"🔊 Ще раз",autoOn:"🔊 Авто: увімкнено",autoOff:"🔇 Авто: вимкнено",autoOnShort:"🔊 Авто",autoOffShort:"🔇 Авто",speechPlaying:"Зараз звучить",voiceSettings:"🎙️ Голос",voiceTitle:"Налаштування голосу",voiceLabel:"Голос для озвучення",voiceDefault:"Голос пристрою за замовчуванням",voiceRecorded:"🎙 Чоловічий голос · Бельгія",voiceRecordedF:"🎙 Жіночий голос · Бельгія",voiceRecHint:"Записаний голос однаковий на всіх пристроях. Голос пристрою залежить від телефону чи браузера; кращі голоси можна встановити в налаштуваннях системи. Вибір збережеться на цьому пристрої.",voiceSample:"▶ Прослухати зразок",voiceClose:"Готово",voiceHint:"Доступні голоси залежать від пристрою та браузера. Вибір збережеться на цьому пристрої.",voiceMissing:"Для цієї мови не знайдено голосів на пристрої.",voiceSampleText:"Hallo! Dit is een voorbeeld van de Nederlandse uitspraak.",next:"Далі",study:"Вивчати",quiz:"Тест",audio:"Аудіювання",reviewMode:"Повторити",correct:"Правильно! Чудова робота.",incorrect:"Не зовсім. Правильна відповідь:",meaning:"Переклад",noSpeech:"Озвучування недоступне або немає голосу для цієї мови.",speechHelp:"Нідерландський голос не знайдено. На Android відкрий Налаштування → Спеціальні можливості → Виведення тексту в мовлення → Встановити голосові дані та завантаж потрібну мову. Потім повернись у lerenbe.com і натисни «Повторити».",speechAndroidHelp:"Інструкція Android",speechStore:"Speech Services у Google Play",nextTopic:"Наступна тема",again:"Ще раз",accuracy:"точність",finished:"Раунд завершено!",points:"Балів за раунд",right:"Правильні",emptyReview:"Поки немає слів для повторення. Пройди тест, щоб додати слова.",noItems:"У цій темі поки немає слів.",footer:"Тренажер для вивчення та повторення мови: рівні A1.1 і A1.2.",rights:"Усі права захищено",privacy:"Конфіденційність",reportBug:"⚠ Повідомити про помилку",exportProg:"💾 Зберегти прогрес",importProg:"📥 Відновити прогрес",searchPh:"Шукати слово…",searchEmpty:"Нічого не знайдено",searchTitle:"Пошук / перекладач",light:"Світла",dark:"Темна",oranje:"Помаранчева",glass:"Скло",markKnown:"Далі",markAgain:"Повторити пізніше",correctWord:"Правильна відповідь",lessonProgress:"Питання",all:"Усе",
   lCat:"Розділ",lSub:"Підрозділ",lMode:"Режим",
   cats:{comm:"🗣 Спілкування",grammar:"📘 Граматика",nums:"🔢 Числа й час",people:"👨‍👩‍👧 Люди та здоров’я",home:"🏠 Дім і речі",city:"🏙 Місто та послуги"},
   tabs:{uitnodigen:"Картки: запрошення й відмови",kaartjes:"Картки: заповни пропуск",ex8:"Слова до іспиту: мій день",ex9:"Слова до іспиту: запрошення",ex10:"Слова до іспиту: аптека й лікар",ex11:"Слова до іспиту: їжа",lichaammv:"Тіло: множина",klachten:"Мені погано: скарги",klanken:"Kort / lang",graag:"Люблю / не люблю",phrases:"Фрази та привітання",questions:"Питання",pronouns:"Займенники",verbs:"Дієслова",dehet:"Артиклі (de/het)",adjectives:"Прикметники",numbers:"Числа",time:"Час",clock:"Годинник (крути годинник)",months:"Місяці",weather:"Погода й дні",family:"Сім’я",jobs:"Професії",body:"Тіло",doctor:"Лікар та аптека",home:"Дім і кімнати",shop:"Покупки та продукти",clothes:"Одяг",colors:"Кольори",animals:"Тварини",city:"Місто та місця",transport:"Транспорт",gemeente:"Муніципалітет",cvo:"Школа (CVO)",werk:"Робота та банк"},
   subs:{uitnodigen:"Подивись на малюнок і заповни пропуск",kaartjes:"Подивись на малюнок і заповни пропуск",ex8:"Що це означає?",ex9:"Що це означає?",ex10:"Що це означає?",ex11:"Що це означає?",lichaammv:"Як буде множина? У множині завжди de",klachten:"Що в тебе болить?",klanken:"Коротка чи довга голосна?",graag:"Що означає ця активність?",phrases:"Обери правильну фразу",questions:"Що означає це запитальне слово?",pronouns:"Обери переклад займенника",verbs:"Обери переклад дієслова",dehet:"Обери правильний артикль",adjectives:"Обери переклад слова",numbers:"Обери слово для числа",time:"Обери правильне слово",clock:"Котра година на годиннику?",months:"Обери назву місяця",weather:"Погода, дні та час",family:"Хто це в родині?",jobs:"Обери професію",body:"Подивись на іконку та обери слово",doctor:"Обери правильну назву",home:"Подивись на іконку та обери слово",shop:"Супермаркет, продукти та фрази",clothes:"Подивись на іконку та обери слово",colors:"Подивись на колір і обери слово",animals:"Подивись на іконку та обери слово",city:"Подивись на іконку та обери слово",transport:"Орієнтування та транспорт",gemeente:"Подивись на іконку та обери слово",cvo:"Подивись на іконку та обери слово",werk:"Робота, офіс і банк"},
   modes:{study:"Вивчати",quiz:"Тест",audio:"Аудіювання",review:"Повторити",toets:"Toets A1"},reviewSub:"Обери переклад",audioSub:"Послухай і обери переклад",toetsTitle:"Toets A1",toetsChoose:"Обери тест",toetsScore:"Твій результат",toetsPassed:"Склав!",toetsFailed:"Ще трохи практики",toetsNext:"Наступне питання",toetsFinish:"Завершити тест",toetsAgain:"Ще раз цей тест",toetsBack:"До списку тестів",toetsQ:"Питання",toetsOf:"з"},
- en:{build:"Build",buildLevel:"Level",studySub:"Learn this word",buildSub:"Build the sentence from the tiles",byEar:"🎧 By ear",hint:"💡 Hint",roles:{Q:"question",V:"verb",S:"subject",R:"rest",T:"start (time)",I:"at the end"},tagline:"A1.1",target:"Learn",ui:"Explain in",learned:"Learned",review:"To review",round:"Round",listen:"🔊 Listen",repeat:"🔊 Again",autoOn:"🔊 Auto: on",autoOff:"🔇 Auto: off",autoOnShort:"🔊 Auto",autoOffShort:"🔇 Auto",speechPlaying:"Speaking now",voiceSettings:"🎙️ Voice",voiceTitle:"Voice settings",voiceLabel:"Speech voice",voiceDefault:"Device default voice",voiceRecorded:"🎙 Peter’s voice · Belgium",voiceRecordedF:"🎙 Dafna’s voice · Belgium",voiceRecHint:"The recorded voice sounds the same on every device. Device voices depend on your phone or browser; you can install better ones in your system settings. Your choice is saved on this device.",voiceSample:"▶ Play sample",voiceClose:"Done",voiceHint:"Available voices depend on this device and browser. Your choice is saved on this device.",voiceMissing:"No voices for this language were found on this device.",voiceSampleText:"Hallo! Dit is een voorbeeld van de Nederlandse uitspraak.",next:"Next",study:"Study",quiz:"Quiz",audio:"Listening",reviewMode:"Review",correct:"Correct! Great job.",incorrect:"Not quite. The correct answer is:",meaning:"Translation",noSpeech:"Speech is unavailable or there is no voice for this language.",speechHelp:"No Dutch voice was found. On Android, open Settings → Accessibility → Text-to-speech output → Install voice data, then download the language you need. Return to lerenbe.com and tap Replay.",speechAndroidHelp:"Android instructions",speechStore:"Speech Services on Google Play",nextTopic:"Next topic",again:"Try again",accuracy:"accuracy",finished:"Round complete!",points:"Points this round",right:"Correct",emptyReview:"No words to review yet. Take a quiz to add words.",noItems:"There are no words in this topic yet.",footer:"Language trainer for levels A1.1 and A1.2.",rights:"All rights reserved",privacy:"Privacy",reportBug:"⚠ Report a bug",exportProg:"💾 Save progress",importProg:"📥 Restore progress",searchPh:"Search a word…",searchEmpty:"Nothing found",searchTitle:"Search / translator",light:"Light",dark:"Dark",oranje:"Orange",glass:"Glass",markKnown:"Next",markAgain:"Review later",correctWord:"Correct answer",lessonProgress:"Question",all:"All",
+ en:{build:"Build",buildLevel:"Level",studySub:"Learn this word",buildSub:"Build the sentence from the tiles",byEar:"🎧 By ear",hint:"💡 Hint",roles:{Q:"question",V:"verb",S:"subject",R:"rest",T:"start (time)",I:"at the end"},tagline:"A1.1",target:"Learn",ui:"Explain in",learned:"Learned",review:"To review",round:"Round",listen:"🔊 Listen",repeat:"🔊 Again",autoOn:"🔊 Auto: on",autoOff:"🔇 Auto: off",autoOnShort:"🔊 Auto",autoOffShort:"🔇 Auto",speechPlaying:"Speaking now",voiceSettings:"🎙️ Voice",voiceTitle:"Voice settings",voiceLabel:"Speech voice",voiceDefault:"Device default voice",voiceRecorded:"🎙 Male voice · Belgium",voiceRecordedF:"🎙 Female voice · Belgium",voiceRecHint:"The recorded voice sounds the same on every device. Device voices depend on your phone or browser; you can install better ones in your system settings. Your choice is saved on this device.",voiceSample:"▶ Play sample",voiceClose:"Done",voiceHint:"Available voices depend on this device and browser. Your choice is saved on this device.",voiceMissing:"No voices for this language were found on this device.",voiceSampleText:"Hallo! Dit is een voorbeeld van de Nederlandse uitspraak.",next:"Next",study:"Study",quiz:"Quiz",audio:"Listening",reviewMode:"Review",correct:"Correct! Great job.",incorrect:"Not quite. The correct answer is:",meaning:"Translation",noSpeech:"Speech is unavailable or there is no voice for this language.",speechHelp:"No Dutch voice was found. On Android, open Settings → Accessibility → Text-to-speech output → Install voice data, then download the language you need. Return to lerenbe.com and tap Replay.",speechAndroidHelp:"Android instructions",speechStore:"Speech Services on Google Play",nextTopic:"Next topic",again:"Try again",accuracy:"accuracy",finished:"Round complete!",points:"Points this round",right:"Correct",emptyReview:"No words to review yet. Take a quiz to add words.",noItems:"There are no words in this topic yet.",footer:"Language trainer for levels A1.1 and A1.2.",rights:"All rights reserved",privacy:"Privacy",reportBug:"⚠ Report a bug",exportProg:"💾 Save progress",importProg:"📥 Restore progress",searchPh:"Search a word…",searchEmpty:"Nothing found",searchTitle:"Search / translator",light:"Light",dark:"Dark",oranje:"Orange",glass:"Glass",markKnown:"Next",markAgain:"Review later",correctWord:"Correct answer",lessonProgress:"Question",all:"All",
   lCat:"Category",lSub:"Subtopic",lMode:"Mode",
   cats:{comm:"🗣 Communication",grammar:"📘 Grammar",nums:"🔢 Numbers & Time",people:"👨‍👩‍👧 People & Health",home:"🏠 Home & Things",city:"🏙 City & Services"},
   tabs:{uitnodigen:"Cards: invitations & excuses",kaartjes:"Cards: fill the gap",ex8:"Exam words: my day",ex9:"Exam words: invitations",ex10:"Exam words: pharmacy & doctor",ex11:"Exam words: food",lichaammv:"Body: plurals",klachten:"Feeling ill: complaints",klanken:"Short / long",graag:"Like / don't like",phrases:"Phrases & greetings",questions:"Questions",pronouns:"Pronouns",verbs:"Verbs",dehet:"Articles (de/het)",adjectives:"Adjectives",numbers:"Numbers",time:"Time",clock:"Clock (Hours)",months:"Months",weather:"Weather & Days",family:"Family",jobs:"Jobs",body:"Body",doctor:"Doctor & Pharmacy",home:"Home & rooms",shop:"Shopping & Groceries",clothes:"Clothes",colors:"Colours",animals:"Animals",city:"City & places",transport:"Transport",gemeente:"Municipality",cvo:"School (CVO)",werk:"Work & bank"},
   subs:{uitnodigen:"Look at the picture and fill the gap",kaartjes:"Look at the picture and fill the gap",ex8:"What does it mean?",ex9:"What does it mean?",ex10:"What does it mean?",ex11:"What does it mean?",lichaammv:"What is the plural? Plural is always de",klachten:"What hurts?",klanken:"Short or long vowel?",graag:"What does this activity mean?",phrases:"Choose the right phrase",questions:"What does this question word mean?",pronouns:"Choose the pronoun translation",verbs:"Choose the verb translation",dehet:"Choose the correct article",adjectives:"Choose the translation",numbers:"Choose the word for the number",time:"Choose the right word",clock:"What time is it on the clock?",months:"Choose the month",weather:"Weather, days and time",family:"Who is this in family?",jobs:"Choose the job",body:"Look at the icon and choose the word",doctor:"Doctor's appointment & health",home:"Look at the icon and choose the word",shop:"Supermarket, groceries and phrases",clothes:"Look at the icon and choose the word",colors:"Look at the colour and choose the word",animals:"Look at the icon and choose the word",city:"Look at the icon and choose the word",transport:"Transport and directions",gemeente:"Look at the icon and choose the word",cvo:"Look at the icon and choose the word",werk:"Work, office and bank"},
   modes:{study:"Study",quiz:"Quiz",audio:"Audio",review:"Review",toets:"Toets A1"},reviewSub:"Choose the translation",audioSub:"Listen and choose the translation",toetsTitle:"Toets A1",toetsChoose:"Choose a test",toetsScore:"Your score",toetsPassed:"Passed!",toetsFailed:"Need more practice",toetsNext:"Next question",toetsFinish:"Finish test",toetsAgain:"Retry this test",toetsBack:"Back to tests",toetsQ:"Question",toetsOf:"of"},
- fr:{build:"Construire",buildLevel:"Niveau",studySub:"Apprends ce mot",buildSub:"Construis la phrase avec les cartes",byEar:"🎧 À l'oreille",hint:"💡 Indice",roles:{Q:"question",V:"verbe",S:"sujet",R:"reste",T:"début (temps)",I:"à la fin"},tagline:"A1.1",target:"J'apprends",ui:"Explications",learned:"Appris",review:"À réviser",round:"Tour",listen:"🔊 Écouter",repeat:"🔊 Encore",autoOn:"🔊 Auto : activé",autoOff:"🔇 Auto : désactivé",autoOnShort:"🔊 Auto",autoOffShort:"🔇 Auto",speechPlaying:"Lecture en cours",voiceSettings:"🎙️ Voix",voiceTitle:"Paramètres vocaux",voiceLabel:"Voix de synthèse",voiceDefault:"Voix par défaut de l’appareil",voiceRecorded:"🎙 Voix de Peter · Belgique",voiceRecordedF:"🎙 Voix de Dafna · Belgique",voiceRecHint:"La voix enregistrée est identique sur tous les appareils. Les voix de l’appareil dépendent du téléphone ou du navigateur ; vous pouvez en installer de meilleures dans les réglages du système. Votre choix est enregistré sur cet appareil.",voiceSample:"▶ Écouter un exemple",voiceClose:"Terminé",voiceHint:"Les voix disponibles dépendent de l’appareil et du navigateur. Votre choix est enregistré sur cet appareil.",voiceMissing:"Aucune voix pour cette langue n’a été trouvée sur cet appareil.",voiceSampleText:"Hallo! Dit is een voorbeeld van de Nederlandse uitspraak.",next:"Suivant",study:"Apprendre",quiz:"Quiz",audio:"Écoute",reviewMode:"Révision",correct:"Correct ! Bravo.",incorrect:"Pas tout à fait. La bonne réponse est :",meaning:"Traduction",noSpeech:"La synthèse vocale est indisponible ou il n'y a pas de voix pour cette langue.",speechHelp:"Aucune voix néerlandaise n’a été trouvée. Sur Android, ouvrez Paramètres → Accessibilité → Synthèse vocale → Installer les données vocales, puis téléchargez la langue souhaitée. Revenez dans lerenbe.com et touchez Réécouter.",speechAndroidHelp:"Instructions Android",speechStore:"Speech Services sur Google Play",nextTopic:"Sujet suivant",again:"Récommencer",accuracy:"précision",finished:"Tour terminé !",points:"Points de ce tour",right:"Correctes",emptyReview:"Aucun mot à réviser. Fais un quiz pour ajouter des mots.",noItems:"Il n'y a pas encore de mots dans ce thème.",footer:"Application de révision, niveaux A1.1 et A1.2.",rights:"Tous droits réservés",privacy:"Confidentialité",reportBug:"⚠ Signaler une erreur",exportProg:"💾 Sauvegarder",importProg:"📥 Restaurer",searchPh:"Chercher un mot…",searchEmpty:"Rien trouvé",searchTitle:"Recherche / traducteur",light:"Clair",dark:"Sombre",oranje:"Orange",glass:"Verre",markKnown:"Suivant",markAgain:"À réviser",correctWord:"Bonne réponse",lessonProgress:"Question",all:"Tout",
+ fr:{build:"Construire",buildLevel:"Niveau",studySub:"Apprends ce mot",buildSub:"Construis la phrase avec les cartes",byEar:"🎧 À l'oreille",hint:"💡 Indice",roles:{Q:"question",V:"verbe",S:"sujet",R:"reste",T:"début (temps)",I:"à la fin"},tagline:"A1.1",target:"J'apprends",ui:"Explications",learned:"Appris",review:"À réviser",round:"Tour",listen:"🔊 Écouter",repeat:"🔊 Encore",autoOn:"🔊 Auto : activé",autoOff:"🔇 Auto : désactivé",autoOnShort:"🔊 Auto",autoOffShort:"🔇 Auto",speechPlaying:"Lecture en cours",voiceSettings:"🎙️ Voix",voiceTitle:"Paramètres vocaux",voiceLabel:"Voix de synthèse",voiceDefault:"Voix par défaut de l’appareil",voiceRecorded:"🎙 Voix masculine · Belgique",voiceRecordedF:"🎙 Voix féminine · Belgique",voiceRecHint:"La voix enregistrée est identique sur tous les appareils. Les voix de l’appareil dépendent du téléphone ou du navigateur ; vous pouvez en installer de meilleures dans les réglages du système. Votre choix est enregistré sur cet appareil.",voiceSample:"▶ Écouter un exemple",voiceClose:"Terminé",voiceHint:"Les voix disponibles dépendent de l’appareil et du navigateur. Votre choix est enregistré sur cet appareil.",voiceMissing:"Aucune voix pour cette langue n’a été trouvée sur cet appareil.",voiceSampleText:"Hallo! Dit is een voorbeeld van de Nederlandse uitspraak.",next:"Suivant",study:"Apprendre",quiz:"Quiz",audio:"Écoute",reviewMode:"Révision",correct:"Correct ! Bravo.",incorrect:"Pas tout à fait. La bonne réponse est :",meaning:"Traduction",noSpeech:"La synthèse vocale est indisponible ou il n'y a pas de voix pour cette langue.",speechHelp:"Aucune voix néerlandaise n’a été trouvée. Sur Android, ouvrez Paramètres → Accessibilité → Synthèse vocale → Installer les données vocales, puis téléchargez la langue souhaitée. Revenez dans lerenbe.com et touchez Réécouter.",speechAndroidHelp:"Instructions Android",speechStore:"Speech Services sur Google Play",nextTopic:"Sujet suivant",again:"Récommencer",accuracy:"précision",finished:"Tour terminé !",points:"Points de ce tour",right:"Correctes",emptyReview:"Aucun mot à réviser. Fais un quiz pour ajouter des mots.",noItems:"Il n'y a pas encore de mots dans ce thème.",footer:"Application de révision, niveaux A1.1 et A1.2.",rights:"Tous droits réservés",privacy:"Confidentialité",reportBug:"⚠ Signaler une erreur",exportProg:"💾 Sauvegarder",importProg:"📥 Restaurer",searchPh:"Chercher un mot…",searchEmpty:"Rien trouvé",searchTitle:"Recherche / traducteur",light:"Clair",dark:"Sombre",oranje:"Orange",glass:"Verre",markKnown:"Suivant",markAgain:"À réviser",correctWord:"Bonne réponse",lessonProgress:"Question",all:"Tout",
   lCat:"Catégorie",lSub:"Sous-thème",lMode:"Mode",
   cats:{comm:"🗣 Communication",grammar:"📘 Grammaire",nums:"🔢 Nombres & Temps",people:"👨‍👩‍👧 Personnes & Santé",home:"🏠 Maison & Objets",city:"🏙 Ville & Services"},
   tabs:{uitnodigen:"Cartes : invitations et refus",kaartjes:"Cartes : complète",ex8:"Mots d'examen : ma journée",ex9:"Mots d'examen : invitations",ex10:"Mots d'examen : pharmacie et médecin",ex11:"Mots d'examen : alimentation",lichaammv:"Corps : pluriel",klachten:"Je suis malade : plaintes",klanken:"Court / long",graag:"J'aime / je n'aime pas",phrases:"Phrases & salutations",questions:"Questions",pronouns:"Pronoms",verbs:"Verbes",dehet:"Articles (de/het)",adjectives:"Adjectifs",numbers:"Nombres",time:"Temps",clock:"Heures",months:"Mois",weather:"Météo & Jours",family:"Famille",jobs:"Métiers",body:"Corps",doctor:"Médecin",home:"Maison & pièces",shop:"Achats & Courses",clothes:"Vêtements",colors:"Couleurs",animals:"Animaux",city:"Ville & lieux",transport:"Transports",gemeente:"Commune",cvo:"École (CVO)",werk:"Travail & banque"},
   subs:{uitnodigen:"Regarde l’image et complète",kaartjes:"Regarde l’image et complète",ex8:"Qu'est-ce que ça veut dire ?",ex9:"Qu'est-ce que ça veut dire ?",ex10:"Qu'est-ce que ça veut dire ?",ex11:"Qu'est-ce que ça veut dire ?",lichaammv:"Quel est le pluriel ? Toujours de au pluriel",klachten:"Qu'est-ce qui te fait mal ?",klanken:"Voyelle courte ou longue ?",graag:"Que signifie cette activité ?",phrases:"Choisis la bonne expression",questions:"Que signifie ce mot interrogatif ?",pronouns:"Choisis la traduction du pronom",verbs:"Choisis la traduction du verbe",dehet:"Choisis le bon article",adjectives:"Choisis la traduction",numbers:"Choisis le mot du nombre",time:"Choisis le bon mot",clock:"Quelle heure est-il sur l'horloge ?",months:"Choisis le mois",weather:"Météo, jours et temps",family:"Qui est-ce dans la famille ?",jobs:"Choisis le métier",body:"Regarde l'icône et choisis le mot",doctor:"Rendez-vous médical et santé",home:"Regarde l'icône et choisis le mot",shop:"Supermarché, courses et phrases",clothes:"Regarde l'icône et choisis le mot",colors:"Regarde la couleur et choisis le mot",animals:"Regarde l'icône et choisis le mot",city:"Regarde l'icône et choisis le mot",transport:"Transports et directions",gemeente:"Regarde l'icône et choisis le mot",cvo:"Regarde l\'icône et choisis le mot",werk:"Travail, bureau et banque"},
   modes:{study:"Apprendre",quiz:"Quiz",audio:"Écoute",review:"Révision",toets:"Toets A1"},reviewSub:"Choisis la traduction",audioSub:"Écoute et choisis la traduction",toetsTitle:"Toets A1",toetsChoose:"Choisis un test",toetsScore:"Ton résultat",toetsPassed:"Réussi !",toetsFailed:"Encore un peu de pratique",toetsNext:"Question suivante",toetsFinish:"Terminer le test",toetsAgain:"Refaire ce test",toetsBack:"Liste des tests",toetsQ:"Question",toetsOf:"sur"},
- ar:{build:"تركيب",buildLevel:"المستوى",studySub:"تعلّم هذه الكلمة",buildSub:"ركّب الجملة من البطاقات",byEar:"🎧 بالسمع",hint:"💡 تلميح",roles:{Q:"سؤال",V:"فعل",S:"فاعل",R:"البقية",T:"البداية (وقت)",I:"في النهاية"},tagline:"A1.1",target:"أتعلّم",ui:"الشرح بـ",learned:"المتعلمة",review:"للمراجعة",round:"جولة",listen:"🔊 استمع",repeat:"🔊 مرة أخرى",autoOn:"🔊 تلقائي: تشغيل",autoOff:"🔇 تلقائي: إيقاف",autoOnShort:"🔊 تلقائي",autoOffShort:"🔇 تلقائي",speechPlaying:"يُشغَّل الآن",voiceSettings:"🎙️ الصوت",voiceTitle:"إعدادات الصوت",voiceLabel:"صوت القراءة",voiceDefault:"الصوت الافتراضي للجهاز",voiceRecorded:"🎙 صوت بيتر · بلجيكا",voiceRecordedF:"🎙 صوت دافنا · بلجيكا",voiceRecHint:"الصوت المسجَّل هو نفسه على كل الأجهزة. أصوات الجهاز تعتمد على الهاتف أو المتصفح، ويمكنك تثبيت أصوات أفضل من إعدادات النظام. سيتم حفظ اختيارك على هذا الجهاز.",voiceSample:"▶ استمع إلى عينة",voiceClose:"تم",voiceHint:"تعتمد الأصوات المتاحة على الجهاز والمتصفح. سيتم حفظ اختيارك على هذا الجهاز.",voiceMissing:"لم يتم العثور على أصوات لهذه اللغة على الجهاز.",voiceSampleText:"Hallo! Dit is een voorbeeld van de Nederlandse uitspraak.",next:"التالي",study:"دراسة",quiz:"اختبار",audio:"استماع",reviewMode:"مراجعة",correct:"صحيح! عمل ممتاز.",incorrect:"ليس تماماً. الإجابة الصحيحة:",meaning:"الترجمة",noSpeech:"الصوت غير متاح أو لا يوجد صوت لهذه اللغة.",speechHelp:"لم يتم العثور على صوت هولندي. على Android افتح الإعدادات ← إمكانية الوصول ← تحويل النص إلى كلام ← تثبيت بيانات الصوت، ثم نزّل اللغة المطلوبة. ارجع إلى lerenbe.com واضغط إعادة الاستماع.",speechAndroidHelp:"تعليمات Android",speechStore:"Speech Services على Google Play",nextTopic:"الموضوع التالي",again:"مرة أخرى",accuracy:"الدقة",finished:"اكتملت الجولة!",points:"النقاط هذه الجولة",right:"صحيح",emptyReview:"لا توجد كلمات للمراجعة بعد. قم بإجراء اختبار لإضافة كلمات.",noItems:"لا توجد كلمات في هذا الموضوع بعد.",footer:"تطبيق لتعلّم اللغة ومراجعتها: المستويان A1.1 وA1.2.",rights:"جميع الحقوق محفوظة",privacy:"الخصوصية",reportBug:"⚠ الإبلاغ عن خطأ",exportProg:"💾 حفظ التقدم",importProg:"📥 استعادة",searchPh:"ابحث عن كلمة…",searchEmpty:"لم يتم العثور على شيء",searchTitle:"بحث / مترجم",light:"فاتح",dark:"داكن",oranje:"برتقالي",glass:"زجاج",markKnown:"التالي",markAgain:"مراجعة لاحقاً",correctWord:"الإجابة الصحيحة",lessonProgress:"سؤال",all:"الكل",
+ ar:{build:"تركيب",buildLevel:"المستوى",studySub:"تعلّم هذه الكلمة",buildSub:"ركّب الجملة من البطاقات",byEar:"🎧 بالسمع",hint:"💡 تلميح",roles:{Q:"سؤال",V:"فعل",S:"فاعل",R:"البقية",T:"البداية (وقت)",I:"في النهاية"},tagline:"A1.1",target:"أتعلّم",ui:"الشرح بـ",learned:"المتعلمة",review:"للمراجعة",round:"جولة",listen:"🔊 استمع",repeat:"🔊 مرة أخرى",autoOn:"🔊 تلقائي: تشغيل",autoOff:"🔇 تلقائي: إيقاف",autoOnShort:"🔊 تلقائي",autoOffShort:"🔇 تلقائي",speechPlaying:"يُشغَّل الآن",voiceSettings:"🎙️ الصوت",voiceTitle:"إعدادات الصوت",voiceLabel:"صوت القراءة",voiceDefault:"الصوت الافتراضي للجهاز",voiceRecorded:"🎙 صوت رجالي · بلجيكا",voiceRecordedF:"🎙 صوت نسائي · بلجيكا",voiceRecHint:"الصوت المسجَّل هو نفسه على كل الأجهزة. أصوات الجهاز تعتمد على الهاتف أو المتصفح، ويمكنك تثبيت أصوات أفضل من إعدادات النظام. سيتم حفظ اختيارك على هذا الجهاز.",voiceSample:"▶ استمع إلى عينة",voiceClose:"تم",voiceHint:"تعتمد الأصوات المتاحة على الجهاز والمتصفح. سيتم حفظ اختيارك على هذا الجهاز.",voiceMissing:"لم يتم العثور على أصوات لهذه اللغة على الجهاز.",voiceSampleText:"Hallo! Dit is een voorbeeld van de Nederlandse uitspraak.",next:"التالي",study:"دراسة",quiz:"اختبار",audio:"استماع",reviewMode:"مراجعة",correct:"صحيح! عمل ممتاز.",incorrect:"ليس تماماً. الإجابة الصحيحة:",meaning:"الترجمة",noSpeech:"الصوت غير متاح أو لا يوجد صوت لهذه اللغة.",speechHelp:"لم يتم العثور على صوت هولندي. على Android افتح الإعدادات ← إمكانية الوصول ← تحويل النص إلى كلام ← تثبيت بيانات الصوت، ثم نزّل اللغة المطلوبة. ارجع إلى lerenbe.com واضغط إعادة الاستماع.",speechAndroidHelp:"تعليمات Android",speechStore:"Speech Services على Google Play",nextTopic:"الموضوع التالي",again:"مرة أخرى",accuracy:"الدقة",finished:"اكتملت الجولة!",points:"النقاط هذه الجولة",right:"صحيح",emptyReview:"لا توجد كلمات للمراجعة بعد. قم بإجراء اختبار لإضافة كلمات.",noItems:"لا توجد كلمات في هذا الموضوع بعد.",footer:"تطبيق لتعلّم اللغة ومراجعتها: المستويان A1.1 وA1.2.",rights:"جميع الحقوق محفوظة",privacy:"الخصوصية",reportBug:"⚠ الإبلاغ عن خطأ",exportProg:"💾 حفظ التقدم",importProg:"📥 استعادة",searchPh:"ابحث عن كلمة…",searchEmpty:"لم يتم العثور على شيء",searchTitle:"بحث / مترجم",light:"فاتح",dark:"داكن",oranje:"برتقالي",glass:"زجاج",markKnown:"التالي",markAgain:"مراجعة لاحقاً",correctWord:"الإجابة الصحيحة",lessonProgress:"سؤال",all:"الكل",
   lCat:"التصنيف",lSub:"القسم الفرعي",lMode:"الوضع",
   cats:{comm:"🗣 التواصل",grammar:"📘 القواعد",nums:"🔢 الأرقام والوقت",people:"👨‍👩‍👧 الناس والصحة",home:"🏠 البيت والأشياء",city:"🏙 المدينة والخدمات"},
   tabs:{uitnodigen:"بطاقات: الدعوات والاعتذار",kaartjes:"بطاقات: أكمل الفراغ",ex8:"كلمات الامتحان: يومي",ex9:"كلمات الامتحان: الدعوات",ex10:"كلمات الامتحان: الصيدلية والطبيب",ex11:"كلمات الامتحان: الطعام",lichaammv:"الجسم: الجمع",klachten:"الشكاوى الصحية",klanken:"قصير / طويل",graag:"أحب / لا أحب",phrases:"عبارات وتحيات",questions:"الأسئلة",pronouns:"الضمائر",verbs:"الأفعال",dehet:"أدوات التعريف",adjectives:"الصفات",numbers:"الأعداد",time:"الوقت",clock:"الساعات",months:"الشهور",weather:"الطقس والأيام",family:"العائلة",jobs:"المهن",body:"الجسم",doctor:"الطبيب والصيدلية",home:"البيت وغرف",shop:"التسوق والمواد الغذائية",clothes:"الملابس",colors:"الألوان",animals:"الحيوانات",city:"المدينة والأماكن",transport:"المواصلات",gemeente:"البلدية",cvo:"المدرسة (CVO)",werk:"العمل والبنك"},
@@ -1230,7 +1232,13 @@ let score=loadNumber("poly_score",0),roundPoints=0,sessionIds=[],store=loadStore
 const DEVICE_ID=(()=>{let id=null;try{id=localStorage.getItem("leren_device_id")}catch(e){}if(!id||!/^d[a-z0-9]{4,30}$/.test(id)){id=LerenMerge.newDeviceId();try{localStorage.setItem("leren_device_id",id)}catch(e){}}return id})();
 // Points are a ledger (leren_xp_v2): base (points from before v175 or from older app versions) + record grants with a key
 // (counted once on any number of devices) + this device's points per day. poly_score keeps the total for older versions.
-function xpInit(){let raw=null;try{raw=JSON.parse(localStorage.getItem("leren_xp_v2"))}catch(e){}const x=LerenMerge.xpAbsorb(raw,loadNumber("poly_score",0));score=LerenMerge.xpTotal(x);try{localStorage.setItem("leren_xp_v2",JSON.stringify(x));localStorage.setItem("poly_score",String(score))}catch(e){}}
+function xpInit(){let raw=null;try{raw=JSON.parse(localStorage.getItem("leren_xp_v2"))}catch(e){}const x=LerenMerge.xpAbsorb(raw,loadNumber("poly_score",0));score=LerenMerge.xpTotal(x);xpKnown=x;try{localStorage.setItem("leren_xp_v2",JSON.stringify(x));localStorage.setItem("poly_score",String(score))}catch(e){}}
+// LerenBe 276: the ledger as this tab last wrote or read it. A storage event with a ledger that lacks part of it (another
+// tab's write, made a few milliseconds after ours from an older copy, won) is repaired by progressRepair().
+let xpKnown=null;
+// Points as stored (the ledger, plus points that only an older version wrote into poly_score). Never this tab's memory:
+// memory can hold points whose write was refused, and absorbing them would turn them into unkeyed «base» points.
+const xpStored=()=>LerenMerge.xpAbsorb(lsGet("leren_xp_v2",null),loadNumber("poly_score",0));
 xpInit();
 let curLevel=validStored("poly_level",LEVELS.map(l=>l.id),"a11");
 if(tab!=="all"&&levelUnlocked(catLevel(currentCat)))curLevel=catLevel(currentCat);
@@ -1311,9 +1319,20 @@ function questionPicture(it,context={}){
  const box=iconBox(emoji);box.classList.add("question-picture");return box;
 }
 
+// LerenBe 273 (Codex P1-01, words): a second open tab used to overwrite the word progress with its own older copy. Before a
+// save, what another tab wrote since this tab last read or wrote poly_progress is merged in against that last common copy
+// (LerenMerge.wordsMerge, the rule of account sync: the newer answer decides the schedule, both tabs' new answers count).
+let storeSeen=null,storeBaseText="{}";try{storeSeen=localStorage.getItem("poly_progress");storeBaseText=JSON.stringify(store)}catch(e){}
+function storeAbsorb(){
+ let raw;try{raw=localStorage.getItem("poly_progress")}catch(e){return}if(raw===storeSeen)return;
+ let disk=null,base={};try{disk=JSON.parse(raw||"{}");base=JSON.parse(storeBaseText)}catch(e){}if(!disk||typeof disk!=="object"||Array.isArray(disk))return;
+ for(const [id,w] of Object.entries(LerenMerge.wordsMerge(base,store,disk))){if(store[id]&&typeof store[id]==="object")Object.assign(store[id],w);else store[id]=w}
+}
 function saveStore(){
  try{
-  localStorage.setItem("poly_progress",JSON.stringify(store));
+  try{storeAbsorb()}catch(e){} // merging must never stop the save itself
+  const words=JSON.stringify(store);
+  localStorage.setItem("poly_progress",words);storeSeen=words;storeBaseText=words;
   localStorage.setItem("poly_score",String(score));
   localStorage.setItem("poly_target",targetLang);
   localStorage.setItem("poly_ui",uiLang);
@@ -1321,7 +1340,7 @@ function saveStore(){
   localStorage.setItem("poly_tab",tab);
   localStorage.setItem("poly_level",curLevel);
   localStorage.setItem("poly_buildLevel",String(buildLevel));
- }catch(e){}
+ }catch(e){storageFails++}
 }
 const getUI=()=>UI[uiLang]||UI.uk;
 const rewardStorage={getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)};
@@ -1394,7 +1413,7 @@ const PG_UI={
 };
 const pgU=()=>PG_UI[uiLang]||PG_UI.uk;
 function lsGet(k,fb){try{const v=JSON.parse(localStorage.getItem(k));return v==null?fb:v}catch(e){return fb}}
-function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){storageFails++;return false}}
 const dayStr=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const yesterdayStr=()=>{const d=new Date();d.setDate(d.getDate()-1);return dayStr(d)};
 function levelById(id){return LEVELS.find(l=>l.id===id)}
@@ -1421,18 +1440,86 @@ const slipsStore=()=>LerenMerge.slipsMerge(lsGet("leren_slips_v2",{}),LerenMerge
 const minutesToday=()=>LerenInsights.minutesOn(LerenMerge.minutesView(minutesStore()),dayStr());
 // every XP gain goes through here
 // key: a record grant (route lesson, test, exam part, weekly bonus) that must count once on all devices; no key: a new event.
+// LerenBe 276: points are granted only when the ledger was written. A refused write leaves the score as stored (no
+// points that exist only in this page) and returns false; inside progressTx the whole commit is then rolled back.
 function addXP(n,key){
- if(!Number.isFinite(n)||!(n>0))return;
+ if(!Number.isFinite(n)||!(n>0))return false;
  const before=rankInfo().cur.id;
- const x=LerenMerge.xpAdd(LerenMerge.xpAbsorb(lsGet("leren_xp_v2",null),score),DEVICE_ID,dayStr(),n,key);lsSet("leren_xp_v2",x);score=LerenMerge.xpTotal(x);
- try{localStorage.setItem("poly_score",String(score))}catch(e){}
+ const x=LerenMerge.xpAdd(xpStored(),DEVICE_ID,dayStr(),n,key);
+ if(!lsSet("leren_xp_v2",x)){score=LerenMerge.xpTotal(xpStored());return false}
+ xpKnown=x;score=LerenMerge.xpTotal(x);
+ try{localStorage.setItem("poly_score",String(score))}catch(e){storageFails++}
  const d=dailyState();d.xp+=n;lsSet("poly_daily",d); // points of the day; the daily goal and the streak count study minutes now
-
- if(typeof pushSync==="function")pushSync();
- const after=rankInfo().cur;
- if(after.id!==before)toast(pgU().levelUp(after.name),true);
- rewardCheck(true);queueProgressSync();
+ progressAfter(()=>{
+  if(typeof pushSync==="function")pushSync();
+  const after=rankInfo().cur;
+  if(after.id!==before)toast(pgU().levelUp(after.name),true);
+  rewardCheck(true);queueProgressSync();
+ });
+ return true;
 }
+// ---- LerenBe 276: one commit for a finished lesson (Codex NO-GO of 275) ----
+// Finishing a lesson writes several keys: the route (leren_path_v1), the best result (leren_path_rewards_v1), the XP
+// ledger and poly_score, the points of the day and today's plan step. They used to be written one by one, and a refused
+// write left some of them saved and some not: the lesson stayed open while its XP was paid, or the step was marked done
+// for a lesson that was not saved, and points kept only in memory were later absorbed as unkeyed XP. progressTx() keeps
+// the stored values of these keys, counts refused writes while the commit runs, and on any refusal puts every stored
+// value back (memory follows: score, the session rewards, the route and today's plan are taken from storage again), so
+// a reload shows the same as the page. Celebrations, sync pushes and toasts wait until the commit succeeded.
+const TX_KEYS=["leren_path_v1","leren_path_rewards_v1","leren_xp_v2","poly_score","poly_daily","leren_today_v1"];
+let txAfter=null;
+function progressAfter(fn){if(txAfter)txAfter.push(fn);else fn()}
+function progressTx(extra=[]){
+ if(txAfter)return {commit:()=>true,abort(){}}; // nested: the outer commit decides
+ const keys=[...TX_KEYS,...extra],before={},fails0=storageFails,rewards0={...pathSessionRewards},course0={...courseSessionRewards},known0=JSON.stringify(rewardsKnown);
+ for(const k of keys){try{before[k]=localStorage.getItem(k)}catch(e){before[k]=null}}
+ txAfter=[];
+ const restore=()=>{
+  for(const k of Object.keys(courseSessionRewards))delete courseSessionRewards[k];Object.assign(courseSessionRewards,course0);
+  for(const k of keys){try{const now=localStorage.getItem(k);if(now===before[k])continue;if(before[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,before[k])}catch(e){}}
+  for(const k of Object.keys(pathSessionRewards))delete pathSessionRewards[k];Object.assign(pathSessionRewards,rewards0);
+  rewardsKnown=JSON.parse(known0);
+  let x=null;try{x=JSON.parse(localStorage.getItem("leren_xp_v2"))}catch(e){}xpKnown=LerenMerge.cleanXp(x);score=LerenMerge.xpTotal(xpStored());
+ };
+ return {
+  // extra(): false when a part written by a module (the route, today's plan) was refused.
+  commit(extraOk=true){const fns=txAfter;txAfter=null;if(storageFails===fails0&&extraOk){fns.forEach(f=>{try{f()}catch(e){}});return true}restore();updateStats();return false},
+  abort(){txAfter=null;restore()}
+ };
+}
+// LerenBe 276: another tab wrote the ledger or the best results from an older copy and erased part of this tab's (the
+// two writes were a few milliseconds apart, in two renderer processes). Both values only grow (record grants and best
+// results keep the maximum), so the merge is written back once and the tabs agree. Not after the whole progress was
+// replaced in another tab (account switch: progressEpochOk).
+const PROGRESS_EPOCH_KEY="leren_epoch_v1";
+let progressEpoch=null;try{progressEpoch=localStorage.getItem(PROGRESS_EPOCH_KEY)}catch(e){}
+function progressEpochOk(){try{return localStorage.getItem(PROGRESS_EPOCH_KEY)===progressEpoch}catch(e){return false}}
+// Called before this tab replaces the whole progress: other tabs reload instead of writing their copy back.
+function progressEpochBump(){try{const v=Date.now().toString(36)+Math.random().toString(36).slice(2,8);localStorage.setItem(PROGRESS_EPOCH_KEY,v);progressEpoch=v}catch(e){}}
+let rewardsKnown={};
+function progressRepair(){
+ if(!progressEpochOk())return false;let wrote=false;
+ const disk=LerenMerge.cleanXp(lsGet("leren_xp_v2",null)),merged=LerenMerge.xpMerge(disk,xpKnown);
+ // Only this tab's own writes are repaired: another tab's rolled-back finish must stay gone.
+ if(LerenMerge.xpTotal(merged)>LerenMerge.xpTotal(disk)){if(lsSet("leren_xp_v2",merged)){wrote=true;try{localStorage.setItem("poly_score",String(LerenMerge.xpTotal(xpStored())))}catch(e){}}}
+ for(const [k,mine] of Object.entries(rewardsKnown)){
+  let best=lsGet(k,{});if(!best||typeof best!=="object"||Array.isArray(best))best={};let miss=false;
+  for(const [id,v] of Object.entries(mine))if(Number.isInteger(v)&&!(best[id]>=v)){best[id]=v;miss=true}
+  if(miss&&lsSet(k,best))wrote=true;
+ }
+ const s=LerenMerge.xpTotal(xpStored());if(s!==score){score=s;updateStats()}
+ return wrote;
+}
+globalThis.addEventListener?.("storage",e=>{
+ if(e.storageArea&&e.storageArea!==localStorage)return;
+ if(e.key===PROGRESS_EPOCH_KEY&&e.newValue!==progressEpoch){location.reload();return} // the whole progress was replaced elsewhere
+ // A removed key or a cleared storage is deliberate: nothing is written back.
+ if(e.key===null||e.newValue===null)return;
+ if(e.key==="leren_xp_v2"||e.key==="poly_score"||/^leren_path_rewards_v1(@[a-z]{2})?$/.test(e.key))progressRepair();
+});
+// A tab that was frozen or in the back/forward cache missed storage events: check once when it is shown again.
+globalThis.addEventListener?.("pageshow",e=>{if(e.persisted)progressRepair()});
+globalThis.document?.addEventListener?.("visibilitychange",()=>{if(document.visibilityState==="visible")progressRepair()});
 // ========== INSIGHTS: skills, active study minutes, daily goal, streak, Peter's advice (logic: modules/insights/core.js) ==========
 // Progress by skill is kept per course (A1.1 / A1.2): the course of the exam, otherwise the course being studied.
 const examCourse=key=>key==="leren_exam12"?"a12":"a11";
@@ -1501,7 +1588,7 @@ function renderInsights(host){
  row("spreken",[iu.spoken(sk.spreken.n),iu.spExam(sk.spreken.exam)],null);
  box.appendChild(el("p","ins-note",iu.note));
  const adv=adviceFor(lv),peter=el("section","ins-peter");peter.id="insPeter";
- const face=el("img","ins-face");face.src="./img/chars/peter.webp";face.alt=altU().peter;face.width=56;face.height=56;
+ const face=el("img","ins-face");face.src="./img/lexi/lexi.webp";face.alt="Lexi";face.width=56;face.height=56;
  const head=el("div","ins-peter-head");head.append(face,el("h3","",pt.title));peter.appendChild(head);
  if(!adv.items.length){peter.appendChild(el("p","",pt.none));const b=el("button","btn primary",pt.noneBtn);b.type="button";b.onclick=()=>setView(targetLang==="nl"?"path":"lesson");peter.appendChild(b)}
  adv.items.forEach((r,i)=>{const it=el("div","ins-tip");it.dataset.kind=r.kind;if(r.tag)it.dataset.tag=r.tag;it.appendChild(el("p","",LerenInsights.say(r,uiLang,i===0?adv.strong:null)));
@@ -1955,9 +2042,7 @@ function say(text,button,onDone){
  sayTTS(text,button,onDone);
 }
 // Device speech. Chrome can hang: after a blocked call (speech before the first tap → "not-allowed") or a cancel()
-// it may stay "speaking" forever and never start anything again. So: never speak before the first tap, give cancel()
-// a moment, keep the utterances referenced (Chrome drops events of collected ones), and if nothing starts within
-// 2.5 s reset the queue and retry once with the default voice; if that fails too, tell the learner how to fix it.
+// (details: docs/APP-JS-NOTES.md)
 const TTS={tok:0,keep:null};
 const ttsAllowed=()=>{const a=navigator.userActivation;return !a||a.hasBeenActive};
 function ttsSpeak(list,retried){
@@ -3877,6 +3962,8 @@ const ICONS={
  star:'<path fill="currentColor" stroke="none" d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.5l-5.8 3 1.1-6.5-4.7-4.6 6.5-.9z"/>',
  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.2 3.3 3.2 14.7 0 18M12 3c-3.2 3.3-3.2 14.7 0 18"/>',
  chat:'<path d="M4 4.5h16v11.5H9.5L4 20.5z"/><path d="M8 9h8M8 12.5h5"/>',
+ today:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',
+ more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
  volume:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
  moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
@@ -3929,8 +4016,66 @@ function setView(v){
   if(v==="progress")renderProgressView()}
  applyView();if(prev!==v)window.scrollTo({top:0});
 }
+// TEST-050: «Today with Lexi». The guided home and the 5-tab navigation (Today · Learn · Lexi · Games · More) are on for the Dutch
+// course when both modules loaded. Every existing screen stays reachable: the course map, tests and free practice under
+// Learn; dictionary, progress, profile, LIFE, clock and settings under More.
+const guidedOn=()=>!!(window.LerenGuided&&window.LerenToday&&targetLang==="nl");
+function guidedTab(){let chat=false;try{chat=!!lexiView}catch(e){}if(chat)return "lexi";if(view==="games")return "games";if(view==="path")return learningPath&&learningPath.screen==="map"?"learn":"today";if(view==="lesson"||view==="toets")return "learn";return "more"}
+function openLearn(){setHomePref("path");setView("path");if(learningPath)learningPath.map();renderDock()}
+function openToday(){setHomePref("path");setView("path");if(learningPath)learningPath.today();renderDock()}
+function openClock(){switchCourse("a11");currentCat="nums";tab="clock";saveStore();buildNav();setView("lesson");newRound()}
+function openMore(){
+ LerenToday.more({lang:uiLang,items:[
+  {id:"profile",icon:"👤",run:openProfile},{id:"dict",icon:"🔎",run:()=>setView("dict")},{id:"progress",icon:"🏆",run:()=>setView("progress")},
+  {id:"tests",icon:"📝",run:()=>setView("toets")},{id:"life",icon:"🎬",run:()=>{location.href="./learn-life.html"}},{id:"clock",icon:"🕒",run:openClock},
+  {id:"free",icon:"🗂️",run:()=>{setView("lesson");newRound()}},{id:"settings",icon:"⚙️",run:()=>$("settingsBtn").click()},
+  // TEST-050 RC: the old home's footer links (guides, about) live here now; «Мої подарунки» = «Прогрес і досягнення»
+  {id:"guides",icon:"📘",run:()=>{location.href="./guides/"}},{id:"about",icon:"ℹ️",run:()=>{try{LerenFocus.about(uiLang)}catch(e){}}}]});
+}
+function openProfile(){
+ const G=LerenGuided,p=G.profile(localStorage),n=G.name(localStorage);
+ LerenToday.profile({lang:uiLang,name:n.name,forAI:n.forAI,goals:p.goals,pace:p.pace,goal:goalMin(),
+  onSave:d=>{const named=G.cleanName(d.name)?!!G.setName(localStorage,d.name,d.forAI):(G.clearName(localStorage),true),prof=!!G.saveProfile(localStorage,{goals:d.goals,pace:d.pace,namePrompt:"done"});let goal=true;try{localStorage.setItem("leren_goal_min",JSON.stringify(d.goal))}catch(e){goal=false}updateStats();if(learningPath)learningPath.refresh();return named&&prof&&goal}, // LerenBe 273: false = not saved (the profile says so)
+  onDeleteName:()=>{G.clearName(localStorage);if(learningPath)learningPath.refresh()}});
+}
+// The courses offered at the first run: Dutch first, then the other live courses that have lessons on this device.
+function guidedCourses(){
+ const R=window.LerenCourses;
+ let list=["nl"];try{if(R)list=R.available(localStorage).map(c=>c.id).filter(id=>id==="nl"||(window.LerenCourseData&&window.LerenCourseData[id]))}catch(e){}
+ // TEST-050 RC: English and French are honest about their size (counted from the course data, never hard-coded).
+ const sub=id=>{if(id==="nl")return "A1.1 – A2";try{const st=window.LerenCoursePlayer.status(id,uiLang);return LerenToday.tr(uiLang).betaChip(st.total,st.levels)}catch(e){return ""}};
+ return list.map(id=>[id,R?R.name(id,uiLang):id,sub(id)]);
+}
+function startGuidedOnboarding(){
+ const G=LerenGuided;
+ LerenToday.onboarding({lang:uiLang,langs:UI_LANGS.map(l=>[l,LANG_NAMES[l]||l]),setLang:l=>{changeUiLang(l);const p=$("uiLangPicker");if(p)p.value=uiLang;return uiLang},
+  courses:()=>guidedCourses(), // names in the current interface language (step 1 can switch it)
+  onDone:d=>{
+   lsSet("leren_welcome_seen",true);lsSet("leren_level_asked",true);lsSet("leren_goal_min",[5,10,15,20].includes(d.goal)?d.goal:10);
+   if(d.name)G.setName(localStorage,d.name,d.forAI);
+   G.saveProfile(localStorage,{goals:d.goals,pace:d.pace,onboarded:G.day(),source:"new",namePrompt:d.nameAsked?"done":null});
+   // TEST-050: English / French chosen → that course and its first lesson; the Dutch route is not started.
+   const R=window.LerenCourses,P=window.LerenCoursePlayer;
+   if(d.course&&d.course!=="nl"&&R&&P&&R.choose(localStorage,d.course)){
+    setView("path");setTimeout(()=>{if(!learningPath)initLearningPath();if(learningPath)learningPath.refresh();renderDock();
+     P.open(d.course,uiLang,{start:d.start!=="self",onClose:()=>{if(learningPath)learningPath.refresh()}})},60);return}
+   if(R)R.choose(localStorage,"nl");
+   if(d.start!=="self")lsSet(START_KEY,d.start==="zero"?"zero":"words");
+   // Straight into learning: the session (review → lesson → practice), the 12-question level check, or the course map.
+   setView("path");setTimeout(()=>{if(!learningPath)initLearningPath();if(!learningPath)return;
+    if(d.start==="test")learningPath.startPlacement();else if(d.start==="self")openLearn();else{learningPath.start();renderDock()}},60);
+  }});
+}
 function renderDock(){
  const u=navU(),wrap=$("modeButtons");if(!wrap)return;wrap.replaceChildren();
+ if(guidedOn()){
+  const L=LerenToday.tr(uiLang).nav,active=guidedTab();wrap.classList.add("td-dock");
+  [["today","today",openToday],["learn","lesson",openLearn],["lexi","chat",()=>{aiStart();renderDock()}],["games","games",()=>setView("games")],["more","more",openMore]].forEach(([id,icon,run])=>{
+   const b=el("button",id===active?"primary":"");b.type="button";b.dataset.tab=id;b.dataset.view=id;if(id===active)b.setAttribute("aria-current","page");
+   b.append(ico(icon,"dock-ic"),el("span","dock-tx",L[id]));b.onclick=run;wrap.appendChild(b)});
+  return;
+ }
+ wrap.classList.remove("td-dock");
  [["lesson",u.lesson],["games",gU().games],["toets",u.toets],["dict",u.dict],["progress",u.progress]].forEach(([v,label])=>{
   const b=el("button",v===view||(v==="lesson"&&view==="path")?"primary":"");b.type="button";b.title=label;b.dataset.view=v;
   if(v===view||(v==="lesson"&&view==="path"))b.setAttribute("aria-current","page");
@@ -5456,10 +5601,7 @@ function storyAnswer(k,spoken,loose){
 }
 
 // ========== AI CHAT with {N} (hidden until AI_ENDPOINT is set; server: tools/ai-worker.js) ==========
-// For local testing of tools/ai-worker.js: localStorage.leren_ai_endpoint="http://localhost:8787" (works on localhost only).
-// TEST-031 · Lexi (app/modules/lexi/engine.js) is the one AI tutor: every AI request below goes through LerenLexi, which
-// adds the identity, the minimal learning context and the scenario, and keeps the beta snapshot off the production AI
-// (prodServices(): lerenbe.com without the leren-env=beta marker). A local endpoint works on localhost only (tests).
+// (details: docs/APP-JS-NOTES.md)
 const AI_LOCAL=location.hostname==="localhost"&&lsGet("leren_ai_endpoint","")||"";
 const AI_URL=AI_LOCAL||"https://leren-ai.gembarsky-d.workers.dev/";
 // The engine is a deferred script (not needed for the first screen): configured on first use.
@@ -5476,10 +5618,7 @@ function lexiBlocked(title){const L=lexi(),a=L?L.availability():{ok:false,code:"
  if(a.code==="offline"){const r=el("button","btn primary",({uk:"Спробувати ще раз",en:"Try again",fr:"Réessayer",ar:"حاول مرة أخرى"})[uiLang]||"Try again");r.type="button";r.onclick=()=>{if(gState&&gState.lexiRetry)gState.lexiRetry()};card.appendChild(r)}
  return true}
 // Opens Lexi from anywhere (UI contract): scenario free | grammar | roleplay | lesson | speaking; ctx: {topic, lesson, question, answer, scene, send}.
-// TEST-032: this is the chat designed in TEST-030 (modules/lexi/chat.js, generated from design-lab/test-030/lexi by
-// tools/lexi-ui-port.cjs), loaded on first use and shown full screen over the app in a shadow root (its styles cannot
-// touch the app, the app's cannot touch it). It talks only to LerenLexi; XP, the mistakes list and notes keep the rules
-// of the old chat. The A1.1 speaking exam and the exam writing check keep their own screens (aiStartExam / askStartExam).
+// (details: docs/APP-JS-NOTES.md)
 const LEXI_V="264";
 const LEXI_SCENE={super:"shop",huisarts:"doctor",station:"transport",gemeente:"municipality",werk:"work",school:"school"}; // worker id → chat id
 const LEXI_OLD_SCENES={cafe:{uk:"Кафе",en:"Café",fr:"Café",ar:"مقهى"},apotheek:{uk:"Аптека",en:"Pharmacy",fr:"Pharmacie",ar:"صيدلية"},buren:{uk:"Сусіди",en:"Neighbours",fr:"Voisins",ar:"الجيران"}};
@@ -5871,8 +6010,9 @@ function syncLine(){const u=acctU(),st=syncStatus(),at=Number(lsGet("leren_sync_
  if(st==="error")return u.error+": "+(u.why[acct.err]||acct.err)+(acct.err==="size"||acct.err==="denied"?"":" — "+u.retry);
  if(st==="pending")return u.pending;return u.synced+(at?" "+new Date(at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}):"")}
 // Per-device keys never leave the device. The AI memory stays on this device only (see privacy.html).
-const SYNC_SKIP=new Set(["leren_learner_name","leren_today_v1","leren_banner_last","leren_device_id","leren_sync_uid","leren_backup_at","leren_persist_asked","leren_ai_endpoint","leren_ai_device","leren_push","leren_rate","leren_twa","leren_voice_force_tts","leren_sync_at","leren_acct","leren_acct_email",
- "leren_sync_base","leren_sync_backup","leren_ai_memory","leren_ai_memrev","leren_del_pending","leren_del_after_link","leren_path_talk_v1"]);
+const SYNC_SKIP=new Set(["leren_banner_last","leren_device_id","leren_epoch_v1","leren_sync_uid","leren_backup_at","leren_persist_asked","leren_ai_endpoint","leren_ai_device","leren_push","leren_rate","leren_twa","leren_voice_force_tts","leren_sync_at","leren_acct","leren_acct_email",
+ "leren_sync_base","leren_sync_backup","leren_ai_memory","leren_ai_memrev","leren_del_pending","leren_del_after_link","leren_path_talk_v1",
+ "leren_learner_name","leren_today_v1"]); // TEST-050: the learner's name stays on this device (not in the account, not in backups)
 const syncable=k=>/^(poly_|leren_)/.test(k)&&!SYNC_SKIP.has(k)&&!k.startsWith("leren_voice_"); // voices and push are per device
 function syncSnapshot(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(syncable(k))o[k]=localStorage.getItem(k)}return o}
 // Three-way merge: base = the copy both sides last agreed on, local = this device, cloud = the account.
@@ -5906,7 +6046,7 @@ function syncMerge(base,local,cloud){
  if(out.leren_xp_v2||out.poly_score){let x=null;try{x=JSON.parse(out.leren_xp_v2||"null")}catch(e){}x=LerenMerge.xpAbsorb(x,Number(out.poly_score)||0);out.leren_xp_v2=JSON.stringify(x);out.poly_score=String(LerenMerge.xpTotal(x))}
  return out;
 }
-function syncApply(o){if(!o||typeof o!=="object"||Array.isArray(o))throw new Error("Invalid cloud progress");Object.keys(syncSnapshot()).forEach(k=>{if(!(k in o))localStorage.removeItem(k)});Object.entries(o).forEach(([k,v])=>{if(syncable(k)&&typeof v==="string")localStorage.setItem(k,v)})}
+function syncApply(o){if(!o||typeof o!=="object"||Array.isArray(o))throw new Error("Invalid cloud progress");progressEpochBump();Object.keys(syncSnapshot()).forEach(k=>{if(!(k in o))localStorage.removeItem(k)});Object.entries(o).forEach(([k,v])=>{if(syncable(k)&&typeof v==="string")localStorage.setItem(k,v)})}
 const acct={mod:null,auth:null,user:null,lastSnap:"",busy:false,rev:"",syncing:null};
 // One load at a time: on start-up the returning-user path and the e-mail sign-in link can both ask for the SDK; two loads
 // registered two auth listeners (double pull and render on every sign-in change). A failed load can be retried.
@@ -5977,7 +6117,7 @@ async function syncPullNow(tries=0){
  // Another account's progress on this device is not merged into this account without asking (shared devices).
  const prevUid=lsGet("leren_sync_uid",""),local=syncSnapshot();
  if(prevUid&&prevUid!==acct.user.uid&&Object.keys(local).length&&!confirm(acctU().otherAcct)){lsSet("leren_sync_backup",{at:Date.now(),snap:local});
-  Object.keys(local).forEach(k=>localStorage.removeItem(k));Object.entries(cloud).forEach(([k,v])=>localStorage.setItem(k,v));lsSet("leren_sync_uid",acct.user.uid);lsSet("leren_sync_base",cloud);acct.lastSnap=JSON.stringify(cloud);location.reload();return}
+  progressEpochBump();Object.keys(local).forEach(k=>localStorage.removeItem(k));Object.entries(cloud).forEach(([k,v])=>localStorage.setItem(k,v));lsSet("leren_sync_uid",acct.user.uid);lsSet("leren_sync_base",cloud);acct.lastSnap=JSON.stringify(cloud);location.reload();return}
  let merged=syncMerge(lsGet("leren_sync_base",{})||{},local,cloud);
  // A value with the same content as here keeps this device's text (no rewrite and no reload just for key order).
  merged=Object.fromEntries(Object.entries(merged).map(([k,v])=>[k,k in local&&syncDeep(local[k])===syncDeep(v)?local[k]:v]));
@@ -6078,7 +6218,8 @@ function initLearningPath(){
   clock:()=>{switchCourse("a11");currentCat="nums";tab="clock";saveStore();buildNav();setView("lesson");newRound()},
   chat:()=>aiStart(), // every "talk to AI" button opens Lexi (the only AI teacher)
   lexi:(scenario,ctx)=>lexiOpen(scenario,ctx),
-  person:()=>{const id=charId();return {name:id==="dafna"?"Dafna":"Peter",image:"./img/chars/"+id+".webp"}},
+  person:()=>({name:"Lexi",image:"./img/lexi/lexi.webp"}), // TEST-050: Lexi is the only teacher; Peter/Dafna stay story characters and voices
+  xp:()=>score,
   canListen:()=>!!(window.SpeechRecognition||window.webkitSpeechRecognition),
   listen:(ok,fail)=>listenOnce(a=>{skillSpoke();ok(a)},fail,"nl-BE"),
   stopListening:()=>{if(gRec)gRec.abort()},
@@ -6090,6 +6231,12 @@ function initLearningPath(){
   // Peter's first piece of advice for the home screen (not the review, the route's warm-up covers it).
   advice:()=>{const r=adviceFor();const it=r.items.find(x=>x.kind!=="due");return it?{text:LerenInsights.say(it,uiLang,r.strong),label:LerenInsights.label(it,uiLang),run:()=>runAdvice(it.action)}:null},
   complete:recordPathResult,rewards:()=>setView("progress"),
+  // LerenBe 276: a finished lesson, its points and today's step are one commit (progressTx); the route repairs a lost
+  // concurrent write only while the progress was not replaced in another tab.
+  transaction:()=>progressTx(),repairAllowed:()=>progressEpochOk(),
+  // TEST-050 Guided Learning: on/off, an existing learner (for the one-time name question), Lexi reachable (local check, no request).
+  guided:()=>guidedOn(),existing:()=>hasLearningHistory(),learn:()=>openLearn(),tests:()=>setView("toets"),
+  lexiAvailable:()=>{try{const L=lexi();return !!L&&L.availability().ok}catch(e){return false}},
   // Writing practice of an A1.2 topic: tasks from the A1.2 exam data, opened in the exam editor with "back to the lesson".
   writeTasks:(ch,lang)=>{const ids=(window.EXAM12_DATA&&EXAM12_DATA.TOPIC_WRITE[ch])||[];if(!window.EXAM12)return [];return ids.map(id=>EXAM12.tasks().find(w=>w.id===id)).filter(Boolean).map(w=>({id:w.id,title:w.title[lang]||w.title.en,best:EXAM12.writeBest(w.id)}))},
   openWrite:(id,ch)=>{if(!window.EXAM12)return;setView("toets");EXAM12.writeTask(id,()=>{setView("path");if(learningPath)learningPath.chapter(ch)})},
@@ -6103,23 +6250,31 @@ function recordPathResult(id,correct,total){
  if(!lesson||total!==lesson.ids.length||!Number.isInteger(correct)||correct<0||correct>total)return 0;
  let best=lsGet("leren_path_rewards_v1",{});if(!best||typeof best!=="object"||Array.isArray(best))best={};
  const old=best[id],previous=Math.max(Number.isInteger(old)&&old>=0&&old<=total?old:0,pathSessionRewards[id]||0);
- const gain=Math.max(0,correct-previous)*5;if(!gain){rewardCheck(true);queueProgressSync();return 0}
- pathSessionRewards[id]=correct;best[id]=correct;lsSet("leren_path_rewards_v1",best);addXP(gain,"p:"+id);saveStore();rewardCheck(true);queueProgressSync();updateStats();return gain;
+ const gain=Math.max(0,correct-previous)*5;if(!gain){progressAfter(()=>{rewardCheck(true);queueProgressSync()});return 0}
+ // LerenBe 276: the best result and the points are one record; without progressTx (a direct call) a refused write of
+ // either undoes the other, so a result is never recorded without its points or paid without its record.
+ const tx=progressTx();let ok=false;
+ try{
+  best[id]=correct;ok=lsSet("leren_path_rewards_v1",best)&&addXP(gain,"p:"+id);
+  if(ok){pathSessionRewards[id]=correct;rewardsKnown.leren_path_rewards_v1={...(rewardsKnown.leren_path_rewards_v1||{}),[id]:correct}}
+  saveStore();progressAfter(()=>{rewardCheck(true);queueProgressSync();updateStats()});
+ }catch(e){tx.abort();throw e} // a commit is never left open
+ if(!tx.commit(ok))return 0;
+ return gain;
 }
 
 // ========== OTHER LANGUAGES: English (and later French/German) lessons and exams feed the shared progress ==========
-// Same rules as the Dutch route: points only for answers above the learner's own best in that lesson (+5 each) or in
-// that exam skill (+10 each, like Toets), recorded in the course's own rewards key (leren_path_rewards_v1@en) and
-// granted with a record key (p@en:…, x@en:…) so two devices never count the same lesson twice (sync keeps the
-// maximum per record key). Minutes, the daily goal and the streak count by themselves: the course player opens on top
-// of the route screen, which is a learning screen. The Dutch rewards key and the Dutch route are never touched.
+// (details: docs/APP-JS-NOTES.md)
 const courseSessionRewards={};
 function courseRewardsKey(lang){return LerenCourses.key("leren_path_rewards_v1",lang)}
 function courseBest(lang){const b=lsGet(courseRewardsKey(lang),{});return b&&typeof b==="object"&&!Array.isArray(b)?b:{}}
 function courseGrant(lang,rec,correct,max,per,xpKey){
  const best=courseBest(lang),old=best[rec],sk=lang+":"+rec,previous=Math.max(Number.isInteger(old)&&old>=0&&old<=max?old:0,courseSessionRewards[sk]||0);
  const gain=Math.max(0,correct-previous)*per;if(!gain)return 0;
- courseSessionRewards[sk]=correct;best[rec]=correct;lsSet(courseRewardsKey(lang),best);addXP(gain,xpKey);return gain;
+ // LerenBe 276: the best result and its points are written together or not at all (progressTx).
+ const key=courseRewardsKey(lang),tx=progressTx([key]);best[rec]=correct;let ok=false;
+ try{ok=lsSet(key,best)&&addXP(gain,xpKey);if(ok){courseSessionRewards[sk]=correct;rewardsKnown[key]={...(rewardsKnown[key]||{}),[rec]:correct}}}catch(e){tx.abort();throw e}
+ return tx.commit(ok)&&ok?gain:0;
 }
 function recordCourseLesson(lang,id,correct,total){
  if(lang==="nl")return recordPathResult(id,correct,total);
@@ -6134,14 +6289,15 @@ function recordCourseExam(lang,examId,best){
  for(const [skill,max] of Object.entries(size)){const ok=best[skill];if(!Number.isInteger(ok)||ok<0||ok>max)continue;gain+=courseGrant(lang,"x:"+examId+":"+skill,ok,max,10,"x@"+lang+":"+examId+":"+skill)}
  saveStore();rewardCheck(true);queueProgressSync();updateStats();return gain;
 }
-globalThis.LerenCourseRewards={lesson:recordCourseLesson,exam:recordCourseExam};
+// LerenBe 276: a course lesson's finish (its route key) and its points are one commit, like the Dutch route.
+globalThis.LerenCourseRewards={lesson:recordCourseLesson,exam:recordCourseExam,transaction:lang=>lang==="nl"?progressTx():progressTx([LerenCourses.key("leren_path_v1",lang),courseRewardsKey(lang)])};
 // LerenBe LIFE stories (learn-life-story.html) keep the best XP per "<story>:<scene>" in leren_life_xp_v1. Here only the
 // part not granted yet is added to the shared XP, under the key "l:<story>:<scene>", so a replay or a second device never
 // counts twice (record grants merge by maximum). Values are capped to what a scene can give.
 function absorbLifeXP(){
  let o;try{o=JSON.parse(localStorage.getItem("leren_life_xp_v1")||"{}")}catch(e){return 0}
  if(!o||typeof o!=="object"||Array.isArray(o))return 0;
- const g=LerenMerge.xpAbsorb(lsGet("leren_xp_v2",null),score).g||{};let gain=0;
+ const g=xpStored().g||{};let gain=0;
  for(const [k,v] of Object.entries(o)){if(!/^[a-z0-9-]{1,30}:[a-z0-9-]{1,30}$/.test(k)||!Number.isInteger(v)||v<=0)continue;
   const d=Math.min(v,100)-(g["l:"+k]||0);if(d>0){addXP(d,"l:"+k);gain+=d}}
  if(gain){saveStore();rewardCheck(true);queueProgressSync();updateStats()}
@@ -6150,11 +6306,7 @@ function absorbLifeXP(){
 globalThis.addEventListener?.("pageshow",e=>{if(e.persisted)absorbLifeXP()}); // back from a story page kept in the back/forward cache
 
 // ========== TEXT GAPS: no glued words when the page is read as plain text ==========
-// Labels and hints, numbers and units, titles and counters are separate elements that the layout keeps apart (flex/grid
-// gaps, separate lines). Their markup has no space between them, so copy & paste, reader modes, search snippets, some
-// screen readers and text audits read them glued together: "0балів", "Автоозвученняслово", "(скоро)Вивчено", "ui1 / 3".
-// One ordinary space is added between such neighbours — only where the layout ignores it (a flex or grid parent, or two
-// block-level neighbours), so nothing moves on screen. It runs on the whole page and on everything the app renders later.
+// (details: docs/APP-JS-NOTES.md)
 const TEXT_GAP_SKIP=new Set(["SCRIPT","STYLE","TEXTAREA","INPUT","SELECT","OPTION","PRE","CODE","svg","SVG","BR"]);
 const TEXT_GAP_BLOCK=/^(block|flex|grid|list-item|table|flow-root)$/;
 function textGaps(root){
@@ -6216,7 +6368,7 @@ const UPD_UI={uk:{t:"Вийшла нова версія застосунку",ve
  ar:{t:"يتوفر إصدار جديد من التطبيق",ver:"الإصدار",go:"تحديث",done:"✓ تم تحديث التطبيق إلى الإصدار "}};
 const updU=()=>UPD_UI[uiLang]||UPD_UI.uk;
 // Keep the announcement available after updating, including users who already installed v87.
-const RELEASE_VERSION="278";
+const RELEASE_VERSION="279";
 // The release whose notes RELEASE_UI describes. A small update keeps the notes of the last bigger one: whoever already
 // saw those notes is not shown them again.
 const RELEASE_NOTES_VERSION="176";
@@ -6421,4 +6573,4 @@ $("helpBtn").addEventListener("click",()=>{closeSheet("settingsSheet");setTimeou
 function updateHelpBtn(){}
 if(targetLang!=="nl")setTimeout(firstRun,600);
 // The Dutch route has its own home (next lesson, "I already know some Dutch"), so brand-new learners only get the welcome screen: no level question, no legacy tour.
-else setTimeout(()=>{if(lsGet("leren_welcome_seen",false)||lsGet("leren_tour_done",false)||hasLearningHistory())return;welcomeNl(1)},600);
+else setTimeout(()=>{if(lsGet("leren_welcome_seen",false)||lsGet("leren_tour_done",false)||hasLearningHistory())return;if(guidedOn())startGuidedOnboarding();else welcomeNl(1)},600);

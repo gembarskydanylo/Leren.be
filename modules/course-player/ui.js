@@ -24,10 +24,18 @@
  const node=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
  const button=(label,fn,cls='cp-btn')=>{const b=node('button',cls,label);b.type='button';b.onclick=fn;return b};
  const storage={getItem:k=>{try{return localStorage.getItem(k)}catch{return null}},setItem:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
+ // LerenBe 276: the route model must see a refused write (model.persistent, model.fails) to roll a finish back; it catches
+ // the error itself. The quiet wrapper above stays for the exam runner and the registry.
+ const routeStorage={getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)};
  const shuffle=a=>{const x=[...a];for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x};
 
  // Recorded audio (Azure neural voices, tools/make-audio-azure.sh): audio/<lang>/<hash>.m4a listed in audio/<lang>/manifest.json,
  // same hash as app.js audioHash(). Anything not recorded, or a clip that fails to load, uses the device voice.
+ // LerenBe 276: shown when the browser refused to save a finished lesson (nothing of it was counted).
+ const NOSAVE={uk:['Результат не збережено','Браузер не зміг записати урок. Бали не нараховано, щоб нічого не загубилося. Звільни місце в браузері й спробуй ще раз.','Спробувати ще раз'],
+  en:['Result not saved','The browser could not save the lesson. No points were counted, so nothing gets lost. Free some browser storage and try again.','Try again'],
+  fr:['Résultat non enregistré','Le navigateur n’a pas pu enregistrer la leçon. Aucun point n’a été compté, pour ne rien perdre. Libère de l’espace dans le navigateur et réessaie.','Réessayer'],
+  ar:['لم تُحفظ النتيجة','تعذّر على المتصفح حفظ الدرس. لم تُحتسب النقاط حتى لا يضيع شيء. حرّر مساحة في المتصفح وحاول مجدداً.','حاول مجدداً']};
  const REC={};let recEl=null;
  function recLoad(lang){if(REC[lang])return REC[lang];const set=REC[lang]=new Set();
   try{fetch('audio/'+lang+'/manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(a=>{if(Array.isArray(a))a.forEach(h=>set.add(h))}).catch(()=>{})}catch{}return set}
@@ -49,18 +57,20 @@
  // false only when the device lists its voices and none speaks this language (then the text would be read in another accent).
  function voiceFor(lang){try{const vs=globalThis.speechSynthesis?.getVoices?.()||[];if(!vs.length)return true;const code=(globalThis.LerenCourses?.VOICE?.[lang]||lang).slice(0,2);return vs.some(v=>v.lang&&v.lang.slice(0,2).toLowerCase()===code)}catch{return true}}
 
- function open(lang,ui='uk'){
+ /* opts.start: go straight into the next lesson (resume an open one) — TEST-050 «Почати навчання» and the first run.
+    opts.onClose: called after ✕ (the Today screen refreshes its plan). */
+ function open(lang,ui='uk',opts={}){
   const R=globalThis.LerenCourses,C=COPY[ui]||COPY.uk,info=R?.COURSES?.[lang];if(!info)return null;
   document.querySelector('.cp-stage')?.remove();
   const stage=node('section','cp-stage');stage.setAttribute('role','dialog');stage.setAttribute('aria-modal','true');stage.dir=ui==='ar'?'rtl':'ltr';stage.lang=ui;stage.dataset.lang=lang;
-  const head=node('div','cp-head'),title=node('h2','cp-title',info.flag+' '+R.name(lang,ui)+' '+info.levels[0]),close=button('✕',()=>{try{globalThis.speechSynthesis?.cancel()}catch{}stage.remove();document.documentElement.classList.remove('cp-open')},'cp-close');
+  const head=node('div','cp-head'),title=node('h2','cp-title',info.flag+' '+R.name(lang,ui)+' '+info.levels[0]),close=button('✕',()=>{try{globalThis.speechSynthesis?.cancel()}catch{}stage.remove();document.documentElement.classList.remove('cp-open');try{opts.onClose?.()}catch{}},'cp-close');
   close.setAttribute('aria-label',C.close);head.append(title,close);const body=node('div','cp-body');stage.append(head,body);
   document.body.appendChild(stage);document.documentElement.classList.add('cp-open');
   const pack=globalThis.LerenCourseData?.[lang];
   recLoad(lang);
   if(!pack){body.append(node('div','cp-soon-icon','🐱📚'),node('p','cp-soon',C.soon));return stage}
   const core=globalThis.LerenLearningPath,course=core.catalog(pack.data,pack.curriculum,{text:pack.text});
-  const model=core.create(course,storage,{key:R.key('leren_path_v1',lang)});
+  const model=core.create(course,routeStorage,{key:R.key('leren_path_v1',lang)});
   const tr=w=>(ui===pack.text?w.uk:(w[ui]||w.uk)),target=w=>w[pack.text];
   const chapterName=ch=>pack.curriculum.chapterNames?.[ch.id]?.[ui]||ch.nl;
   let feedback=null;
@@ -104,16 +114,26 @@
    const others=shuffle(same.length>=3?same:pool).slice(0,3);return shuffle([w,...others]).map(x=>({text:showTarget?target(x):tr(x),ok:x.id===w.id}));
   }
 
-  function lesson(){
+  // TEST-050: the main action of each lesson screen is marked (.cp-main) and fixed at the bottom by the focus styles.
+  function lesson(){drawLesson();const m=body.querySelector(':scope>.cp-primary');if(m)m.classList.add('cp-main')}
+  function drawLesson(){
    body.replaceChildren();const s=model.state.session;if(!s){home();return}
    const l=course.lessons.find(x=>x.id===s.lesson),steps=node('ol','cp-steps');
    STEPS.forEach((k,i)=>{const li=node('li',i===s.phase?'is-active':i<s.phase?'is-done':'',(i<s.phase?'✓ ':(i+1)+'. ')+C[k]);steps.appendChild(li)});
    body.appendChild(steps);
    if(s.index===s.ids.length){
     if(s.phase<2){body.append(node('h3','cp-h',C.stepDone),button(C.nextStep+' → '+C[STEPS[s.phase+1]],()=>{model.nextPhase();lesson()},'cp-btn cp-primary'));return}
-    const r=model.finish();body.append(node('h3','cp-h',C.result),node('p','cp-score',r.correct+' / '+r.total),node('p','cp-muted',C.score));
+    // LerenBe 276: the finished lesson and its points are one commit (app.js progressTx). A refused write puts every
+    // stored value back and the lesson stays on its last card: nothing is shown as saved that a reload would not show.
+    let tx=null;try{tx=globalThis.LerenCourseRewards?.transaction?.(lang)||null}catch{}const f0=model.fails;
+    let r;try{r=model.finish()}catch(e){tx?.abort();throw e}
     // Shared progress (app.js LerenCourseRewards): points only above this lesson's best, never twice.
-    let xp=0;try{xp=globalThis.LerenCourseRewards?.lesson?.(lang,r.id,r.correct,r.total)||0}catch{}if(xp)body.appendChild(node('p','cp-xp','+'+xp+' XP'));
+    let xp=0,threw=false;try{xp=globalThis.LerenCourseRewards?.lesson?.(lang,r.id,r.correct,r.total)||0}catch{threw=true}
+    if(tx&&(threw?(tx.abort(),true):!tx.commit(model.fails===f0))){model.undoFinish();const T=NOSAVE[ui]||NOSAVE.uk,a=node('div','cp-save-failed');a.setAttribute('role','alert');a.dataset.save='failed';a.dataset.commit='failed';
+     Object.assign(a.style,{margin:'8px 0',padding:'12px',borderRadius:'12px',background:'#fdecea',color:'#7a1d12',lineHeight:'1.4'});a.append(node('strong','',T[0]),node('p','',T[1]));
+     const retry=button(T[2],()=>lesson(),'cp-btn cp-primary');retry.dataset.action='retry-save';body.append(a,retry);return}
+    body.append(node('h3','cp-h',C.result),node('p','cp-score',r.correct+' / '+r.total),node('p','cp-muted',C.score));
+    if(xp)body.appendChild(node('p','cp-xp','+'+xp+' XP'));
     const list=node('ul','cp-learned');s.ids.forEach(id=>{const w=course.cards.get(id);const li=node('li');const t=node('strong','',target(w));t.lang=lang;li.append(t,node('span','',' — '+tr(w)));list.appendChild(li)});body.appendChild(list);
     const nxt=nextLesson();
     if(nxt)body.appendChild(button(C.nextLesson+' →',()=>{model.home();model.begin(nxt.id);lesson()},'cp-btn cp-primary'));
@@ -144,8 +164,20 @@
    for(const o of list){const b=button(o.text,()=>{feedback={id:w.id,ok:o.ok,picked:o.text,opts:list};if(o.ok&&!listen)speak(target(w),lang);lesson()},'cp-opt');if(!listen){b.lang=lang;b.dir='ltr'}opts.appendChild(b)}
    body.appendChild(opts);
   }
-  home();
+  const nx=opts.start?nextLesson():null,cur=model.state.session;
+  if(nx){if(!(cur&&cur.kind==='lesson'&&cur.lesson===nx.id&&!(cur.phase===2&&cur.index===cur.ids.length)))model.begin(nx.id);lesson()}else home();
   return stage;
+ }
+ /* Today screen data for a non-Dutch course, without opening it: the next lesson, a lesson in progress, progress. */
+ function status(lang,ui='uk'){
+  const R=globalThis.LerenCourses,C=COPY[ui]||COPY.uk,info=R?.COURSES?.[lang],pack=globalThis.LerenCourseData?.[lang];if(!info||!pack)return null;
+  const core=globalThis.LerenLearningPath,course=core.catalog(pack.data,pack.curriculum,{text:pack.text}),model=core.create(course,routeStorage,{key:R.key('leren_path_v1',lang)});
+  const levels=[...new Set(course.chapters.map(c=>c.level))],next=model.recommended()||levels.map(lv=>lv===model.state.course?null:model.recommended(lv)).find(Boolean)||null,s=model.state.session;
+  const ch=next?course.chapters.find(c=>c.id===next.chapter):null,n=ch?ch.lessons.findIndex(l=>l.id===next.id)+1:0;
+  const total=course.lessons.length,done=course.lessons.filter(l=>model.state.completed[l.id]!=null).length;
+  return {lang,name:R.name(lang,ui),level:ch?.level||info.levels[0],topic:ch?(pack.curriculum.chapterNames?.[ch.id]?.[ui]||ch.nl):'',label:ch?(pack.curriculum.chapterNames?.[ch.id]?.[ui]||ch.nl)+' · '+C.lesson+' '+n:'',
+   resume:!!next&&!!s&&s.kind==='lesson'&&s.lesson===next.id&&!(s.phase===2&&s.index===s.ids.length),allDone:!next,done,total,
+   levels:levels.length>1?levels[0]+'–'+levels[levels.length-1]:levels[0],beta:true}; // TEST-050 RC: these courses are small and have no review/talk yet
  }
 
  // Entry card on the Dutch route home, preview only: one button per course that is not live yet.
@@ -156,5 +188,5 @@
   for(const c of Object.values(R.COURSES))if(c.status!=='live'){const b=button(c.flag+' '+R.name(c.id,ui)+' '+c.levels[0],()=>open(c.id,ui),'cp-btn');b.dataset.course=c.id;row.appendChild(b)}
   box.appendChild(row);return box;
  }
- globalThis.LerenCoursePlayer={open,previewCard,speak,COPY};
+ globalThis.LerenCoursePlayer={open,status,previewCard,speak,COPY};
 })();
