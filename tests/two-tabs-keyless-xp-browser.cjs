@@ -1,8 +1,8 @@
 // Audit 279 · A-01 (Codex keyless-XP finding, confirmed in a real browser). Two open tabs of one browser call addXP(n)
 // without a key at the same moment (games, free practice). Both add to the same device-day bucket of leren_xp_v2 and
 // the merge keeps the larger bucket, so one gain is lost. Every point earned must be kept.
-// Expected on 279: FAIL (≈ 8 of 20 rounds lose points). Move into tests/ together with the fix in release 280.
-const assert = require('node:assert/strict'), {start} = require('./_serve.cjs');
+// Fails on 279 (≈ 8 of 20 rounds lose points); passes since release 281 (per-tab XP parts, app.js claimXpPart / xpMine).
+const assert = require('node:assert/strict'), {start} = require('./lib/local-app.cjs');
 const ROUNDS = +(process.env.ROUNDS || 20);
 (async () => {
  const s = await start(), a = await s.tab(), b = await s.tab();

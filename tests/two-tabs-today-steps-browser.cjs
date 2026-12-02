@@ -1,8 +1,8 @@
 // Audit 279 · B1 (confirmed in a real browser). Two open tabs finish two different steps of today's plan at the same
 // moment. LerenGuided.complete saves the whole leren_today_v1 object, the last write wins, and one step loses its
 // "paid" mark. Both steps must stay done.
-// Expected on 279: FAIL (≈ 19 of 20 rounds lose a step). Move into tests/ together with the fix in release 280.
-const assert = require('node:assert/strict'), {start} = require('./_serve.cjs');
+// Fails on 279 (≈ 19 of 20 rounds lose a step); passes since release 281 (modules/guided/core.js absorb / repair).
+const assert = require('node:assert/strict'), {start} = require('./lib/local-app.cjs');
 const ROUNDS = +(process.env.ROUNDS || 20);
 (async () => {
  const s = await start(), a = await s.tab(), b = await s.tab(); let lost = 0;
