@@ -257,8 +257,8 @@
     "flat": {
      "type": "illustration-2d",
      "background": {
-      "mobile": null,
-      "desktop": null
+      "mobile": "assets/lerenbe-life/scenes/flat.webp",
+      "desktop": "assets/lerenbe-life/scenes/flat.webp"
      },
      "characters": [
       {
@@ -280,7 +280,7 @@
       "position": "bottom",
       "reserve": 0.32
      },
-     "backgroundHasCharacters": false
+     "backgroundHasCharacters": true
     },
     "neighbour": {
      "type": "illustration-2d",

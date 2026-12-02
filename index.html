@@ -19,7 +19,7 @@
 <link rel="preload" as="script" href="./modules/course-player/ui.js?v=11">
 <link rel="preload" as="script" href="./modules/rewards/core.js?v=174">
 <link rel="preload" as="script" href="./modules/companion/ui.js?v=264">
-<link rel="preload" as="script" href="./modules/scenes/map.js?v=165">
+<link rel="preload" as="script" href="./modules/scenes/map.js?v=280">
 <link rel="preload" as="script" href="./modules/card-art/art.js?v=147">
 <link rel="preload" as="script" href="./modules/card-art/people.js?v=135">
 <link rel="preload" as="script" href="./modules/card-art/food.js?v=135">
@@ -51,10 +51,10 @@
 <link rel="preload" as="script" href="./modules/guided/core.js?v=279">
 <link rel="preload" as="script" href="./modules/today/ui.js?v=279">
 <link rel="preload" as="script" href="./modules/focus-lesson/ui.js?v=2">
-<link rel="preload" as="script" href="./modules/learning-path/ui.js?v=279">
+<link rel="preload" as="script" href="./modules/learning-path/ui.js?v=280">
 <link rel="preload" as="script" href="./modules/dialogues/translations.js?v=177">
 <link rel="preload" as="script" href="./course-curriculum.js?v=178">
-<link rel="preload" as="script" href="./app.js?v=279">
+<link rel="preload" as="script" href="./app.js?v=280">
 <link rel="preload" as="script" href="./modules/exam/exam-core.js?v=264">
 <link rel="preload" as="script" href="./modules/exam/exam11.js?v=264">
 <link rel="preload" as="script" href="./modules/exam/exam12-data.js?v=173">
@@ -278,6 +278,7 @@ main[data-ghome="1"] .meta,main[data-ghome="1"] .bar{display:none} /* games home
 .question-picture.scene-3d{width:min(156px,44vw);height:min(156px,44vw)}.question-picture.scene-3d img{width:100%;height:100%;object-fit:contain}
 .lp-word-art>img.card-3d{position:absolute;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;padding:8px}
 .lp-word-art:has(>img.card-3d.scene-3d){width:min(100%,210px);height:210px}
+@media(min-height:600px){html.lp-focus #learningPath .fl-task .lp-word-art:has(>img.scene-3d){width:clamp(96px,16dvh,146px);height:auto;aspect-ratio:1}html.lp-focus #learningPath .fl-task .lp-word-art>img.scene-3d{width:100%;height:100%;max-width:none;max-height:none;padding:0;border-radius:12px}}
 @media(max-width:620px){.lp-exercise .lp-word-art:has(>img.card-3d.scene-3d){width:min(100%,156px);height:156px}}
 @media(max-width:620px) and (max-height:780px){.lp-exercise .lp-word-art:has(>img.card-3d.scene-3d){width:min(100%,144px);height:144px}}
 #card .q h2.kt-sent{font-size:1.3rem;line-height:1.5;white-space:pre-line}
@@ -1412,7 +1413,7 @@ header .hdr-btn{min-width:44px;min-height:44px}main>header .hdr-stats .streak-pi
 <script src="./modules/course-player/ui.js?v=11"></script>
 <script src="./modules/rewards/core.js?v=174"></script>
 <script src="./modules/companion/ui.js?v=264"></script>
-<script src="./modules/scenes/map.js?v=165"></script>
+<script src="./modules/scenes/map.js?v=280"></script>
 <script src="./modules/card-art/art.js?v=147"></script>
 <script src="./modules/card-art/people.js?v=135"></script>
 <script src="./modules/card-art/food.js?v=135"></script>
@@ -1444,10 +1445,10 @@ header .hdr-btn{min-width:44px;min-height:44px}main>header .hdr-stats .streak-pi
 <script src="./modules/guided/core.js?v=279"></script>
 <script src="./modules/today/ui.js?v=279"></script>
 <script src="./modules/focus-lesson/ui.js?v=2"></script>
-<script src="./modules/learning-path/ui.js?v=279"></script>
+<script src="./modules/learning-path/ui.js?v=280"></script>
 <script src="./modules/dialogues/translations.js?v=177"></script>
 <script src="./course-curriculum.js?v=178"></script>
-<script src="./app.js?v=279"></script>
+<script src="./app.js?v=280"></script>
   <div class="modes-wrapper" id="modeButtons"></div>
    <script src="./modules/exam/exam-core.js?v=264" defer></script>
 <script src="./modules/exam/exam11.js?v=264" defer></script>

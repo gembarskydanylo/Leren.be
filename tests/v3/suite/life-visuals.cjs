@@ -17,9 +17,7 @@ const root=path.join(__dirname,'..','life');
  const problems=V.validateManifest(M,{'first-day':firstDay.scenes.map(s=>s.id),supermarket:['list','shelves','help','counter','till','home']});
  assert.deepEqual(problems,[],problems.join('\n'));
  for(const p of V.manifestPaths(M))assert(fs.existsSync(path.join(root,p)),'file named in the manifest exists: '+p);
- assert.equal(V.manifestPaths(M).length,0,'no art delivered yet: every slot is null');
- // LerenBe 3.0 integration: the artist workspace (reference sheets, empty delivery folders) stays in Leren.be-test; production
- // only carries the manifests — the paths they name are checked above (none delivered yet).
+ assert(V.manifestPaths(M).includes('assets/lerenbe-life/scenes/flat.webp'), 'apartment illustration is delivered');
  const appText=['learn-life-story.html','modules/learn-life/story-ui.mjs','modules/learn-life/visuals.mjs','modules/learn-life/story.css'].map(f=>fs.readFileSync(path.join(root,f),'utf8')).join('\n');
  assert(!/reference\/[\w-]+\.(webp|png|jpe?g)/i.test(appText),'the app never loads reference sheets');
  // safe paths
@@ -48,7 +46,7 @@ const root=path.join(__dirname,'..','life');
  assert.equal(V.protagonistId(M),'anastasia');assert.equal(V.protagonistId(M,'hero-male'),'hero-male','ready for a future hero choice');assert.equal(V.protagonistId(M,'jan'),'anastasia','only an approved alternative');
  const fdScenes=M.stories['first-day'].scenes;assert.deepEqual(Object.keys(fdScenes),['station','machine','meet','tram','flat','neighbour','tomorrow']);
  for(const [sid,sc] of Object.entries(fdScenes)){assert('mobile' in sc.background&&'desktop' in sc.background,sid+': mobile and desktop background slots');
-  assert.equal(sc.backgroundHasCharacters,false,sid+': characters are separate layers');assert.deepEqual(sc.dialogue,{position:'bottom',reserve:.32},sid+': dialogue zone');assert(sc.alt.length>20,sid+': alt');
+  assert.equal(sc.backgroundHasCharacters,sid==='flat',sid+': composed and layered backgrounds');assert.deepEqual(sc.dialogue,{position:'bottom',reserve:.32},sid+': dialogue zone');assert(sc.alt.length>20,sid+': alt');
   assert.deepEqual(sc.characters[0],{id:'anastasia',pose:'full',emotion:'neutral',position:'left',role:'protagonist'},sid+': Anastasia on the left');
   assert.equal(sc.characters.length,2,sid);assert.equal(sc.characters[1].position,'right')}
  assert.equal(fdScenes.neighbour.characters[1].id,'jan','Jan is the neighbour in story 1');assert(!Object.values(fdScenes).some(sc=>sc.characters.some(c=>c.id==='peter')),'Peter does not replace Jan');

@@ -141,3 +141,9 @@ a.ls-btn{display:block;text-align:center;text-decoration:none;box-sizing:border-
    surroundings; the back arrow of a scene points the other way. Other languages are unaffected. */
 [dir=rtl] [lang|=nl]{direction:ltr;unicode-bidi:isolate;text-align:match-parent}
 [dir=rtl] .ls-back-scene{transform:scaleX(-1)}
+@media (max-width:719px) and (orientation:portrait){
+ .ls-main[data-scene="flat"] .ls-stage.has-art{height:auto;display:flex;flex-direction:column;container-type:normal}
+ .ls-main[data-scene="flat"] .has-art .ls-stage-bg{position:relative;display:block;height:clamp(155px,26dvh,245px)}
+ .ls-main[data-scene="flat"] .has-art .ls-stage-bg img{object-position:center 35%}
+ .ls-main[data-scene="flat"] .has-art .ls-stage-say{position:relative;inset:auto;max-height:none;margin:6px;padding:8px 10px}
+}

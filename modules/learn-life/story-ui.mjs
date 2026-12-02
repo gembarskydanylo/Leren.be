@@ -6,7 +6,7 @@
 // Voices: recorded Azure clips (audio/nl = male, audio/nl-f = female, same hash as app.js), device voice as fallback.
 import {STORIES, ROADMAP, storyById} from './stories/index.mjs?v=4';
 import {createStorySession, recordXp, XP_PER_STEP} from './story-engine.mjs?v=263';
-import {loadVisuals, sceneVisual, storyCover, characterImage, characterAlt, protagonistId, empty} from './visuals.mjs?v=3';
+import {loadVisuals, sceneVisual, storyCover, characterImage, characterAlt, protagonistId, empty} from './visuals.mjs?v=4';
 import {T, localize, loadDict, translateDom, withLang} from './i18n.mjs?v=1';
 // en / fr / ar: the dictionary comes first, so every text below is already in the page's language (uk loads nothing).
 await loadDict(() => import('./i18n-story.mjs?v=2'));
@@ -109,7 +109,8 @@ function renderStage() {
  stage.replaceChildren(); stage.classList.toggle('has-art', !!bg);
  if (bg) stage.append(picture(bg, v.alt, 'ls-stage-bg', () => { BROKEN.add(bg.mobile); BROKEN.add(bg.desktop); renderStage() }));
  else { const ph = el('div', 'ls-stage-ph'); ph.setAttribute('role', 'img'); ph.setAttribute('aria-label', T(v.alt) || current.scene.title); ph.append(el('span', 'ls-stage-icon', current.scene.icon)); stage.append(ph) }
- for (const c of v.characters.slice(0, 3)) {
+ const layeredCharacters = bg && VIS.stories[story.id].scenes[current.scene.id].backgroundHasCharacters ? [] : v.characters;
+ for (const c of layeredCharacters.slice(0, 3)) {
   if (!c.src) { stage.append(standIn(c)); continue }
   const img = el('img', 'ls-stage-char is-' + c.position + (c.id === spoken?.who ? ' is-speaking' : '') + (c.protagonist ? ' is-hero' : '')); img.src = c.src; img.alt = T(c.alt); img.dataset.character = c.id; img.dataset.emotion = c.emotion;
   img.onerror = () => { BROKEN.add(c.src); renderStage() }; stage.append(img) }

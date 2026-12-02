@@ -22,7 +22,7 @@ const root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(r
  assert(!/інтеграці|integration exam|inburgering/i.test(fh + lp), 'no level is tied to an integration exam');
  assert(/START_KEY="leren_start_known_v1"/.test(app) && !/localStorage\.clear|removeItem\("poly_score"|removeItem\("leren_path_v1"/.test(app.slice(app.indexOf('const ONB_UI'), app.indexOf('function firstRun'))), 'first run only adds its own key, removes nothing');
  const sw = read('sw.js'), html = read('index.html');
- for (const f of ['./modules/learning-path/ui.js?v=279', './modules/focused-home/ui.js?v=209', './modules/focused-home/style.css?v=263', './app.js?v=279']) { assert(sw.includes('"' + f + '"'), 'offline: ' + f); assert(html.includes(f), 'index: ' + f) }
+ for (const f of ['./modules/learning-path/ui.js?v=280', './modules/focused-home/ui.js?v=209', './modules/focused-home/style.css?v=263', './app.js?v=280']) { assert(sw.includes('"' + f + '"'), 'offline: ' + f); assert(html.includes(f), 'index: ' + f) }
  assert.equal(sw.match(/leren-be-v(\d+)/)[1], app.match(/RELEASE_VERSION="(\d+)"/)[1]);
  console.log('PASS: TEST-019 static — 3-step first run in 4 languages, start API, plain-words levels + CEFR, no exam link, versions');
 
@@ -60,6 +60,20 @@ const root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(r
   assert.equal(await page.evaluate(() => view), 'path', label + ': lesson view, not the home');
  }
  try {
+  {
+   const {ctx, page} = await open(360, 740);
+   await step(page, 1);
+   await onb(page, '[data-action=skip]');
+   await firstLessonOpen(page, 'mobile greeting art');
+   for (let i = 1; i <= 5; i++) {
+    const img = page.locator('.fl-task img.scene-3d');
+    assert.equal(await img.getAttribute('src'), './img/scenes/phr_' + i + '.webp');
+    await img.evaluate(element => element.decode());
+    assert(await img.isVisible() && await noHScroll(page), 'greeting illustration fits the phone');
+    if (i < 5) await page.locator('.fl-actions .lp-primary').last().click();
+   }
+   await ctx.close();
+  }
   // ---- 1 brand-new learner, three answers, phone + desktop
   for (const [w, h, tag] of [[390, 844, 'mobile'], [1280, 800, 'desktop']]) {
    // «Починаю з нуля» → the first lesson right away

@@ -79,7 +79,7 @@ export function validateManifest(m, stories = {}) {
    if (!v?.alt) out.push(sid + '.' + sc + ': no alt text');
    for (const c of v?.characters || []) { if (!m.characters?.[c.id]) out.push(sid + '.' + sc + ': unknown character ' + c.id); if (c.emotion && !EMOTIONS.includes(c.emotion)) out.push(sid + '.' + sc + ': unknown emotion ' + c.emotion) }
    if (v?.dialogue && !(v.dialogue.reserve >= .2 && v.dialogue.reserve <= .5)) out.push(sid + '.' + sc + ': dialogue reserve must be 0.2–0.5');
-   if ((v?.characters || []).length && v?.backgroundHasCharacters !== false) out.push(sid + '.' + sc + ': characters are separate layers, so backgroundHasCharacters must be false') } }
+   if (v?.backgroundHasCharacters && !pair(v.background)) out.push(sid + '.' + sc + ': composed scene needs a background image') } }
  if (m?.protagonist && !m.characters?.[m.protagonist]) out.push('protagonist ' + m.protagonist + ' is not a character');
  for (const a of m?.protagonistAlternatives || []) if (!m.characters?.[a]) out.push('protagonist alternative ' + a + ' is not a character');
  return out;

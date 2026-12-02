@@ -26,6 +26,12 @@ const release=require(__dirname+'/lib/app-source.cjs')().match(/const RELEASE_VE
   while(guard++<400){
    if(await page.locator('.ls-end').count()){const next=page.locator('.ls-end button.ls-primary');if(await next.count()){await next.click();continue}break}
    const type=await page.locator('#app').getAttribute('data-step'),sid=await page.locator('#app').getAttribute('data-scene'),idx=Number(await page.locator('#app').getAttribute('data-index')),step=S.scenes.find(x=>x.id===sid).steps[idx];
+   if(sid==='flat' && idx===0){
+    const illustration=page.locator('.ls-stage-bg img');
+    await illustration.evaluate(img=>img.decode());
+    assert.match(await illustration.getAttribute('src'), /flat\.webp$/);
+    assert.equal(await page.locator('.ls-stage-char').count(),0,'apartment art already shows both speakers');
+   }
    const nextBtn=page.locator('.ls-panel > .ls-primary',{hasText:'Далі'});
    if(type==='line'||(await nextBtn.count()&&await page.locator('.ls-feedback.is-ok').count()&&type!=='reply')){await nextBtn.click();continue}
    if(type==='reply'){
