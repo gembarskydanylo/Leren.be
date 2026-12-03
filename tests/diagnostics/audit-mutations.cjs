@@ -4,7 +4,7 @@
 //       tests/audit-canary-browser.cjs must fail;
 //   B · the audit tests themselves: a copy of this tree gets one real defect (CSS, a script error, Arabic without RTL, an
 //       uncounted stylesheet…), and the audit that owns that defect must fail;
-//   C · every fix of the post-281 QA round is undone one at a time, and tests/ui-checks-screens-browser.cjs must fail.
+//   C · every fix of the post-281 QA round (and D-4 of release 282) is undone one at a time, and its guard test must fail.
 // Mutations are applied to a temporary copy only (audio is linked, not copied); this tree is never changed. A mutation that
 // no longer applies (its source line moved) is reported as an error, not skipped.
 //   NODE_PATH=... node tests/diagnostics/audit-mutations.cjs [name filter] [--heavy]   (--heavy adds the 10-minute FULL_MATRIX run)
@@ -57,6 +57,9 @@ const M = [
  ['fix undone D-3: LIFE badge yellow on white', SCR, 'modules/design-system/life.css', '.ll-hero-badge strong{color:var(--lb-brand)}', ''],
  ['fix undone D-5: reviews label 3.2:1', SCR, 'reviews.css', '.eyebrow{margin:0 0 8px;color:#b45309;', '.eyebrow{margin:0 0 8px;color:var(--orange);'],
  ['fix undone D-6: sentence-builder labels 2.8:1', SCR, 'index.html', '--role-s:#A46800;', '--role-s:#D98A00;'],
+ ['fix undone D-4: privacy date and note 2.85:1', 'tests/privacy-contrast-browser.cjs', 'privacy.html', '.mut{color:var(--on-oranje);font-size:14px;margin:0}', '.mut{color:rgba(255,255,255,.9);font-size:14px;margin:0}'],
+ ['fix undone D-4: white privacy title 3.2:1', 'tests/privacy-contrast-browser.cjs', 'privacy.html', '.hero{background:var(--oranje);color:var(--on-oranje);', '.hero{background:var(--oranje);color:#fff;'],
+ ['privacy hero loses the brand orange', 'tests/privacy-contrast-browser.cjs', 'privacy.html', '.hero{background:var(--oranje);', '.hero{background:#7a3b00;'],
  ['screen crawl: checks return nothing', 'crawl', UC, '\n return res;\n}', '\n return;\n}'],
  ...(heavy ? [['mobile-matrix-264: tiny settings button', 'v3:mobile-matrix-264', LAST_CSS, null, '\n#settingsBtn{width:18px!important;height:18px!important;min-width:0!important;min-height:0!important;padding:0!important}\n']] : []),
 ].map(([name, test, file, from, to, extra]) => ({name, test, file, from, to, extra})).filter(m => filter.test(m.name));
