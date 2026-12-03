@@ -39,7 +39,7 @@ const release=fs.readFileSync(path.join(root,'app.js'),'utf8').match(/const RELE
   await S('progress',()=>setView('progress'));
   await S('settings',()=>openSheet('settingsSheet'));
   await S('diphthongs',()=>{closeSheet('settingsSheet');for(const t of ['listen','quiz','learn']){const b=document.getElementById('diph-'+t+'-tab');if(!b)throw Error('missing the diphthongs widget tab '+t);b.click()}},500,()=>document.getElementById('diph-learn-tab')?.getAttribute('aria-selected')==='true');
-  assert.deepEqual(violations,[],'CSP violations');assert.deepEqual(errors,[],'page errors');
+  assert.deepEqual(violations,[],'CSP violations');assert.deepEqual(errors,[],'page errors or screens not reached');
   console.log('PASS: strict CSP without unsafe-inline — '+steps.length+' screens ('+steps.join(', ')+'), no violations, no page errors');
  }finally{await browser.close();server.close()}
 })().catch(e=>{console.error(e);server.close();process.exit(1)});

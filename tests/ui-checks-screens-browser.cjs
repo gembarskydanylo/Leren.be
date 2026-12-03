@@ -32,7 +32,10 @@ for (const w of [360, 1280]) RUNS.push({lang: 'uk', w, theme: 'dark'});
    const page = await s.ctx.newPage(), errors = watch(page);
    await page.setViewportSize({width: w, height: w < 700 ? 760 : 900});
    await page.goto(s.base); await page.waitForFunction(() => typeof addXP === 'function' && window.learningPath, null, {timeout: 30000});
-   await page.evaluate(() => addXP(12345, 'ui-checks'));
+   // like the app after a lesson: points, then updateStats() redraws the header (addXP alone leaves it at «0»,
+   // and a 0-point header is wide enough to hide S-3 — the self-check caught exactly that)
+   const shown = await page.evaluate(() => { addXP(12345, 'ui-checks'); updateStats(); return document.getElementById('score').textContent });
+   assert.match(shown.replace(/\D/g, ''), /^12345$/, `${tag}: the header must show the 12 345 points, it shows «${shown}»`);
    for (const [name, go] of Object.entries(SCREENS)) {
     await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
     await page.evaluate(go); await page.waitForTimeout(350);
