@@ -11,7 +11,7 @@
  .dh-icon:focus-visible,.dh-account:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:12px}
  .dh-icon{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:#fff;cursor:pointer}.dh-icon svg{width:26px;height:26px}@media(hover:hover){
  .dh-icon:hover,.dh-account:hover{background:#ffffff26}}
- .dh-account{display:flex;align-items:center;gap:10px;border:0;border-radius:999px;background:transparent;color:#fff;font:800 16px/1.2 var(--font-body);padding:4px 12px 4px 4px;cursor:pointer;max-width:200px}
+ .dh-account{display:flex;align-items:center;gap:10px;border:0;border-radius:999px;background:transparent;color:var(--lb-ink);font:800 16px/1.2 var(--font-body);padding:4px 12px 4px 4px;cursor:pointer;max-width:200px}
  .dh-avatar{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;background:#fff;color:#2A1D12;font:900 17px/1 var(--font-body)}.dh-avatar svg{width:24px;height:24px}
  .dh-avatar.has-initial{background:#2A1D12;color:#FFD700}
  .dh-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -29,7 +29,7 @@
 
  /* Two-level navigation: app sections stay at the top, lesson modes dock at the bottom. */
  #lessonModes:not([hidden]){position:fixed;z-index:45;left:50%;bottom:14px;transform:translateX(-50%);width:min(760px,calc(100% - 48px));margin:0;padding:8px;gap:6px;border:1px solid #ffffff20;border-radius:22px;background:var(--be-black);box-shadow:0 12px 32px rgba(0,0,0,.32)}
- #lessonModes:not([hidden]) .seg-btn{flex:1 1 0;min-width:0;min-height:54px;gap:7px;border:0;border-radius:14px;color:rgba(255,255,255,.8);font-size:14px}
+ #lessonModes:not([hidden]) .seg-btn{flex:1 1 0;min-width:0;min-height:54px;gap:7px;border:0;border-radius:14px;color:var(--lb-muted);font-size:14px}
  #lessonModes:not([hidden]) .seg-btn .ico{width:20px;height:20px}
  #lessonModes:not([hidden]) .seg-btn[aria-selected="true"]{background:var(--be-yellow);color:#2A1D12;box-shadow:0 3px 0 var(--be-yellow-deep)}
  #lessonModes:not([hidden]) .seg-btn:focus-visible{outline-color:var(--be-yellow);outline-offset:3px}
@@ -129,4 +129,4 @@
  main>header .hdr-stats .score-pill .ico{color:var(--be-yellow)}
 }
 @media(max-width:340px){main>header{padding-inline:6px}main>header .brand{gap:4px}main>header .brand::before{width:22px;height:22px;border-radius:7px}main>header .header-language .hl-box{min-width:46px;padding:0 4px}}
-@media(min-width:651px) and (max-width:1000px){main>header .brand{flex:0 0 200px}main>header .brand h1{font-size:18px}main>header .comp-header-route{min-width:0;flex:1 1 0;overflow:hidden}}
+@media(min-width:651px) and (max-width:1000px){main>header .brand{flex:0 0 200px}main>header .brand h1{font-size:18px}main>header .comp-header-route{min-width:0;flex:1 1 0;overflow:hidden;padding-inline:8px}main>header .comp-header-route strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:13px}}

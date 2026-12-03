@@ -1745,6 +1745,8 @@ function updateHeader(){
  $("tagline").textContent=u.tagline;
  $("progressLabel").textContent=u.learned;
  $("footText").textContent=u.footer;$("footRights").textContent=u.rights||"All rights reserved";$("footPrivacy").textContent=u.privacy||"Privacy";
+  // S-2 (post-281 QA): the settings footer links were Ukrainian in every interface language
+  {const f={uk:["Історії","Посібники"],en:["Stories","Guides"],fr:["Histoires","Guides"],ar:["قصص","أدلة"]}[uiLang]||["Stories","Guides"];const s=$("footStories"),g=$("footGuides");if(s)s.textContent=f[0];if(g)g.textContent=f[1]}
  // Telegram channel: daily word, quiz, tips and facts about Belgium (tools/tg-bot).
  const tg=$("tgChannelLink");if(tg)tg.textContent={uk:"✈️ Наш канал у Telegram",en:"✈️ Our Telegram channel",fr:"✈️ Notre chaîne Telegram",ar:"✈️ قناتنا على Telegram"}[uiLang]||"✈️ Telegram";
  const rbtn=$("reportBugBtn");
@@ -6353,7 +6355,7 @@ const UPD_UI={uk:{t:"Вийшла нова версія застосунку",ve
  ar:{t:"يتوفر إصدار جديد من التطبيق",ver:"الإصدار",go:"تحديث",done:"✓ تم تحديث التطبيق إلى الإصدار "}};
 const updU=()=>UPD_UI[uiLang]||UPD_UI.uk;
 // Keep the announcement available after updating, including users who already installed v87.
-const RELEASE_VERSION="281";
+const RELEASE_VERSION="282";
 // The release whose notes RELEASE_UI describes. A small update keeps the notes of the last bigger one: whoever already
 // saw those notes is not shown them again.
 const RELEASE_NOTES_VERSION="176";
