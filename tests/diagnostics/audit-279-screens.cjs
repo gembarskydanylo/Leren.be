@@ -1,19 +1,22 @@
 // Audit 279 · every screen × interface language × phone/tablet width. Diagnostic (not part of tests/*.cjs): it reports what
 // it finds as JSON instead of failing on the first problem, so a human can triage. Synthetic learner, local server,
 // every other host blocked (no Firebase, no AI). Chromium with phone emulation — not a real Samsung.
+// 281: the page check is now actually called (before, page.evaluate got a function source and returned undefined).
+// `clipped` = text or a control partly visible but cut by an ancestor with overflow hidden/clip (the topic card
+// button on production 279 at 1280 px was inside the window, so `offscreen` missed it); widths 1024 and 1440 added.
 // usage: NODE_PATH=... node tests/diagnostics/audit-279-screens.cjs [outdir]
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http');
 const {chromium} = require('playwright');
 const root = path.resolve(__dirname, '../..'), out = process.argv[2] || path.join(require('node:os').tmpdir(), 'audit-279-screens');
 fs.mkdirSync(out, {recursive: true});
-const LANGS = (process.env.LANGS || 'uk,en,fr,ar').split(','), WIDTHS = (process.env.WIDTHS || '320,360,390,412,768,1280').split(',').map(Number);
+const LANGS = (process.env.LANGS || 'uk,en,fr,ar').split(','), WIDTHS = (process.env.WIDTHS || '320,360,390,412,768,1024,1280,1440').split(',').map(Number);
 const T = {'.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.m4a': 'audio/mp4', '.woff': 'font/woff'};
 const server = http.createServer((q, r) => { let f = path.join(root, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (f.endsWith(path.sep)) f += 'index.html';
  if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end() }
  r.setHeader('content-type', T[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r) });
 // what a screen shows: errors are collected by listeners; this inspects layout and text
-const inspect = (lang) => (() => {
- const W = innerWidth, doc = document.scrollingElement, res = {overflowX: Math.max(0, doc.scrollWidth - W), bad: [], cyr: [], small: [], offscreen: []};
+const inspect = (lang) => '(' + (() => {
+ const W = innerWidth, doc = document.scrollingElement, res = {overflowX: Math.max(0, doc.scrollWidth - W), bad: [], cyr: [], small: [], offscreen: [], clipped: []};
  const vis = e => { if (!e || !e.getClientRects().length) return false; const s = getComputedStyle(e); return s.visibility !== 'hidden' && s.display !== 'none' && +s.opacity !== 0 };
  const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
  for (let n; (n = tw.nextNode());) { const t = n.nodeValue.trim(); if (!t) continue; const p = n.parentElement; if (!vis(p) || p.closest('script,style,noscript,select,option,[hidden],[aria-hidden=true]')) continue;
@@ -22,9 +25,19 @@ const inspect = (lang) => (() => {
  for (const b of document.querySelectorAll('button,a[href],[role=button],input,select')) { if (!vis(b)) continue; const r = b.getBoundingClientRect(); if (r.width < 1) continue;
   if ((r.width < 32 || r.height < 32) && !b.closest('p,li,.reading')) res.small.push((b.id || b.className || b.tagName).toString().slice(0, 40) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
   if (r.right > W + 2 || r.left < -2) res.offscreen.push((b.id || b.className || b.tagName).toString().slice(0, 40)) }
- for (const k of ['bad', 'cyr', 'small', 'offscreen']) res[k] = [...new Set(res[k])].slice(0, 12);
+ // partly visible but cut by the nearest ancestor that clips (images and fully hidden content, e.g. a collapsed panel, are not counted)
+ const nm = e => (e.id ? '#' + e.id : '') + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\s+/)[0] : e.id ? '' : e.tagName.toLowerCase());
+ for (const e of document.body.querySelectorAll('*')) {
+  if (!e.matches('button,a[href],[role=button],input,select') && ![...e.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim())) continue;
+  if (!vis(e) || e.closest('script,style,noscript,[hidden],[aria-hidden=true]')) continue; const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue;
+  for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { const st = getComputedStyle(a); if (!/hidden|clip/.test(st.overflowX + st.overflowY)) continue;
+   const q = a.getBoundingClientRect(), L = q.left + parseFloat(st.borderLeftWidth), R = q.right - parseFloat(st.borderRightWidth), T = q.top + parseFloat(st.borderTopWidth), B = q.bottom - parseFloat(st.borderBottomWidth);
+   if (Math.min(r.right, R) - Math.max(r.left, L) > 0 && Math.min(r.bottom, B) - Math.max(r.top, T) > 0) { const over = Math.max(/hidden|clip/.test(st.overflowX) ? Math.max(L - r.left, r.right - R) : 0, /hidden|clip/.test(st.overflowY) ? Math.max(T - r.top, r.bottom - B) : 0);
+    if (over > 2) res.clipped.push(nm(e) + ' in ' + nm(a) + ' ' + Math.round(over) + 'px') }
+   break } }
+ for (const k of ['bad', 'cyr', 'small', 'offscreen', 'clipped']) res[k] = [...new Set(res[k])].slice(0, 12);
  return res;
-}).toString().replace('LANG', JSON.stringify(lang));
+}).toString().replace('LANG', JSON.stringify(lang)) + ')()'; // 281: call it — a bare function source evaluated to undefined, so until 281 only the JS-error part of this crawl ran
 (async () => {
  await new Promise(r => server.listen(0, '127.0.0.1', r)); const B = 'http://localhost:' + server.address().port + '/';
  const browser = await chromium.launch(), report = [];
@@ -40,7 +53,7 @@ const inspect = (lang) => (() => {
    try { await act(); await page.waitForTimeout(450) } catch (e) { fail = String(e.message || e).split('\n')[0].slice(0, 160) }
    let r = {}; try { r = await page.evaluate(inspect(lang)) } catch (e) { r = {inspectError: String(e).slice(0, 100)} }
    const row = {lang, w, screen: name, ...(fail ? {actionError: fail} : {}), errors: errs.slice(e0), ...r};
-   for (const k of ['bad', 'cyr', 'small', 'offscreen', 'errors']) if (!row[k]?.length) delete row[k]; if (!row.overflowX) delete row.overflowX;
+   for (const k of ['bad', 'cyr', 'small', 'offscreen', 'clipped', 'errors']) if (!row[k]?.length) delete row[k]; if (!row.overflowX) delete row.overflowX;
    report.push(row) };
   const ev = fn => () => page.evaluate(fn);
   await check('today', ev(() => { setView('path'); learningPath.home() }));
@@ -65,5 +78,5 @@ const inspect = (lang) => (() => {
  await browser.close(); server.close();
  fs.writeFileSync(path.join(out, 'screens.json'), JSON.stringify(report, null, 1));
  const n = k => report.filter(r => r[k]).length;
- console.log(`\nscreens ${report.length}; with errors ${n('errors')}, action errors ${n('actionError')}, overflow ${n('overflowX')}, NaN/undefined ${n('bad')}, Ukrainian in en/fr/ar ${n('cyr')}, offscreen controls ${n('offscreen')}, controls <32px ${n('small')} → ${path.join(out, 'screens.json')}`);
+ console.log(`\nscreens ${report.length}; with errors ${n('errors')}, action errors ${n('actionError')}, overflow ${n('overflowX')}, NaN/undefined ${n('bad')}, Ukrainian in en/fr/ar ${n('cyr')}, offscreen controls ${n('offscreen')}, clipped by a container ${n('clipped')}, controls <32px ${n('small')} → ${path.join(out, 'screens.json')}`);
 })().catch(e => { console.error(e); process.exit(1) });
