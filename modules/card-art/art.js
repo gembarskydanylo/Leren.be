@@ -40,5 +40,10 @@ root.LerenCardArt={A,K,T,face,person,head,star,ouch,clock,arrow,plate,hand,C:{SK
   for(const d of Object.values(DATA)){const items=(d&&d.items)||[];const emo=items.filter(i=>i.icon&&!String(i.icon).startsWith('<'));if(!emo.length)continue;
    if(emo.every(i=>P[i.icon])){emo.forEach(i=>{i.icon=img(P[i.icon])});topics++}
    else if(emo.every(i=>A[i.icon])){emo.forEach(i=>{i.icon=A[i.icon]});topics++}}
+  // Cards marked with the house icon share the existing illustrated house scene.
+  for(const d of Object.values(DATA))for(const i of (d&&d.items)||[]){
+   if(typeof i.icon==='string' && i.icon.includes('src="./img/emoji/fx-1f3e0.png"'))
+    i.icon='<img class="card-3d scene-3d" src="./img/scenes/course_up_5.webp" alt="" loading="lazy" decoding="async">';
+  }
   return topics}};
 })(typeof window!=='undefined'?window:globalThis);

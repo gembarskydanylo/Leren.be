@@ -22,6 +22,7 @@ details[open]>.cp-sum{margin-bottom:10px}
 .cp-steps li{flex:1;text-align:center;padding:8px 4px;border-radius:12px;background:var(--surface,#fff);font-size:14px;font-weight:700;color:var(--ink-2,#6b5a48)}
 .cp-steps li.is-active{background:#eb6a00;color:#fff}.cp-steps li.is-done{color:var(--ok,#1d7a45)}
 .cp-art{font-size:64px;text-align:center;line-height:1.1}
+.cp-art .cp-scene{width:80px;height:80px;object-fit:cover;border-radius:12px;vertical-align:middle}
 .cp-word{margin:0;text-align:center;font-size:30px;font-weight:900}
 .cp-tr{margin:0;text-align:center;font-size:19px}
 .cp-q{font-weight:800;text-align:center}

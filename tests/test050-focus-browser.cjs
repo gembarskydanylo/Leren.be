@@ -88,6 +88,10 @@ const root = path.join(__dirname, '..');
     assert.equal(await page.evaluate(() => document.querySelector('.cp-stage')), null, 'no English/French player for Dutch');
    } else {
     await page.waitForSelector(`.cp-stage[data-lang="${course}"][data-phase="study"]`, {timeout: 10000});
+    const scene=page.locator('.cp-art img.cp-scene');
+    assert.equal(await scene.getAttribute('src'),'./img/scenes/phr_1.webp',course+': greeting illustration');
+    await scene.evaluate(img=>img.decode());
+    assert(await scene.isVisible(),course+': greeting illustration is visible');
     assert.equal(await page.evaluate(() => localStorage.getItem('leren_learn_lang')), course, course + ': course saved');
     assert.equal(await page.evaluate(() => localStorage.getItem('leren_path_v1')), null, course + ': the Dutch route is not started');
     assert(await page.evaluate(c => !!localStorage.getItem('leren_path_v1@' + c), course), course + ': its own progress key');

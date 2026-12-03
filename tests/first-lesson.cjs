@@ -74,6 +74,25 @@ const root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(r
    }
    await ctx.close();
   }
+  {
+   const {ctx, page} = await open(390, 844);
+   await step(page, 1);
+   await onb(page, '[data-action=skip]');
+   await firstLessonOpen(page, 'house illustration');
+   const word = await page.evaluate(() => {
+    const lesson = LerenLearningPath.catalog(DATA, LerenCurriculum).lessons.find(l => l.ids.includes('course_up_5'));
+    if (!learningPath.model.begin(lesson.id)) return null;
+    while (learningPath.model.current()?.id !== 'course_up_5') learningPath.model.advance(learningPath.model.current().id, true);
+    learningPath.refresh();
+    return learningPath.model.current()?.nl;
+   });
+   assert.equal(word, 'thuis');
+   const house = page.locator('.fl-task img.scene-3d');
+   assert.equal(await house.getAttribute('src'), './img/scenes/course_up_5.webp');
+   await house.evaluate(img => img.decode());
+   assert(await house.isVisible(), 'the illustrated house is visible');
+   await ctx.close();
+  }
   // ---- 1 brand-new learner, three answers, phone + desktop
   for (const [w, h, tag] of [[390, 844, 'mobile'], [1280, 800, 'desktop']]) {
    // «Починаю з нуля» → the first lesson right away

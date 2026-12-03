@@ -19,6 +19,9 @@
    nextLesson:'الدرس التالي',back:'العودة إلى الدورة',allDone:'اكتمل الفصل! فصول جديدة قريبًا.',rule:'قاعدة',sound:'استمع',noVoice:'لا يوجد صوت لهذه اللغة على هذا الجهاز، لذلك قد يكون النطق غير دقيق. أضف صوتًا من إعدادات الهاتف (اللغة ← تحويل النص إلى كلام).'}
  };
  const STEPS=['study','listen','check'];
+ // The same greeting scenes can illustrate equivalent words across the three courses.
+ const GREETING_SCENES={'en:hello':'phr_1.webp','en:good_morning':'phr_2.webp','en:good_afternoon':'phr_3.webp','en:good_evening':'phr_4.webp','fr:bonjour':'phr_1.webp','fr:salut':'phr_1.webp','fr:bonsoir':'phr_4.webp'};
+
  // Level names of the Flemish adult-education profile (internal course levels, not a certificate).
  const LEVEL_NAME={'1.1':'Breakthrough (A1)','1.2':'Waystage (A2)'};
  const node=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
@@ -140,7 +143,13 @@
     body.appendChild(button(C.back,()=>{model.state.session=null;home()}));return;
    }
    const w=model.current(),progress=node('p','cp-muted',(s.index+1)+' / '+s.ids.length);body.appendChild(progress);stage.dataset.card=w.id;stage.dataset.phase=STEPS[s.phase];
-   const art=node('div','cp-art',w.icon||'📘');art.setAttribute('aria-hidden','true');
+   const art=node('div','cp-art');art.setAttribute('aria-hidden','true');
+   const scene=GREETING_SCENES[w.id] || (w.icon==='🏠' ? 'course_up_5.webp' : null);
+   if(scene){
+    const image=node('img','cp-scene');image.src='./img/scenes/'+scene;image.alt='';
+    image.onerror=()=>{art.textContent=w.icon||'📘'};
+    art.appendChild(image);
+   }else art.textContent=w.icon||'📘';
    if(s.phase===0){
     const word=node('p','cp-word',target(w));word.lang=lang;word.dir='ltr';
     const say=button('🔊 '+C.sound,()=>speak(target(w),lang),'cp-btn cp-sound');
