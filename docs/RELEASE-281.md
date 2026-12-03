@@ -103,6 +103,28 @@ git diff --cached --stat release-279
   - архів сайту 279;
   - `SHA256SUMS`.
 
-## Перевірки перед публікацією
+## Перевірки перед публікацією (2026-12-03, Chromium з емуляцією телефона, localhost, без мережі)
 
-Див. розділ «Результати тестів» нижче (заповнено після прогону).
+Усі перевірки — автоматичні в Chromium. На справжньому Samsung чи через ADB 281 **не перевірявся** (B6).
+
+| Перевірка | Результат |
+|---|---|
+| Основний набір `tests/*.cjs` | **114 pass, 0 fail, 0 skip** (649 с), разом із новими `migration-281-browser`, `firestore-a11-emulator-browser`, `b7-learner-names-tool-emulator` |
+| Набір v3 `tests/v3/run.cjs` (з `FULL_MATRIX=1`) | **42 pass, 0 fail, 0 skip**, 13 не запускаються в production-дереві (тести бета-копії Leren.be-test, причини — у `tests/v3/run.cjs`). `mobile-matrix-264` (повна мобільна матриця) — PASS |
+| `perf-budget` | PASS: 759,6 KB із 760 KB, стилі 44,9 / 45 KB, 47 / 50 скриптів. Ліміти не змінювались |
+| `memory-043`, `engine-stress-043` | PASS (поріг `memory-043` той самий, 200 мс) |
+| Незалежні тести Codex (`LerenBe-273-independent-recheck/tests/diagnostics`) | `lerenbe273-recheck` 12 / 12, `lerenbe273-recheck-sw` 3 / 3. Тести Codex не змінювались |
+| Нові регресійні тести 281 (з `tests/regressions-280/` → основний набір) | PASS усі 7. **На незміненому 279 усі 7 падають через дефект:** 450 / 500 XP; втрачений крок у 17 / 20 і 19 / 20 раундах; 1284 / 1450 XP у стрес-тесті*; тост «[object Object]»; прапорець згоди; ім'я лишається в акаунті (S6) |
+| Гонки двох вкладок `tests/diagnostics/audit-279-races.cjs 20` | XP без ключа 500 / 500, з ключем 500 / 500, кроки дня 0 / 20 втрат (279: втрачено 80 XP, 19 / 20 кроків) |
+| Приватність | `learner-name-local-browser`, `name-local-only-ui-browser`, `firestore-a11-emulator-browser` (S1–S7), `b7-learner-names-tool-emulator`, `firebase-isolation`, `sync-safety`, `backup-browser` — PASS |
+| Кілька вкладок | `two-tabs-keyless-xp-browser`, `two-tabs-today-steps-browser`, `xp-multitab-stress-browser`, `today-plan-multitab-browser`, `multitab-browser` — PASS |
+| Міграції `tests/migration-281-browser.cjs` (справжній Service Worker, смуга оновлення + одне торкання) | PASS: **264 → 278 → 279 → 281** і **275 → 264 → 279 → 281**. Жоден ключ не загублено, XP 42 → 84 → 126 → 216, уроки 4. Ім'я з 275 лишилось на пристрої і з 279 не потрапляє ні в синхронізацію, ні в копію. На 281 XP із двох вкладок збережено, план дня стартує, урок відкривається офлайн |
+| Оновлення 279 → 281 (`upgrade-3-0`, 8 профілів) | PASS. Примітка: у нового учня 279 вітальний діалог плану дня перекриває смугу оновлення, тест спершу його завершує (A-12, P3) |
+| Відкат `rollback-279-278` | PASS |
+| Офлайн і перерване оновлення | `sw-partial-offline`, `upgrade-interrupted`, `sw-install`, `sw-partial` — PASS |
+| Мобільний обхід `tests/diagnostics/audit-279-screens.cjs` | 936 екранів (uk/en/fr/ar × 320–1280 px): 0 помилок JS, 0 горизонтальних прокруток, 0 NaN / undefined / [object Object], 0 кнопок за краєм чи < 32 px. 24 «помилки дії» — гра `kamer` лише для A2 (так задумано, як в аудиті 279) |
+| Сміття в сховищі `audit-279-garbage-text.cjs 10` | 0 / 10 раундів із поганим текстом |
+
+\* У копії тесту для 279 вимкнено лише перевірку будови «4 вкладки = 4 частини журналу» (у 279 її немає). Поведінкові перевірки ті самі.
+
+Знайдено під час перевірок і виправлено: `v3/firebase-isolation` перевіряв точний підпис `fsUserDoc(method,body)`. У 281 з'явився параметр `q` (передумова `updateTime` для `syncScrub`), тому шаблон оновлено на новий підпис. Вимога захисту `prodOnly()` першим рядком не змінилась.

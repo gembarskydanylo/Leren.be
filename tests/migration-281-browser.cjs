@@ -6,18 +6,19 @@
 // On 279 and 281: the name and today's plan are neither in the sync snapshot nor in a backup file; the name stays on the device.
 // On 281 at the end: XP earned with and without a key in two tabs at once is all kept (A-01), the ledger total = score =
 // poly_score, today's plan starts, the offline app opens a lesson.
-// Trees are served straight from git objects (no checkout). Chromium on localhost, emulated phone, no network, no Firebase, no AI.
+// Old trees are unpacked from git objects into a temp dir (no checkout of this worktree). Chromium on localhost, emulated phone, no network, no Firebase, no AI.
 // SKIP without Playwright or the old commits (shallow CI checkout). Run: node tests/migration-281-browser.cjs
-const fs = require('node:fs'), path = require('node:path'), http = require('node:http'), cp = require('node:child_process'), assert = require('node:assert/strict');
+const fs = require('node:fs'), os = require('node:os'), path = require('node:path'), http = require('node:http'), cp = require('node:child_process'), assert = require('node:assert/strict');
 const repo = path.join(__dirname, '..');
 const REF = {264: '1312d866fdc28c22302ca977c2845f79ef128d1f', 275: '800cf79a', 278: '2505097b', 279: '1970e5aaea32ba3f3b1ee28e01e736548b28e889'};
 const skip = why => { console.log('SKIP: ' + why); process.exit(0) };
 for (const r of Object.values(REF)) if (cp.spawnSync('git', ['cat-file', '-e', r + '^{commit}'], {cwd: repo}).status !== 0) skip(r + ' not in this checkout (shallow clone?)');
 let chromium; try { ({chromium} = require('playwright')) } catch { skip('Playwright is not installed') }
 const T = {'.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.woff': 'font/woff', '.m4a': 'audio/mp4'};
-const cache = new Map();
-const file = (tree, p) => { if (tree === 'now') { const f = path.join(repo, p); return f.startsWith(repo) && fs.existsSync(f) && fs.statSync(f).isFile() ? fs.readFileSync(f) : null }
- const k = tree + ':' + p; if (!cache.has(k)) { const r = cp.spawnSync('git', ['show', REF[tree] + ':' + p], {cwd: repo, maxBuffer: 1 << 28}); cache.set(k, r.status === 0 ? r.stdout : null) } return cache.get(k) };
+// each old tree is unpacked once with git archive (as rollback-279-278 does): a Service Worker install fetches ~1100 files
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lerenbe-migration-')), DIR = {now: repo};
+for (const [k, ref] of Object.entries(REF)) { DIR[k] = path.join(tmp, k); fs.mkdirSync(DIR[k]); cp.execSync(`git -C "${repo}" archive ${ref} | tar -x -C "${DIR[k]}"`, {maxBuffer: 1 << 30}) }
+const file = (tree, p) => { const root = DIR[tree], f = path.join(root, p); return f.startsWith(root + path.sep) && fs.existsSync(f) && fs.statSync(f).isFile() ? fs.readFileSync(f) : null };
 const cacheOf = tree => (String(file(tree, 'sw.js')).match(/const CACHE_NAME = "(leren-be-v\d+)"/) || [])[1];
 const CHANGES = /^(leren_release_seen|leren_upd_done|leren_sync_at|leren_sync_base|leren_sync_backup|leren_persist_asked)$/;
 const DEVICE_ONLY = ['leren_learner_name', 'leren_today_v1'];
@@ -30,7 +31,7 @@ const DEVICE_ONLY = ['leren_learner_name', 'leren_today_v1'];
   const body = p.includes('..') ? null : file(tree, p); if (!body) { r.statusCode = 404; return r.end() }
   r.setHeader('content-type', T[path.extname(p)] || 'application/octet-stream'); r.setHeader('cache-control', 'no-cache'); r.end(body) });
  await new Promise(r => server.listen(0, '127.0.0.1', r)); const B = 'http://localhost:' + server.address().port + '/';
- let browser; try { browser = await chromium.launch() } catch { server.close(); skip('no Chromium') }
+ let browser; try { browser = await chromium.launch() } catch { server.close(); fs.rmSync(tmp, {recursive: true, force: true}); skip('no Chromium') }
  const snap = page => page.evaluate(() => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^(leren_|poly_)/.test(k)) o[k] = localStorage.getItem(k) } return o });
  const visible = page => page.evaluate(() => ({xp: typeof score === 'number' ? score : null, lessons: (() => { try { return Object.keys(JSON.parse(localStorage.getItem('leren_path_v1') || '{}')?.completed || {}).length } catch { return 'invalid' } })()}));
  const ready = page => page.waitForFunction(() => typeof score === 'number' && typeof setView === 'function', null, {timeout: 30000});
@@ -104,5 +105,5 @@ const DEVICE_ONLY = ['leren_learner_name', 'leren_today_v1'];
   }
   console.log('PASS: migrations with a real worker, update bar + one tap each move — every key kept, XP / lessons unchanged, name and today plan off sync and backups from 279, the 275 name kept on the device, two-tab XP kept on 281, offline lesson — ' + results.join('; '));
   for (const n of notes) console.log(' - ' + n);
- } finally { await browser.close(); server.close() }
+ } finally { await browser.close(); server.close(); fs.rmSync(tmp, {recursive: true, force: true}) }
 })().catch(e => { console.error(e); process.exit(1) });
