@@ -67,9 +67,10 @@
  .fh-topic .fh-topic-title{font-size:24px}
  .fh-topic .fh-topic-desc{display:block;font-size:15px;line-height:1.45;color:var(--ink-2)}
  .fh-topic .fh-meter{height:14px;max-width:none}
- .fh-topic .fh-topic-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px}
- .fh-topic .fh-pct{font-size:15px;color:var(--ink-2)}.fh-topic .fh-pct b{color:#C2410C;font-size:16px}
- .fh-topic .fh-topic-cta{display:inline-flex;align-items:center;gap:10px;padding:10px 18px;border:2px solid #F2A469;border-radius:12px;color:#C2410C;font-weight:800;font-size:15px;background:var(--surface)}@media(hover:hover){
+ .fh-topic .fh-topic-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:4px}
+ .fh-topic .fh-pct{font-size:15px;color:var(--ink-2);white-space:nowrap}.fh-topic .fh-pct b{color:#C2410C;font-size:16px}
+ .fh-topic .fh-topic-cta{display:inline-flex;align-items:center;gap:10px;padding:10px 18px;border:2px solid #F2A469;border-radius:12px;color:#C2410C;font-weight:800;font-size:15px;background:var(--surface);white-space:nowrap}
+ .fh-topic .fh-topic-body>small{display:none}@media(hover:hover){
  .fh-topic:hover .fh-topic-cta{background:#FFF1E4}}
  .fh-topic.is-current{border:2px solid #EB6A00}
  [data-theme="dark"] .fh-topic .fh-topic-picture,[data-theme="dark"] .fh-hero-art:before{background:#3A2A1E}
@@ -77,7 +78,8 @@
  [data-theme="dark"] .fh-hero .fh-eyebrow,[data-theme="dark"] .fh-topic .fh-pct b{color:#FFB070}@media(hover:hover){
  [data-theme="dark"] main>.modes-wrapper button.primary,[data-theme="dark"] main>.modes-wrapper button.primary:hover{color:#FFB070}}
 }
-@media(min-width:1024px){.fh-topic .fh-topic-foot{display:flex}.fh-topic .fh-topic-desc{display:block}.fh-topic .fh-topic-cta{display:inline-flex}.fh-topic .fh-topic-body>small{display:none}}
+/* 281: 2 cards a row below 1280px */
+@media(min-width:1024px) and (max-width:1279.98px){.fh-topic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:1024px) and (prefers-reduced-motion:reduce){.fh-hero .fh-primary::after{transition:none}}
 
 /* ---------- TEST-009 · phones and tablets (<1024px) ---------- */

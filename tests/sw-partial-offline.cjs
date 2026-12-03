@@ -4,9 +4,27 @@
 // the update; the new worker must not activate, the PREV cache stays, and offline the app (route, Today) still starts with
 // the learner's XP. Then the file is back: the update installs, only the new cache is left, and offline reload works.
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),os=require('node:os'),assert=require('node:assert/strict'),{execSync}=require('node:child_process');
-const repo=path.join(__dirname,'..'),PREV=process.env.PREV||'origin/main';
+const repo=path.join(__dirname,'..');
 const cacheOf=s=>(s.match(/const CACHE_NAME = "(leren-be-v\d+)"/)||[])[1];
+const git=c=>execSync(`git -C "${repo}" ${c}`,{encoding:'utf8',stdio:['ignore','pipe','ignore'],maxBuffer:1<<30});
+const cacheAt=rev=>{try{return cacheOf(git(`show ${rev}:sw.js`))}catch{return null}};
+// LerenBe 281 (audit 279, A-04): PREV is the release learners have now. By default that is origin/main, but on main itself
+// right after a release, and on any pull request that does not raise the version (documentation, tests), origin/main is
+// this very release: the test used to FAIL there instead of finding the previous one. Then the newest release tag with a
+// lower cache name is used; without one (shallow CI clone, no tags) the test is skipped with the reason. A PREV given
+// explicitly must still differ (that is a wrong call, not a skip).
+const num=c=>Number(String(c||'').replace(/\D/g,''))||0;
+function pickPrev(){
+ const cur=cacheOf(fs.readFileSync(path.join(repo,'sw.js'),'utf8'));
+ if(process.env.PREV)return {rev:process.env.PREV};
+ const main=cacheAt('origin/main');if(main===null)return {skip:'origin/main not available (shallow clone?)'};
+ if(main!==cur)return {rev:'origin/main'};
+ let tags=[];try{tags=git("tag -l 'release-*' --sort=-version:refname").split('\n').filter(Boolean)}catch{}
+ for(const t of tags){const c=cacheAt(t);if(c&&num(c)<num(cur))return {rev:t,note:'origin/main is this release ('+cur+'): previous release '+t+' ('+c+')'}}
+ return {skip:'origin/main is this release ('+cur+') and no older release tag is available'};
+}
 (async()=>{
+ const pick=pickPrev();if(pick.skip){console.log('SKIP: '+pick.skip);return}const PREV=pick.rev;if(pick.note)console.log('NOTE: '+pick.note);
  try{execSync(`git -C "${repo}" rev-parse --verify ${PREV}`,{stdio:'ignore'})}catch{console.log('SKIP: '+PREV+' not available (shallow clone?)');return}
  let chromium;try{({chromium}=require('playwright'))}catch{console.log('SKIP: Playwright is not installed');return}
  const prevRoot=fs.mkdtempSync(path.join(os.tmpdir(),'lerenbe-prev-'));

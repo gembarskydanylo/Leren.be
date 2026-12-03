@@ -1230,15 +1230,24 @@ let mode="quiz",deck=[],q=0,right=0,round=1,roundTotal=0,roundBase=0,locked=fals
 let score=loadNumber("poly_score",0),roundPoints=0,sessionIds=[],store=loadStore();
 // This browser's own id for per-device counters (modules/sync/merge.js). Never synced, never in backups.
 const DEVICE_ID=(()=>{let id=null;try{id=localStorage.getItem("leren_device_id")}catch(e){}if(!id||!/^d[a-z0-9]{4,30}$/.test(id)){id=LerenMerge.newDeviceId();try{localStorage.setItem("leren_device_id",id)}catch(e){}}return id})();
-// Points are a ledger (leren_xp_v2): base (points from before v175 or from older app versions) + record grants with a key
-// (counted once on any number of devices) + this device's points per day. poly_score keeps the total for older versions.
-function xpInit(){let raw=null;try{raw=JSON.parse(localStorage.getItem("leren_xp_v2"))}catch(e){}const x=LerenMerge.xpAbsorb(raw,loadNumber("poly_score",0));score=LerenMerge.xpTotal(x);xpKnown=x;try{localStorage.setItem("leren_xp_v2",JSON.stringify(x));localStorage.setItem("poly_score",String(score))}catch(e){}}
-// LerenBe 276: the ledger as this tab last wrote or read it. A storage event with a ledger that lacks part of it (another
-// tab's write, made a few milliseconds after ours from an older copy, won) is repaired by progressRepair().
-let xpKnown=null;
-// Points as stored (the ledger, plus points that only an older version wrote into poly_score). Never this tab's memory:
+// 281 A-01: each open tab adds unkeyed XP to its own ledger part (Web Lock; part 0 = DEVICE_ID). docs/RELEASE-281.md
+let xpPart=DEVICE_ID;
+(function claimXpPart(){const L=globalThis.navigator?.locks;if(!L||typeof L.request!=="function")return;
+ const claim=n=>{if(n>15)return;L.request("leren-xp-part-"+n,{ifAvailable:true},lock=>{if(!lock){claim(n+1);return}xpPart=n?DEVICE_ID+"-"+n:DEVICE_ID;return new Promise(()=>{})}).catch(()=>{})};
+ claim(0)})();
+// Points = ledger leren_xp_v2: base (pre-v175 / older apps) + keyed record grants (once on all devices) + per-device days;
+// poly_score keeps the total for older versions and is never absorbed at runtime next to a ledger (281, docs/RELEASE-281.md).
+const xpLedger=raw=>!!raw&&typeof raw==="object"&&!Array.isArray(raw)&&raw.v===2;
+const xpFrom=(raw,legacyScore)=>xpLedger(raw)?LerenMerge.cleanXp(raw):LerenMerge.xpAbsorb(raw,legacyScore);
+function xpInit(){let raw=null,text=null;try{text=localStorage.getItem("leren_xp_v2");raw=JSON.parse(text)}catch(e){}const x=LerenMerge.xpAbsorb(raw,loadNumber("poly_score",0));score=LerenMerge.xpTotal(x);
+ // Written only when it changed: an unchanged copy written back could overwrite another tab's newer ledger.
+ try{if(JSON.stringify(x)!==text)localStorage.setItem("leren_xp_v2",JSON.stringify(x));if(localStorage.getItem("poly_score")!==String(score))localStorage.setItem("poly_score",String(score))}catch(e){}}
+// 281: this tab's own writes (grants, its part's days): addXP builds on them, progressRepair puts them back. docs/RELEASE-281.md
+let xpMine={v:2,base:0,g:{},d:{}};
+function xpMineNote(x,key){const g=key&&Object.hasOwn(x.g,key);if(g){xpMine.g[key]=x.g[key];return}const day=dayStr(),v=x.d[xpPart]?.[day];if(v)(xpMine.d[xpPart]||(xpMine.d[xpPart]={}))[day]=v}
+// Points as stored (the ledger; poly_score only while there is no ledger, see xpFrom). Never this tab's memory:
 // memory can hold points whose write was refused, and absorbing them would turn them into unkeyed «base» points.
-const xpStored=()=>LerenMerge.xpAbsorb(lsGet("leren_xp_v2",null),loadNumber("poly_score",0));
+const xpStored=()=>xpFrom(lsGet("leren_xp_v2",null),loadNumber("poly_score",0));
 xpInit();
 let curLevel=validStored("poly_level",LEVELS.map(l=>l.id),"a11");
 if(tab!=="all"&&levelUnlocked(catLevel(currentCat)))curLevel=catLevel(currentCat);
@@ -1319,9 +1328,7 @@ function questionPicture(it,context={}){
  const box=iconBox(emoji);box.classList.add("question-picture");return box;
 }
 
-// LerenBe 273 (Codex P1-01, words): a second open tab used to overwrite the word progress with its own older copy. Before a
-// save, what another tab wrote since this tab last read or wrote poly_progress is merged in against that last common copy
-// (LerenMerge.wordsMerge, the rule of account sync: the newer answer decides the schedule, both tabs' new answers count).
+// LerenBe 273 (Codex P1-01): before saving word progress, merge what another tab wrote since our last read (LerenMerge.wordsMerge).
 let storeSeen=null,storeBaseText="{}";try{storeSeen=localStorage.getItem("poly_progress");storeBaseText=JSON.stringify(store)}catch(e){}
 function storeAbsorb(){
  let raw;try{raw=localStorage.getItem("poly_progress")}catch(e){return}if(raw===storeSeen)return;
@@ -1438,16 +1445,14 @@ const minutesStore=()=>LerenMerge.minutesMerge(lsGet("leren_minutes_v2",{}),Lere
 const skillsStore=()=>LerenMerge.skillsMerge(lsGet("leren_skills_v2",{}),LerenMerge.skillsFromV1(lsGet("leren_skills_v1",{})));
 const slipsStore=()=>LerenMerge.slipsMerge(lsGet("leren_slips_v2",{}),LerenMerge.slipsFromV1(lsGet("leren_slips_v1",{})));
 const minutesToday=()=>LerenInsights.minutesOn(LerenMerge.minutesView(minutesStore()),dayStr());
-// every XP gain goes through here
-// key: a record grant (route lesson, test, exam part, weekly bonus) that must count once on all devices; no key: a new event.
-// LerenBe 276: points are granted only when the ledger was written. A refused write leaves the score as stored (no
-// points that exist only in this page) and returns false; inside progressTx the whole commit is then rolled back.
+// Every XP gain goes through here. key: a record grant (lesson, test, exam part, weekly bonus) counted once on all devices.
+// 276: points only when the ledger was written; a refused write returns false (progressTx rolls the commit back).
 function addXP(n,key){
  if(!Number.isFinite(n)||!(n>0))return false;
  const before=rankInfo().cur.id;
- const x=LerenMerge.xpAdd(xpStored(),DEVICE_ID,dayStr(),n,key);
+ const x=LerenMerge.xpAdd(LerenMerge.xpMerge(xpStored(),xpMine),xpPart,dayStr(),n,key);
  if(!lsSet("leren_xp_v2",x)){score=LerenMerge.xpTotal(xpStored());return false}
- xpKnown=x;score=LerenMerge.xpTotal(x);
+ xpMineNote(x,key);score=LerenMerge.xpTotal(x);
  try{localStorage.setItem("poly_score",String(score))}catch(e){storageFails++}
  const d=dailyState();d.xp+=n;lsSet("poly_daily",d); // points of the day; the daily goal and the streak count study minutes now
  progressAfter(()=>{
@@ -1458,20 +1463,14 @@ function addXP(n,key){
  });
  return true;
 }
-// ---- LerenBe 276: one commit for a finished lesson (Codex NO-GO of 275) ----
-// Finishing a lesson writes several keys: the route (leren_path_v1), the best result (leren_path_rewards_v1), the XP
-// ledger and poly_score, the points of the day and today's plan step. They used to be written one by one, and a refused
-// write left some of them saved and some not: the lesson stayed open while its XP was paid, or the step was marked done
-// for a lesson that was not saved, and points kept only in memory were later absorbed as unkeyed XP. progressTx() keeps
-// the stored values of these keys, counts refused writes while the commit runs, and on any refusal puts every stored
-// value back (memory follows: score, the session rewards, the route and today's plan are taken from storage again), so
-// a reload shows the same as the page. Celebrations, sync pushes and toasts wait until the commit succeeded.
+// ---- LerenBe 276: one commit for a finished lesson (route, best result, XP ledger + poly_score, points of the day, today step).
+// progressTx keeps the stored values; any refused write puts all of them back (memory follows), so a reload shows the same.
 const TX_KEYS=["leren_path_v1","leren_path_rewards_v1","leren_xp_v2","poly_score","poly_daily","leren_today_v1"];
 let txAfter=null;
 function progressAfter(fn){if(txAfter)txAfter.push(fn);else fn()}
 function progressTx(extra=[]){
  if(txAfter)return {commit:()=>true,abort(){}}; // nested: the outer commit decides
- const keys=[...TX_KEYS,...extra],before={},fails0=storageFails,rewards0={...pathSessionRewards},course0={...courseSessionRewards},known0=JSON.stringify(rewardsKnown);
+ const keys=[...TX_KEYS,...extra],before={},fails0=storageFails,rewards0={...pathSessionRewards},course0={...courseSessionRewards},known0=JSON.stringify(rewardsKnown),mine0=JSON.stringify(xpMine);
  for(const k of keys){try{before[k]=localStorage.getItem(k)}catch(e){before[k]=null}}
  txAfter=[];
  const restore=()=>{
@@ -1479,7 +1478,7 @@ function progressTx(extra=[]){
   for(const k of keys){try{const now=localStorage.getItem(k);if(now===before[k])continue;if(before[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,before[k])}catch(e){}}
   for(const k of Object.keys(pathSessionRewards))delete pathSessionRewards[k];Object.assign(pathSessionRewards,rewards0);
   rewardsKnown=JSON.parse(known0);
-  let x=null;try{x=JSON.parse(localStorage.getItem("leren_xp_v2"))}catch(e){}xpKnown=LerenMerge.cleanXp(x);score=LerenMerge.xpTotal(xpStored());
+  xpMine=JSON.parse(mine0);score=LerenMerge.xpTotal(xpStored()); // the rolled-back grants are not this tab's any more
  };
  return {
   // extra(): false when a part written by a module (the route, today's plan) was refused.
@@ -1487,10 +1486,8 @@ function progressTx(extra=[]){
   abort(){txAfter=null;restore()}
  };
 }
-// LerenBe 276: another tab wrote the ledger or the best results from an older copy and erased part of this tab's (the
-// two writes were a few milliseconds apart, in two renderer processes). Both values only grow (record grants and best
-// results keep the maximum), so the merge is written back once and the tabs agree. Not after the whole progress was
-// replaced in another tab (account switch: progressEpochOk).
+// LerenBe 276: another tab wrote the ledger or best results from an older copy; both only grow, so the merge is written back
+// once. Not after the whole progress was replaced in another tab (account switch: progressEpochOk).
 const PROGRESS_EPOCH_KEY="leren_epoch_v1";
 let progressEpoch=null;try{progressEpoch=localStorage.getItem(PROGRESS_EPOCH_KEY)}catch(e){}
 function progressEpochOk(){try{return localStorage.getItem(PROGRESS_EPOCH_KEY)===progressEpoch}catch(e){return false}}
@@ -1499,7 +1496,7 @@ function progressEpochBump(){try{const v=Date.now().toString(36)+Math.random().t
 let rewardsKnown={};
 function progressRepair(){
  if(!progressEpochOk())return false;let wrote=false;
- const disk=LerenMerge.cleanXp(lsGet("leren_xp_v2",null)),merged=LerenMerge.xpMerge(disk,xpKnown);
+ const disk=LerenMerge.cleanXp(lsGet("leren_xp_v2",null)),merged=LerenMerge.xpMerge(disk,xpMine);
  // Only this tab's own writes are repaired: another tab's rolled-back finish must stay gone.
  if(LerenMerge.xpTotal(merged)>LerenMerge.xpTotal(disk)){if(lsSet("leren_xp_v2",merged)){wrote=true;try{localStorage.setItem("poly_score",String(LerenMerge.xpTotal(xpStored())))}catch(e){}}}
  for(const [k,mine] of Object.entries(rewardsKnown)){
@@ -1507,6 +1504,8 @@ function progressRepair(){
   for(const [id,v] of Object.entries(mine))if(Number.isInteger(v)&&!(best[id]>=v)){best[id]=v;miss=true}
   if(miss&&lsSet(k,best))wrote=true;
  }
+ // LerenBe 281 (B1): this tab's finished steps of today's plan, erased by another tab's write (modules/guided/core.js).
+ try{if(window.LerenGuided?.repair?.(localStorage))wrote=true}catch(e){}
  const s=LerenMerge.xpTotal(xpStored());if(s!==score){score=s;updateStats()}
  return wrote;
 }
@@ -1515,7 +1514,7 @@ globalThis.addEventListener?.("storage",e=>{
  if(e.key===PROGRESS_EPOCH_KEY&&e.newValue!==progressEpoch){location.reload();return} // the whole progress was replaced elsewhere
  // A removed key or a cleared storage is deliberate: nothing is written back.
  if(e.key===null||e.newValue===null)return;
- if(e.key==="leren_xp_v2"||e.key==="poly_score"||/^leren_path_rewards_v1(@[a-z]{2})?$/.test(e.key))progressRepair();
+ if(e.key==="leren_xp_v2"||e.key==="poly_score"||e.key==="leren_today_v1"||/^leren_path_rewards_v1(@[a-z]{2})?$/.test(e.key))progressRepair();
 });
 // A tab that was frozen or in the back/forward cache missed storage events: check once when it is shown again.
 globalThis.addEventListener?.("pageshow",e=>{if(e.persisted)progressRepair()});
@@ -1596,11 +1595,7 @@ function renderInsights(host){
  const reminder=backupReminder();host.replaceChildren(...(reminder?[reminder]:[]),peter,box);
 }
 // ========== BACKUP of learning progress (v3) ==========
-// Progress lives in this browser (localStorage). Clearing the browser cache or an app update never touches it
-// (sw.js only replaces its own file caches), but "clear site data" / "delete cookies and site data" does.
-// The backup holds every progress key the account sync holds (syncSnapshot: words, points, route, tests, exams,
-// streak, skills, minutes, rewards…), as a file and in the clipboard. Restoring merges with what is already here
-// (syncMerge): the better value of each result is kept, so an old backup never erases newer progress.
+// The file / clipboard holds what the account sync holds (syncSnapshot); restoring merges (syncMerge), never erases newer progress.
 const BACKUP_UI={
  uk:{saved:f=>"Резервну копію збережено: "+f+". Копія також у буфері обміну.",savedClip:"Резервну копію скопійовано в буфер обміну. Встав її в нотатки чи лист собі.",paste:"Встав резервну копію (текст):",restored:"Прогрес відновлено. Нові результати на цьому пристрої збережено.",bad:"Цю резервну копію не відновлено: файл пошкоджений або це не копія lerenbe.com. Прогрес не змінено.",
   warn:"Прогрес зберігається лише в цьому браузері. Очищення кешу його не видаляє, але «видалення даних сайту» видалить. Збережи резервну копію або увійди в акаунт — тоді копія буде в хмарі.",save:"💾 Зберегти копію",login:"Увійти"},
@@ -1612,7 +1607,7 @@ const BACKUP_UI={
   warn:"تقدّمك محفوظ في هذا المتصفح فقط. مسح ذاكرة التخزين المؤقت لا يحذفه، لكن «حذف بيانات الموقع» يحذفه. احفظ نسخة احتياطية أو سجّل الدخول لنسخة سحابية.",save:"💾 احفظ نسخة",login:"تسجيل الدخول"}};
 const backupU=()=>BACKUP_UI[uiLang]||BACKUP_UI.uk;
 // Export (v4): every synced key + a SHA-256 digest, so a damaged or edited file is recognised before anything changes.
-async function backupData(){saveStore();return LerenMerge.buildBackup(syncSnapshot())}
+async function backupData(){saveStore();await xpSettle();return LerenMerge.buildBackup(syncSnapshot())}
 async function backupExport(){
  const txt=JSON.stringify(await backupData()),name="leren-progress-"+dayStr()+".json",bu=backupU();
  try{const url=URL.createObjectURL(new Blob([txt],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}catch(e){}
@@ -1620,9 +1615,7 @@ async function backupExport(){
  try{navigator.clipboard.writeText(txt).then(()=>done(bu.saved(name))).catch(()=>done(bu.saved(name)))}catch(e){done(bu.saved(name))}
  return txt;
 }
-// Restore any backup (v4, v3, v2): read and check the whole file first (LerenMerge.readBackup), then merge it with the
-// progress on this device by the same rules as the account sync (the better result of each item wins, counters never
-// add twice), then write all values or none. Returns {ok, error}.
+// Restore a backup (v4/v3/v2): check the whole file, merge by the account sync rules, write all values or none. Returns {ok, error}.
 async function backupRestore(txt){
  const r=await LerenMerge.readBackup(txt,syncable);if(!r.ok)return r;
  const local=syncSnapshot(),merged=syncMerge({},local,{...local,...r.keys}),writes={};
@@ -2003,9 +1996,7 @@ function populateVoicePicker(){
 }
 if("speechSynthesis" in window){refreshSpeechVoices();window.speechSynthesis.addEventListener?.("voiceschanged",()=>{refreshSpeechVoices();if($("voiceDialog")?.open)populateVoicePicker()})}
 let speechToken=0;
-// Recorded audio: audio/nl/<hash>.m4a (male, Arnaud) and audio/nl-f/<hash>.m4a (female, Dena), each listed in its manifest.json
-// (made by tools/make-audio-azure.sh). The voice follows the character (Dafna → female) unless chosen in voice settings.
-// Falls back to the other recorded voice, then to the device voice, for anything not recorded.
+// Recorded audio audio/nl[-f]/<hash>.m4a (manifest.json, tools/make-audio-azure.sh); voice follows the character, else device TTS.
 const audioNorm=t=>String(t||"").trim().replace(/\s+/g," ").toLowerCase();
 function audioHash(t){let h=0x811c9dc5;const s=audioNorm(t);for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,"0")}
 const AUDIO_DIRS={m:"audio/nl/",f:"audio/nl-f/"};
@@ -3786,9 +3777,7 @@ function dictMerge(list){
  });
  return list;
 }
-// LRN-001: a failed download (offline, server error, broken file) leaves the lesson-word fallback in place and is retried —
-// when the dictionary is opened again after a bounded exponential backoff with jitter (≈5 s, 10 s … max 5 min), at once when
-// the browser goes online, or with «Try again». One request at a time; a failed download is never kept as the full dictionary.
+// LRN-001: a failed dictionary download keeps the lesson-word fallback and is retried (backoff ≈5 s … 5 min, online, «Try again»).
 function dictLoad(force){
  if(DICT.loading)return DICT.loading;
  if(DICT.ix&&!DICT.offline)return Promise.resolve(DICT.ix);
@@ -4034,8 +4023,8 @@ function openMore(){
 }
 function openProfile(){
  const G=LerenGuided,p=G.profile(localStorage),n=G.name(localStorage);
- LerenToday.profile({lang:uiLang,name:n.name,forAI:n.forAI,goals:p.goals,pace:p.pace,goal:goalMin(),
-  onSave:d=>{const named=G.cleanName(d.name)?!!G.setName(localStorage,d.name,d.forAI):(G.clearName(localStorage),true),prof=!!G.saveProfile(localStorage,{goals:d.goals,pace:d.pace,namePrompt:"done"});let goal=true;try{localStorage.setItem("leren_goal_min",JSON.stringify(d.goal))}catch(e){goal=false}updateStats();if(learningPath)learningPath.refresh();return named&&prof&&goal}, // LerenBe 273: false = not saved (the profile says so)
+ LerenToday.profile({lang:uiLang,name:n.name,goals:p.goals,pace:p.pace,goal:goalMin(),
+  onSave:d=>{const named=G.cleanName(d.name)?!!G.setName(localStorage,d.name,false):(G.clearName(localStorage),true),prof=!!G.saveProfile(localStorage,{goals:d.goals,pace:d.pace,namePrompt:"done"});let goal=true;try{localStorage.setItem("leren_goal_min",JSON.stringify(d.goal))}catch(e){goal=false}updateStats();if(learningPath)learningPath.refresh();return named&&prof&&goal}, // LerenBe 273: false = not saved (the profile says so)
   onDeleteName:()=>{G.clearName(localStorage);if(learningPath)learningPath.refresh()}});
 }
 // The courses offered at the first run: Dutch first, then the other live courses that have lessons on this device.
@@ -4052,7 +4041,7 @@ function startGuidedOnboarding(){
   courses:()=>guidedCourses(), // names in the current interface language (step 1 can switch it)
   onDone:d=>{
    lsSet("leren_welcome_seen",true);lsSet("leren_level_asked",true);lsSet("leren_goal_min",[5,10,15,20].includes(d.goal)?d.goal:10);
-   if(d.name)G.setName(localStorage,d.name,d.forAI);
+   if(d.name)G.setName(localStorage,d.name,false); // LerenBe 281 (B2): no AI consent any more, the name stays on the device
    G.saveProfile(localStorage,{goals:d.goals,pace:d.pace,onboarded:G.day(),source:"new",namePrompt:d.nameAsked?"done":null});
    // TEST-050: English / French chosen → that course and its first lesson; the Dutch route is not started.
    const R=window.LerenCourses,P=window.LerenCoursePlayer;
@@ -4223,9 +4212,7 @@ function welcomeScreen(then,onTour){
   setTimeout(()=>{try{go.focus({preventScroll:true})}catch(e){}},30);
  });
 }
-// TEST-019 · First run for the Dutch route: (1) explanation language + daily goal, (2) «How much Dutch do you know?»,
-// (3) only for «a few words» / «can speak a little»: a short starting check OR the basics — never a forced test.
-// «Starting from zero» and «the basics» open the real first A1.1 lesson, not the home screen.
+// TEST-019 · First run: language + goal, «How much Dutch?», a short check or the basics (never forced); zero → first A1.1 lesson.
 const ONB_UI={
  uk:{lang:"Мова пояснень",next:"Далі",back:"‹ Назад",q:"Скільки нідерландської ти вже знаєш?",qHint:"Ніякого іспиту. Відповідь лише допоможе вибрати, з чого почати.",zero:"Починаю з нуля",zeroS:"Одразу відкриємо перший урок: привітання й знайомство",words:"Знаю кілька слів",wordsS:"Наприклад: hallo, dank je, ja, nee",speak:"Можу трохи говорити",speakS:"Можу сказати кілька простих речень",how:"Як почнемо?",howHint:"Обидва шляхи ведуть до уроків. Перевірку можна пройти й пізніше або не проходити зовсім.",check:"Пройти коротку перевірку",checkS:"12 коротких питань · приблизно 3 хв · це не іспит",basics:"Почати з основ",basicsS:"Перший урок: привітання й знайомство"},
  en:{lang:"Explanation language",next:"Next",back:"‹ Back",q:"How much Dutch do you already know?",qHint:"No exam. Your answer only helps us choose where to start.",zero:"Starting from zero",zeroS:"We open the first lesson right away: greetings and introductions",words:"I know a few words",wordsS:"For example: hallo, dank je, ja, nee",speak:"I can speak a little",speakS:"I can say a few simple sentences",how:"How shall we start?",howHint:"Both ways lead to the lessons. You can take the check later, or not at all.",check:"Take a short check",checkS:"12 short questions · about 3 min · not an exam",basics:"Start with the basics",basicsS:"First lesson: greetings and introductions"},
@@ -4333,10 +4320,8 @@ const PUSH_UI={
  ar:{label:"التذكيرات",on:h=>"يوميًا الساعة "+h+" إن لم تحقق هدف اليوم بعد",off:"سأذكّرك بالحفاظ على سلسلتك 🔥",denied:"الإشعارات محظورة. اسمح بها لـ lerenbe.com في إعدادات الهاتف.",fail:"تعذّر تفعيل التذكيرات. تحقّق من الاتصال وحاول مجددًا.",ok:"تم تفعيل التذكيرات 🔔",time:"وقت التذكير",wait:"جارٍ التفعيل…",waitOff:"جارٍ الإيقاف…"}
 };
 const pushU=()=>PUSH_UI[uiLang]||PUSH_UI.uk;
-// TEST-028 · Production services (Firebase Auth, Firestore users/ and subs/, App Check, push reminders) only from the
-// production site: lerenbe.com and a page that is not marked <meta name="leren-env" content="beta">. The beta snapshot
-// keeps that marker, so it never signs in to or writes into the live project — even on a lerenbe.com subdomain and even
-// if its CSP is loosened. CSP stays the first wall; this is the second one, in code. tests/firebase-isolation.cjs.
+// TEST-028 · Production services (Firebase, Firestore, App Check, push) only on lerenbe.com without <meta name="leren-env" content="beta">:
+// a second wall after CSP, a beta copy never writes into the live project (tests/firebase-isolation.cjs).
 function prodServices(){try{return /(^|\.)lerenbe\.com$/.test(location.hostname)&&document.querySelector('meta[name="leren-env"]')?.content!=="beta"}catch(e){return false}}
 function prodOnly(){if(!prodServices())throw new Error("production services are off in this copy (leren-env=beta or not lerenbe.com)")}
 const pushReady=()=>!!(prodServices()&&PUSH_CONFIG.projectId&&PUSH_CONFIG.apiKey&&"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window);
@@ -5438,7 +5423,6 @@ const SCENE_ART={
 };
 const sceneArt=id=>`<svg class="sc-art" viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${SCENE_ART[id]||""}</svg>`;
 
-// ========== STORY MODE: "Een dag in België" with guide {N} ==========
 // ========== STORY MODE: "Een dag in België" with guide {N} (offline, no AI) ==========
 // each turn: [{N} nl, uk, en, options:[[nl, ok, explanation uk, explanation en]] ]
 const SCENES=[
@@ -5686,9 +5670,7 @@ async function lexiMount(scenario,ctx){
   onStyle:v=>lsSet("leren_ai_style",v),onAutoVoice:v=>lsSet("leren_lexi_autovoice",!!v), // TEST-033: the conversation style and auto voice are remembered on this device
   onLeave:()=>lexiClose(false)});
 }
-// What the old chat did after every answer, unchanged: corrections go to the Dutch mistakes list (always in the teacher /
-// slow style and in the scenarios; in the light conversation style only major ones, as the old «talk» style),
-// 5 messages in a conversation = «ai» game (30 XP), 3 questions = «ask» (15 XP), notes every third message.
+// As the old chat: corrections → Dutch mistakes list; 5 messages = «ai» (30 XP), 3 questions = «ask» (15 XP); notes every 3rd.
 function lexiAfterReply(out,info,memo){
  const uc=info.messages.filter(m=>m.role==="user").length;
  if(out.kind==="ask"){if(uc===3)gameDone("ask",15);return}
@@ -5955,13 +5937,9 @@ function renderMistakes(box){
 // ========== ACCOUNT (optional): Google or e-mail sign-in; progress and settings synced to Firestore users/{uid} ==========
 // Without signing in nothing changes. Firebase is loaded only when the user signs in (or signed in before on this device).
 const FB_SDK="https://www.gstatic.com/firebasejs/10.12.2/";
-// TEST-024: requests the UI or the one-at-a-time sync queue waits on get a deadline. On a stalled mobile connection a
-// fetch can hang for minutes: the AI chat kept «• • •» and refused new questions, and every later sync queued behind the
-// hung one. The abort (also of a stalled body) ends in each caller's existing error path (retry, «check the connection»).
+// TEST-024: UI and sync requests get a deadline: a stalled connection ends in the caller's error path instead of hanging.
 function fetchT(url,opts={},ms=20000){const c=new AbortController();setTimeout(()=>c.abort(),ms);return fetch(url,{...opts,signal:c.signal})}
-// App Check (Firebase, reCAPTCHA Enterprise): proves to Firestore that a request comes from lerenbe.com, so bots cannot
-// write through the REST API. Loaded only on lerenbe.com and only when a Firestore request is about to be sent. Best effort:
-// if no token comes within 5 s (offline, blocked), the request goes without it, which is fine until Enforce is switched on.
+// App Check: proves to Firestore that a request comes from lerenbe.com (loaded only then); no token within 5 s → sent without it.
 const APPCHECK_KEY="6Lct5RYuAAAAABhPFLfNjJzc-QTy4hleZyGPAQHV";
 const onLerenbe=()=>/(^|\.)lerenbe\.com$/.test(location.hostname);
 // Every named Firebase app gets its own App Check instance on lerenbe.com, so the Auth SDK (sign-in, token refresh) sends
@@ -6015,10 +5993,8 @@ const SYNC_SKIP=new Set(["leren_banner_last","leren_device_id","leren_epoch_v1",
  "leren_learner_name","leren_today_v1"]); // TEST-050: the learner's name stays on this device (not in the account, not in backups)
 const syncable=k=>/^(poly_|leren_)/.test(k)&&!SYNC_SKIP.has(k)&&!k.startsWith("leren_voice_"); // voices and push are per device
 function syncSnapshot(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(syncable(k))o[k]=localStorage.getItem(k)}return o}
-// Three-way merge: base = the copy both sides last agreed on, local = this device, cloud = the account.
-// A side that didn't change a value takes the other side's change (deletions included); when both changed it,
-// objects merge field by field, lists keep what either side added and drop what either side removed,
-// numbers and dates take the larger value, and anything else keeps this device's value. Nothing is summed.
+// Three-way merge (base = last agreed copy): an unchanged side takes the other's change; both changed → objects per field,
+// lists keep additions and drop removals, numbers / dates the larger, else this device. Nothing is summed.
 const syncEq=(a,b)=>a===b||JSON.stringify(a)===JSON.stringify(b);
 const syncObj=v=>v!==null&&typeof v==="object"&&!Array.isArray(v);
 const syncDate=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}/.test(v);
@@ -6059,15 +6035,13 @@ function acctLoad(){
   acct.mod=b;return b;
  })().finally(()=>{acct.loading=null}));
 }
-async function fsUserDoc(method,body){
+async function fsUserDoc(method,body,q=""){
  prodOnly();
  const t=await acct.user.getIdToken();
- return fetchT("https://firestore.googleapis.com/v1/projects/"+PUSH_CONFIG.projectId+"/databases/(default)/documents/users/"+acct.user.uid,{method,headers:await appCheckHeaders({Authorization:"Bearer "+t,"Content-Type":"application/json"}),body:body?JSON.stringify(body):undefined});
+ return fetchT("https://firestore.googleapis.com/v1/projects/"+PUSH_CONFIG.projectId+"/databases/(default)/documents/users/"+acct.user.uid+q,{method,headers:await appCheckHeaders({Authorization:"Bearer "+t,"Content-Type":"application/json"}),body:body?JSON.stringify(body):undefined});
 }
 const syncPaused=()=>!acct.user||acct.deleting||lsGet("leren_del_pending",false);
-// Writes only if the cloud copy is still the one we last saw (Firestore precondition), so two devices can't
-// overwrite each other: a conflict makes us read the newer copy, merge and try again.
-// Firestore rules allow a blob below 900,000 characters (firestore.rules); a larger copy is not sent at all.
+// Writes only over the copy we last saw (updateTime precondition); a conflict → read, merge, retry. Blob < 900,000 chars (rules).
 const SYNC_MAX=899000;
 async function syncWrite(snap){
  if(!prodServices())return syncFail("denied");
@@ -6084,10 +6058,8 @@ async function syncWrite(snap){
  // Only now, with the server's answer, the copy counts as saved in the cloud.
  lsSet("leren_sync_base",snap);acct.lastSnap=JSON.stringify(snap);lsSet("leren_sync_at",ts);lsSet("leren_sync_uid",acct.user.uid);syncOk();return "ok";
 }
-// Sync status: "synced" only after the server confirmed this exact copy; "pending" while local changes wait;
-// "error" with a reason after a failed attempt (retried automatically: 30 s, 2, 5, then every 10 min, and when back online).
-// Compared with sorted keys: the browser may list stored keys in a different order after a write.
-// Same content, whatever the order of keys (also inside each stored value).
+// Sync status: «synced» only after the server confirmed this copy, «pending» while changes wait, «error» + reason (retried
+// at 30 s, 2, 5, then every 10 min and when online). Compared by content, whatever the key order.
 const syncDeep=v=>{let x=v;if(typeof v==="string"){try{x=JSON.parse(v)}catch(e){return JSON.stringify(v)}}if(Array.isArray(x))return "["+x.map(syncDeep).join(",")+"]";if(x&&typeof x==="object")return "{"+Object.keys(x).sort().map(k=>JSON.stringify(k)+":"+syncDeep(x[k])).join(",")+"}";return JSON.stringify(x)};
 const syncSame=(snapText,snap)=>{try{return !!snapText&&syncDeep(JSON.parse(snapText))===syncDeep(snap)}catch(e){return false}};
 // The base is stored, so the status survives a reload: it is the last copy the server confirmed (or the cloud copy just
@@ -6101,12 +6073,27 @@ addEventListener("online",()=>{if(acct.user&&acct.err)syncPush().catch(()=>{})})
 function syncOnce(fn){ // one sync at a time; later calls wait for the running one
  const run=(acct.syncing||Promise.resolve()).catch(()=>{}).then(fn);acct.syncing=run.finally(()=>{if(acct.syncing===run)acct.syncing=null});return run;
 }
+// 281: before a sync / backup snapshot wait (≤ 0.6 s) until the tabs agree, so a lagging ledger is not taken as old points.
+async function xpSettle(){for(let i=0;i<5;i++){const raw=lsGet("leren_xp_v2",null);if(!xpLedger(raw)||loadNumber("poly_score",0)<=LerenMerge.xpTotal(LerenMerge.cleanXp(raw)))return;progressRepair();await new Promise(r=>setTimeout(r,120))}}
 function syncPush(){return syncOnce(async()=>{
- if(syncPaused())return;const base=lsGet("leren_sync_base",null);if(!base||!acct.rev||acct.err)return syncPullNow();
+ if(syncPaused())return;await xpSettle();const base=lsGet("leren_sync_base",null);if(!base||!acct.rev||acct.err)return syncPullNow();
  const snap=syncSnapshot();if(syncSame(acct.lastSnap,snap)){acctRender();return}
  if(await syncWrite(snap)==="conflict")return syncPullNow();
 })}
 function syncPull(){return syncOnce(syncPullNow)}
+// 281 A-11: back on screen (≤ every 5 min) drop device-only keys an old 264 client put into the account copy; local data untouched.
+// The rule that stops the old write: docs/privacy/A11-REWRITE-PROTECTION.md.
+function syncScrub(){
+ if(syncPaused()||!prodServices()||Date.now()-(acct.scrubAt||0)<300000)return Promise.resolve();acct.scrubAt=Date.now();
+ return syncOnce(async()=>{
+  if(syncPaused())return;const r=await fsUserDoc("GET").catch(()=>null);if(!r||!r.ok)return;
+  const d=await r.json().catch(()=>null);let o=null;try{o=JSON.parse(d.fields.blob.stringValue)}catch(e){}if(!syncObj(o))return;
+  const keep=Object.fromEntries(Object.entries(o).filter(([k,v])=>syncable(k)&&typeof v==="string"));
+  if(Object.keys(keep).length===Object.keys(o).length)return;
+  const w=await fsUserDoc("PATCH",{fields:{...d.fields,blob:{stringValue:JSON.stringify(keep)}}},"?currentDocument.updateTime="+encodeURIComponent(d.updateTime)).catch(()=>null);
+  if(w&&w.ok){const n=await w.json().catch(()=>({}));if(acct.rev===d.updateTime)acct.rev=n.updateTime||""} // a later conflict re-reads and merges as usual
+ });
+}
 async function syncPullNow(tries=0){
  if(syncPaused()||tries>3)return;
  let r;try{r=await fsUserDoc("GET")}catch(e){syncFail(navigator.onLine===false?"offline":"network");return}
@@ -6115,6 +6102,7 @@ async function syncPullNow(tries=0){
  else{if(!r.ok){syncFail(r.status===401||r.status===403?"denied":r.status===429?"busy":"server");return}const d=await r.json();acct.rev=d.updateTime||"";
   try{const o=JSON.parse(d.fields.blob.stringValue);if(syncObj(o)){cloudKeys=Object.keys(o).length;Object.entries(o).forEach(([k,v])=>{if(syncable(k)&&typeof v==="string")cloud[k]=v})}}catch(e){}}
  // Another account's progress on this device is not merged into this account without asking (shared devices).
+ await xpSettle();
  const prevUid=lsGet("leren_sync_uid",""),local=syncSnapshot();
  if(prevUid&&prevUid!==acct.user.uid&&Object.keys(local).length&&!confirm(acctU().otherAcct)){lsSet("leren_sync_backup",{at:Date.now(),snap:local});
   progressEpochBump();Object.keys(local).forEach(k=>localStorage.removeItem(k));Object.entries(cloud).forEach(([k,v])=>localStorage.setItem(k,v));lsSet("leren_sync_uid",acct.user.uid);lsSet("leren_sync_base",cloud);acct.lastSnap=JSON.stringify(cloud);location.reload();return}
@@ -6158,9 +6146,8 @@ async function acctEmailLinkReturn(){ // the page was opened from the sign-in e-
  history.replaceState(null,"",location.origin+location.pathname); // drop the one-time code from the address
 }
 async function acctSignOut(){try{await acct.mod.signOut(acct.auth)}catch(e){}lsSet("leren_acct",false);["leren_sync_at","leren_sync_base","leren_del_pending","leren_del_after_link"].forEach(k=>localStorage.removeItem(k));acct.lastSnap="";acct.rev="";acctRender()}
-// Deleting the account: first prove it's the owner the way they signed in (Google popup or a fresh e-mail link),
-// then delete the cloud copy and the account while sync is paused. If anything breaks halfway, a flag remembers it
-// and the next tap on "Delete account" finishes the job instead of leaving an unknown state.
+// Deleting the account: re-auth (Google popup / fresh e-mail link), then delete the cloud copy and the account with sync paused;
+// a flag lets the next tap finish a deletion that broke halfway.
 const acctFresh=user=>Date.now()-Date.parse(user.metadata&&user.metadata.lastSignInTime||0)<4*60*1000;
 async function acctDelete(){
  const u=acctU(),user=acct.user;if(!user||!confirm(u.delQ))return;
@@ -6199,7 +6186,7 @@ function acctInit(){
  if(/[?&]oobCode=/.test(location.search)&&/[?&]mode=signIn/.test(location.search))acctEmailLinkReturn();
  else if(lsGet("leren_acct",false))acctLoad().catch(()=>{}); // signed in before on this device: restore the session
  setInterval(()=>{if(acct.user)syncPush().catch(()=>{})},60000);
- document.addEventListener("visibilitychange",()=>{if(document.hidden&&acct.user)syncPush().catch(()=>{})});
+ document.addEventListener("visibilitychange",()=>{if(!acct.user)return;(document.hidden?syncPush():syncScrub()).catch(()=>{})});
 }
 
 function initLearningPath(){
@@ -6291,9 +6278,7 @@ function recordCourseExam(lang,examId,best){
 }
 // LerenBe 276: a course lesson's finish (its route key) and its points are one commit, like the Dutch route.
 globalThis.LerenCourseRewards={lesson:recordCourseLesson,exam:recordCourseExam,transaction:lang=>lang==="nl"?progressTx():progressTx([LerenCourses.key("leren_path_v1",lang),courseRewardsKey(lang)])};
-// LerenBe LIFE stories (learn-life-story.html) keep the best XP per "<story>:<scene>" in leren_life_xp_v1. Here only the
-// part not granted yet is added to the shared XP, under the key "l:<story>:<scene>", so a replay or a second device never
-// counts twice (record grants merge by maximum). Values are capped to what a scene can give.
+// LIFE stories: only the not yet granted part of a scene's best XP is added, key "l:<story>:<scene>" (never twice), capped.
 function absorbLifeXP(){
  let o;try{o=JSON.parse(localStorage.getItem("leren_life_xp_v1")||"{}")}catch(e){return 0}
  if(!o||typeof o!=="object"||Array.isArray(o))return 0;
@@ -6368,7 +6353,7 @@ const UPD_UI={uk:{t:"Вийшла нова версія застосунку",ve
  ar:{t:"يتوفر إصدار جديد من التطبيق",ver:"الإصدار",go:"تحديث",done:"✓ تم تحديث التطبيق إلى الإصدار "}};
 const updU=()=>UPD_UI[uiLang]||UPD_UI.uk;
 // Keep the announcement available after updating, including users who already installed v87.
-const RELEASE_VERSION="279";
+const RELEASE_VERSION="281";
 // The release whose notes RELEASE_UI describes. A small update keeps the notes of the last bigger one: whoever already
 // saw those notes is not shown them again.
 const RELEASE_NOTES_VERSION="176";
@@ -6407,7 +6392,9 @@ async function showUpdateBar(){
  const x=el("button","upd-x","✕");x.type="button";x.setAttribute("aria-label","✕");x.onclick=()=>bar.remove();
  bar.append(el("span","",u.t+(v?" ("+u.ver+" "+v+")":"")),go,x);document.body.appendChild(bar);
 }
-(function(){const v=lsGet("leren_upd_done","");if(v){lsSet("leren_upd_done","");setTimeout(()=>toast(updU().done+(v==="1"?"":v)),600)}})();
+// 281 A-05: only "1" or a version number (written by «Update») shows the toast; any other value is dropped.
+(function(){let raw=null,v=null;try{raw=localStorage.getItem("leren_upd_done")}catch(e){}if(raw===null||raw==='""')return;lsSet("leren_upd_done","");
+ try{v=JSON.parse(raw)}catch(e){}if(typeof v==="string"&&/^(1|\d{2,5})$/.test(v))setTimeout(()=>toast(updU().done+RELEASE_VERSION),600)})();
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   const hadController = !!navigator.serviceWorker.controller; // first install is not an "update"
   navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadController) showUpdateBar(); });

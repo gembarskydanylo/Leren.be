@@ -22,7 +22,7 @@ const guards = [
  [/async function fbApp\(a,name\)\{\n prodOnly\(\);/, 'every Firebase app'],
  [/function appCheckHeaders\(h\)\{\n if\(!prodServices\(\)\)return Promise\.resolve\(h\);/, 'App Check'],
  [/prodOnly\(\);const \[a,b\]=await Promise\.all\(\[import\(FB_SDK\+"firebase-app\.js"\),import\(FB_SDK\+"firebase-auth\.js"\)\]\);\n  acct\.auth=/, 'account sign-in'],
- [/async function fsUserDoc\(method,body\)\{\n prodOnly\(\);/, 'users/ read, delete'],
+ [/async function fsUserDoc\(method,body,q=""\)\{\n prodOnly\(\);/, 'users/ read, delete'], // 281: q = the updateTime precondition of syncScrub; the guard is unchanged
  [/async function syncWrite\(snap\)\{\n if\(!prodServices\(\)\)return syncFail\("denied"\);/, 'users/ write'],
 ];
 for (const [re, what] of guards) assert(re.test(app), 'guarded: ' + what);
