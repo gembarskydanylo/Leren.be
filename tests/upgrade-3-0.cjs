@@ -79,6 +79,16 @@ const CHANGES = /^(leren_release_seen|leren_upd_done|leren_sync_at|leren_sync_ba
    await page.waitForFunction(() => typeof addXP === 'function' && typeof setView === 'function', null, {timeout: 30000});
    if (P.offline) { offline = true; await ctx.setOffline(true); await page.reload(); await page.waitForFunction(() => typeof addXP === 'function' && typeof setView === 'function', null, {timeout: 30000}) }
    await P.act(page); await page.waitForTimeout(300);
+   // Since PREV = 279 a brand-new learner first sees PREV's modal «Привіт! Я Lexi» onboarding; while it is open the update
+   // bar underneath cannot be tapped (A-12 class, PREV's own code). The learner finishes it with its own buttons first.
+   if (await page.evaluate(() => !!window.LerenToday)) await page.waitForSelector('dialog.td-onb[open]', {timeout: 4000}).catch(() => {}); // opens a moment after the home
+   for (let i = 0; i < 10 && await page.locator('dialog.td-onb[open]').count(); i++) {
+    if (!i) notes.push(name + ': PREV opened its onboarding dialog; the learner finished it before the update (the dialog covers the update bar)');
+    const b = ['[data-action=skip]', '[data-action=finish]', '[data-action=next]'].map(s => page.locator('dialog.td-onb[open] ' + s).first());
+    for (const x of b) if (await x.isVisible().catch(() => false)) { await x.click(); break }
+    await page.waitForTimeout(150);
+   }
+   assert.equal(await page.locator('dialog.td-onb[open]').count(), 0, name + ': PREV onboarding finished');
    if (P.offline) { await ctx.setOffline(false); offline = false }
    const before = await snap(page), vb = await visible(page);
    // the profile really holds what must survive: English / French course progress, dated badges, interface language
