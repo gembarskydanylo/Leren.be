@@ -154,7 +154,7 @@
    try{
     result=model.finish();if(!result){tx?.abort();return null}
     gain=result.kind==='lesson'?bridge.complete(result.id,result.correct,result.total):0;
-    st=result.passed===false?null:guidedMark(result,gain); // a lesson below the pass mark does not close today's step
+    st=result.passed===false?null:guidedMark(result,gain);
    }catch(e){tx?.abort();model.undoFinish();G?.forget?.();throw e} // never leave a commit open or half applied
    const ok=model.fails===f0&&(G?.fails??0)===g0;
    if(tx?tx.commit(ok):ok)return {result,gain,st};
@@ -325,8 +325,7 @@
   function options(w,listen){
    const key=listen?lang:'nl',value=w[key]||w.uk,session=screen==='placement'?null:model.state.session,lesson=session?.lesson&&model.lesson(session.lesson),chapterWords=lesson?chapter(lesson).lessons.flatMap(l=>l.ids):[],nearby=[...new Set([...(session?.ids||[]),...chapterWords])].map(word),pool=[...nearby.sort(()=>Math.random()-.5),...[...course.cards.values()].sort(()=>Math.random()-.5)],seen=new Set([value]),opts=[{text:value,ok:true}];
    // Distinct text prevents two visually identical valid answers.
-   // LerenBe 285: wrong answers look like the right one — a word next to words, a sentence next to sentences, the lesson's
-   // own words first — and never a near-synonym (same 5-letter stem in Dutch or the shown language), which could be right too.
+   // 285: distractors of the same kind, lesson words first, no near-synonyms
    const shape=v=>{const x=String(v).trim(),n=x.split(/\s+/).length;return /[.?!]$/.test(x)||n>3?'s':n>1?'p':'w'},want=shape(value);
    const stems=v=>new Set(String(v||'').toLowerCase().split(/[^\p{L}]+/u).filter(z=>z.length>=5).map(z=>z.slice(0,5)));
    const own=[stems(value),stems(w.nl)],close=x=>[stems(x[key]||x.uk),stems(x.nl)].some((S,i)=>[...S].some(z=>own[i].has(z)));
@@ -377,7 +376,6 @@
     const fin=finishCommit();if(!fin){go('home');return}if(fin.failed){saveFailed(box);return}
     const {result,gain}=fin;
     if(guidedFinished(fin.st,result,gain,result.kind==='lesson'&&ch0&&!wasDone&&model.stats(ch0.id).done===model.stats(ch0.id).total?title(ch0):''))return;
-    // LerenBe 285: below the pass mark the lesson is not counted — one honest screen with «Try again» as the main action.
     if(result.kind==='lesson'&&result.passed===false){failedLesson(box,result,s.ids,gain);return}
     // Topic complete: a celebration card on top with the next topic and one clear next step. Last topic of a level = block complete.
     let topicCard=false;

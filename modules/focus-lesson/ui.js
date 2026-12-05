@@ -43,7 +43,7 @@
    talkIntro:'محادثة قصيرة من 3 ردود. أجب بالهولندية؛ التلميحات تحت السؤال.',talkNext:'الرد التالي. أجب بالهولندية.',xp:'XP'}
  };
  const tr=lang=>T[lang]||T.uk;
- const pts=(n,l)=>{n=Math.abs(Number(n)||0);if(l==='uk')return n%10===1&&n%100!==11?'бал':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'бали':'балів';return ({en:n===1?'point':'points',fr:n>1?'points':'point',ar:'نقاط'})[l]||'points'}; // 285: «бали», as in the header, not «XP»
+ const pts=(n,l)=>{n=Math.abs(Number(n)||0);if(l==='uk')return n%10===1&&n%100!==11?'бал':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'бали':'балів';return ({en:n===1?'point':'points',fr:n>1?'points':'point',ar:'نقاط'})[l]||'points'};
  const node=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
  const svg=(paths,size=22,width=2.4)=>{const NS='http://www.w3.org/2000/svg',s=document.createElementNS(NS,'svg');s.setAttribute('width',size);s.setAttribute('height',size);s.setAttribute('viewBox','0 0 24 24');s.setAttribute('fill','none');s.setAttribute('stroke','currentColor');s.setAttribute('stroke-width',width);s.setAttribute('stroke-linecap','round');s.setAttribute('aria-hidden','true');for(const d of paths){const p=document.createElementNS(NS,'path');p.setAttribute('d',d);s.appendChild(p)}return s};
  const styled=el=>{if(!cssOk){el.style.visibility='hidden';cssReady.then(()=>{el.style.visibility=''})}return el};

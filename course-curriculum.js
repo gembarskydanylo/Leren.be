@@ -1831,8 +1831,6 @@ Dit is een gezellige straat.|Це затишна вулиця.|This is a cosy st
    chosen.forEach((item,i)=>{
     const kind=x=>/[.?!]$/.test(x.nl)||x.nl.replace(/^(de|het) /i,'').includes(' ')?'p':'w';
     const langs=['nl','uk','en','fr','ar'],dis=[],taken=[item];
-    // LerenBe 285: also skip near-synonyms — a distractor sharing a content word (same 5-letter stem) with the answer in
-    // Dutch or Ukrainian («Hoe spel je je naam?» / «Kun je dat spellen?», both «…по літерах?») could be right too.
     const stems=v=>new Set(String(v||'').toLowerCase().split(/[^\p{L}]+/u).filter(w=>w.length>=5).map(w=>w.slice(0,5)));
     const close=(a,b)=>['nl','uk'].some(l=>{const A=stems(a[l]);return [...stems(b[l])].some(w=>A.has(w))});
     const fits=o=>o.id!==item.id&&!close(o,item)&&langs.every(l=>!o[l]||taken.every(t=>String(t[l]||'').trim().toLowerCase()!==String(o[l]).trim().toLowerCase()));
@@ -1843,7 +1841,6 @@ Dit is een gezellige straat.|Це затишна вулиця.|This is a cosy st
     }
     if(dis.length<3)return;
     const cand=[item,...dis];
-    // LerenBe 285: no doubled question mark when the quoted phrase is itself a question («wie woont hier?»?).
     const qm=(x,m)=>/[?؟!]\s*$/.test(String(x||''))?'':m;
     if(i%2===0)questions.push({type:'mc',q:translated(`Що означає «${item.nl}»${qm(item.nl,'?')}`,`What does “${item.nl}” mean?`,`Que signifie « ${item.nl} » ?`,`ما معنى «${item.nl}»${qm(item.nl,'؟')}`),opts:cand.map(x=>translated(x.uk,x.en,x.fr,x.ar)),ok:0});
     else questions.push({type:'mc',q:translated(`Як нідерландською «${item.uk}»${qm(item.uk,'?')}`,`How do you say “${item.en}” in Dutch?`,`Comment dit-on « ${item.fr||item.en} » en néerlandais ?`,`كيف تقول «${item.ar||item.en}» بالهولندية؟`),opts:cand.map(x=>x.nl),ok:0});

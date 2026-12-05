@@ -5,8 +5,7 @@
  'use strict';
  const ukWords=n=>n%10===1&&n%100!==11?'слово':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'слова':'слів';
  const cap=s=>s?s[0].toLocaleUpperCase()+s.slice(1):s;
- const pts=(n,l)=>{n=Math.abs(Number(n)||0);if(l==='uk')return n%10===1&&n%100!==11?'бал':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'бали':'балів';return ({en:n===1?'point':'points',fr:n>1?'points':'point',ar:'نقاط'})[l]||'points'}; // 285: «бали», as in the header, not «XP»
- // 285: Ukrainian plural of «урок» (1 урок, 2–4 уроки, 5+ уроків; 11–14 уроків).
+ const pts=(n,l)=>{n=Math.abs(Number(n)||0);if(l==='uk')return n%10===1&&n%100!==11?'бал':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'бали':'балів';return ({en:n===1?'point':'points',fr:n>1?'points':'point',ar:'نقاط'})[l]||'points'};
  const ukLessons=n=>n%10===1&&n%100!==11?'урок':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'уроки':'уроків';
  const T={
   uk:{hi:n=>n?'Привіт, '+n+'!':'Привіт!',todayTopic:t=>'Сьогодні: '+t,session:'Заняття на сьогодні',about:m=>'≈ '+m+' хв',

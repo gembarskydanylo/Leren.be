@@ -1320,8 +1320,6 @@ function questionPicture(it,context={}){
 }
 
 // LerenBe 273 (Codex P1-01, words): a second open tab used to overwrite the word progress with its own older copy. Before a
-// save, what another tab wrote since this tab last read or wrote poly_progress is merged in against that last common copy
-// (LerenMerge.wordsMerge, the rule of account sync: the newer answer decides the schedule, both tabs' new answers count).
 let storeSeen=null,storeBaseText="{}";try{storeSeen=localStorage.getItem("poly_progress");storeBaseText=JSON.stringify(store)}catch(e){}
 function storeAbsorb(){
  let raw;try{raw=localStorage.getItem("poly_progress")}catch(e){return}if(raw===storeSeen)return;
@@ -1439,9 +1437,6 @@ const skillsStore=()=>LerenMerge.skillsMerge(lsGet("leren_skills_v2",{}),LerenMe
 const slipsStore=()=>LerenMerge.slipsMerge(lsGet("leren_slips_v2",{}),LerenMerge.slipsFromV1(lsGet("leren_slips_v1",{})));
 const minutesToday=()=>LerenInsights.minutesOn(LerenMerge.minutesView(minutesStore()),dayStr());
 // every XP gain goes through here
-// key: a record grant (route lesson, test, exam part, weekly bonus) that must count once on all devices; no key: a new event.
-// LerenBe 276: points are granted only when the ledger was written. A refused write leaves the score as stored (no
-// points that exist only in this page) and returns false; inside progressTx the whole commit is then rolled back.
 function addXP(n,key){
  if(!Number.isFinite(n)||!(n>0))return false;
  const before=rankInfo().cur.id;
@@ -1459,13 +1454,6 @@ function addXP(n,key){
  return true;
 }
 // ---- LerenBe 276: one commit for a finished lesson (Codex NO-GO of 275) ----
-// Finishing a lesson writes several keys: the route (leren_path_v1), the best result (leren_path_rewards_v1), the XP
-// ledger and poly_score, the points of the day and today's plan step. They used to be written one by one, and a refused
-// write left some of them saved and some not: the lesson stayed open while its XP was paid, or the step was marked done
-// for a lesson that was not saved, and points kept only in memory were later absorbed as unkeyed XP. progressTx() keeps
-// the stored values of these keys, counts refused writes while the commit runs, and on any refusal puts every stored
-// value back (memory follows: score, the session rewards, the route and today's plan are taken from storage again), so
-// a reload shows the same as the page. Celebrations, sync pushes and toasts wait until the commit succeeded.
 const TX_KEYS=["leren_path_v1","leren_path_rewards_v1","leren_xp_v2","poly_score","poly_daily","leren_today_v1"];
 let txAfter=null;
 function progressAfter(fn){if(txAfter)txAfter.push(fn);else fn()}
@@ -1488,9 +1476,6 @@ function progressTx(extra=[]){
  };
 }
 // LerenBe 276: another tab wrote the ledger or the best results from an older copy and erased part of this tab's (the
-// two writes were a few milliseconds apart, in two renderer processes). Both values only grow (record grants and best
-// results keep the maximum), so the merge is written back once and the tabs agree. Not after the whole progress was
-// replaced in another tab (account switch: progressEpochOk).
 const PROGRESS_EPOCH_KEY="leren_epoch_v1";
 let progressEpoch=null;try{progressEpoch=localStorage.getItem(PROGRESS_EPOCH_KEY)}catch(e){}
 function progressEpochOk(){try{return localStorage.getItem(PROGRESS_EPOCH_KEY)===progressEpoch}catch(e){return false}}
@@ -1596,11 +1581,6 @@ function renderInsights(host){
  const reminder=backupReminder();host.replaceChildren(...(reminder?[reminder]:[]),peter,box);
 }
 // ========== BACKUP of learning progress (v3) ==========
-// Progress lives in this browser (localStorage). Clearing the browser cache or an app update never touches it
-// (sw.js only replaces its own file caches), but "clear site data" / "delete cookies and site data" does.
-// The backup holds every progress key the account sync holds (syncSnapshot: words, points, route, tests, exams,
-// streak, skills, minutes, rewards…), as a file and in the clipboard. Restoring merges with what is already here
-// (syncMerge): the better value of each result is kept, so an old backup never erases newer progress.
 const BACKUP_UI={
  uk:{saved:f=>"Резервну копію збережено: "+f+". Копія також у буфері обміну.",savedClip:"Резервну копію скопійовано в буфер обміну. Встав її в нотатки чи лист собі.",paste:"Встав резервну копію (текст):",restored:"Прогрес відновлено. Нові результати на цьому пристрої збережено.",bad:"Цю резервну копію не відновлено: файл пошкоджений або це не копія lerenbe.com. Прогрес не змінено.",
   warn:"Прогрес зберігається лише в цьому браузері. Очищення кешу його не видаляє, але «видалення даних сайту» видалить. Збережи резервну копію або увійди в акаунт — тоді копія буде в хмарі.",save:"💾 Зберегти копію",login:"Увійти"},
@@ -2004,8 +1984,6 @@ function populateVoicePicker(){
 if("speechSynthesis" in window){refreshSpeechVoices();window.speechSynthesis.addEventListener?.("voiceschanged",()=>{refreshSpeechVoices();if($("voiceDialog")?.open)populateVoicePicker()})}
 let speechToken=0;
 // Recorded audio: audio/nl/<hash>.m4a (male, Arnaud) and audio/nl-f/<hash>.m4a (female, Dena), each listed in its manifest.json
-// (made by tools/make-audio-azure.sh). The voice follows the character (Dafna → female) unless chosen in voice settings.
-// Falls back to the other recorded voice, then to the device voice, for anything not recorded.
 const audioNorm=t=>String(t||"").trim().replace(/\s+/g," ").toLowerCase();
 function audioHash(t){let h=0x811c9dc5;const s=audioNorm(t);for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,"0")}
 const AUDIO_DIRS={m:"audio/nl/",f:"audio/nl-f/"};
@@ -3740,7 +3718,6 @@ DX.search=(ix,raw,{lang="uk",pos="",limit=60}={})=>{
   for(const e of ix.entries){const cands=sc==="lat"?[e.h2,...e.fm,...e.te]:sc==="uk"?e.tu:e.ta;
    for(const c of cands){if(Math.abs(c.length-q.length)>max)continue;const dd=DX.lev(c,q,max);if(dd<=max){put(e,10+dd,"fuzzy");fuzzy=true;nf++;break}}if(nf>=8)break}
   list=[...res.values()];}
- // 285: with an exact word or form match, drop mid-word substrings of translations («ging» → gaan, not «gingerbread» = ontbijtkoek).
  if(list.some(r=>r.s<=1))list=list.filter(r=>r.s<7);
  list.sort((a,b)=>a.s-b.s||a.e.l-b.e.l||(a.e.p==="phr")-(b.e.p==="phr")||a.e.w.length-b.e.w.length||a.e.w.localeCompare(b.e.w,"nl"));
  return{list:list.slice(0,limit),q,total:list.length,fuzzy:fuzzy&&list.every(r=>r.s>=10)};
@@ -3789,8 +3766,6 @@ function dictMerge(list){
  return list;
 }
 // LRN-001: a failed download (offline, server error, broken file) leaves the lesson-word fallback in place and is retried —
-// when the dictionary is opened again after a bounded exponential backoff with jitter (≈5 s, 10 s … max 5 min), at once when
-// the browser goes online, or with «Try again». One request at a time; a failed download is never kept as the full dictionary.
 function dictLoad(force){
  if(DICT.loading)return DICT.loading;
  if(DICT.ix&&!DICT.offline)return Promise.resolve(DICT.ix);
@@ -4025,8 +4000,6 @@ const guidedOn=()=>!!(window.LerenGuided&&window.LerenToday&&targetLang==="nl");
 function guidedTab(){let chat=false;try{chat=!!lexiView}catch(e){}if(chat)return "lexi";if(view==="games")return "games";if(view==="path")return learningPath&&learningPath.screen==="map"?"learn":"today";if(view==="lesson"||view==="toets")return "learn";return "more"}
 function openLearn(){setHomePref("path");setView("path");if(learningPath)learningPath.map();renderDock()}
 function openToday(){setHomePref("path");setView("path");if(learningPath)learningPath.today();renderDock()}
-// LerenBe 285: «Free practice: all topics» used to reopen the clock (tab "clock" was kept from «Годинник»). It now leaves
-// the clock for a word topic of the same chapter and opens the topic catalog.
 function openFree(pref){if(pref)setHomePref("free");if(tab==="clock"){const c=CATEGORIES.find(x=>x.id===currentCat);tab=(c&&c.tabs.find(t=>t!=="clock"&&tabVisible(t)))||"all";saveStore();buildNav()}setView("lesson");newRound();openSheet("topicsSheet")}
 function openClock(){switchCourse("a11");currentCat="nums";tab="clock";saveStore();buildNav();setView("lesson");newRound()}
 function openMore(){
@@ -4339,9 +4312,6 @@ const PUSH_UI={
 };
 const pushU=()=>PUSH_UI[uiLang]||PUSH_UI.uk;
 // TEST-028 · Production services (Firebase Auth, Firestore users/ and subs/, App Check, push reminders) only from the
-// production site: lerenbe.com and a page that is not marked <meta name="leren-env" content="beta">. The beta snapshot
-// keeps that marker, so it never signs in to or writes into the live project — even on a lerenbe.com subdomain and even
-// if its CSP is loosened. CSP stays the first wall; this is the second one, in code. tests/firebase-isolation.cjs.
 function prodServices(){try{return /(^|\.)lerenbe\.com$/.test(location.hostname)&&document.querySelector('meta[name="leren-env"]')?.content!=="beta"}catch(e){return false}}
 function prodOnly(){if(!prodServices())throw new Error("production services are off in this copy (leren-env=beta or not lerenbe.com)")}
 const pushReady=()=>!!(prodServices()&&PUSH_CONFIG.projectId&&PUSH_CONFIG.apiKey&&"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window);
@@ -4656,7 +4626,7 @@ function gameDone(id,xp){
 }
 function gHead(title,sub,keep){
  if(!keep)gStop();cardOwner="games";delete document.querySelector("main").dataset.ghome;
- document.querySelector("main").dataset.gplay=gState&&(gState.chat||gState.lexiRetry)?"lexi":"game"; // 285: the tab bar hides inside a game (CSS), not in Lexi
+ document.querySelector("main").dataset.gplay=gState&&(gState.chat||gState.lexiRetry)?"lexi":"game";
  $("prog").textContent=title;$("rnd").textContent=sub||"";gBar(0);
  const card=$("card");card.classList.remove("ai-chat-card","lexi-b");card.replaceChildren(); // TEST-033: screen classes never leak to the next game
  const top=el("div","g-top");const examBack=gState&&gState.fromExam?window[gState.fromExam===true?"EXAM11":gState.fromExam]:null,fromExam=!!examBack;const back=el("button","g-back",fromExam?({uk:"← Іспит",fr:"← Examen",ar:"→ الامتحان"}[uiLang]||"← Exam"):gU().back);back.type="button";back.onclick=()=>{if(examBack){if(gState.chat)aiRemember(gState);gStop();examBack.open()}else renderGamesHome()};top.appendChild(back);card.appendChild(top);
@@ -4674,8 +4644,6 @@ function speakSeq(lines,i=0){ // dialogue with two voices
 function saySlow(t){try{const s=window.speechSynthesis;if(audioEl){audioEl.pause();audioEl=null}const u=new SpeechSynthesisUtterance(t);u.lang=speechLang();u.rate=.5;const pre=u.lang.slice(0,2).toLowerCase(),saved=lsGet("leren_voice_"+targetLang,""),vs=speechVoices.length?speechVoices:s.getVoices(),v=vs.find(x=>speechVoiceKey(x)===saved)||vs.find(x=>x.lang.toLowerCase().startsWith(pre));if(v){u.voice=v;u.lang=v.lang}ttsSpeak([u])}catch(e){}}
 function listenOnce(onText,onFail,lang){ // lang: recognition language, default = the studied language
  // Keeps listening through short pauses: stops ~2.5 s after the last heard word (8 s if nothing was said yet), 40 s at most,
- // or when the mic button is tapped again (gRec.stop()). Browsers end a session on any pause, so it restarts until then.
- // Android Chrome repeats words in continuous mode, so there each session is single-shot and simply restarted.
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){onFail("unsupported");return}
  const PAUSE=2500,WAIT=8000,MAX=40000,android=/Android/i.test(navigator.userAgent),t0=Date.now();
  let parts=[],alts1=null,sess=[],sessAlts=null,timer=0,stopping=false,over=false,cur=null,heard=false,failed="";
@@ -5296,7 +5264,6 @@ function blNext(){
  const s=gState,g=gU();s.cur=s.pool[Math.floor(Math.random()*s.pool.length)];
  // Different cards can share a translation: the four answer texts must all be different.
  const right=meaningFor(s.cur);
- // LerenBe 285: wrong answers of the same kind (a word next to words, a sentence next to sentences), so the answer is not obvious.
  const shape=v=>{const x=String(v).trim(),n=x.split(/\s+/).length;return /[.?!]$/.test(x)||n>3?"s":n>1?"p":"w"},want=shape(right);
  const others=shuffle(s.pool.filter(x=>meaningFor(x)!==right)).map(meaningFor);
  const wrong=[...new Set([...others.filter(v=>shape(v)===want),...others.filter(v=>shape(v)!=="s"||want==="s"),...others])].slice(0,3);
@@ -5697,8 +5664,6 @@ async function lexiMount(scenario,ctx){
   onLeave:()=>lexiClose(false)});
 }
 // What the old chat did after every answer, unchanged: corrections go to the Dutch mistakes list (always in the teacher /
-// slow style and in the scenarios; in the light conversation style only major ones, as the old «talk» style),
-// 5 messages in a conversation = «ai» game (30 XP), 3 questions = «ask» (15 XP), notes every third message.
 function lexiAfterReply(out,info,memo){
  const uc=info.messages.filter(m=>m.role==="user").length;
  if(out.kind==="ask"){if(uc===3)gameDone("ask",15);return}
@@ -5776,7 +5741,7 @@ function aiMemoryBox(rerender){
 const aiMsgs=msgs=>msgs.slice(-12).map(m=>({role:m.role,content:m.alts&&m.alts.length>1?m.content+"\n[spoken; other possible transcriptions: "+m.alts.slice(1,4).join(" | ")+"]":m.content}));
 function aiConsent(title,go,ask){
  if(lsGet("leren_ai_consent18",false))return true; // AI chat is for adults: consent includes 18+
- {const g=aiU(),card=gHead(title,"");const h=el("div","st-head");const av=el("div","st-av");av.innerHTML=lexiAv();h.append(av,el("div","st-say",ask&&g.askIntro?g.askIntro:g.intro)); // 285: «Ask Lexi» has its own introcard.appendChild(h);
+ {const g=aiU(),card=gHead(title,"");const h=el("div","st-head");const av=el("div","st-av");av.innerHTML=lexiAv();h.append(av,el("div","st-say",ask&&g.askIntro?g.askIntro:g.intro));card.appendChild(h);
   const box=el("div","ai-consent");box.append(el("h3","",g.consentT),el("p","",g.consent));const age=el("label","ai-age");const cb=el("input");cb.type="checkbox";age.append(cb,el("span","",g.adult));box.appendChild(age);const ok=el("button","btn primary",g.agree);ok.disabled=true;cb.onchange=()=>{ok.disabled=!cb.checked};ok.onclick=()=>{if(!cb.checked)return;lsSet("leren_ai_consent18",true);go()};box.appendChild(ok);card.appendChild(box);return false}
 }
 function aiStart(scene,scenario){ // TEST-032: conversations open the Lexi chat; the A1.1 mock speaking exam keeps its own screen
@@ -5966,12 +5931,8 @@ function renderMistakes(box){
 // Without signing in nothing changes. Firebase is loaded only when the user signs in (or signed in before on this device).
 const FB_SDK="https://www.gstatic.com/firebasejs/10.12.2/";
 // TEST-024: requests the UI or the one-at-a-time sync queue waits on get a deadline. On a stalled mobile connection a
-// fetch can hang for minutes: the AI chat kept «• • •» and refused new questions, and every later sync queued behind the
-// hung one. The abort (also of a stalled body) ends in each caller's existing error path (retry, «check the connection»).
 function fetchT(url,opts={},ms=20000){const c=new AbortController();setTimeout(()=>c.abort(),ms);return fetch(url,{...opts,signal:c.signal})}
 // App Check (Firebase, reCAPTCHA Enterprise): proves to Firestore that a request comes from lerenbe.com, so bots cannot
-// write through the REST API. Loaded only on lerenbe.com and only when a Firestore request is about to be sent. Best effort:
-// if no token comes within 5 s (offline, blocked), the request goes without it, which is fine until Enforce is switched on.
 const APPCHECK_KEY="6Lct5RYuAAAAABhPFLfNjJzc-QTy4hleZyGPAQHV";
 const onLerenbe=()=>/(^|\.)lerenbe\.com$/.test(location.hostname);
 // Every named Firebase app gets its own App Check instance on lerenbe.com, so the Auth SDK (sign-in, token refresh) sends
@@ -6026,9 +5987,6 @@ const SYNC_SKIP=new Set(["leren_banner_last","leren_device_id","leren_epoch_v1",
 const syncable=k=>/^(poly_|leren_)/.test(k)&&!SYNC_SKIP.has(k)&&!k.startsWith("leren_voice_"); // voices and push are per device
 function syncSnapshot(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(syncable(k))o[k]=localStorage.getItem(k)}return o}
 // Three-way merge: base = the copy both sides last agreed on, local = this device, cloud = the account.
-// A side that didn't change a value takes the other side's change (deletions included); when both changed it,
-// objects merge field by field, lists keep what either side added and drop what either side removed,
-// numbers and dates take the larger value, and anything else keeps this device's value. Nothing is summed.
 const syncEq=(a,b)=>a===b||JSON.stringify(a)===JSON.stringify(b);
 const syncObj=v=>v!==null&&typeof v==="object"&&!Array.isArray(v);
 const syncDate=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}/.test(v);
@@ -6095,9 +6053,6 @@ async function syncWrite(snap){
  lsSet("leren_sync_base",snap);acct.lastSnap=JSON.stringify(snap);lsSet("leren_sync_at",ts);lsSet("leren_sync_uid",acct.user.uid);syncOk();return "ok";
 }
 // Sync status: "synced" only after the server confirmed this exact copy; "pending" while local changes wait;
-// "error" with a reason after a failed attempt (retried automatically: 30 s, 2, 5, then every 10 min, and when back online).
-// Compared with sorted keys: the browser may list stored keys in a different order after a write.
-// Same content, whatever the order of keys (also inside each stored value).
 const syncDeep=v=>{let x=v;if(typeof v==="string"){try{x=JSON.parse(v)}catch(e){return JSON.stringify(v)}}if(Array.isArray(x))return "["+x.map(syncDeep).join(",")+"]";if(x&&typeof x==="object")return "{"+Object.keys(x).sort().map(k=>JSON.stringify(k)+":"+syncDeep(x[k])).join(",")+"}";return JSON.stringify(x)};
 const syncSame=(snapText,snap)=>{try{return !!snapText&&syncDeep(JSON.parse(snapText))===syncDeep(snap)}catch(e){return false}};
 // The base is stored, so the status survives a reload: it is the last copy the server confirmed (or the cloud copy just
@@ -6234,7 +6189,7 @@ function initLearningPath(){
   listen:(ok,fail)=>listenOnce(a=>{skillSpoke();ok(a)},fail,"nl-BE"),
   stopListening:()=>{if(gRec)gRec.abort()},
   ai:chapter=>{const ids={comm:"buren",people:"buren",nums:"super",travelTime:"station",forms:"gemeente",health:"huisarts",food:"cafe",shopping:"super",travel:"station",service:"super",wonen:"gemeente",contact:"gemeente",zorg:"huisarts",stad:"gemeente",openbaar:"station"};aiStart(SCENES.find(sc=>sc.id===(ids[chapter]||"buren")))},
-  answer:(id,ok,final,listen)=>{skillLog(listen?"luisteren":"lezen",ok);if(!final&&!listen)return; /* 285: «Listen» and «Check» both count, so a word right in both is learned (2 in a row) */const s=stateFor(id);s.seen++;LerenSRS.update(s,ok);saveStore();updateStats()},
+  answer:(id,ok,final,listen)=>{skillLog(listen?"luisteren":"lezen",ok);if(!final&&!listen)return;const s=stateFor(id);s.seen++;LerenSRS.update(s,ok);saveStore();updateStats()},
   due:()=>dueItems(curLevel).map(x=>x.id),
   stats:()=>({streak:streakState().n,min:minutesToday(),goal:goalMin(),points:score}),
   goal:()=>{actStep();return {min:minutesToday(),goal:goalMin()}},goalText:g=>{const iu=LerenInsights.ui(uiLang);return {done:iu.lessonDone,goal:g.min>=g.goal?iu.goalMet:iu.goalLeft(g.min,g.goal)}},

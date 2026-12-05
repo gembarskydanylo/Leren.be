@@ -140,8 +140,7 @@
   function finish(){
    const s=state.session;if(!s||s.index!==s.ids.length||s.phase!==2)return null;
    const result={kind:s.kind,id:s.lesson,total:s.ids.length,correct:s.answers.filter(Boolean).length};
-   // LerenBe 285: a lesson counts as passed only with at least 60 % right in «Check» (3 of 5). Below that the lesson stays
-   // open (not completed, the next one is not unlocked); a lesson passed earlier keeps its best result.
+   // 285: passed = ≥60 % right in «Check»; below that the lesson stays open
    result.passed=s.kind!=='lesson'||result.correct>=passMark(result.total);
    undo=s.kind==='lesson'?{id:s.lesson,had:Object.hasOwn(state.completed,s.lesson),prev:state.completed[s.lesson]}:null;
    if(s.kind==='lesson'&&result.passed)state.completed[s.lesson]=Math.max(state.completed[s.lesson]||0,result.correct);
