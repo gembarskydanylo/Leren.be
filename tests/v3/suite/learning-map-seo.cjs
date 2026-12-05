@@ -43,7 +43,7 @@ const root=path.join(__dirname,'../app');
   // Seed one actual completed lesson; the UI must read it and must never modify it itself.
   await page.evaluate(()=>{const m=learningPath.model,l=m.recommended();m.state.completed[l.id]=l.ids.length;m.state.started=true;m.save()});await page.reload();await learn();
   const before=await page.evaluate(()=>[localStorage.getItem('leren_path_v1'),localStorage.getItem('poly_score')]);
-  const rows=await page.locator('#learningPath .fh-topic').evaluateAll(nodes=>nodes.map(n=>({id:(n.querySelector('img').getAttribute('src').match(/topics\/([^/]+)\.svg/)||[])[1],value:n.querySelector('progress').value,max:n.querySelector('progress').max})));
+  const rows=await page.locator('#learningPath .fh-topic').evaluateAll(nodes=>nodes.map(n=>({id:(n.querySelector('img').getAttribute('src').match(/topics\/scenes\/([^/]+)\.webp/)||[])[1],value:n.querySelector('progress').value,max:n.querySelector('progress').max})));
   const expected=await page.evaluate(ids=>ids.map(id=>learningPath.model.stats(id)),rows.map(r=>r.id));rows.forEach((r,i)=>assert.deepEqual([r.value,r.max],[expected[i].done,Math.max(1,expected[i].total)],'topic '+r.id));assert(rows.some(r=>r.value>0));
   assert.equal(await page.locator('#learningPath [aria-current="step"]').count(),1);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   if(process.env.SHOTS&&[390,1440].includes(width)){await page.screenshot({path:path.join(process.env.SHOTS,'map-'+width+'.png')})}

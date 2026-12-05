@@ -31,8 +31,20 @@
  }
  // TEST-009: desktop topic cards show the topic description, % done and a clear action.
  const DONE_WORD={uk:'завершено',en:'done',fr:'terminé',ar:'مكتمل'},CTA={uk:{go:'Продовжити →',start:'Почати →',repeat:'Повторити →'},en:{go:'Continue →',start:'Start →',repeat:'Review →'},fr:{go:'Continuer →',start:'Commencer →',repeat:'Réviser →'},ar:{go:'← تابع',start:'← ابدأ',repeat:'← راجع'}};
+// Keep the small precached SVG for a first offline visit to an unseen scene.
+function setTopicArt(img, svg){
+ const scene=svg.replace('/topics/','/topics/scenes/').replace(/\.svg$/,'');
+ img.loading='lazy';
+ img.decoding='async';
+ img.width=512;
+ img.height=512;
+ img.sizes='auto, (max-width: 639px) 80px, 320px';
+ img.onerror=()=>{img.onerror=null;img.removeAttribute('srcset');img.src=svg};
+ img.srcset=scene+'-160.webp 160w, '+scene+'-384.webp 384w, '+scene+'.webp 512w';
+ img.src=scene+'.webp';
+}
  function topic({chapter,title,lang,done,total,current,onOpen}){
-  const t=tr(lang),state=done===total&&total?'done':current?'current':done?'started':'ahead',tile=button('',onOpen,'fh-topic is-'+state),picture=node('div','fh-topic-picture'),image=node('img');image.src='./img/topics/'+chapter.id+'.svg';image.alt=({uk:'Ілюстрація до теми «',en:'Illustration for the topic “',fr:'Illustration du thème « ',ar:'رسم توضيحي لموضوع «'}[lang]||'')+title+({uk:'»',en:'”',fr:' »',ar:'»'}[lang]||'');image.loading='lazy';picture.append(image);const body=node('div','fh-topic-body');
+  const t=tr(lang),state=done===total&&total?'done':current?'current':done?'started':'ahead',tile=button('',onOpen,'fh-topic is-'+state),picture=node('div','fh-topic-picture'),image=node('img');setTopicArt(image,'./img/topics/'+chapter.id+'.svg');image.alt=({uk:'Ілюстрація до теми «',en:'Illustration for the topic “',fr:'Illustration du thème « ',ar:'رسم توضيحي لموضوع «'}[lang]||'')+title+({uk:'»',en:'”',fr:' »',ar:'»'}[lang]||'');picture.append(image);const body=node('div','fh-topic-body');
   const info=globalThis.LerenCurriculum?.topicInfo?.(chapter.id,lang),pct=total?Math.round(done/total*100):0,foot=node('span','fh-topic-foot'),pctText=node('span','fh-pct');pctText.append(node('b','',pct+'%'),node('span','',' '+(DONE_WORD[lang]||DONE_WORD.uk)));foot.append(pctText,node('span','fh-topic-cta',(state==='ahead'?CTA[lang]?.start:state==='done'?CTA[lang]?.repeat:CTA[lang]?.go)||'→'));
   body.append(node('span','fh-state',(state==='done'?'✓ ':state==='current'?'→ ':'')+t[state]),node('strong','fh-topic-title',title));if(info?.description)body.appendChild(node('span','fh-topic-desc',info.description));body.append(node('small','',chapter.level+' · '+done+' / '+total+' '+t.lessons),meter(done,total,title),foot);tile.append(picture,body);tile.setAttribute('aria-label',title+' · '+t[state]+' · '+done+' / '+total);if(current)tile.setAttribute('aria-current','step');return tile;
  }
@@ -135,5 +147,5 @@
   const t=tr(lang),d=node('dialog','fh-about');d.lang=lang;d.dir=lang==='ar'?'rtl':'ltr';d.setAttribute('aria-labelledby','fhAboutTitle');const h=node('h2','','lerenbe.com');h.id='fhAboutTitle';d.append(h,node('p','',t.aboutText),node('p','',t.teachers),node('p','',t.aboutAi));const links=node('div','fh-about-links'),privacy=node('a','',t.privacy),contact=node('a','',t.contact);privacy.href='./privacy.html';contact.href='mailto:gembarsky.d@gmail.com';links.append(privacy,contact);d.append(links,button(t.close,()=>d.close(),'fh-primary'));const previous=document.activeElement;d.addEventListener('close',()=>{d.remove();if(previous?.isConnected)previous.focus()},{once:true});document.body.append(d);d.showModal();return d;
  }
  courses.open=false;
- window.LerenFocus={tr,node,button,meter,tools,hero,topic,courses,progressPanel,progressCard,banner,bannerCount:()=>BANNER.length,about,courseName:(lang,key)=>(COURSE_COPY[lang]||COURSE_COPY.uk)[key]||''};
+ window.LerenFocus={setTopicArt,tr,node,button,meter,tools,hero,topic,courses,progressPanel,progressCard,banner,bannerCount:()=>BANNER.length,about,courseName:(lang,key)=>(COURSE_COPY[lang]||COURSE_COPY.uk)[key]||''};
 })();
