@@ -77,16 +77,40 @@
   const steps=o.steps.filter(s=>obj(s)&&typeof s.id==='string'&&['review','lesson','practice'].includes(s.kind)).map(s=>({id:s.id,kind:s.kind,min:Number(s.min)||MINUTES[s.kind],done:s.done===true,
    ...(typeof s.lesson==='string'?{lesson:s.lesson}:{}),...(Number.isFinite(s.words)?{words:s.words}:{}),...(obj(s.result)?{result:{correct:Math.max(0,s.result.correct|0),total:Math.max(0,s.result.total|0),gain:Math.max(0,s.result.gain|0)}}:{})}));
   if(steps.length!==o.steps.length)return null;
-  return {v:1,date,course:typeof o.course==='string'?o.course:'',steps,paid:Array.isArray(o.paid)?o.paid.filter(x=>typeof x==='string'):[],badges:Array.isArray(o.badges)?o.badges.filter(x=>typeof x==='string'):[],round:Math.max(1,o.round|0),
+  return {v:1,date,course:typeof o.course==='string'?o.course:'',...(typeof o.pid==='string'&&o.pid.length<=40?{pid:o.pid}:{}),steps,paid:Array.isArray(o.paid)?[...new Set(o.paid.filter(x=>typeof x==='string'))]:[],badges:Array.isArray(o.badges)?o.badges.filter(x=>typeof x==='string'):[],round:Math.max(1,o.round|0),
    ...(obj(o.carry)?{carry:{correct:count(o.carry.correct),total:count(o.carry.total),gain:count(o.carry.gain),steps:count(o.carry.steps),minutes:count(o.carry.minutes)}}:{})};
  }
  function today(storage,now){if(unsaved&&unsaved.date===day(now))return unsaved;return cleanToday(parse(get(storage,TODAY_KEY)),day(now))}
- function save(storage,state){const ok=set(storage,TODAY_KEY,JSON.stringify(state));unsaved=ok?null:state;return ok}
- function start(storage,{steps,course='',badges=[],now,round=1}){const state={v:1,date:day(now),course,steps:steps.map(s=>({...s,done:false})),paid:[],badges:[...badges],round};save(storage,state);return state}
+ // 281 B1: each write takes over the stored plan's finished / added steps (absorb); a tab puts back its own steps erased by
+ // another tab's older write (repair). A rolled-back step stays open; another plan (day, course, pid) is never merged.
+ let mine=[];
+ const pidOf=st=>typeof st?.pid==='string'?st.pid:'';
+ const samePlan=(a,b)=>!!a&&!!b&&a.date===b.date&&a.course===b.course&&pidOf(a)===pidOf(b);
+ function mark(state,s,result){s.done=true;if(result)s.result={...result};if(!state.paid.includes(s.id))state.paid.push(s.id)}
+ function absorb(storage,state){
+  const disk=cleanToday(parse(get(storage,TODAY_KEY)),state.date);if(!samePlan(disk,state))return state;
+  for(const d of disk.steps){const s=state.steps.find(x=>x.id===d.id);if(!s)continue;if(d.done&&disk.paid.includes(d.id)&&!state.paid.includes(d.id))mark(state,s,d.result);if(!s.lesson&&d.lesson&&!s.done)s.lesson=d.lesson}
+  const ids=state.steps.map(s=>s.id),dids=disk.steps.map(s=>s.id);
+  if(dids.length>ids.length&&ids.every((id,i)=>dids[i]===id)){for(const d of disk.steps.slice(ids.length)){state.steps.push({...d});if(disk.paid.includes(d.id)&&!state.paid.includes(d.id))state.paid.push(d.id)}state.round=Math.max(state.round||1,disk.round||1)}
+  return state;
+ }
+ function save(storage,state,fresh=false){if(!fresh)absorb(storage,state);const ok=set(storage,TODAY_KEY,JSON.stringify(state));unsaved=ok?null:state;return ok}
+ function repair(storage,now){
+  if(!mine.length)return false;const disk=cleanToday(parse(get(storage,TODAY_KEY)),day(now));if(!disk)return false;let changed=false;
+  for(const m of mine){if(!samePlan(m,disk))continue;
+   if(m.add){const ids=disk.steps.map(s=>s.id),all=[...m.base,...m.add.map(s=>s.id)];if(ids.length<all.length&&ids.every((id,i)=>all[i]===id)){disk.steps.push(...m.add.slice(ids.length-m.base.length).map(s=>({...s})));disk.round=Math.max(disk.round||1,m.round);changed=true}continue} // steps this tab added
+   const s=disk.steps.find(x=>x.id===m.id);if(s&&!disk.paid.includes(m.id)){mark(disk,s,m.result);changed=true}}
+  return changed&&set(storage,TODAY_KEY,JSON.stringify(disk));
+ }
+ const newPid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+ function start(storage,{steps,course='',badges=[],now,round=1}){const state={v:1,date:day(now),course,pid:newPid(),steps:steps.map(s=>({...s,done:false})),paid:[],badges:[...badges],round};mine=mine.filter(m=>m.date===state.date);save(storage,state,true);return state}
  // More of the same session («Continue learning» on the result screen): new steps after the finished ones, same day.
  function extend(storage,state,steps){if(!state)return null;steps=steps.slice(0,MAX_STEPS);
   if(state.steps.length+steps.length>MAX_STEPS){const sum=summary(state),c={correct:sum.correct,total:sum.total,gain:sum.gain,steps:sum.steps,minutes:sum.minutes};state.carry=c;const keep=state.steps.filter(s=>!s.done);state.paid=state.paid.filter(id=>keep.some(s=>s.id===id));state.steps=keep}
-  steps=steps.slice(0,MAX_STEPS-state.steps.length);const n=(state.carry?.steps||0)+state.steps.length;state.steps.push(...steps.map((s,i)=>({...s,id:state.date+':'+(n+i)+':'+s.kind,done:false})));state.round=(state.round||1)+1;save(storage,state);return state}
+  steps=steps.slice(0,MAX_STEPS-state.steps.length);const n=(state.carry?.steps||0)+state.steps.length,base=state.steps.map(s=>s.id),add=steps.map((s,i)=>({...s,id:state.date+':'+(n+i)+':'+s.kind,done:false}));
+  state.steps.push(...add);state.round=(state.round||1)+1;
+  if(save(storage,state)&&!state.carry)mine.push({pid:pidOf(state),date:state.date,course:state.course,base,add:add.map(s=>({...s})),round:state.round}); // repaired like a finished step (not after folding)
+  return state}
  const current=state=>state?state.steps.find(s=>!s.done)||null:null;
  const position=state=>{if(!state)return null;const i=state.steps.findIndex(s=>!s.done);return {index:i<0?state.steps.length:i,total:state.steps.length}};
  const finished=state=>!!state&&state.steps.every(s=>s.done);
@@ -94,14 +118,16 @@
  /* Marks a step done exactly once: a repeated call (double tap, reload, back button) changes nothing and returns false.
     A refused write also returns false and leaves the step open (memory = storage), so the same call can be retried. */
  function complete(storage,state,stepId,result={}){
-  const s=state?.steps.find(x=>x.id===stepId);if(!s||state.paid.includes(stepId))return false;
-  const was={...s};s.done=true;s.result={correct:Math.max(0,result.correct|0),total:Math.max(0,result.total|0),gain:Math.max(0,result.gain|0)};state.paid.push(stepId);
-  if(save(storage,state))return true;
-  state.paid.pop();delete s.result;Object.assign(s,was);return false;
+  if(!state)return false;absorb(storage,state); // a step finished in another tab is seen here (it is not paid twice)
+  const s=state.steps.find(x=>x.id===stepId);if(!s||state.paid.includes(stepId))return false;
+  const was={...s},r={correct:Math.max(0,result.correct|0),total:Math.max(0,result.total|0),gain:Math.max(0,result.gain|0)};mark(state,s,r);
+  if(save(storage,state)){mine.push({pid:pidOf(state),date:state.date,course:state.course,id:stepId,result:r});return true}
+  state.paid=state.paid.filter(id=>id!==stepId);delete s.result;Object.assign(s,was);return false;
  }
  function summary(state){const out={correct:0,total:0,gain:0,steps:0,minutes:0};if(!state)return out;if(obj(state.carry))for(const k of Object.keys(out))out[k]+=count(state.carry[k]);for(const s of state.steps)if(s.done){out.steps++;out.minutes+=s.min;if(s.result){out.correct+=s.result.correct;out.total+=s.result.total;out.gain+=s.result.gain}}return out}
- function clear(storage){unsaved=null;del(storage,TODAY_KEY)}
- function forget(){unsaved=null}
+ function clear(storage){unsaved=null;mine=[];del(storage,TODAY_KEY)}
+ // After a rolled-back commit: drop the in-memory plan and our finished steps that are no longer stored.
+ function forget(storage=globalThis.localStorage){unsaved=null;let disk=null;try{disk=cleanToday(parse(get(storage,TODAY_KEY)),day())}catch{}mine=mine.filter(m=>samePlan(m,disk)&&(m.add?m.add.every(s=>disk.steps.some(x=>x.id===s.id)):disk.paid.includes(m.id)))}
 
- globalThis.LerenGuided={PROFILE_KEY,NAME_KEY,TODAY_KEY,GOALS,PACES,GOAL_MIN,MINUTES,day,cleanName,name,setName,setForAI,clearName,profile,saveProfile,askName,lessonCount,plan,today,start,extend,current,position,finished,bind,complete,summary,clear,MAX_STEPS,forget,get saveOk(){return lastOk},get fails(){return fails}};
+ globalThis.LerenGuided={PROFILE_KEY,NAME_KEY,TODAY_KEY,GOALS,PACES,GOAL_MIN,MINUTES,day,cleanName,name,setName,setForAI,clearName,profile,saveProfile,askName,lessonCount,plan,today,start,extend,current,position,finished,bind,complete,summary,clear,repair,MAX_STEPS,forget,get saveOk(){return lastOk},get fails(){return fails}};
 })();

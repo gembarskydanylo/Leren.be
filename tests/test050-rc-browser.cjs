@@ -230,7 +230,7 @@ const root = path.join(__dirname, '..');
    // static: only the app shell (to exclude it from sync) and the guided core read the name; no AI/Lexi/Worker code touches it
    const readers = []; const walk = d => { for (const e of fs.readdirSync(d, {withFileTypes: true})) { if (['node_modules', 'tests', '.git', 'docs', 'audio', 'images', 'guides'].includes(e.name)) continue; const f = path.join(d, e.name);
     if (e.isDirectory()) walk(f); else if (/\.(js|mjs|cjs|ts)$/.test(e.name) && /leren_learner_name/.test(fs.readFileSync(f, 'utf8'))) readers.push(path.relative(root, f)) } };
-   walk(root); assert.deepEqual(readers.sort(), ['app.js', 'modules/guided/core.js'], 'name readers: ' + readers);
+   walk(root); assert.deepEqual(readers.sort(), ['app.js', 'modules/guided/core.js', 'tools/privacy/b7-learner-names.cjs'], 'name readers: ' + readers); // 281: the B7 owner tool only removes the key from account copies; the app never loads it
    const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8'); assert.match(app, /"leren_learner_name","leren_today_v1"\]\);/, 'name excluded from sync/backup');
    for (const d of ['modules/lexi', 'ai']) if (fs.existsSync(path.join(root, d))) for (const f of fs.readdirSync(path.join(root, d)).filter(f => f.endsWith('.js'))) assert.doesNotMatch(fs.readFileSync(path.join(root, d, f), 'utf8'), /LerenGuided\.name|learner_name/, d + '/' + f + ' does not read the name');
    report.push('names uk/fr/en/ar: shown once, isolated, not synced; only app.js + guided core read it');
