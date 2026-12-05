@@ -6,7 +6,8 @@
 //     the Service Worker's APP_FILES (offline), exists, and is neither a <script src> nor a preload of index.html;
 //  2. the first screen (Dutch learner, phone) requests none of the lazy files; with a slow stylesheet, no frame shows Kamer
 //     or the course player unstyled (they stay invisible until it is there);
-//  3. look: on every screen — home (phone, computer, the fuller home with the showcase), games, Kamer A1 and A2, the word
+//  3. look: on every screen — home (phone, computer, the fuller home with the showcase), the course map with its topic
+//     cards (phone, computer), games, Kamer A1 and A2, the word
 //     builder, a Dutch lesson, the Dutch exam (its tiles and a writing task), the English and French course player, an
 //     English lesson and the English exam — the computed style of every element, as release 283 opens it, is the same
 //     as with every stylesheet loaded (which is how release 282 always loaded them);
@@ -92,6 +93,8 @@ function serve() {
  const pageOf = async (ctx, errors) => { const p = await ctx.newPage(); p.on('pageerror', e => errors.push(String(e))); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text())) errors.push(m.text()) }); return p };
  const opened = async (page, url) => { await page.goto(url); await page.waitForFunction('(' + READY + ')()', null, {timeout: 60000}) };
  // one screen: open it as the app does, wait for its gate, then compare with every stylesheet on
+ // The course map with the topic cards (the «Навчання» tab of the route), as a learner opens it.
+ const MAP = () => { setView('path'); document.querySelector('#modeButtons [data-tab=learn]').click() };
  const same = async (page, name, open, until) => {
   await page.evaluate(open); await page.waitForFunction(until, null, {timeout: 20000});
   await page.waitForFunction(() => ![...document.querySelectorAll('#card, .cp-stage, .hs-intro, .hs-features, .midcall-shade')].some(e => e.style.visibility === 'hidden'), null, {timeout: 10000});
@@ -114,6 +117,7 @@ function serve() {
    const st = await page.evaluate(() => ({off: [...document.querySelectorAll('link[data-lazy]')].filter(l => l.disabled && !l.sheet).length, courses: Object.keys(globalThis.LerenCourseData || {})}));
    if (st.off !== 5 || st.courses.length) bad.push('first screen: lazy stylesheets / courses already there: ' + JSON.stringify(st));
    await same(page, 'home (phone)', () => 0, () => true);
+   await same(page, 'course map (phone)', MAP, () => !!document.querySelector('#learningPath .fh-topic'));
    await same(page, 'games', () => { curLevel = 'a11'; setView('games'); renderGamesHome() }, () => !!document.querySelector('[data-game="kamer1"]'));
    await same(page, 'Kamer A1', () => { curLevel = 'a11'; kamer1Start() }, () => !!document.querySelector('#card .k'));
    await same(page, 'Kamer A2', () => { curLevel = 'a21'; kamerStart() }, () => !!document.querySelector('#card .k-menu'));
@@ -153,7 +157,7 @@ function serve() {
   // ---- 3b. computer, and the showcase of the route home (drawn only when the guided Today home is off — reached here by
   //          switching the app's target language for a moment — and after three lessons or «show everything»)
   const desk = {width: 1280, height: 860}, showcase = () => { targetLang = 'en'; learningPath.home() }, shown = () => !!document.querySelector('#learningPath .hs-intro');
-  for (const [name, seed, viewport, open, until] of [['home (computer)', SEED, desk, () => 0, () => true], ['showcase home (phone)', {...SEED, leren_home_all_v1: '1'}, undefined, showcase, shown], ['showcase home (computer)', {...SEED, leren_home_all_v1: '1'}, desk, showcase, shown]]) {
+  for (const [name, seed, viewport, open, until] of [['home (computer)', SEED, desk, () => 0, () => true], ['course map (computer)', SEED, desk, MAP, () => !!document.querySelector('#learningPath .fh-topic')], ['showcase home (phone)', {...SEED, leren_home_all_v1: '1'}, undefined, showcase, shown], ['showcase home (computer)', {...SEED, leren_home_all_v1: '1'}, desk, showcase, shown]]) {
    const errors = [], ctx = await context(seed, {viewport}), page = await pageOf(ctx, errors);
    await opened(page, base);
    if (open === showcase && !(await page.evaluate(() => document.querySelector('link[data-lazy="home-showcase"]').disabled))) bad.push(name + ': the showcase stylesheet loaded before the showcase was shown');
