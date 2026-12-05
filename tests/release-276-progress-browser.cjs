@@ -163,7 +163,7 @@ const finishOpen=p=>p.evaluate(()=>{const m=learningPath.model,s=m.state.session
    await p.evaluate(s=>{for(const [k,v] of Object.entries(s))localStorage.setItem(k,v)},SEED);await reload(p);
    // The real player: «Почати урок», five study cards, listen and check with the right answers (the last answer is given
    // while the browser refuses the route key, so the finish of the lesson is refused).
-   const id=await p.evaluate(()=>{const P=LerenCourseData.en,l=LerenLearningPath.catalog(P.data,P.curriculum,{text:'en'}).lessons[0];LerenCoursePlayer.open('en','uk');return l.id});
+   const id=await p.evaluate(async()=>{await LerenCourses.load('en'); /* release 283: English loads on demand */ const P=LerenCourseData.en,l=LerenLearningPath.catalog(P.data,P.curriculum,{text:'en'}).lessons[0];LerenCoursePlayer.open('en','uk');return l.id});
    await p.locator('.cp-stage .cp-primary').first().click();
    const tr=cid=>p.evaluate(cid=>{for(const t of Object.values(LerenCourseData.en.data))for(const w of t.items)if(w.id===cid)return {en:w.en,uk:w.uk};return null},cid);
    for(let i=0;i<5;i++)await p.locator('.cp-stage .cp-primary').click();

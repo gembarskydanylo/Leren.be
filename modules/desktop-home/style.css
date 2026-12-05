@@ -130,3 +130,7 @@
 }
 @media(max-width:340px){main>header{padding-inline:6px}main>header .brand{gap:4px}main>header .brand::before{width:22px;height:22px;border-radius:7px}main>header .header-language .hl-box{min-width:46px;padding:0 4px}}
 @media(min-width:651px) and (max-width:1000px){main>header .brand{flex:0 0 200px}main>header .brand h1{font-size:18px}main>header .comp-header-route{min-width:0;flex:1 1 0;overflow:hidden;padding-inline:8px}main>header .comp-header-route strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:13px}}
+/* Release 283: the width of the whole home and the scroll stop of the next-lesson card (were in home-showcase/style.css,
+   which now loads only with the showcase). Same place in the cascade: that file came right after this one. */
+.learning-path[data-screen="home"]{max-width:1240px}
+.learning-path[data-screen="home"] .fh-hero{scroll-margin-top:105px}

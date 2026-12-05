@@ -102,7 +102,11 @@
    return true;
   }
   function todayHome(){
-   {const oc=otherCourse();if(oc&&otherTodayHome(oc))return}
+   {const oc=otherCourse();
+    // Release 283: English and French lessons load on demand (LerenCourses.load, started early for their learners). Until
+    // they are there this home stays empty for a moment rather than showing the Dutch route, then it is drawn again.
+    if(oc&&!globalThis.LerenCourseData?.[oc]&&globalThis.LerenCourses?.FILES?.[oc]&&LerenCourses.load){root.setAttribute('aria-busy','true');LerenCourses.load(oc).then(ok=>{root.removeAttribute('aria-busy');if(ok)render()});return}
+    if(oc&&otherTodayHome(oc))return}
    const st=todayState(),placing=!!model.state.placement,next=pausedLesson()||model.recommended();let mode,steps=[],position=null;
    if(placing)mode='placing';else if(st&&!G.finished(st)){mode='resume';steps=st.steps;position=G.position(st)}else if(!next)mode='allDone';else{mode=st?'done':'start';steps=draftPlan()}
    let first=true;const items=steps.map((s,i)=>{const done=mode==='resume'&&s.done,label=s.kind==='lesson'?stepLabel(s,first&&!done):stepLabel(s);if(s.kind==='lesson'&&!done)first=false;return {kind:s.kind,label,min:s.min,done,current:mode==='resume'&&i===position.index}});
@@ -247,7 +251,7 @@
    const setAll=on=>{try{if(on)localStorage.setItem('leren_home_all_v1','1');else localStorage.removeItem('leren_home_all_v1')}catch{}render()};
    if(homeTop&&showcase){showcase.intro.querySelector('.hs-text-link')?.remove();showcase.features.querySelector('.hs-life')?.remove()}
    root.dataset.home=simple?'simple':'full';
-   if(showcase&&!simple)root.appendChild(showcase.intro);
+   if(showcase&&!simple){globalThis.LerenLazy?.gate(showcase.intro,'home-showcase');root.appendChild(showcase.intro)} // release 283: its stylesheet loads only when it is shown
    if(talkOpen()&&!paused){const card=node('div','fh-talk-resume');card.append(node('span','',talkText('resume')+' · '+(bridge.lessonLabel(model.lesson(conversation.state.lesson).tab,lang)||'')),LerenFocus.button('💬 '+talkText('resume')+' →',()=>beginTalk(conversation.state.lesson),'fh-talk-btn'));root.appendChild(card)}
    // Peter's advice (from the learner's own results) right under the next step; it opens the exercise itself.
    const advice=!warm&&!placing&&bridge.advice?bridge.advice():null;
@@ -256,7 +260,7 @@
     const tile=(icon,label,hint,fn,id)=>{const b=LerenFocus.button('',fn,'fh-more-tile');b.dataset.more=id;const ic=node('span','fh-more-icon',icon);ic.setAttribute('aria-hidden','true');const tx=node('span','fh-more-text');tx.append(node('strong','',label),node('small','',hint));b.append(ic,tx);return b};
     grid.append(tile('🎮',m.games,m.gamesHint,()=>bridge.games?.(),'games'),tile('💬',m.chat,m.chatHint,()=>bridge.chat?.('peter'),'chat'),tile('🕒',m.clock,m.clockHint,()=>bridge.clock?.(),'clock'),tile('🗺️',m.topics,m.topicsHint,()=>openMap(),'topics'));
     box.append(node('h2','',m.title),node('p','lp-caption',m.hint),grid,LerenFocus.button(m.all+' ↓',()=>setAll(true),'fh-more-all'));root.appendChild(box)}
-   if(showcase&&!simple)root.appendChild(showcase.features);
+   if(showcase&&!simple){globalThis.LerenLazy?.gate(showcase.features,'home-showcase');root.appendChild(showcase.features)}
    const overview=node('section','fh-overview'),heading=node('div','fh-section-heading');heading.append(node('h2','',f.topics),LerenFocus.button(f.all+' →',()=>openMap()));overview.append(heading);
    const tiles=node('div','fh-topic-grid fh-preview-grid'),own=course.chapters.filter(c=>c.level===model.course),start=Math.max(0,own.findIndex(c=>c.id===ch?.id)),others=own.filter(c=>c.id!==ch?.id),preview=[...own.slice(start+1),...own.slice(0,start)].filter(c=>c.id!==ch?.id).slice(0,2);for(const c of preview.length?preview:others.slice(0,2))tiles.appendChild(topicTile(c));overview.appendChild(tiles);if(!simple)root.appendChild(overview);
    const extras=node('div','fh-extras');extras.append(LerenFocus.button('✦ '+f.gifts,()=>bridge.rewards(),'fh-extra-link'),LerenFocus.button(f.about,()=>LerenFocus.about(lang),'fh-extra-link'));if(homeTop&&wantAll&&doneLessons<3)extras.append(LerenFocus.button((MORE[lang]||MORE.uk).less,()=>setAll(false),'fh-extra-link fh-less'));root.appendChild(extras);note();

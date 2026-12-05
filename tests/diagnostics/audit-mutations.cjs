@@ -4,7 +4,8 @@
 //       tests/audit-canary-browser.cjs must fail;
 //   B · the audit tests themselves: a copy of this tree gets one real defect (CSS, a script error, Arabic without RTL, an
 //       uncounted stylesheet…), and the audit that owns that defect must fail;
-//   C · every fix of the post-281 QA round (and D-4 of release 282) is undone one at a time, and its guard test must fail.
+//   C · every fix of the post-281 QA round (and D-4 of release 282) is undone one at a time, and its guard test must fail;
+//       release 283: each part of the on-demand loading is undone or broken, and tests/lazy-loading-browser.cjs must fail.
 // Mutations are applied to a temporary copy only (audio is linked, not copied); this tree is never changed. A mutation that
 // no longer applies (its source line moved) is reported as an error, not skipped.
 //   NODE_PATH=... node tests/diagnostics/audit-mutations.cjs [name filter] [--heavy]   (--heavy adds the 10-minute FULL_MATRIX run)
@@ -59,6 +60,14 @@ const M = [
  ['fix undone D-6: sentence-builder labels 2.8:1', SCR, 'index.html', '--role-s:#A46800;', '--role-s:#D98A00;'],
  ['fix undone D-4: privacy date and note 2.85:1', 'tests/privacy-contrast-browser.cjs', 'privacy.html', '.mut{color:var(--on-oranje);font-size:14px;margin:0}', '.mut{color:rgba(255,255,255,.9);font-size:14px;margin:0}'],
  ['fix undone D-4: white privacy title 3.2:1', 'tests/privacy-contrast-browser.cjs', 'privacy.html', '.hero{background:var(--oranje);color:var(--on-oranje);', '.hero{background:var(--oranje);color:#fff;'],
+ // release 283 · on-demand files: each part of the optimisation undone or broken, tests/lazy-loading-browser.cjs must fail
+ ['lazy 283: Dutch exam rules only in the lazy course-player stylesheet', 'tests/lazy-loading-browser.cjs', 'modules/learning-path/style.css', '.ex-tile{width:auto;min-height:46px;font-weight:700}', ''],
+ ['lazy 283: home width rule left in the showcase stylesheet', 'tests/lazy-loading-browser.cjs', 'modules/desktop-home/style.css', '.learning-path[data-screen="home"]{max-width:1240px}', ''],
+ ['lazy 283: Kamer shown before its stylesheet', 'tests/lazy-loading-browser.cjs', 'app.js', 'if(window.LerenLazy)LerenLazy.gate($("card"),"kamer"); // release 283: the game\'s stylesheet loads with the game\n gState={kamer1:1};', ' gState={kamer1:1};'],
+ ['lazy 283: a lazy stylesheet not disabled', 'tests/lazy-loading-browser.cjs', 'index.html', 'data-lazy="kamer" disabled>', 'data-lazy="kamer">'],
+ ['lazy 283: English lessons block the first screen again', 'tests/lazy-loading-browser.cjs', 'index.html', '<script src="./app.js?v=', '<script src="./modules/courses/en.js?v=3"></script>\n<script src="./app.js?v='],
+ ['lazy 283: player opens English without waiting for its lessons', 'tests/lazy-loading-browser.cjs', 'modules/course-player/ui.js', 'if(!pack&&R.FILES?.[lang]&&R.load){', 'if(false){'],
+ ['lazy 283: English learner gets the Dutch home while English loads', 'tests/lazy-loading-browser.cjs', 'modules/learning-path/ui.js', 'if(oc&&!globalThis.LerenCourseData?.[oc]&&', 'if(false&&oc&&!globalThis.LerenCourseData?.[oc]&&'],
  ['privacy hero loses the brand orange', 'tests/privacy-contrast-browser.cjs', 'privacy.html', '.hero{background:var(--oranje);', '.hero{background:#7a3b00;'],
  ['screen crawl: checks return nothing', 'crawl', UC, '\n return res;\n}', '\n return;\n}'],
  ...(heavy ? [['mobile-matrix-264: tiny settings button', 'v3:mobile-matrix-264', LAST_CSS, null, '\n#settingsBtn{width:18px!important;height:18px!important;min-width:0!important;min-height:0!important;padding:0!important}\n']] : []),
