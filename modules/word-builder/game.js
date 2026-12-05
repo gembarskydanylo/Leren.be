@@ -68,12 +68,13 @@
   const own=host.words?.(),lang=host.lang(),u=tr(lang),list=pick(ROUND,own&&own.length>=ROUND?own:WORDS);let i=0,firstTry=0,xp=0;const results=[];
   const node=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
   const btn=(text,cls,fn)=>{const b=node('button',cls,text);b.type='button';b.onclick=fn;return b};
+  const pts=n=>{n=Math.abs(Number(n)||0);if(lang==='uk')return n%10===1&&n%100!==11?'бал':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'бали':'балів';return ({en:n===1?'point':'points',fr:n>1?'points':'point',ar:'نقاط'})[lang]||'points'}; // 285: «бали», as in the header
   let keyHandler=null;const unbind=()=>{if(keyHandler){document.removeEventListener('keydown',keyHandler);keyHandler=null}};
   function round(){
    unbind();const w=list[i],word=w[0],card=host.head(u.title,u.sub);host.bar(i/list.length);card.classList.add('wb-host');
    const st={placed:[],pool:tiles(word),wrong:0,hints:0,shownHint:false,solved:false,gaveUp:false,bad:new Set()};
    const box=node('section','wb');box.dir=lang==='ar'?'rtl':'ltr';
-   const top=node('div','wb-top');top.append(node('span','wb-count',(i+1)+' / '+list.length),node('span','wb-xp','+'+xp+' XP'));
+   const top=node('div','wb-top');top.append(node('span','wb-count',(i+1)+' / '+list.length),node('span','wb-xp','+'+xp+' '+pts(xp)));
    const pic=node('figure','wb-pic');pic.append(node('figcaption','',u.ask));const art=node('div','wb-art');art.innerHTML=globalThis.LerenWordArt?LerenWordArt.svg(word,meaning(w,lang)):'';if(!art.innerHTML&&w[7]&&host.picture){const img=host.picture(w[7],word);if(img)art.appendChild(img)}pic.appendChild(art);
    // Course words use shared app pictures that can fit several words: the translation makes the task unambiguous.
    if(w[7])pic.appendChild(node('p','wb-meaning',meaning(w,lang)));
@@ -122,10 +123,10 @@
     fill();slots.classList.add(gaveUp?'is-shown':'is-done');box.classList.add('is-solved');
     // the result replaces the used tiles, so "Next" sits right under the word without scrolling
     live.textContent='';pool.replaceChildren();
-    top.lastChild.textContent='+'+xp+' XP';
+    top.lastChild.textContent='+'+xp+' '+pts(xp);
     const res=node('div','wb-result '+(gaveUp?'is-shown':'is-ok'));
     const head=node('p','wb-res-word');const art2=node('span','wb-art-de',w[1]+' ');const wd=node('strong','',word);wd.lang='nl';head.lang='nl';head.dir='ltr';head.append(art2,wd);
-    res.append(node('strong','wb-res-title',gaveUp?u.shown:u.right+(gain?'  +'+gain+' XP':'')),head,node('p','wb-res-tr',meaning(w,lang)));
+    res.append(node('strong','wb-res-title',gaveUp?u.shown:u.right+(gain?'  +'+gain+' '+pts(gain):'')),head,node('p','wb-res-tr',meaning(w,lang)));
     if(w[2]){const pl=node('p','wb-res-pl');const b=node('b','',u.plural+': ');const v=node('span','','de '+w[2]);v.lang='nl';pl.append(b,v);res.appendChild(pl)}
     const row=node('div','row');row.append(btn(u.listen,'btn',()=>host.say(w[1]+' '+word)),btn(u.next,'btn primary',()=>{i++;if(i<list.length)round();else end()}));res.appendChild(row);
     after.replaceChildren(res);host.say(w[1]+' '+word);setTimeout(()=>{row.lastChild.focus({preventScroll:true});res.scrollIntoView({block:'nearest',behavior:'smooth'})},30);
@@ -139,7 +140,7 @@
   }
   function end(){
    unbind();const card=host.head(u.title,u.sub);host.bar(1);card.classList.add('wb-host');const box=node('section','wb wb-end');box.dir=lang==='ar'?'rtl':'ltr';
-   box.append(node('h2','',u.done),node('p','wb-big',firstTry+' '+u.of+' '+list.length),node('p','',u.score),node('p','wb-xp','+'+xp+' XP'),node('h3','',u.words));
+   box.append(node('h2','',u.done),node('p','wb-big',firstTry+' '+u.of+' '+list.length),node('p','',u.score),node('p','wb-xp','+'+xp+' '+pts(xp)),node('h3','',u.words));
    const ul=node('ul','wb-list');for(const r of results){const li=node('li',r.ok?'is-ok':'is-miss');const mini=node('span','wb-mini');mini.innerHTML=globalThis.LerenWordArt?LerenWordArt.svg(r.w[0]):'';const txt=node('span','wb-li-txt');const nl=node('strong','',r.w[1]+' '+r.w[0]);nl.lang='nl';txt.append(nl,node('small','',meaning(r.w,lang)));const say=btn('🔊','wb-say',()=>host.say(r.w[1]+' '+r.w[0]));say.setAttribute('aria-label',u.listen+' · '+r.w[0]);li.append(mini,txt,say);ul.appendChild(li)}
    box.appendChild(ul);const row=node('div','row');row.append(btn(u.again,'btn primary',()=>start(host)),btn(u.other,'btn',host.home));box.appendChild(row);card.appendChild(box);
    host.done(xp);

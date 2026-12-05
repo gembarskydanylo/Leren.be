@@ -84,7 +84,7 @@ const root = path.join(__dirname, '..');
    const xp1 = await page.evaluate(() => score); assert(xp1 > 0, 'lesson XP saved');
    t = await today(page); assert.equal(t.steps[0].done, true); assert.equal(t.paid.length, 1);
    const res = await page.locator('#learningPath .td-result').innerText();
-   assert.match(res, /Марія/); assert.match(res, /XP/); assert.match(res, /Перший урок/, 'new achievement shown'); assert.match(res, /Частина 2\/5/, 'next recommended step');
+   assert.match(res, /Марія/); assert.match(res, /\+25 балів/, "points named «бали» (285)"); assert.match(res, /Перший урок/, 'new achievement shown'); assert.match(res, /Частина 2\/5/, 'next recommended step');
    assert.equal(await page.locator('#learningPath .td-result [data-action=stop]').count(), 1, '«Завершити на сьогодні» offered');
    await page.reload(); await page.waitForFunction(() => window.learningPath); await page.waitForSelector('#learningPath .td-home');
    assert.equal(await page.evaluate(() => score), xp1, 'XP kept after reload'); t = await today(page); assert.equal(t.paid.length, 1, 'no second payment');

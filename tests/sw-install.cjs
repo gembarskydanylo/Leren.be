@@ -48,7 +48,7 @@ async function simulate(fail,{evict=null}={}){
 (async()=>{
  // The shell: every script and stylesheet the release has, the pages and the manifest; media is not in it.
  assert(SHELL.length>=100,'shell lists the scripts and stylesheets ('+SHELL.length+')');
- for(const f of ['./','./index.html','./manifest.webmanifest','./app.js?v=284','./modules/learning-path/core.js?v=279','./modules/guided/core.js?v=279','./modules/focus-lesson/style.css?v=1'])assert(SHELL.includes(f),'in the shell: '+f);
+ for(const f of ['./','./index.html','./manifest.webmanifest','./app.js?v=285','./modules/learning-path/core.js?v=285','./modules/guided/core.js?v=279','./modules/focus-lesson/style.css?v=1'])assert(SHELL.includes(f),'in the shell: '+f);
  assert(!SHELL.some(f=>/\.(png|webp|jpg|m4a|json|woff2?)(\?|$)/.test(f)),'no media in the shell');
  const html=fs.readFileSync('index.html','utf8');
  for(const [,f] of html.matchAll(/<(?:script src|link rel="stylesheet" href)="(\.\/[^"]+)"/g))assert(SHELL.includes(f),'first-screen file in the shell: '+f);
@@ -57,6 +57,6 @@ async function simulate(fail,{evict=null}={}){
  for(const f of SHELL)await simulate('shell:'+f); // every single shell file, not a sample
  await simulate('quota'); // storage full while caching optional media
  await simulate('slow'); // slow network: every file still arrives, one batch of 20 at a time
- await simulate(null,{evict:'./modules/learning-path/core.js?v=279'}); // evicted between install and activate
+ await simulate(null,{evict:'./modules/learning-path/core.js?v=285'}); // evicted between install and activate
  console.log('PASS: full install, optional failure tolerance, '+SHELL.length+' shell files each required (503 → no install, previous cache kept), cache quota, slow network, activation only with a complete shell');
 })().catch(e=>{console.error(e);process.exitCode=1});
