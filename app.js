@@ -1806,7 +1806,7 @@ const ALT_UI={uk:{peter:"Пітер, персонаж курсу",dafna:"Даф�
  ar:{peter:"بيتر، شخصية في الدورة",dafna:"دافنا، شخصية في الدورة",cat:"القط تميمة lerenbe.com",topic:t=>"رسم توضيحي لموضوع «"+t+"»",game:t=>"رسم توضيحي للعبة «"+t+"»"}};
 const altU=()=>ALT_UI[uiLang]||ALT_UI.uk;
 function topicArt(info){
- const img=el("img","topic-art");img.src=info.image;img.alt=info.title?altU().topic(info.title):"";img.width=160;img.height=108;return img;
+ const img=el("img","topic-art");LerenFocus.setTopicArt(img,info.image);img.alt=info.title?altU().topic(info.title):"";return img;
 }
 function topicStep(detail,focus=false){
  const sheet=$("topicsSheet"),panel=sheet.querySelector(".sheet-panel");
@@ -6363,7 +6363,7 @@ const UPD_UI={uk:{t:"Вийшла нова версія застосунку",ve
  ar:{t:"يتوفر إصدار جديد من التطبيق",ver:"الإصدار",go:"تحديث",done:"✓ تم تحديث التطبيق إلى الإصدار "}};
 const updU=()=>UPD_UI[uiLang]||UPD_UI.uk;
 // Keep the announcement available after updating, including users who already installed v87.
-const RELEASE_VERSION="283";
+const RELEASE_VERSION="287";
 // The release whose notes RELEASE_UI describes. A small update keeps the notes of the last bigger one: whoever already
 // saw those notes is not shown them again.
 const RELEASE_NOTES_VERSION="176";

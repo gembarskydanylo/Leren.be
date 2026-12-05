@@ -36,6 +36,8 @@ const nav=vm.createContext({
  getUI:()=>vm.runInContext('UI.uk',ctx),tabVisible:()=>true,renderLevelNav(){},renderTopicBar(){},updateModeButtons(){},
  saveStore(){nav.saved++},newRound(){nav.rounds++},closeSheet(){nav.closed++}
 });
+nav.window=nav;
+vm.runInContext(fs.readFileSync('modules/focused-home/ui.js','utf8'),nav);
 const start=script.indexOf('function topicPickerUI()'),end=script.indexOf('\nfunction bindNavSlider',start);
 vm.runInContext(script.slice(start,end)+'\nbuildNav()',nav);
 const forms=nodes.catNav.children.find(c=>c.children.some(e=>e.textContent==='Анкети й документи'));
