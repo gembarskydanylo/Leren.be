@@ -21,6 +21,14 @@ jobs:
       - name: Fetch production main for the upgrade test
         shell: bash
         run: git fetch --no-tags origin main:refs/remotes/origin/main
+      # Release 282: a PR stacked on an unmerged release branch (e.g. release/281-reliability) also needs that branch, so the
+      # migration test can install the previous release and tests/asset-versions.cjs can compare against its published URLs.
+      - name: Fetch the PR base branch when it is not main
+        if: github.base_ref != '' && github.base_ref != 'main'
+        shell: bash
+        env:
+          BASE: ${{ github.base_ref }}
+        run: git fetch --no-tags origin "$BASE:refs/remotes/origin/$BASE"
       - name: Install browser test dependencies
         shell: bash
         run: |
