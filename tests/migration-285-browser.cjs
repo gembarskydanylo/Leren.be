@@ -1,16 +1,17 @@
-// Release 281 · migrations with a real Service Worker, each move = the update bar + one tap (as a learner sees it):
-//  A  264 → 278 → 279 → 281   a learner of the old production through the privacy hotfix, the public beta and this release
-//  B  275 → 264 → 279 → 281   a learner who entered a name in 275, lived through the 275 → 264 rollback, then 279 and this release
+// Release 285 (numbered 281 until 284 shipped first; was migration-281) · migrations with a real Service Worker, each move = the update bar + one tap (as a learner sees it):
+//  A  264 → 278 → 279 → 284 → 285   a learner of the old production through the privacy hotfix, the public beta, Codex's
+//                                    illustrated topic cards (284) and this release
+//  B  275 → 264 → 279 → 284 → 285   a learner who entered a name in 275, lived through the 275 → 264 rollback, then 279, 284 and this release
 // On every move: no key the learner had is lost or rewritten (release bookkeeping excepted; the XP ledger may be
 // normalised but keeps its total; badges may only grow), XP and finished lessons are unchanged, exactly one cache is left.
-// On 279 and 281: the name and today's plan are neither in the sync snapshot nor in a backup file; the name stays on the device.
-// On 281 at the end: XP earned with and without a key in two tabs at once is all kept (A-01), the ledger total = score =
+// On 279, 284 and 285: the name and today's plan are neither in the sync snapshot nor in a backup file; the name stays on the device.
+// On 285 at the end: XP earned with and without a key in two tabs at once is all kept (A-01), the ledger total = score =
 // poly_score, today's plan starts, the offline app opens a lesson.
 // Old trees are unpacked from git objects into a temp dir (no checkout of this worktree). Chromium on localhost, emulated phone, no network, no Firebase, no AI.
-// SKIP without Playwright or the old commits (shallow CI checkout). Run: node tests/migration-281-browser.cjs
+// SKIP without Playwright or the old commits (shallow CI checkout). Run: node tests/migration-285-browser.cjs
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path'), http = require('node:http'), cp = require('node:child_process'), assert = require('node:assert/strict');
 const repo = path.join(__dirname, '..');
-const REF = {264: '1312d866fdc28c22302ca977c2845f79ef128d1f', 275: '800cf79a', 278: '2505097b', 279: '1970e5aaea32ba3f3b1ee28e01e736548b28e889'};
+const REF = {264: '1312d866fdc28c22302ca977c2845f79ef128d1f', 275: '800cf79a', 278: '2505097b', 279: '1970e5aaea32ba3f3b1ee28e01e736548b28e889', 284: 'fddbca97743e0e1f910801c7a2a23b9bd419ee7f'};
 const skip = why => { console.log('SKIP: ' + why); process.exit(0) };
 for (const r of Object.values(REF)) if (cp.spawnSync('git', ['cat-file', '-e', r + '^{commit}'], {cwd: repo}).status !== 0) skip(r + ' not in this checkout (shallow clone?)');
 let chromium; try { ({chromium} = require('playwright')) } catch { skip('Playwright is not installed') }
@@ -23,8 +24,8 @@ const cacheOf = tree => (String(file(tree, 'sw.js')).match(/const CACHE_NAME = "
 const CHANGES = /^(leren_release_seen|leren_upd_done|leren_sync_at|leren_sync_base|leren_sync_backup|leren_persist_asked)$/;
 const DEVICE_ONLY = ['leren_learner_name', 'leren_today_v1'];
 (async () => {
- const C = {264: cacheOf(264), 275: cacheOf(275), 278: cacheOf(278), 279: cacheOf(279), now: cacheOf('now')};
- assert.deepEqual([C[264], C[275], C[278], C[279]], ['leren-be-v264', 'leren-be-v275', 'leren-be-v278', 'leren-be-v279']); assert(+C.now.replace(/\D/g, '') > 279, 'this tree is above 279: ' + C.now);
+ const C = {264: cacheOf(264), 275: cacheOf(275), 278: cacheOf(278), 279: cacheOf(279), 284: cacheOf(284), now: cacheOf('now')};
+ assert.deepEqual([C[264], C[275], C[278], C[279], C[284]], ['leren-be-v264', 'leren-be-v275', 'leren-be-v278', 'leren-be-v279', 'leren-be-v284']); assert(+C.now.replace(/\D/g, '') > 284, 'this tree is above 284: ' + C.now);
  let tree = '264', offline = false;
  const server = http.createServer((q, r) => { if (offline) { q.socket.destroy(); return }
   let p = decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/^\/+/, ''); if (!p || p.endsWith('/')) p += 'index.html';
@@ -52,11 +53,11 @@ const DEVICE_ONLY = ['leren_learner_name', 'leren_today_v1'];
   for (const l of ls.slice(lessons[0], lessons[1])) m.state.completed[l.id] = l.ids.length; m.save(); return score }, [tag, lessons]);
  const BASE = {poly_ui: 'uk', leren_home_v1: 'path', leren_welcome_seen: 'true', leren_onboarding_language_v1: '1', leren_start_known_v1: 'zero', leren_tour_done: 'true', leren_level_asked: '1'};
  const CHAINS = {
-  'A 264→278→279→281': {start: '264', moves: ['278', '279', 'now'], before: {264: p => study(p, 'a264', [0, 2]), 278: p => study(p, 'a278', [2, 3]), 279: p => study(p, 'a279', [3, 4])}},
-  'B 275→264→279→281': {start: '275', moves: ['264', '279', 'now'], before: {
+  'A 264→278→279→284→285': {start: '264', moves: ['278', '279', '284', 'now'], before: {264: p => study(p, 'a264', [0, 2]), 278: p => study(p, 'a278', [2, 3]), 279: p => study(p, 'a279', [3, 4]), 284: p => study(p, 'a284', [4, 5])}},
+  'B 275→264→279→284→285': {start: '275', moves: ['264', '279', '284', 'now'], before: {
    275: async p => { await p.evaluate(() => LerenGuided.setName(localStorage, 'Synthetic Mig')); await study(p, 'b275', [0, 2]);
     await p.evaluate(() => LerenGuided.start(localStorage, {steps: [{id: 's0', kind: 'lesson'}, {id: 's1', kind: 'practice'}], course: 'nl'})) },
-   264: p => study(p, 'b264', [2, 3]), 279: p => study(p, 'b279', [3, 4])}},
+   264: p => study(p, 'b264', [2, 3]), 279: p => study(p, 'b279', [3, 4]), 284: p => study(p, 'b284', [4, 5])}},
  };
  const results = [], notes = [];
  try {
@@ -79,22 +80,22 @@ const DEVICE_ONLY = ['leren_learner_name', 'leren_today_v1'];
     const lost = Object.keys(before).filter(k => !CHANGES.test(k) && before[k] !== after[k] && !grows(k) && !sameXp(k));
     assert.deepEqual(lost.map(k => k + ': ' + String(before[k]).slice(0, 90) + ' → ' + String(after[k]).slice(0, 90)), [], `${name} ${here}→${to}: every key kept`);
     assert.deepEqual(va, vb, `${name} ${here}→${to}: XP and finished lessons unchanged`);
-    if (to === '279' || to === 'now') {
+    if (to === '279' || to === '284' || to === 'now') {
      const priv = await page.evaluate(k => { const s = syncSnapshot(); let b = ''; try { b = JSON.stringify(LerenMerge.buildBackup(s)) } catch (e) { b = String(e) } return {sync: k.filter(x => x in s), backup: k.filter(x => b.includes(x))} }, DEVICE_ONLY);
      assert.deepEqual(priv, {sync: [], backup: []}, `${name} on ${to}: name and today plan neither synced nor in a backup`);
     }
     if (name.startsWith('B') && to !== '264') assert.match(after.leren_learner_name || '', /Synthetic Mig/, `${name} on ${to}: the name entered in 275 is still on the device`);
     here = to;
    }
-   // on 281: two tabs earn XP at once, keyed and keyless (A-01), ledger = score = poly_score
+   // on 285: two tabs earn XP at once, keyed and keyless (A-01), ledger = score = poly_score
    const s0 = await visible(page); const page2 = await ctx.newPage(); await page2.goto(B); await ready(page2);
    await Promise.all([page.evaluate(() => { for (let i = 0; i < 10; i++) addXP(3) }), page2.evaluate(() => { for (let i = 0; i < 10; i++) addXP(4); addXP(20, 'm281:x') })]);
    await page.waitForTimeout(400); await page.reload(); await ready(page);
    const fin = await snap(page), vf = await visible(page);
-   assert.equal(vf.xp, s0.xp + 30 + 40 + 20, `${name} on 281: XP from two tabs at once all kept (${s0.xp} → ${vf.xp})`);
+   assert.equal(vf.xp, s0.xp + 30 + 40 + 20, `${name} on 285: XP from two tabs at once all kept (${s0.xp} → ${vf.xp})`);
    assert.equal(ledgerTotal(fin), vf.xp, name + ': ledger total = score'); assert.equal(Number(fin.poly_score), vf.xp, name + ': poly_score = score');
    await page2.close();
-   // today's plan starts on 281, and the offline app opens a lesson
+   // today's plan starts on 285, and the offline app opens a lesson
    await page.evaluate(() => { setView('path'); learningPath.home() }); await page.waitForSelector('#learningPath .td-home .td-start', {timeout: 15000});
    offline = true; await ctx.setOffline(true); await page.reload(); await page.waitForFunction(() => typeof setView === 'function', null, {timeout: 30000});
    await page.evaluate(() => { lessonMode = 'quiz'; mode = 'quiz'; setView('lesson'); buildNav(); newRound() }); await page.waitForSelector('#card .opt', {timeout: 15000});
@@ -103,7 +104,7 @@ const DEVICE_ONLY = ['leren_learner_name', 'leren_today_v1'];
    results.push(`${name} (XP ${xpLog.join(' → ')} → ${vf.xp}, lessons ${vf.lessons}, ${Object.keys(fin).length} keys)`);
    await ctx.close();
   }
-  console.log('PASS: migrations with a real worker, update bar + one tap each move — every key kept, XP / lessons unchanged, name and today plan off sync and backups from 279, the 275 name kept on the device, two-tab XP kept on 281, offline lesson — ' + results.join('; '));
+  console.log('PASS: migrations with a real worker, update bar + one tap each move — every key kept, XP / lessons unchanged, name and today plan off sync and backups from 279 (279, 284, 285), the 275 name kept on the device, two-tab XP kept on 285, offline lesson — ' + results.join('; '));
   for (const n of notes) console.log(' - ' + n);
  } finally { await browser.close(); server.close(); fs.rmSync(tmp, {recursive: true, force: true}) }
 })().catch(e => { console.error(e); process.exit(1) });
