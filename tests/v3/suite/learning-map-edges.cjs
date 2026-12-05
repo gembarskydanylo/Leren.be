@@ -31,7 +31,7 @@ const repo = path.join(__dirname, '..'), root = path.join(repo, 'app'), read = f
    if (p != null) localStorage.setItem('leren_path_v1', p) }, [release, path_]);
   await page.goto(B); await learn(page); return {ctx, page, errors};
  }
- const route = page => page.evaluate(() => { const tiles = [...document.querySelectorAll('#learningPath .fh-topic-grid .fh-topic')], id = t => (t.querySelector('img').getAttribute('src').match(/topics\/([^/]+)\.svg/) || [])[1];
+ const route = page => page.evaluate(() => { const tiles = [...document.querySelectorAll('#learningPath .fh-topic-grid .fh-topic')], id = t => (t.querySelector('img').getAttribute('src').match(/topics\/scenes\/([^/]+)\.webp/) || [])[1];
   return {current: tiles.filter(t => t.getAttribute('aria-current') === 'step').map(id),
    stops: tiles.map(t => ({id: id(t), state: t.classList.contains('is-done') ? 'complete' : t.classList.contains('is-current') ? 'current' : t.classList.contains('is-started') ? 'started' : 'ahead', done: t.querySelector('progress').value, total: +t.querySelector('progress').max, label: t.querySelector('small').textContent}))} });
  const model = page => page.evaluate(() => { const m = learningPath.model; return {course: m.course, levels: m.levels, own: m.course && LerenLearningPath.catalog(DATA, LerenCurriculum).chapters.filter(c => c.level === m.course).map(c => c.id), stats: Object.fromEntries(m.levels.map(l => [l, m.courseStats(l)])), xp: localStorage.getItem('poly_score')} });
