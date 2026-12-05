@@ -46,7 +46,8 @@ const M = [
  ['ui-audit-browser: small back button', 'tests/ui-audit-browser.cjs', LAST_CSS, null, '\n.g-back{min-height:0!important;height:30px!important;padding-top:0!important;padding-bottom:0!important}\n'],
  ['csp-browser: page error', 'tests/csp-browser.cjs', 'app.js', null, "\n;setTimeout(()=>{throw new Error('mutation: page error')},1500);\n"],
  ['csp-browser: lesson cannot be started', 'tests/csp-browser.cjs', 'modules/today/ui.js', "'td-btn td-primary td-start'", "'td-btn td-primary td-begin'"],
- ['perf-budget: stylesheet with href before rel', 'v3:perf-budget', 'index.html', '</head>', '<link href="./mutation-budget.css" rel="stylesheet">\n</head>', {'mutation-budget.css': () => Array.from({length: 900}, (_, i) => `.m${i.toString(36)}${(i * 7919 % 9973).toString(36)}{margin:${i % 37}px ${i % 13}px;color:#${(i * 2654435761 % 16777216).toString(16).padStart(6, '0')}}`).join('\n')}],
+ // 5000 rules ≈ 53 KB gzip: over the 45 KB style limit on its own, whatever headroom a release has (283 left 12 KB; 900 rules no longer did it)
+ ['perf-budget: stylesheet with href before rel', 'v3:perf-budget', 'index.html', '</head>', '<link href="./mutation-budget.css" rel="stylesheet">\n</head>', {'mutation-budget.css': () => Array.from({length: 5000}, (_, i) => `.m${i.toString(36)}${(i * 7919 % 9973).toString(36)}{margin:${i % 37}px ${i % 13}px;color:#${(i * 2654435761 % 16777216).toString(16).padStart(6, '0')}}`).join('\n')}],
  ['perf-budget: external blocking script', 'v3:perf-budget', 'index.html', '</head>', "<script src='https://cdn.example.com/x.js'></script>\n</head>"],
  ['topic-cards-desktop: button wider than the card', 'tests/topic-cards-desktop-browser.cjs', LAST_CSS, null, '\n.fh-topic .fh-topic-cta{min-width:340px!important}\n'],
  // C · each fix of this QA round undone → tests/ui-checks-screens-browser.cjs must fail
@@ -62,7 +63,8 @@ const M = [
  ['fix undone D-4: white privacy title 3.2:1', 'tests/privacy-contrast-browser.cjs', 'privacy.html', '.hero{background:var(--oranje);color:var(--on-oranje);', '.hero{background:var(--oranje);color:#fff;'],
  // release 283 · on-demand files: each part of the optimisation undone or broken, tests/lazy-loading-browser.cjs must fail
  ['lazy 283: Dutch exam rules only in the lazy course-player stylesheet', 'tests/lazy-loading-browser.cjs', 'modules/learning-path/style.css', '.ex-tile{width:auto;min-height:46px;font-weight:700}', ''],
- ['lazy 283: home width rule left in the showcase stylesheet', 'tests/lazy-loading-browser.cjs', 'modules/desktop-home/style.css', '.learning-path[data-screen="home"]{max-width:1240px}', ''],
+ ['lazy 283: home width rule lost in the move', 'tests/lazy-loading-browser.cjs', 'modules/desktop-home/style.css', '.learning-path[data-screen="home"]{max-width:1240px}', ''],
+ ['lazy 283: a rule of the plain home left in the showcase stylesheet', 'tests/lazy-loading-browser.cjs', 'modules/home-showcase/style.css', null, '\n.learning-path[data-screen="home"]{max-width:1000px}\n'],
  ['lazy 283: Kamer shown before its stylesheet', 'tests/lazy-loading-browser.cjs', 'app.js', 'if(window.LerenLazy)LerenLazy.gate($("card"),"kamer"); // release 283: the game\'s stylesheet loads with the game\n gState={kamer1:1};', ' gState={kamer1:1};'],
  ['lazy 283: a lazy stylesheet not disabled', 'tests/lazy-loading-browser.cjs', 'index.html', 'data-lazy="kamer" disabled>', 'data-lazy="kamer">'],
  ['lazy 283: English lessons block the first screen again', 'tests/lazy-loading-browser.cjs', 'index.html', '<script src="./app.js?v=', '<script src="./modules/courses/en.js?v=3"></script>\n<script src="./app.js?v='],

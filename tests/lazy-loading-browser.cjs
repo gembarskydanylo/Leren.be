@@ -34,6 +34,10 @@ for (const t of lazyLinks) {
  lazyHref[key] = href;
 }
 assert(!links.some(t => /\bdisabled\b/.test(t) && !/\bdata-lazy=/.test(t)), 'no other stylesheet is disabled');
+// Release 283 moved two rules of the plain home out of the showcase stylesheet. Deleting them would change both sides of the
+// style comparison below alike, so their new place (always loaded) is pinned here.
+const desktopHome = fs.readFileSync(path.join(root, 'modules/desktop-home/style.css'), 'utf8');
+for (const r of ['.learning-path[data-screen="home"]{max-width:1240px}', '.learning-path[data-screen="home"] .fh-hero{scroll-margin-top:105px}']) assert(desktopHome.includes(r), 'home rule kept in the always-loaded desktop-home stylesheet: ' + r);
 const box = {localStorage: {getItem: () => null, setItem() {}}};
 vm.runInNewContext(read('modules/courses/registry.js'), box);
 const FILES = box.LerenCourses.FILES, lazyScripts = [...new Set(Object.values(FILES).flat())];
