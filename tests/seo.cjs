@@ -7,7 +7,7 @@ const meta=(attr,name)=>{const m=head.match(new RegExp('<meta '+attr+'="'+name.r
 // Meta tags
 assert.match(meta('name','description'),/A1\.1 і A1\.2/);
 assert.match(head,/<title>Нідерландська для українців у Бельгії/);
-assert.match(meta('name','description'),/Безкоштовно вивчайте нідерландську/);
+assert.match(meta('name','description'),/Безкоштовно вивчай нідерландську/);
 assert.equal(meta('property','og:title'),meta('name','twitter:title'));
 assert.equal(meta('property','og:description'),meta('name','twitter:description'));
 assert(head.includes('<link rel="canonical" href="https://lerenbe.com/">'));

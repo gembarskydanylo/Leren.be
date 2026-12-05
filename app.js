@@ -2848,7 +2848,7 @@ const TOETS = [
     questions: [
       {type:"mc", q:{uk:"Як привітатися вранці?", en:"How do you say good morning?", fr:"Comment dit-on bonjour le matin ?", ar:"كيف تقول صباح الخير؟"},
         opts:["Goedemorgen","Goedenavond","Tot ziens","Dank u wel"], ok:0},
-      {type:"mc", q:{uk:"Що означає «Hoe gaat het?»", en:"What does «Hoe gaat het?» mean?", fr:"Que signifie «Hoe gaat het?» ?", ar:"ماذا يعني «Hoe gaat het?»؟"},
+      {type:"mc", q:{uk:"Що означає «Hoe gaat het?»", en:"What does «Hoe gaat het?» mean?", fr:"Que signifie «Hoe gaat het?» ?", ar:"ماذا يعني «Hoe gaat het?»"},
         opts:[
           {uk:"Як справи?",en:"How are you?",fr:"Comment ça va ?",ar:"كيف الحال؟"},
           {uk:"Як тебе звати?",en:"What is your name?",fr:"Comment t'appelles-tu ?",ar:"ما اسمك؟"},
@@ -3740,6 +3740,8 @@ DX.search=(ix,raw,{lang="uk",pos="",limit=60}={})=>{
   for(const e of ix.entries){const cands=sc==="lat"?[e.h2,...e.fm,...e.te]:sc==="uk"?e.tu:e.ta;
    for(const c of cands){if(Math.abs(c.length-q.length)>max)continue;const dd=DX.lev(c,q,max);if(dd<=max){put(e,10+dd,"fuzzy");fuzzy=true;nf++;break}}if(nf>=8)break}
   list=[...res.values()];}
+ // 285: with an exact word or form match, drop mid-word substrings of translations («ging» → gaan, not «gingerbread» = ontbijtkoek).
+ if(list.some(r=>r.s<=1))list=list.filter(r=>r.s<7);
  list.sort((a,b)=>a.s-b.s||a.e.l-b.e.l||(a.e.p==="phr")-(b.e.p==="phr")||a.e.w.length-b.e.w.length||a.e.w.localeCompare(b.e.w,"nl"));
  return{list:list.slice(0,limit),q,total:list.length,fuzzy:fuzzy&&list.every(r=>r.s>=10)};
 };
@@ -3994,7 +3996,7 @@ if(lessonMode==="build"&&targetLang!=="nl")lessonMode="quiz";
 mode=lessonMode;
 function applyView(){
  if(view!=="toets"){$("card").classList.remove("test-library");$("card").removeAttribute("dir");}
- const m=document.querySelector("main");if(m)m.dataset.view=view;
+ const m=document.querySelector("main");if(m){m.dataset.view=view;if(view!=="games")delete m.dataset.gplay}
  document.querySelectorAll("[data-views]").forEach(e=>{e.hidden=!e.dataset.views.split(" ").includes(view)});
  // Variant B: on the lesson page the question number and progress bar sit in the card header.
  const head=$("lessonHead"),prog=$("prog"),bar=document.querySelector("main > .bar")||document.querySelector(".lesson-head .bar"),meta=document.querySelector(".meta");
@@ -4023,12 +4025,15 @@ const guidedOn=()=>!!(window.LerenGuided&&window.LerenToday&&targetLang==="nl");
 function guidedTab(){let chat=false;try{chat=!!lexiView}catch(e){}if(chat)return "lexi";if(view==="games")return "games";if(view==="path")return learningPath&&learningPath.screen==="map"?"learn":"today";if(view==="lesson"||view==="toets")return "learn";return "more"}
 function openLearn(){setHomePref("path");setView("path");if(learningPath)learningPath.map();renderDock()}
 function openToday(){setHomePref("path");setView("path");if(learningPath)learningPath.today();renderDock()}
+// LerenBe 285: «Free practice: all topics» used to reopen the clock (tab "clock" was kept from «Годинник»). It now leaves
+// the clock for a word topic of the same chapter and opens the topic catalog.
+function openFree(pref){if(pref)setHomePref("free");if(tab==="clock"){const c=CATEGORIES.find(x=>x.id===currentCat);tab=(c&&c.tabs.find(t=>t!=="clock"&&tabVisible(t)))||"all";saveStore();buildNav()}setView("lesson");newRound();openSheet("topicsSheet")}
 function openClock(){switchCourse("a11");currentCat="nums";tab="clock";saveStore();buildNav();setView("lesson");newRound()}
 function openMore(){
  LerenToday.more({lang:uiLang,items:[
   {id:"profile",icon:"👤",run:openProfile},{id:"dict",icon:"🔎",run:()=>setView("dict")},{id:"progress",icon:"🏆",run:()=>setView("progress")},
   {id:"tests",icon:"📝",run:()=>setView("toets")},{id:"life",icon:"🎬",run:()=>{location.href="./learn-life.html"}},{id:"clock",icon:"🕒",run:openClock},
-  {id:"free",icon:"🗂️",run:()=>{setView("lesson");newRound()}},{id:"settings",icon:"⚙️",run:()=>$("settingsBtn").click()},
+  {id:"free",icon:"🗂️",run:()=>openFree(false)},{id:"settings",icon:"⚙️",run:()=>$("settingsBtn").click()},
   // TEST-050 RC: the old home's footer links (guides, about) live here now; «Мої подарунки» = «Прогрес і досягнення»
   {id:"guides",icon:"📘",run:()=>{location.href="./guides/"}},{id:"about",icon:"ℹ️",run:()=>{try{LerenFocus.about(uiLang)}catch(e){}}}]});
 }
@@ -4441,40 +4446,40 @@ $("remindHour").addEventListener("change",e=>{const st=pushState();st.hour=Numbe
 // ========== GAMES: dialogue puzzle, role-play, speaking, blitz, memory, dictation, my day ==========
 const G_UI={
  uk:{games:"Ігри",story:"День у Бельгії",storyS:"{Nu} проведе тебе через день у Бельгії: кафе, магазин, аптека, комуна, вокзал, {сусід|сусідка}",ai:"Praat met Lexi · AI",aiS:"Вільна розмова з AI: пиши або говори, Lexi виправить помилки",ask:"Запитай Lexi · AI",askS:"Граматика, слова, переклад, вправи: питай українською",title:"Ігри",sub:"Говори, слухай і грай — так, як на уроці в CVO",back:"← Ігри",best:"Рекорд",week:"Виклик тижня",weekT:"Зіграй 5 різних ігор цього тижня — отримаєш +100 балів",weekDone:"Виклик тижня виконано! +100 ⭐",nlOnly:"Ця гра — для нідерландської. Обери 🇧🇪 BE у налаштуваннях.",
-  dlg:"Діалог-пазл",dlgS:"Розклади репліки в правильному порядку",rp:"Рольова гра",rpS:"Веди розмову: ти — одна з двох людей",sp:"Відповідай на питання",spS:"Скажи відповідь у мікрофон, як на уроці",bl:"Бліц 60 секунд",blS:"Скільки слів устигнеш за хвилину?",mm:"Мемо",mmS:"Знайди пари: слово й переклад",dc:"Диктант",dcS:"Послухай і напиши речення",md:"Мій день",mdS:"Розкажи про свій день: «Om 7 uur sta ik op»",
+  dlg:"Діалог-пазл",dlgS:"Розклади репліки в правильному порядку",rp:"Рольова гра",rpS:"Веди розмову: ти — одна з двох людей",sp:"Відповідай на питання",spS:"Скажи відповідь у мікрофон, як на уроці",bl:"Бліц 60 секунд",blS:"Скільки слів устигнеш за хвилину?",mm:"Мемо",mmS:"Знайди пари: слово й переклад",dc:"Диктант",dcS:"Послухай і напиши речення",md:"Мій день",mdS:"Розкажи про свій день: «Om 9 uur werk ik»",
   pick:"Обери діалог",order:"Натискай репліки по порядку — від першої до останньої",check:"Перевірити",again:"Ще раз",wrongOrder:"Майже! Зелені репліки на місці, решту переставимо.",solved:"Правильно! Ось увесь діалог:",play:"▶ Прослухати діалог",clear:"Очистити",
   role:"Твоя роль",level:"Рівень",l1:"Вибрати",l2:"Скласти",l3:"Сказати",yourTurn:"Твоя черга:",choose:"Обери, що сказати",build:"Склади репліку з карток",say:"Натисни 🎤 і скажи",mic:"🎤 Говорити",listening:"Слухаю…",type:"⌨ Написати",send:"Готово",heard:"Почуто:",tryAgain:"Спробуй ще раз",noMic:"Розпізнавання мови недоступне тут — напиши відповідь.",micDenied:"Немає доступу до мікрофона. Дозволь його в налаштуваннях або напиши відповідь.",wellDone:"Чудова розмова! 🎉",
   spQ:"Питання",model:"Приклад відповіді",ok:"Правильно!",chkIk:"є «ik»",chkVerb:v=>"дієслово «"+v+"» поруч з «ik»",chkPart:p=>"«"+p+"» у кінці речення",chkForm:(w,v)=>"з «ik» без -t: «ik "+v+"», а не «"+w+"»",chkInf:(w,v)=>"не інфінітив «"+w+"», а «ik "+v+"»",chkLen:"повне речення (3+ слова)",next:"Далі",
   time:"Час!",score:"Рахунок",start:"Почати",moves:"Ходів",found:"Знайдено всі пари!",
-  write:"Напиши, що почув(-ла)",slow:"🐢 Повільно",correctIs:"Правильно:",
-  mdPick:"О котрій?",mdBuild:"Склади речення",mdRule:"Час на початку → спочатку дієслово, потім «ik»: Om zeven uur sta ik op.",mdAll:"Мій день",
+  write:"Напиши, що почув(-ла)",slow:"🐢 Повільно",correctIs:"Правильна відповідь:",
+  mdPick:"О котрій?",mdBuild:"Склади речення",mdRule:"Час на початку → спочатку дієслово, потім «ik»: Om negen uur werk ik.",mdAll:"Мій день",
   pts:n=>"+"+n+" ⭐"},
  en:{games:"Games",story:"A day in Belgium",storyS:"{N} takes you through a day in Belgium: café, shop, pharmacy, town hall, station, neighbour",ai:"Praat met Lexi · AI",aiS:"Free conversation with AI: write or speak, Lexi corrects you",ask:"Ask Lexi · AI",askS:"Grammar, words, translation, exercises: ask anything about the language",title:"Games",sub:"Speak, listen and play — like in class",back:"← Games",best:"Best",week:"Weekly challenge",weekT:"Play 5 different games this week to earn +100 points",weekDone:"Weekly challenge complete! +100 ⭐",nlOnly:"This game is for Dutch. Choose 🇧🇪 BE in Settings.",
-  dlg:"Dialogue puzzle",dlgS:"Put the lines in the right order",rp:"Role-play",rpS:"Hold the conversation: you are one of the two people",sp:"Answer the question",spS:"Say your answer into the microphone",bl:"60-second blitz",blS:"How many words in one minute?",mm:"Memory",mmS:"Find the pairs: word and translation",dc:"Dictation",dcS:"Listen and type the sentence",md:"My day",mdS:"Tell about your day: “Om 7 uur sta ik op”",
+  dlg:"Dialogue puzzle",dlgS:"Put the lines in the right order",rp:"Role-play",rpS:"Hold the conversation: you are one of the two people",sp:"Answer the question",spS:"Say your answer into the microphone",bl:"60-second blitz",blS:"How many words in one minute?",mm:"Memory",mmS:"Find the pairs: word and translation",dc:"Dictation",dcS:"Listen and type the sentence",md:"My day",mdS:"Tell about your day: “Om 9 uur werk ik”",
   pick:"Choose a dialogue",order:"Tap the lines in order — from first to last",check:"Check",again:"Again",wrongOrder:"Almost! Green lines are in place, let's fix the rest.",solved:"Correct! Here is the whole dialogue:",play:"▶ Play dialogue",clear:"Clear",
   role:"Your role",level:"Level",l1:"Choose",l2:"Build",l3:"Speak",yourTurn:"Your turn:",choose:"Choose what to say",build:"Build the line from cards",say:"Tap 🎤 and speak",mic:"🎤 Speak",listening:"Listening…",type:"⌨ Type",send:"Done",heard:"Heard:",tryAgain:"Try again",noMic:"Speech recognition isn't available here — type your answer.",micDenied:"No microphone access. Allow it in settings or type your answer.",wellDone:"Great conversation! 🎉",
   spQ:"Question",model:"Example answer",ok:"Correct!",chkIk:"contains “ik”",chkVerb:v=>"verb “"+v+"” next to “ik”",chkPart:p=>"“"+p+"” at the end",chkForm:(w,v)=>"with “ik” no -t: “ik "+v+"”, not “"+w+"”",chkInf:(w,v)=>"not the infinitive “"+w+"” but “ik "+v+"”",chkLen:"a full sentence (3+ words)",next:"Next",
   time:"Time!",score:"Score",start:"Start",moves:"Moves",found:"All pairs found!",
-  write:"Type what you heard",slow:"🐢 Slow",correctIs:"Correct:",
-  mdPick:"What time?",mdBuild:"Build the sentence",mdRule:"Time first → verb, then “ik”: Om zeven uur sta ik op.",mdAll:"My day",
+  write:"Type what you heard",slow:"🐢 Slow",correctIs:"Correct answer:",
+  mdPick:"What time?",mdBuild:"Build the sentence",mdRule:"Time first → verb, then “ik”: Om negen uur werk ik.",mdAll:"My day",
   pts:n=>"+"+n+" ⭐"},
  fr:{games:"Jeux",story:"Une journée en Belgique",storyS:"{N} t'emmène à travers une journée en Belgique : café, magasin, pharmacie, commune, gare, {voisin|voisine}",ai:"Praat met Lexi · AI",aiS:"Conversation libre avec l'IA : Lexi corrige tes erreurs",ask:"Demande à Lexi · IA",askS:"Grammaire, mots, traduction, exercices : pose tes questions",title:"Jeux",sub:"Parle, écoute et joue — comme en classe",back:"← Jeux",best:"Record",week:"Défi de la semaine",weekT:"Joue à 5 jeux différents cette semaine : +100 points",weekDone:"Défi de la semaine réussi ! +100 ⭐",nlOnly:"Ce jeu est pour le néerlandais. Choisis 🇧🇪 BE dans les réglages.",
-  dlg:"Puzzle de dialogue",dlgS:"Remets les répliques dans l'ordre",rp:"Jeu de rôle",rpS:"Mène la conversation : tu es l'une des deux personnes",sp:"Réponds à la question",spS:"Dis ta réponse au micro",bl:"Blitz 60 secondes",blS:"Combien de mots en une minute ?",mm:"Memory",mmS:"Trouve les paires : mot et traduction",dc:"Dictée",dcS:"Écoute et écris la phrase",md:"Ma journée",mdS:"Raconte ta journée : « Om 7 uur sta ik op »",
+  dlg:"Puzzle de dialogue",dlgS:"Remets les répliques dans l'ordre",rp:"Jeu de rôle",rpS:"Mène la conversation : tu es l'une des deux personnes",sp:"Réponds à la question",spS:"Dis ta réponse au micro",bl:"Blitz 60 secondes",blS:"Combien de mots en une minute ?",mm:"Memory",mmS:"Trouve les paires : mot et traduction",dc:"Dictée",dcS:"Écoute et écris la phrase",md:"Ma journée",mdS:"Raconte ta journée : « Om 9 uur werk ik »",
   pick:"Choisis un dialogue",order:"Touche les répliques dans l'ordre",check:"Vérifier",again:"Encore",wrongOrder:"Presque ! Les répliques vertes sont bien placées.",solved:"Correct ! Voici tout le dialogue :",play:"▶ Écouter le dialogue",clear:"Effacer",
   role:"Ton rôle",level:"Niveau",l1:"Choisir",l2:"Construire",l3:"Parler",yourTurn:"À toi :",choose:"Choisis quoi dire",build:"Construis la réplique",say:"Touche 🎤 et parle",mic:"🎤 Parler",listening:"J'écoute…",type:"⌨ Écrire",send:"OK",heard:"Entendu :",tryAgain:"Réessaie",noMic:"Reconnaissance vocale indisponible — écris ta réponse.",micDenied:"Pas d'accès au micro. Autorise-le ou écris ta réponse.",wellDone:"Belle conversation ! 🎉",
   spQ:"Question",model:"Exemple de réponse",ok:"Correct !",chkIk:"contient « ik »",chkVerb:v=>"verbe « "+v+" » à côté de « ik »",chkPart:p=>"« "+p+" » à la fin",chkForm:(w,v)=>"avec « ik » sans -t : « ik "+v+" », pas « "+w+" »",chkInf:(w,v)=>"pas l'infinitif « "+w+" » mais « ik "+v+" »",chkLen:"une phrase complète (3+ mots)",next:"Suivant",
   time:"Temps !",score:"Score",start:"Commencer",moves:"Coups",found:"Toutes les paires trouvées !",
-  write:"Écris ce que tu entends",slow:"🐢 Lent",correctIs:"Correct :",
-  mdPick:"À quelle heure ?",mdBuild:"Construis la phrase",mdRule:"L'heure d'abord → le verbe, puis « ik » : Om zeven uur sta ik op.",mdAll:"Ma journée",
+  write:"Écris ce que tu entends",slow:"🐢 Lent",correctIs:"Bonne réponse :",
+  mdPick:"À quelle heure ?",mdBuild:"Construis la phrase",mdRule:"L'heure d'abord → le verbe, puis « ik » : Om negen uur werk ik.",mdAll:"Ma journée",
   pts:n=>"+"+n+" ⭐"},
  ar:{games:"ألعاب",story:"يوم في بلجيكا",storyS:"{يأخذك|تأخذك} {Na} في يوم ببلجيكا: مقهى، متجر، صيدلية، بلدية، محطة، {جار|جارة}",ai:"Praat met Lexi · AI",aiS:"محادثة حرة مع الذكاء الاصطناعي تصحح أخطاءك",ask:"اسأل Lexi · AI",askS:"القواعد والكلمات والترجمة والتمارين: اسأل عن اللغة",title:"ألعاب",sub:"تكلّم واستمع والعب — كما في الصف",back:"→ الألعاب",best:"الأفضل",week:"تحدّي الأسبوع",weekT:"العب 5 ألعاب مختلفة هذا الأسبوع لتربح 100 نقطة",weekDone:"أنجزت تحدّي الأسبوع! +100 ⭐",nlOnly:"هذه اللعبة للهولندية. اختر 🇧🇪 BE في الإعدادات.",
-  dlg:"لغز الحوار",dlgS:"رتّب الجمل بالترتيب الصحيح",rp:"لعب الأدوار",rpS:"أدِر الحوار: أنت أحد الشخصين",sp:"أجب عن السؤال",spS:"قل إجابتك في الميكروفون",bl:"تحدّي 60 ثانية",blS:"كم كلمة في دقيقة؟",mm:"الذاكرة",mmS:"اعثر على الأزواج: الكلمة والترجمة",dc:"إملاء",dcS:"استمع واكتب الجملة",md:"يومي",mdS:"احكِ عن يومك: «Om 7 uur sta ik op»",
+  dlg:"لغز الحوار",dlgS:"رتّب الجمل بالترتيب الصحيح",rp:"لعب الأدوار",rpS:"أدِر الحوار: أنت أحد الشخصين",sp:"أجب عن السؤال",spS:"قل إجابتك في الميكروفون",bl:"تحدّي 60 ثانية",blS:"كم كلمة في دقيقة؟",mm:"الذاكرة",mmS:"اعثر على الأزواج: الكلمة والترجمة",dc:"إملاء",dcS:"استمع واكتب الجملة",md:"يومي",mdS:"احكِ عن يومك: «Om 9 uur werk ik»",
   pick:"اختر حوارًا",order:"اضغط الجمل بالترتيب",check:"تحقّق",again:"مرة أخرى",wrongOrder:"تقريبًا! الجمل الخضراء في مكانها.",solved:"صحيح! هذا الحوار كاملًا:",play:"▶ استمع إلى الحوار",clear:"مسح",
   role:"دورك",level:"المستوى",l1:"اختيار",l2:"تركيب",l3:"نطق",yourTurn:"دورك:",choose:"اختر ما تقوله",build:"ركّب الجملة من البطاقات",say:"اضغط 🎤 وتكلّم",mic:"🎤 تكلّم",listening:"أستمع…",type:"⌨ اكتب",send:"تم",heard:"سمعت:",tryAgain:"حاول مرة أخرى",noMic:"التعرف على الكلام غير متاح هنا — اكتب إجابتك.",micDenied:"لا يوجد إذن للميكروفون. اسمح به أو اكتب إجابتك.",wellDone:"حوار رائع! 🎉",
   spQ:"السؤال",model:"مثال للإجابة",ok:"صحيح!",chkIk:"فيها «ik»",chkVerb:v=>"الفعل «"+v+"» بجانب «ik»",chkPart:p=>"«"+p+"» في النهاية",chkForm:(w,v)=>"مع «ik» بدون -t: «ik "+v+"» وليس «"+w+"»",chkInf:(w,v)=>"ليس المصدر «"+w+"» بل «ik "+v+"»",chkLen:"جملة كاملة (3 كلمات أو أكثر)",next:"التالي",
   time:"انتهى الوقت!",score:"النتيجة",start:"ابدأ",moves:"المحاولات",found:"وجدت كل الأزواج!",
-  write:"اكتب ما سمعته",slow:"🐢 ببطء",correctIs:"الصحيح:",
-  mdPick:"في أي ساعة؟",mdBuild:"ركّب الجملة",mdRule:"الوقت أولًا ← ثم الفعل ثم «ik»: Om zeven uur sta ik op.",mdAll:"يومي",
+  write:"اكتب ما سمعته",slow:"🐢 ببطء",correctIs:"الإجابة الصحيحة:",
+  mdPick:"في أي ساعة؟",mdBuild:"ركّب الجملة",mdRule:"الوقت أولًا ← ثم الفعل ثم «ik»: Om negen uur werk ik.",mdAll:"يومي",
   pts:n=>"+"+n+" ⭐"}
 };
 Object.assign(G_UI.uk,{om:"Omdat-катапульта",omS:"Куди летить дієслово після omdat і want?"});
@@ -4651,6 +4656,7 @@ function gameDone(id,xp){
 }
 function gHead(title,sub,keep){
  if(!keep)gStop();cardOwner="games";delete document.querySelector("main").dataset.ghome;
+ document.querySelector("main").dataset.gplay=gState&&(gState.chat||gState.lexiRetry)?"lexi":"game"; // 285: the tab bar hides inside a game (CSS), not in Lexi
  $("prog").textContent=title;$("rnd").textContent=sub||"";gBar(0);
  const card=$("card");card.classList.remove("ai-chat-card","lexi-b");card.replaceChildren(); // TEST-033: screen classes never leak to the next game
  const top=el("div","g-top");const examBack=gState&&gState.fromExam?window[gState.fromExam===true?"EXAM11":gState.fromExam]:null,fromExam=!!examBack;const back=el("button","g-back",fromExam?({uk:"← Іспит",fr:"← Examen",ar:"→ الامتحان"}[uiLang]||"← Exam"):gU().back);back.type="button";back.onclick=()=>{if(examBack){if(gState.chat)aiRemember(gState);gStop();examBack.open()}else renderGamesHome()};top.appendChild(back);card.appendChild(top);
@@ -4945,7 +4951,7 @@ const gameArt=id=>id==="wb"?"./img/games/wb-v114.webp":id==="kamer"?"./img/games
 function gameCards(){const g=gU();return GAMES.filter(([id,,nl])=>id!=="ai"&&gameForLevel(id)&&!(nl&&targetLang!=="nl")&&!(id==="ask"&&!AI_ENDPOINT)).map(([id])=>({id,title:g[id],text:g[id+"S"]||"",art:gameArt(id)}))}
 function renderGamesHome(){
  if(gState&&gState.chat)aiRemember(gState); // leaving the AI chat: save what was learned about the learner
- gStop();gState=null;cardOwner="games";document.querySelector("main").dataset.ghome="1";const g=gU(),rec=gRecords(),w=weekState();
+ gStop();gState=null;cardOwner="games";document.querySelector("main").dataset.ghome="1";delete document.querySelector("main").dataset.gplay;const g=gU(),rec=gRecords(),w=weekState();
  $("prog").textContent=g.title;$("rnd").textContent="";gBar(Math.min(1,w.played.length/5));
  const card=$("card");card.replaceChildren();
  const head=el("div","g-home-head");head.append(el("h2","",g.title),el("p","",g.sub));card.appendChild(head);
@@ -5289,7 +5295,11 @@ function blStart(){
 function blNext(){
  const s=gState,g=gU();s.cur=s.pool[Math.floor(Math.random()*s.pool.length)];
  // Different cards can share a translation: the four answer texts must all be different.
- const right=meaningFor(s.cur),wrong=[...new Set(shuffle(s.pool.filter(x=>meaningFor(x)!==right)).map(meaningFor))].slice(0,3);
+ const right=meaningFor(s.cur);
+ // LerenBe 285: wrong answers of the same kind (a word next to words, a sentence next to sentences), so the answer is not obvious.
+ const shape=v=>{const x=String(v).trim(),n=x.split(/\s+/).length;return /[.?!]$/.test(x)||n>3?"s":n>1?"p":"w"},want=shape(right);
+ const others=shuffle(s.pool.filter(x=>meaningFor(x)!==right)).map(meaningFor);
+ const wrong=[...new Set([...others.filter(v=>shape(v)===want),...others.filter(v=>shape(v)!=="s"||want==="s"),...others])].slice(0,3);
  const card=gHead(g.bl,"",true);$("rnd").textContent=g.score+": "+s.score;gBar(s.left/60);
  const top=el("div","g-blitz");top.append(el("span","g-time",""),el("strong","g-score","⭐ "+s.score));top.firstChild.id="gTime";top.firstChild.textContent=s.left+"s";card.appendChild(top);
  const w=el("h2","g-word",shown(s.cur));tgt(w);card.appendChild(w);
@@ -5630,7 +5640,7 @@ let lexiView=null,lexiReturn=""; // lexiReturn: the screen to go back to when th
 let lexiResume=null;
 function lexiOpen(scenario,ctx){const L=lexi(),sc=L?L.scenario(scenario):"free",c=ctx&&typeof ctx==="object"?ctx:{},title=sc==="grammar"||sc==="lesson"?aiU().askTitle:aiTitle();
  if(!lexiDemo()){const ready=L&&L.availability().ok&&lsGet("leren_ai_consent18",false);
-  if(!ready){if(view!=="games"){lexiReturn=view;setView("games")}gState={lexiRetry:()=>lexiOpen(scenario,ctx)};if(lexiBlocked(title))return;if(!aiConsent(title,()=>lexiOpen(scenario,ctx)))return}}
+  if(!ready){if(view!=="games"){lexiReturn=view;setView("games")}gState={lexiRetry:()=>lexiOpen(scenario,ctx)};if(lexiBlocked(title))return;if(!aiConsent(title,()=>lexiOpen(scenario,ctx),sc==="grammar"||sc==="lesson"))return}}
  lexiMount(sc,c)}
 window.lexiOpen=lexiOpen;
 function lexiClose(fromHistory){const v=lexiView;if(!v)return;lexiView=null;
@@ -5701,16 +5711,16 @@ window.lexiOpen=lexiOpen;
 const AI_TITLE={nl:"Praat met Lexi · AI",en:"Talk to Lexi · AI",fr:"Parle avec {N} · IA"};
 // Game and chat title in the interface language (the conversation itself stays in Dutch).
 const aiTitle=()=>({uk:"Розмова з Lexi · AI",ar:"تحدّث مع Lexi · AI",fr:AI_TITLE.fr.replace("{N}","Lexi"),en:AI_TITLE.en.replace("{N}","Lexi")})[uiLang]||AI_TITLE.en.replace("{N}","Lexi");
-const AI_UI={uk:{sub:{nl:"Пиши або говори нідерландською",en:"Пиши або говори англійською",fr:"Пиши або говори французькою"},intro:"Говори зі мною просто, як на A1. Помилки я виправлю й поясню.",consentT:"Перед початком",consent:"Розмова з AI працює через інтернет. Текст твоїх повідомлень надсилається на сервер lerenbe.com і до AI-моделі, щоб {Nu} {міг|могла} відповісти. Розмови не зберігаються. Не пиши паролі, номери документів чи банківські дані. {Nu} запам’ятовує кілька фактів про тебе лише на цьому пристрої, щоб наступного разу продовжити розмову; їх можна переглянути й видалити.",adult:"Мені виповнилося 18 років",trShow:"🇺🇦 Перекласти українською",trHide:"Сховати переклад",memT:"🧠 Що {Nu} пам’ятає про тебе",memForget:"Забути все",memNote:"Зберігається лише на цьому пристрої.",report:"⚑ Поскаржитися",reportQ:"Поскаржитися на цю відповідь AI (образлива, небезпечна або хибна)? Текст відповіді буде надіслано розробнику.",reportOk:"Дякуємо! Скаргу надіслано.",agree:"Зрозуміло, почати",fix:"Краще сказати:",tr:"Переклад",err:"{Nu} зараз {недоступний|недоступна}. Перевір інтернет і спробуй ще раз.",limit:"На сьогодні розмов досить 🙂 Повертайся завтра!",limitHead:"На сьогодні розмов досить 🙂",limitAt:"Доступ відновиться {t}.",netLimit:"З цієї мережі Wi‑Fi сьогодні вже багато запитів 🙂",slowIn:"Забагато повідомлень за хвилину. Зачекай {s} с і надішли ще раз.",slow:"Забагато повідомлень за хвилину. Зачекай трохи й надішли ще раз.",
+const AI_UI={uk:{sub:{nl:"Пиши або говори нідерландською",en:"Пиши або говори англійською",fr:"Пиши або говори французькою"},intro:"Говори зі мною просто, як на A1. Помилки я виправлю й поясню.",askIntro:"Питай українською: граматика, слова, переклад, вправи. Поясню просто, з прикладами.",consentT:"Перед початком",consent:"Розмова з AI працює через інтернет. Текст твоїх повідомлень надсилається на сервер lerenbe.com і до AI-моделі, щоб {Nu} {міг|могла} відповісти. Розмови не зберігаються. Не пиши паролі, номери документів чи банківські дані. {Nu} запам’ятовує кілька фактів про тебе лише на цьому пристрої, щоб наступного разу продовжити розмову; їх можна переглянути й видалити.",adult:"Мені виповнилося 18 років",trShow:"🇺🇦 Перекласти українською",trHide:"Сховати переклад",memT:"🧠 Що {Nu} пам’ятає про тебе",memForget:"Забути все",memNote:"Зберігається лише на цьому пристрої.",report:"⚑ Поскаржитися",reportQ:"Поскаржитися на цю відповідь AI (образлива, небезпечна або хибна)? Текст відповіді буде надіслано розробнику.",reportOk:"Дякуємо! Скаргу надіслано.",agree:"Зрозуміло, почати",fix:"Краще сказати:",tr:"Переклад",err:"{Nu} зараз {недоступний|недоступна}. Перевір інтернет і спробуй ще раз.",limit:"На сьогодні розмов досить 🙂 Повертайся завтра!",limitHead:"На сьогодні розмов досить 🙂",limitAt:"Доступ відновиться {t}.",netLimit:"З цієї мережі Wi‑Fi сьогодні вже багато запитів 🙂",slowIn:"Забагато повідомлень за хвилину. Зачекай {s} с і надішли ще раз.",slow:"Забагато повідомлень за хвилину. Зачекай трохи й надішли ще раз.",
   askTitle:"Запитай {Пітера|Дафну} · AI",askSub:"Нідерландська, англійська, французька",askIntro:"Привіт! Я {Nu}. Питай мене про граматику, слова, переклад чи вимову, або попроси вправу.",askPh:"Твоє питання…",send:"Надіслати",ex:"Приклади (натисни, щоб послухати)",
   chips:{nl:["Коли «de», а коли «het»?","Поясни інверсію: «Om 7 uur sta ik op»","Як утворюється perfectum?","Дай мені вправу на дієслово «zijn»"],en:["Коли «do», а коли «does»?","Яка різниця між «a» і «the»?","Як утворюється Past Simple?","Дай мені вправу на «to be»"],fr:["Коли «le», а коли «la»?","Як відмінюється «être»?","Що таке «septante» і «nonante»?","Дай мені вправу на «avoir»"]}},
- en:{sub:{nl:"Write or speak Dutch",en:"Write or speak English",fr:"Write or speak French"},intro:"Talk to me simply, A1 style. I'll correct and explain your mistakes.",consentT:"Before you start",consent:"The AI chat works online. Your messages are sent to the lerenbe.com server and an AI model so {N} can answer. Chats are not stored. Don't type passwords, ID numbers or bank details. {N} remembers a few facts about you, only on this device, to continue next time; you can view and delete them.",adult:"I am 18 or older",trShow:"Show translation",trHide:"Hide translation",memT:"🧠 What {N} remembers about you",memForget:"Forget everything",memNote:"Stored only on this device.",report:"⚑ Report",reportQ:"Report this AI answer (offensive, harmful or wrong)? The answer text will be sent to the developer.",reportOk:"Thank you! Your report was sent.",agree:"OK, start",fix:"Better:",tr:"Translation",err:"{N} is unavailable right now. Check your connection and try again.",limit:"That's enough chatting for today 🙂 Come back tomorrow!",limitHead:"That's enough chatting for today 🙂",limitAt:"Access returns {t}.",netLimit:"This Wi‑Fi network has sent a lot of requests today 🙂",slowIn:"Too many messages in a minute. Wait {s} s and send it again.",slow:"Too many messages in a minute. Wait a moment and send it again.",
+ en:{sub:{nl:"Write or speak Dutch",en:"Write or speak English",fr:"Write or speak French"},intro:"Talk to me simply, A1 style. I'll correct and explain your mistakes.",askIntro:"Ask in English: grammar, words, translation, exercises. I'll explain simply, with examples.",consentT:"Before you start",consent:"The AI chat works online. Your messages are sent to the lerenbe.com server and an AI model so {N} can answer. Chats are not stored. Don't type passwords, ID numbers or bank details. {N} remembers a few facts about you, only on this device, to continue next time; you can view and delete them.",adult:"I am 18 or older",trShow:"Show translation",trHide:"Hide translation",memT:"🧠 What {N} remembers about you",memForget:"Forget everything",memNote:"Stored only on this device.",report:"⚑ Report",reportQ:"Report this AI answer (offensive, harmful or wrong)? The answer text will be sent to the developer.",reportOk:"Thank you! Your report was sent.",agree:"OK, start",fix:"Better:",tr:"Translation",err:"{N} is unavailable right now. Check your connection and try again.",limit:"That's enough chatting for today 🙂 Come back tomorrow!",limitHead:"That's enough chatting for today 🙂",limitAt:"Access returns {t}.",netLimit:"This Wi‑Fi network has sent a lot of requests today 🙂",slowIn:"Too many messages in a minute. Wait {s} s and send it again.",slow:"Too many messages in a minute. Wait a moment and send it again.",
   askTitle:"Ask {N} · AI",askSub:"Dutch, English, French",askIntro:"Hi! I'm {N}. Ask me about grammar, words, translation or pronunciation, or ask for an exercise.",askPh:"Your question…",send:"Send",ex:"Examples (tap to listen)",
   chips:{nl:["When «de» and when «het»?","Explain inversion: «Om 7 uur sta ik op»","How is the perfectum formed?","Give me an exercise with «zijn»"],en:["When «do» and when «does»?","What's the difference between «a» and «the»?","How is the past simple formed?","Give me an exercise with «to be»"],fr:["When «le» and when «la»?","How do you conjugate «être»?","What do «septante» and «nonante» mean?","Give me an exercise with «avoir»"]}},
- fr:{sub:{nl:"Écris ou parle en néerlandais",en:"Écris ou parle en anglais",fr:"Écris ou parle en français"},intro:"Parle-moi simplement, niveau A1. Je corrige et j'explique tes erreurs.",consentT:"Avant de commencer",consent:"Le chat IA fonctionne en ligne. Tes messages sont envoyés au serveur lerenbe.com et à un modèle d'IA pour que {N} puisse répondre. Les conversations ne sont pas enregistrées. N'écris pas de mots de passe, de numéros de document ou de données bancaires. {N} retient quelques informations sur toi, uniquement sur cet appareil, pour continuer la prochaine fois ; tu peux les voir et les supprimer.",adult:"J'ai 18 ans ou plus",trShow:"Voir la traduction",trHide:"Masquer la traduction",memT:"🧠 Ce que {N} retient de toi",memForget:"Tout oublier",memNote:"Enregistré uniquement sur cet appareil.",report:"⚑ Signaler",reportQ:"Signaler cette réponse de l’IA (offensante, dangereuse ou fausse) ? Le texte de la réponse sera envoyé au développeur.",reportOk:"Merci ! Ton signalement a été envoyé.",agree:"D'accord, commencer",fix:"Mieux :",tr:"Traduction",err:"{N} n'est pas disponible pour le moment. Vérifie ta connexion et réessaie.",limit:"Assez de conversation pour aujourd'hui 🙂 Reviens demain !",limitHead:"Assez de conversation pour aujourd'hui 🙂",limitAt:"L'accès revient {t}.",netLimit:"Ce réseau Wi‑Fi a déjà envoyé beaucoup de demandes aujourd'hui 🙂",slowIn:"Trop de messages en une minute. Attends {s} s et renvoie-le.",slow:"Trop de messages en une minute. Attends un peu et renvoie-le.",
+ fr:{sub:{nl:"Écris ou parle en néerlandais",en:"Écris ou parle en anglais",fr:"Écris ou parle en français"},intro:"Parle-moi simplement, niveau A1. Je corrige et j'explique tes erreurs.",askIntro:"Pose ta question en français : grammaire, mots, traduction, exercices. J'explique simplement, avec des exemples.",consentT:"Avant de commencer",consent:"Le chat IA fonctionne en ligne. Tes messages sont envoyés au serveur lerenbe.com et à un modèle d'IA pour que {N} puisse répondre. Les conversations ne sont pas enregistrées. N'écris pas de mots de passe, de numéros de document ou de données bancaires. {N} retient quelques informations sur toi, uniquement sur cet appareil, pour continuer la prochaine fois ; tu peux les voir et les supprimer.",adult:"J'ai 18 ans ou plus",trShow:"Voir la traduction",trHide:"Masquer la traduction",memT:"🧠 Ce que {N} retient de toi",memForget:"Tout oublier",memNote:"Enregistré uniquement sur cet appareil.",report:"⚑ Signaler",reportQ:"Signaler cette réponse de l’IA (offensante, dangereuse ou fausse) ? Le texte de la réponse sera envoyé au développeur.",reportOk:"Merci ! Ton signalement a été envoyé.",agree:"D'accord, commencer",fix:"Mieux :",tr:"Traduction",err:"{N} n'est pas disponible pour le moment. Vérifie ta connexion et réessaie.",limit:"Assez de conversation pour aujourd'hui 🙂 Reviens demain !",limitHead:"Assez de conversation pour aujourd'hui 🙂",limitAt:"L'accès revient {t}.",netLimit:"Ce réseau Wi‑Fi a déjà envoyé beaucoup de demandes aujourd'hui 🙂",slowIn:"Trop de messages en une minute. Attends {s} s et renvoie-le.",slow:"Trop de messages en une minute. Attends un peu et renvoie-le.",
   askTitle:"Demande à {N} · IA",askSub:"Néerlandais, anglais, français",askIntro:"Salut ! Je suis {N}. Pose-moi tes questions de grammaire, de vocabulaire, de traduction ou de prononciation, ou demande un exercice.",askPh:"Ta question…",send:"Envoyer",ex:"Exemples (touche pour écouter)",
   chips:{nl:["Quand «de» et quand «het» ?","Explique l'inversion : «Om 7 uur sta ik op»","Comment se forme le perfectum ?","Donne-moi un exercice avec «zijn»"],en:["Quand «do» et quand «does» ?","Quelle différence entre «a» et «the» ?","Comment se forme le past simple ?","Donne-moi un exercice avec «to be»"],fr:["Quand «le» et quand «la» ?","Comment conjuguer «être» ?","Que veulent dire «septante» et «nonante» ?","Donne-moi un exercice avec «avoir»"]}},
- ar:{sub:{nl:"اكتب أو تحدّث بالهولندية",en:"اكتب أو تحدّث بالإنجليزية",fr:"اكتب أو تحدّث بالفرنسية"},intro:"تحدّث معي ببساطة بمستوى A1. سأصحّح أخطاءك وأشرحها.",consentT:"قبل البدء",consent:"تعمل المحادثة مع الذكاء الاصطناعي عبر الإنترنت. تُرسل رسائلك إلى خادم lerenbe.com وإلى نموذج ذكاء اصطناعي ليتمكّن {Na} من الرد. لا تُحفظ المحادثات. لا تكتب كلمات المرور أو أرقام الوثائق أو البيانات البنكية. يتذكر {Na} بعض المعلومات عنك على هذا الجهاز فقط لمتابعة الحديث لاحقًا، ويمكنك عرضها وحذفها.",adult:"عمري 18 عامًا أو أكثر",trShow:"عرض الترجمة",trHide:"إخفاء الترجمة",memT:"🧠 ما يتذكره {Na} عنك",memForget:"انسَ كل شيء",memNote:"محفوظ على هذا الجهاز فقط.",report:"⚑ إبلاغ",reportQ:"الإبلاغ عن رد الذكاء الاصطناعي هذا (مسيء أو ضار أو خاطئ)؟ سيُرسل نص الرد إلى المطوّر.",reportOk:"شكرًا! تم إرسال البلاغ.",agree:"حسنًا، ابدأ",fix:"الأفضل:",tr:"الترجمة",err:"{Na} غير متاح الآن. تحقّق من الاتصال وحاول مرة أخرى.",limit:"يكفي حديثًا لهذا اليوم 🙂 عد غدًا!",limitHead:"يكفي حديثًا لهذا اليوم 🙂",limitAt:"يعود الوصول {t}.",netLimit:"أرسلت شبكة الواي فاي هذه الكثير من الطلبات اليوم 🙂",slowIn:"رسائل كثيرة في دقيقة واحدة. انتظر {s} ثانية ثم أرسل مرة أخرى.",slow:"رسائل كثيرة في دقيقة واحدة. انتظر قليلًا ثم أرسل مرة أخرى.",
+ ar:{sub:{nl:"اكتب أو تحدّث بالهولندية",en:"اكتب أو تحدّث بالإنجليزية",fr:"اكتب أو تحدّث بالفرنسية"},intro:"تحدّث معي ببساطة بمستوى A1. سأصحّح أخطاءك وأشرحها.",askIntro:"اسأل بالعربية: القواعد والكلمات والترجمة والتمارين. سأشرح ببساطة مع أمثلة.",consentT:"قبل البدء",consent:"تعمل المحادثة مع الذكاء الاصطناعي عبر الإنترنت. تُرسل رسائلك إلى خادم lerenbe.com وإلى نموذج ذكاء اصطناعي ليتمكّن {Na} من الرد. لا تُحفظ المحادثات. لا تكتب كلمات المرور أو أرقام الوثائق أو البيانات البنكية. يتذكر {Na} بعض المعلومات عنك على هذا الجهاز فقط لمتابعة الحديث لاحقًا، ويمكنك عرضها وحذفها.",adult:"عمري 18 عامًا أو أكثر",trShow:"عرض الترجمة",trHide:"إخفاء الترجمة",memT:"🧠 ما يتذكره {Na} عنك",memForget:"انسَ كل شيء",memNote:"محفوظ على هذا الجهاز فقط.",report:"⚑ إبلاغ",reportQ:"الإبلاغ عن رد الذكاء الاصطناعي هذا (مسيء أو ضار أو خاطئ)؟ سيُرسل نص الرد إلى المطوّر.",reportOk:"شكرًا! تم إرسال البلاغ.",agree:"حسنًا، ابدأ",fix:"الأفضل:",tr:"الترجمة",err:"{Na} غير متاح الآن. تحقّق من الاتصال وحاول مرة أخرى.",limit:"يكفي حديثًا لهذا اليوم 🙂 عد غدًا!",limitHead:"يكفي حديثًا لهذا اليوم 🙂",limitAt:"يعود الوصول {t}.",netLimit:"أرسلت شبكة الواي فاي هذه الكثير من الطلبات اليوم 🙂",slowIn:"رسائل كثيرة في دقيقة واحدة. انتظر {s} ثانية ثم أرسل مرة أخرى.",slow:"رسائل كثيرة في دقيقة واحدة. انتظر قليلًا ثم أرسل مرة أخرى.",
   askTitle:"اسأل {Na} · AI",askSub:"الهولندية، الإنجليزية، الفرنسية",askIntro:"مرحبًا! أنا {Na}. اسألني عن القواعد أو الكلمات أو الترجمة أو النطق، أو اطلب تمرينًا.",askPh:"سؤالك…",send:"إرسال",ex:"أمثلة (اضغط للاستماع)",
   chips:{nl:["متى نستخدم «de» ومتى «het»؟","اشرح القلب: «Om 7 uur sta ik op»","كيف يُصاغ الـ perfectum؟","أعطني تمرينًا على «zijn»"],en:["متى «do» ومتى «does»؟","ما الفرق بين «a» و«the»؟","كيف يُصاغ الماضي البسيط؟","أعطني تمرينًا على «to be»"],fr:["متى «le» ومتى «la»؟","كيف يُصرَّف «être»؟","ما معنى «septante» و«nonante»؟","أعطني تمرينًا على «avoir»"]}}};
 const lexiName=o=>typeof o==="string"?o.replace(/\{Пітера\|Дафну\}/g,"Lexi").replace(/\{([^{}|]*)\|([^{}|]*)\}/g,(_,m)=>m).replace(/\{N[ua]?\}/g,"Lexi"):Array.isArray(o)?o.map(lexiName):o&&typeof o==="object"?Object.fromEntries(Object.entries(o).map(([k,v])=>[k,typeof v==="function"?v:lexiName(v)])):o;
@@ -5764,9 +5774,9 @@ function aiMemoryBox(rerender){
 }
 // Voice input: send the other transcriptions too, so the tutor can guess what was really said.
 const aiMsgs=msgs=>msgs.slice(-12).map(m=>({role:m.role,content:m.alts&&m.alts.length>1?m.content+"\n[spoken; other possible transcriptions: "+m.alts.slice(1,4).join(" | ")+"]":m.content}));
-function aiConsent(title,go){
+function aiConsent(title,go,ask){
  if(lsGet("leren_ai_consent18",false))return true; // AI chat is for adults: consent includes 18+
- {const g=aiU(),card=gHead(title,"");const h=el("div","st-head");const av=el("div","st-av");av.innerHTML=lexiAv();h.append(av,el("div","st-say",g.intro));card.appendChild(h);
+ {const g=aiU(),card=gHead(title,"");const h=el("div","st-head");const av=el("div","st-av");av.innerHTML=lexiAv();h.append(av,el("div","st-say",ask&&g.askIntro?g.askIntro:g.intro)); // 285: «Ask Lexi» has its own introcard.appendChild(h);
   const box=el("div","ai-consent");box.append(el("h3","",g.consentT),el("p","",g.consent));const age=el("label","ai-age");const cb=el("input");cb.type="checkbox";age.append(cb,el("span","",g.adult));box.appendChild(age);const ok=el("button","btn primary",g.agree);ok.disabled=true;cb.onchange=()=>{ok.disabled=!cb.checked};ok.onclick=()=>{if(!cb.checked)return;lsSet("leren_ai_consent18",true);go()};box.appendChild(ok);card.appendChild(box);return false}
 }
 function aiStart(scene,scenario){ // TEST-032: conversations open the Lexi chat; the A1.1 mock speaking exam keeps its own screen
@@ -5900,7 +5910,7 @@ function askStart(opts){ // TEST-032: questions open the Lexi chat; the exam wri
  if(!(opts&&opts.focus))return lexiOpen(opts&&opts.scenario==="lesson"?"lesson":"grammar",{...(opts&&opts.lexiCtx||{}),send:opts&&opts.send});
  return askStartExam(opts)}
 function askStartExam(opts){
- const g=aiU();gState={lexiRetry:()=>askStartExam(opts)};if(lexiBlocked(g.askTitle))return;if(!aiConsent(g.askTitle,()=>askStartExam(opts)))return;
+ const g=aiU();gState={lexiRetry:()=>askStartExam(opts)};if(lexiBlocked(g.askTitle))return;if(!aiConsent(g.askTitle,()=>askStartExam(opts),true))return;
  gState={ask:true,msgs:[],busy:false,focus:opts&&opts.focus||null,scenario:opts&&opts.scenario==="lesson"?"lesson":"grammar",lexiCtx:opts&&opts.lexiCtx||null,fromExam:opts&&opts.focus==="exam11"?"EXAM11":opts&&opts.focus==="exam12"?"EXAM12":false};askRender();
  if(opts&&opts.send)askSend(opts.send);
 }
@@ -6211,7 +6221,7 @@ function initLearningPath(){
   setLanguage:lang=>{uiLang=lang;saveStore();updateHeader()},
   dark:()=>document.documentElement.dataset.theme==="dark",
   speak:(text,button,onDone)=>window.LerenLessonWidgets.speak(text,false,button,onDone),autoSpeak:(text,button)=>window.LerenLessonWidgets.speak(text,true,button),stop:()=>window.LerenLessonWidgets.stop(),
-  free:()=>{setHomePref("free");setView("lesson");newRound()},
+  free:()=>openFree(true),
   games:()=>setView("games"),
   gameCards:()=>gameCards(),
   game:id=>{if(id==="kamer1"&&curLevel==="a21")switchCourse("a11");setView("games");gameStart(id)?.()},
@@ -6224,7 +6234,7 @@ function initLearningPath(){
   listen:(ok,fail)=>listenOnce(a=>{skillSpoke();ok(a)},fail,"nl-BE"),
   stopListening:()=>{if(gRec)gRec.abort()},
   ai:chapter=>{const ids={comm:"buren",people:"buren",nums:"super",travelTime:"station",forms:"gemeente",health:"huisarts",food:"cafe",shopping:"super",travel:"station",service:"super",wonen:"gemeente",contact:"gemeente",zorg:"huisarts",stad:"gemeente",openbaar:"station"};aiStart(SCENES.find(sc=>sc.id===(ids[chapter]||"buren")))},
-  answer:(id,ok,final,listen)=>{skillLog(listen?"luisteren":"lezen",ok);if(!final)return;const s=stateFor(id);s.seen++;LerenSRS.update(s,ok);saveStore();updateStats()},
+  answer:(id,ok,final,listen)=>{skillLog(listen?"luisteren":"lezen",ok);if(!final&&!listen)return; /* 285: «Listen» and «Check» both count, so a word right in both is learned (2 in a row) */const s=stateFor(id);s.seen++;LerenSRS.update(s,ok);saveStore();updateStats()},
   due:()=>dueItems(curLevel).map(x=>x.id),
   stats:()=>({streak:streakState().n,min:minutesToday(),goal:goalMin(),points:score}),
   goal:()=>{actStep();return {min:minutesToday(),goal:goalMin()}},goalText:g=>{const iu=LerenInsights.ui(uiLang);return {done:iu.lessonDone,goal:g.min>=g.goal?iu.goalMet:iu.goalLeft(g.min,g.goal)}},
@@ -6368,7 +6378,7 @@ const UPD_UI={uk:{t:"Вийшла нова версія застосунку",ve
  ar:{t:"يتوفر إصدار جديد من التطبيق",ver:"الإصدار",go:"تحديث",done:"✓ تم تحديث التطبيق إلى الإصدار "}};
 const updU=()=>UPD_UI[uiLang]||UPD_UI.uk;
 // Keep the announcement available after updating, including users who already installed v87.
-const RELEASE_VERSION="284";
+const RELEASE_VERSION="285";
 // The release whose notes RELEASE_UI describes. A small update keeps the notes of the last bigger one: whoever already
 // saw those notes is not shown them again.
 const RELEASE_NOTES_VERSION="176";
