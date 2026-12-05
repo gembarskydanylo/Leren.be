@@ -26,8 +26,8 @@ const cacheOf = tree => (String(file(tree, 'sw.js')).match(/const CACHE_NAME = "
 const CHANGES = /^(leren_release_seen|leren_upd_done|leren_sync_at|leren_sync_base|leren_sync_backup|leren_persist_asked)$/;
 const DEVICE_ONLY = ['leren_learner_name', 'leren_today_v1'];
 (async () => {
- const C = {264: cacheOf(264), 275: cacheOf(275), 278: cacheOf(278), 279: cacheOf(279), 281: cacheOf(281), now: cacheOf('now')};
- assert.deepEqual([C[264], C[275], C[278], C[279], C[281]], ['leren-be-v264', 'leren-be-v275', 'leren-be-v278', 'leren-be-v279', 'leren-be-v281']); assert(+C.now.replace(/\D/g, '') > 281, 'this tree is above 281: ' + C.now);
+ const C = {264: cacheOf(264), 275: cacheOf(275), 278: cacheOf(278), 279: cacheOf(279), 281: cacheOf(281), 282: cacheOf(282), now: cacheOf('now')};
+ assert.deepEqual([C[264], C[275], C[278], C[279], C[281], C[282]], ['leren-be-v264', 'leren-be-v275', 'leren-be-v278', 'leren-be-v279', 'leren-be-v281', 'leren-be-v282']); assert(+C.now.replace(/\D/g, '') > 282, 'this tree is above 282: ' + C.now);
  let tree = '264', offline = false;
  const server = http.createServer((q, r) => { if (offline) { q.socket.destroy(); return }
   let p = decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/^\/+/, ''); if (!p || p.endsWith('/')) p += 'index.html';
