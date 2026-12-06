@@ -8,7 +8,9 @@
 //   overflow  — the page scrolls sideways
 //   offscreen — something visible sticks out of the window (not inside a sideways-scrolling row)
 //   clipped   — text or a control is partly visible but cut by an ancestor with overflow hidden / clip (a deliberate «…»,
-//               text-overflow: ellipsis on the element or on the clipping box, is a truncation, not a cut)
+//               text-overflow: ellipsis on the element or on the clipping box, is a truncation, not a cut; screen-reader-only
+//               text — a box of at most 1 × 1 px that clips its own text — is seen by nobody, so it is neither cut nor
+//               off screen, but its language and name are still checked)
 //   small     — a tap target smaller than `minTarget` px (24 = WCAG 2.5.8 AA; links inside running text are exempt)
 //   overlap   — two controls overlap each other
 //   badText   — NaN / undefined / [object Object] / {placeholder} / Infinity in visible text or labels
@@ -32,6 +34,7 @@ function uiChecks(o) {
  const ownText = e => [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.nodeValue).join('').trim();
  const CONTROL = 'button,a[href],[role=button],[role=link],[role=tab],[role=checkbox],[role=switch],input:not([type=hidden]),select,textarea,summary';
  const scrolls = v => /auto|scroll/.test(v), clips = v => /hidden|clip/.test(v), ellipsis = s => s.textOverflow === 'ellipsis' && clips(s.overflowX);
+ const srOnly = e => { const s = css(e), q = e.getBoundingClientRect(); return q.width <= 1 && q.height <= 1 && (clips(s.overflowX) || clips(s.overflowY) || (/^(absolute|fixed)$/.test(s.position) && /^rect\(0(px)?,? 0(px)?,? 0(px)?,? 0(px)?\)$/.test(s.clip))) };
  const box = (a, s) => { const q = a.getBoundingClientRect(); return {l: q.left + parseFloat(s.borderLeftWidth), r: q.right - parseFloat(s.borderRightWidth), t: q.top + parseFloat(s.borderTopWidth), b: q.bottom - parseFloat(s.borderBottomWidth)} };
  // the rectangles a person sees: the glyphs of the element's own text (a tall line box is not text), or the whole box of a control
  const rects = e => { if (e.matches(CONTROL)) return [e.getBoundingClientRect()]; const out = [];
@@ -51,8 +54,8 @@ function uiChecks(o) {
   if (!isControl && !text) continue;
   const rs = rects(e); if (!rs.length) continue;
   // clipped / offscreen: walk up to the first ancestor that clips or scrolls
-  let cut = 0, inScroll = false, trunc = false, by = null;
-  if (!ellipsis(css(e))) for (let p = e.parentElement; p && p !== document.documentElement; p = p.parentElement) {
+  let cut = 0, inScroll = false, trunc = false, by = null; const unseen = srOnly(e);
+  if (!unseen && !ellipsis(css(e))) for (let p = e.parentElement; p && p !== document.documentElement; p = p.parentElement) {
    const s = css(p), sx = scrolls(s.overflowX), sy = scrolls(s.overflowY), cx = clips(s.overflowX), cy = clips(s.overflowY);
    if (!sx && !sy && !cx && !cy) continue;
    if (sx || sy) { inScroll = true; break } // a scrolling row or panel: content is reachable, not cut
@@ -63,7 +66,7 @@ function uiChecks(o) {
     cut = Math.max(cut, cx ? Math.max(q.l - r.left, r.right - q.r) : 0, cy ? Math.max(q.t - r.top, r.bottom - q.b) : 0) }
    by = p; break }
   if (cut > o.clipTolerance) push('clipped', nm(e) + ' in ' + nm(by) + ' ' + Math.round(cut) + 'px');
-  if (!inScroll && !cut && !trunc) { const q = e.getBoundingClientRect(); if (q.width && (q.left < -1 || q.right > W + 1)) push('offscreen', nm(e) + ' ' + Math.round(q.left) + '…' + Math.round(q.right) + ' of ' + W) }
+  if (!unseen && !inScroll && !cut && !trunc) { const q = e.getBoundingClientRect(); if (q.width && (q.left < -1 || q.right > W + 1)) push('offscreen', nm(e) + ' ' + Math.round(q.left) + '…' + Math.round(q.right) + ' of ' + W) }
   if (!isControl) continue;
   controls.push(e);
   // small: links inside running text are exempt (WCAG 2.5.8 «inline»)

@@ -3,7 +3,7 @@
 // shared replacement; this test proves each of its checks on deliberate defects and on a clean control page:
 //   1. tests/fixtures/ui-canary/defects.html — every check reports its planted defect (by element id), and JS errors are caught;
 //   2. tests/fixtures/ui-canary/clean.html — every check reports nothing (scrolling chip rows, cropped pictures, tall line
-//      boxes, collapsed panels, links in running text, lang="uk" text, large grey headings and content under a fixed bar are
+//      boxes, collapsed panels, links in running text, lang="uk" text, screen-reader-only text inside a narrow box, large grey headings and content under a fixed bar are
 //      not defects);
 //   3. a check that did not run (function source instead of a call, blank page, wrong scope, closed page, missing list,
 //      NaN) is an error, never «0 defects».
@@ -26,7 +26,7 @@ const page_ = f => 'file://' + path.join(__dirname, 'fixtures', 'ui-canary', f);
   const has = (k, ...ids) => { for (const id of ids) assert.ok(r[k].some(f => f.includes('#' + id)), `check «${k}» missed its planted defect #${id}; it reported: ${JSON.stringify(r[k])}`); proven.push(k) };
   assert.ok(r.overflow > 100, 'check «overflow» missed a 640 px row on a 360 px screen (' + r.overflow + ' px)'); proven.push('overflow');
   has('offscreen', 'canary-offscreen');
-  has('clipped', 'canary-clipped');
+  has('clipped', 'canary-clipped', 'canary-clipped-sr', 'canary-clipped-own', 'canary-clipped-1px');
   has('small', 'canary-small');
   has('overlap', 'canary-overlap-a', 'canary-overlap-b');
   has('badText', 'canary-badtext', 'canary-object', 'canary-template', 'canary-badlabel');
