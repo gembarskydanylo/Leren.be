@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const {execFileSync} = require('node:child_process');
 const path = require('node:path');
 function prepare(root, version) {
- if (!Number.isSafeInteger(version) || version <= 288) throw Error('Choose a free version greater than 288');
+ if (!Number.isSafeInteger(version) || version <= 290) throw Error('Choose a free version greater than 290 (the integrated release that includes 288)');
  const edits = {
   'app.js': [['RELEASE_VERSION="284"', 'RELEASE_VERSION="'+version+'"']],
   'sw.js': [['leren-be-v284', 'leren-be-v'+version], ['app.js?v=284','app.js?v='+version]],

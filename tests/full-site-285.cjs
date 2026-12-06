@@ -17,7 +17,7 @@ const root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(r
  assert.equal(ctx.LerenLearningPath.PASS, .6, 'pass mark 60 %');
  assert(/Om negen uur werk ik\./.test(app) && !/mdRule:"[^"]*Om zeven uur sta ik op/.test(app), '«Мій день»: the rule example is not a task answer');
  assert(/correctIs:"Правильна відповідь:"/.test(app), 'dictation: «Правильна відповідь:»');
- assert((html.match(/<h1\b/g) || []).length === 1 && /<h1 id="appTitle">Lerenbe\.com<span class="sr-only"> — нідерландська для українців у Бельгії<\/span><\/h1>/.test(html), 'one h1 with the key phrase');
+ assert((html.match(/<h1\b/g) || []).length === 1 && /<h1 id="appTitle">Lerenbe\.com<span class="sr-only" lang="uk"> — нідерландська для українців у Бельгії<\/span><\/h1>/.test(html), 'one h1 with the key phrase');
  assert(!/вивчайте/.test(html.slice(0, html.indexOf('</head>'))), 'meta texts address the learner as «ти»');
  assert(fs.existsSync(path.join(root, 'favicon.ico')) && fs.readFileSync(path.join(root, 'favicon.ico')).readUInt16LE(2) === 1, '/favicon.ico is an icon file');
  assert(!/' XP'/.test(read('modules/word-builder/game.js') + read('modules/today/ui.js')) && !/xp:'XP'/.test(read('modules/focus-lesson/ui.js')) || /pts\(/.test(read('modules/focus-lesson/ui.js')), 'points are «бали»');

@@ -12,14 +12,14 @@ for (const [k, ref] of Object.entries(REF)) { DIR[k] = path.join(tmp, k); fs.mkd
 // A rollback is the exact production 284 tree with a fresh app URL and worker cache.
 DIR.back=path.join(tmp,'back');fs.mkdirSync(DIR.back);
 cp.execSync(`git -C "${repo}" archive ${REF[284]} | tar -x -C "${DIR.back}"`);
-require('../tools/release-288/rollback.cjs').prepare(DIR.back,289);
+require('../tools/release-288/rollback.cjs').prepare(DIR.back,291);
 const file = (tree, p) => { const root = DIR[tree], f = path.join(root, p); return f.startsWith(root + path.sep) && fs.existsSync(f) && fs.statSync(f).isFile() ? fs.readFileSync(f) : null };
 const cacheOf = tree => (String(file(tree, 'sw.js')).match(/const CACHE_NAME = "(leren-be-v\d+)"/) || [])[1];
 const CHANGES = /^(leren_release_seen|leren_upd_done|leren_sync_at|leren_sync_base|leren_sync_backup|leren_persist_asked)$/;
 const DEVICE_ONLY = ['leren_learner_name', 'leren_today_v1'];
 (async () => {
  const C=Object.fromEntries(Object.keys(DIR).map(k=>[k,cacheOf(k)]));
- assert.equal(C[284],'leren-be-v284');assert.equal(C.now,'leren-be-v288');assert.equal(C.back,'leren-be-v289');
+ assert.equal(C[284],'leren-be-v284');assert.equal(C.now,'leren-be-v290');assert.equal(C.back,'leren-be-v291');
  let tree='279', offline=false;
  const server = http.createServer((q, r) => { if (offline) { q.socket.destroy(); return }
   let p = decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/^\/+/, ''); if (!p || p.endsWith('/')) p += 'index.html';
@@ -47,10 +47,10 @@ const DEVICE_ONLY = ['leren_learner_name', 'leren_today_v1'];
   for (const l of ls.slice(lessons[0], lessons[1])) m.state.completed[l.id] = l.ids.length; m.save(); return score }, [tag, lessons]);
  const BASE = {poly_ui: 'uk', leren_home_v1: 'path', leren_profile_v1: JSON.stringify({v:1,pace:'balanced',namePrompt:'done',source:'existing'}), leren_welcome_seen: 'true', leren_onboarding_language_v1: '1', leren_start_known_v1: 'zero', leren_tour_done: 'true', leren_level_asked: '1'};
  const CHAINS={
-  '279→288':{start:'279',moves:['now']},
-  '284→288':{start:'284',moves:['now']},
-  '279→284→288':{start:'279',moves:['284','now']},
-  '288→289 rollback':{start:'now',moves:['back']}
+  '279→290':{start:'279',moves:['now']},
+  '284→290':{start:'284',moves:['now']},
+  '279→284→290':{start:'279',moves:['284','now']},
+  '290→291 rollback':{start:'now',moves:['back']}
  };
  const results = [], notes = [];
  try {

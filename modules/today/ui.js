@@ -117,7 +117,7 @@
  const LEXI_IMG='./img/lexi/lexi.webp';
  // Own stylesheet, loaded by this module (not render-blocking in index.html: the perf budget of blocking styles is 45 KB gzip).
  // It is in the Service Worker cache, so offline it comes from there. Until it is ready a new block stays invisible (no flash).
- const CSS_HREF='./modules/today/style.css?v=288';let cssOk=false;
+ const CSS_HREF='./modules/today/style.css?v=290';let cssOk=false;
  const cssReady=(()=>{try{let l=document.querySelector('link[data-td-css]');if(!l){l=document.createElement('link');l.rel='stylesheet';l.href=CSS_HREF;l.dataset.tdCss='1';document.head.appendChild(l)}
   return new Promise(r=>{const done=()=>{cssOk=true;r()};if(l.sheet){done();return}l.addEventListener('load',done,{once:true});l.addEventListener('error',done,{once:true});setTimeout(done,2000)})}catch{cssOk=true;return Promise.resolve()}})();
  const styled=el=>{if(!cssOk){el.style.visibility='hidden';cssReady.then(()=>{el.style.visibility=''})}return el};

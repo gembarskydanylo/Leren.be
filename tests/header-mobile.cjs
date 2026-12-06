@@ -5,7 +5,7 @@ const fs = require('node:fs'), path = require('node:path'), http = require('node
 const repo = path.join(__dirname, '..'), root = repo;
 (async () => {
  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), js = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
- assert(/<h1 id="appTitle">Lerenbe\.com<span class="sr-only">[^<]+<\/span><\/h1>/.test(html), 'brand text is «Lerenbe.com»');
+ assert(/<h1 id="appTitle">Lerenbe\.com<span class="sr-only" lang="uk">[^<]+<\/span><\/h1>/.test(html), 'brand text is «Lerenbe.com»');
  assert(/id="headerLangFlag"/.test(html) && /id="headerLangCode"/.test(html) && /id="headerUiLangPicker"/.test(html), 'switcher markup: flag + code + native select');
  for (const l of ['uk', 'en', 'fr', 'ar']) assert(new RegExp('<option value="' + l + '">').test(html), 'option ' + l);
  assert(/headerCode\.textContent=uiLang\.toUpperCase\(\)/.test(js) && /headerFlag\.dataset\.flag=FLAG_OF\[uiLang\]/.test(js), 'switcher is synced from uiLang');
