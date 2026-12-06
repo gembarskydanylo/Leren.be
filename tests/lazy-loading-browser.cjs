@@ -103,13 +103,31 @@ function serve() {
   await page.evaluate(open); await page.waitForFunction(until, null, {timeout: 20000});
   await page.waitForFunction(() => ![...document.querySelectorAll('#card, .cp-stage, .hs-intro, .hs-features, .midcall-shade')].some(e => e.style.visibility === 'hidden'), null, {timeout: 10000});
   await page.waitForTimeout(250);
-  const a = await page.evaluate(SNAP), on = await page.evaluate(ALL_ON), b = await page.evaluate(SNAP);
-  await page.evaluate(ALL_BACK, on);
-  const diff = [];
-  if (a.length !== b.length) diff.push(`element count ${a.length} ≠ ${b.length}`);
-  else for (let i = 0; i < a.length && diff.length < 4; i++) if (a[i][1] !== b[i][1]) { const x = a[i][1].split('|'), y = b[i][1].split('|'); diff.push(a[i][0] + ' ' + x.filter((v, j) => v !== y[j]).map((v, j) => v + ' → ' + y[x.indexOf(v)]).join(', ')) }
-  if (diff.length) bad.push(`${name}: looks different from release 282 (all stylesheets on): ${diff.join('; ')}`);
-  seen.push(`${name} ${a.length} el.` + (on.length ? '' : ' (all on)'));
+  // The app may change by itself while the snapshots are taken: a Dutch lesson says its word 250 ms after it opens
+  // (.listen.is-speaking, #speechStatus shown), and on the slower CI machine that fell between the two snapshots. So a
+  // third snapshot is taken with this page's own stylesheets back: if it differs from the first, the screen was still
+  // changing and all three are taken again. The screen passes only when one settled round finds no difference; a
+  // difference is reported once two settled rounds find the same one (a stylesheet's difference shows every time).
+  const differ = (a, b) => {
+   const diff = [];
+   if (a.length !== b.length) diff.push(`element count ${a.length} ≠ ${b.length}`);
+   else for (let i = 0; i < a.length && diff.length < 4; i++) if (a[i][1] !== b[i][1]) { const x = a[i][1].split('|'), y = b[i][1].split('|'); diff.push(a[i][0] + ' ' + x.filter((v, j) => v !== y[j]).map((v, j) => v + ' → ' + y[x.indexOf(v)]).join(', ')) }
+   return diff.join('; ');
+  };
+  let a, on, settled = false, diff = '', last = null, round = 0;
+  for (; round < 6; round++) {
+   if (round) await page.waitForTimeout(500);
+   a = await page.evaluate(SNAP); on = await page.evaluate(ALL_ON); const b = await page.evaluate(SNAP);
+   await page.evaluate(ALL_BACK, on); const c = await page.evaluate(SNAP);
+   settled = JSON.stringify(a) === JSON.stringify(c);
+   if (!settled) { last = null; continue }
+   diff = differ(a, b);
+   if (!diff || diff === last) break;
+   last = diff;
+  }
+  if (!settled) bad.push(`${name}: the screen kept changing during ${round} rounds of snapshots, so it could not be compared`);
+  else if (diff) bad.push(`${name}: looks different from release 282 (all stylesheets on): ${diff}`);
+  seen.push(`${name} ${a.length} el.` + (on.length ? '' : ' (all on)') + (round ? ` (${round + 1} rounds)` : ''));
  };
  try {
   // ---- 2 + 3a. first screen of a Dutch learner (phone): nothing lazy downloaded; then the screens
