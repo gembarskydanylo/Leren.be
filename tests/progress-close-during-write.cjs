@@ -8,20 +8,21 @@ const {start}=require('./lib/local-app.cjs');
   const reader=await app.tab();
   for(const committed of [false,true]){
    const writer=await app.tab(), cdp=await app.ctx.newCDPSession(writer);
-   await cdp.send('Debugger.enable');
-   const paused=new Promise(resolve=>cdp.once('Debugger.paused',resolve));
+   const boundary=writer.waitForEvent('console',{predicate:m=>m.text()==='test-write-boundary',timeout:10000});
    const before=await reader.evaluate(()=>LerenMerge.xpTotal(xpStored()));
    const writing=writer.evaluate(after=>{
     const set=Storage.prototype.setItem;
     Storage.prototype.setItem=function(k,v){
      if(k!=='leren_xp_v2')return set.call(this,k,v);
-     if(!after)debugger;
-     set.call(this,k,v);
-     if(after)debugger;
+     if(after)set.call(this,k,v);
+     console.log('test-write-boundary');
+     // Keep the command in flight until the test terminates this renderer task.
+     for (;;) {}
     };
     addXP(17);
    },committed).catch(()=>{});
-   await paused;
+   await boundary;
+   await cdp.send('Runtime.terminateExecution');
    await writer.close();
    await writing;
    await reader.evaluate(()=>addXP(11));
