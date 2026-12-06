@@ -51,8 +51,9 @@ const DEVICE_ONLY = ['leren_learner_name', 'leren_today_v1'];
   // studied in 264, kept studying in 273 (more lessons, a name, an English lesson, today's plan), then the rollback
   'learner since 264': {seed: BASE,
    in264: p => p.evaluate(() => { for (let i = 0; i < 10; i++) addXP(10, 'a:' + i); setView('path'); learningPath.open(); const m = learningPath.model; m.start(); const ls = LerenLearningPath.catalog(DATA, LerenCurriculum).lessons; for (const l of ls.slice(0, 2)) m.state.completed[l.id] = l.ids.length; m.save() }),
-   in273: async p => { await p.evaluate(() => { for (let i = 0; i < 5; i++) addXP(10, 'b:' + i); const m = learningPath.model, ls = LerenLearningPath.catalog(DATA, LerenCurriculum).lessons; for (const l of ls.slice(2, 4)) m.state.completed[l.id] = l.ids.length; m.save();
+   in273: async p => { await p.evaluate(async () => { for (let i = 0; i < 5; i++) addXP(10, 'b:' + i); const m = learningPath.model, ls = LerenLearningPath.catalog(DATA, LerenCurriculum).lessons; for (const l of ls.slice(2, 4)) m.state.completed[l.id] = l.ids.length; m.save();
      LerenGuided.setName(localStorage, 'Марія');
+     if (globalThis.LerenCourses?.load && !await LerenCourses.load('en')) throw new Error('the English course did not load'); // since 283 it loads on demand
      const pack = LerenCourseData.en, c = LerenLearningPath.catalog(pack.data, pack.curriculum, {text: pack.text}), e = LerenLearningPath.create(c, localStorage, {key: LerenCourses.key('leren_path_v1', 'en')}); e.start(); e.state.completed[c.lessons[0].id] = c.lessons[0].ids.length; e.save();
      setView('path'); learningPath.home() });
     await p.waitForSelector('#learningPath .td-home .td-start', {timeout: 15000});

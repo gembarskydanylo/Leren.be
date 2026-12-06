@@ -243,6 +243,8 @@
     const go=next(t.go,()=>finish(false));go.dataset.action='finish';nav.append(go)}
    d.append(box,nav);focusHeading(d);
   }
+  // Release 283: English and French load on demand; when they arrive the first step is drawn again with their size.
+  d.redraw=()=>{if(d.isConnected&&step===1)draw()};
   draw();return d;
  }
 

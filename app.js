@@ -4032,14 +4032,14 @@ function openProfile(){
 // The courses offered at the first run: Dutch first, then the other live courses that have lessons on this device.
 function guidedCourses(){
  const R=window.LerenCourses;
- let list=["nl"];try{if(R)list=R.available(localStorage).map(c=>c.id).filter(id=>id==="nl"||(window.LerenCourseData&&window.LerenCourseData[id]))}catch(e){}
+ let list=["nl"];try{if(R)list=R.available(localStorage).map(c=>c.id).filter(id=>id==="nl"||(window.LerenCourseData&&window.LerenCourseData[id])||(R.FILES&&R.FILES[id]))}catch(e){}
  // TEST-050 RC: English and French are honest about their size (counted from the course data, never hard-coded).
  const sub=id=>{if(id==="nl")return "A1.1 – A2";try{const st=window.LerenCoursePlayer.status(id,uiLang);return LerenToday.tr(uiLang).betaChip(st.total,st.levels)}catch(e){return ""}};
  return list.map(id=>[id,R?R.name(id,uiLang):id,sub(id)]);
 }
 function startGuidedOnboarding(){
  const G=LerenGuided;
- LerenToday.onboarding({lang:uiLang,langs:UI_LANGS.map(l=>[l,LANG_NAMES[l]||l]),setLang:l=>{changeUiLang(l);const p=$("uiLangPicker");if(p)p.value=uiLang;return uiLang},
+ const dlg=LerenToday.onboarding({lang:uiLang,langs:UI_LANGS.map(l=>[l,LANG_NAMES[l]||l]),setLang:l=>{changeUiLang(l);const p=$("uiLangPicker");if(p)p.value=uiLang;return uiLang},
   courses:()=>guidedCourses(), // names in the current interface language (step 1 can switch it)
   onDone:d=>{
    lsSet("leren_welcome_seen",true);lsSet("leren_level_asked",true);lsSet("leren_goal_min",[5,10,15,20].includes(d.goal)?d.goal:10);
@@ -4056,6 +4056,9 @@ function startGuidedOnboarding(){
    setView("path");setTimeout(()=>{if(!learningPath)initLearningPath();if(!learningPath)return;
     if(d.start==="test")learningPath.startPlacement();else if(d.start==="self")openLearn();else{learningPath.start();renderDock()}},60);
   }});
+ // Release 283: the size of English and French (step 1) comes from their lessons, which load on demand.
+ if(window.LerenCourses&&LerenCourses.load&&dlg&&dlg.redraw){const miss=guidedCourses().map(c=>c[0]).filter(id=>id!=="nl"&&!(window.LerenCourseData&&window.LerenCourseData[id]));
+  if(miss.length)Promise.all(miss.map(id=>LerenCourses.load(id))).then(()=>dlg.redraw())}
 }
 function renderDock(){
  const u=navU(),wrap=$("modeButtons");if(!wrap)return;wrap.replaceChildren();
@@ -4773,6 +4776,7 @@ Object.keys(G_UI).forEach(l=>{const k=KS_UI[l]||KS_UI.en;G_UI[l].ks=k.title;G_UI
 // --- 12. Spell the word: picture → Dutch word from letter tiles (modules/word-builder) ---
 function wbStart(){
  if(!window.LerenWordBuilder){toast(gU().nlOnly);return}
+ if(window.LerenLazy)LerenLazy.gate($("card"),"word-builder"); // release 283: the game's stylesheet loads with the game
  gState={wb:1};
  LerenWordBuilder.start({lang:()=>uiLang,words:()=>wbCourseWords(),picture:icon=>{if(String(icon).startsWith('<')){const d=el("div","wb-emoji");d.innerHTML=icon;return d}return window.LerenEmoji?LerenEmoji.make(icon,'wb-emoji'):null},head:(t,s)=>gHead(t,s,true),bar:gBar,say:t=>say(t),mistake:t=>logMistake(t,"wb"),
   done:xp=>{if(xp)toast(gU().pts(xp));gameDone("wb",xp)},home:renderGamesHome});
@@ -4780,12 +4784,14 @@ function wbStart(){
 // --- 13. Kamer van Pieter: CSS-3D room (A2, modules/kamer) ---
 function kamer1Start(){
  if(!window.LerenKamer){toast(gU().nlOnly);return}
+ if(window.LerenLazy)LerenLazy.gate($("card"),"kamer"); // release 283: the game's stylesheet loads with the game
  gState={kamer1:1};
  LerenKamer.startA1({lang:()=>uiLang,head:(t,s)=>gHead(t,s,true),bar:gBar,say:t=>say(t),icon:e=>window.LerenEmoji?LerenEmoji.make(e,"k-pic"):null,mistake:t=>logMistake(t,"kamer1"),
   done:xp=>{if(xp)toast(gU().pts(xp));gameDone("kamer1",xp)},home:renderGamesHome});
 }
 function kamerStart(){
  if(!window.LerenKamer){toast(gU().nlOnly);return}
+ if(window.LerenLazy)LerenLazy.gate($("card"),"kamer"); // release 283: the game's stylesheet loads with the game
  gState={kamer:1};
  LerenKamer.start({lang:()=>uiLang,head:(t,s)=>gHead(t,s,true),bar:gBar,say:t=>say(t),icon:e=>window.LerenEmoji?LerenEmoji.make(e,"k-pic"):null,mistake:t=>logMistake(t,"kamer"),
   done:xp=>{if(xp)toast(gU().pts(xp));gameDone("kamer",xp)},home:renderGamesHome});
@@ -4931,6 +4937,8 @@ const gameArt=id=>id==="wb"?"./img/games/wb-v114.webp":id==="kamer"?"./img/games
 // Games of the current level that open right now (not the AI chat: the home page has its own «Meet Lexi» block).
 function gameCards(){const g=gU();return GAMES.filter(([id,,nl])=>id!=="ai"&&gameForLevel(id)&&!(nl&&targetLang!=="nl")&&!(id==="ask"&&!AI_ENDPOINT)).map(([id])=>({id,title:g[id],text:g[id+"S"]||"",art:gameArt(id)}))}
 function renderGamesHome(){
+ // Release 283: the two games with their own stylesheet get it now, so they open without waiting.
+ if(window.LerenLazy){LerenLazy.style("kamer");LerenLazy.style("word-builder")}
  if(gState&&gState.chat)aiRemember(gState); // leaving the AI chat: save what was learned about the learner
  gStop();gState=null;cardOwner="games";document.querySelector("main").dataset.ghome="1";const g=gU(),rec=gRecords(),w=weekState();
  $("prog").textContent=g.title;$("rnd").textContent="";gBar(Math.min(1,w.played.length/5));
@@ -6355,7 +6363,7 @@ const UPD_UI={uk:{t:"Вийшла нова версія застосунку",ve
  ar:{t:"يتوفر إصدار جديد من التطبيق",ver:"الإصدار",go:"تحديث",done:"✓ تم تحديث التطبيق إلى الإصدار "}};
 const updU=()=>UPD_UI[uiLang]||UPD_UI.uk;
 // Keep the announcement available after updating, including users who already installed v87.
-const RELEASE_VERSION="286";
+const RELEASE_VERSION="287";
 // The release whose notes RELEASE_UI describes. A small update keeps the notes of the last bigger one: whoever already
 // saw those notes is not shown them again.
 const RELEASE_NOTES_VERSION="176";

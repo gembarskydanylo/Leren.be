@@ -36,7 +36,7 @@ async function simulate(fail,{evict=null}={}){
  assert.equal(error,null);assert.equal(waiting,1);
  assert(opened.every(name=>name===CACHE));
  for(const f of SHELL)assert(added.has(f),'shell file cached: '+f);
- assert(added.has('./dict/nl.json'));assert(added.has('./modules/learning-path/invitation.js?v=2'));assert(added.has('./modules/learning-path/invitation.css?v=1'));
+ assert(added.has('./dict/nl.json'));assert(added.has('./modules/learning-path/invitation.js?v=283'));assert(added.has('./modules/learning-path/invitation.css?v=1'));
  if(fail==='optional')assert(added.size<APP.length,'some optional files should fail');
  else if(fail==='quota')assert.equal(added.size,600,'cache quota: the shell and the files that fit are kept, the update still installs');
  else assert.equal(added.size,1085); // LerenBe 3.0: +28 files (Lexi, home v2, design system, LIFE i18n), −4 unused PNGs; TEST-050: +3 (guided/core.js, today/ui.js, today/style.css); TEST-050 focus: +2 (focus-lesson/ui.js, focus-lesson/style.css)
@@ -48,7 +48,7 @@ async function simulate(fail,{evict=null}={}){
 (async()=>{
  // The shell: every script and stylesheet the release has, the pages and the manifest; media is not in it.
  assert(SHELL.length>=100,'shell lists the scripts and stylesheets ('+SHELL.length+')');
- for(const f of ['./','./index.html','./manifest.webmanifest','./app.js?v=286','./modules/learning-path/core.js?v=279','./modules/guided/core.js?v=281','./modules/focus-lesson/style.css?v=1'])assert(SHELL.includes(f),'in the shell: '+f);
+ for(const f of ['./','./index.html','./manifest.webmanifest','./app.js?v=287','./modules/learning-path/core.js?v=279','./modules/guided/core.js?v=281','./modules/focus-lesson/style.css?v=1'])assert(SHELL.includes(f),'in the shell: '+f);
  assert(!SHELL.some(f=>/\.(png|webp|jpg|m4a|json|woff2?)(\?|$)/.test(f)),'no media in the shell');
  const html=fs.readFileSync('index.html','utf8');
  for(const [,f] of html.matchAll(/<(?:script src|link rel="stylesheet" href)="(\.\/[^"]+)"/g))assert(SHELL.includes(f),'first-screen file in the shell: '+f);

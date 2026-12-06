@@ -27,15 +27,17 @@ const pickCourse=async(page,id)=>{if(!await page.locator('.hv-pick-btn').count()
  try{
   const A=await device(DUTCH),dutchBefore=await A.page.evaluate(()=>({p:localStorage.getItem('leren_path_v1'),r:localStorage.getItem('leren_path_rewards_v1')}));
   // 1. Lesson XP once: 5/5 = +25; again 0; worse 0; a new best (another lesson) counts.
-  const g=(page,id,c)=>page.evaluate(([id,c])=>LerenCourseRewards.lesson('en',id,c,5),[id,c]);
+  // Release 283: the English course loads on demand (the course player loads it before a lesson or an exam can be recorded).
+  // Every call below makes sure it is there, so a «nothing» is the record speaking, not a missing course.
+  const g=(page,id,c)=>page.evaluate(async([id,c])=>{if(!await LerenCourses.load('en'))throw new Error('the English course did not load');return LerenCourseRewards.lesson('en',id,c,5)},[id,c]);
   const x0=await xp(A.page);assert.equal(await g(A.page,L1,5),25);assert.equal(await g(A.page,L1,5),0,'same lesson again: nothing');assert.equal(await g(A.page,L1,3),0,'worse: nothing');
   assert.equal(await g(A.page,L2,3),15);assert.equal(await g(A.page,L2,5),10,'only the improvement');assert.equal(await xp(A.page)-x0,50);
   for(const bad of [[L1,6],[L1,-1],['nope:x:0',5],[L1,2.5]])assert.equal(await g(A.page,...bad),0,'refused: '+bad);
-  assert.equal(await A.page.evaluate(()=>LerenCourseRewards.lesson('en','en_hello:en_greet:0',5,4)),0,'wrong total refused');
+  assert.equal(await A.page.evaluate(async()=>{await LerenCourses.load('en');return LerenCourseRewards.lesson('en','en_hello:en_greet:0',5,4)}),0,'wrong total refused');
   // after a reload the record still holds
   await A.page.reload();await A.page.waitForFunction(()=>window.LerenCourseRewards);assert.equal(await g(A.page,L1,5),0,'no XP again after reload');
   // 7. Exam XP: +10 per answer above the record of each skill
-  const ex=(page,b)=>page.evaluate(b=>LerenCourseRewards.exam('en','en11',b),b);
+  const ex=(page,b)=>page.evaluate(async b=>{if(!await LerenCourses.load('en'))throw new Error('the English course did not load');return LerenCourseRewards.exam('en','en11',b)},b);
   assert.equal(await ex(A.page,{reading:9,listening:8,writing:8}),250);assert.equal(await ex(A.page,{reading:9,listening:8,writing:8}),0,'exam again: nothing');
   assert.equal(await ex(A.page,{reading:12,listening:8,writing:8}),0,'impossible score refused');
   // 2. Dutch untouched, Dutch lesson XP still works

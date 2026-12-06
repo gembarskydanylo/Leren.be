@@ -72,7 +72,8 @@
  const OTHER = () => { let ok; try { ok = new Set(LerenCourses.available(localStorage).map(c => c.id)) } catch {} return ['en', 'fr', 'de'].filter(id => !ok || ok.has(id)) };
  function otherCard(id, t, lang) {
   const R = globalThis.LerenCourses, P = globalThis.LerenCoursePlayer;
-  const info = R?.COURSES?.[id], hasPack = !!globalThis.LerenCourseData?.[id], c = el('article', 'hv-course'); c.dataset.course = id;
+  const info = R?.COURSES?.[id], hasPack = !!(globalThis.LerenCourseData?.[id] || R?.FILES?.[id]), // release 283: loaded when opened
+    c = el('article', 'hv-course'); c.dataset.course = id;
   { const hd = el('div', 'hv-course-head'); hd.append(badge(id), t[id]); c.append(hd) } c.append(el('small', 'hv-course-meta', (info?.levels || []).join(' · ') + ' · ' + (hasPack ? t.preview : t.soon)));
   const b = button(hasPack ? t.open + ' →' : t.soon, () => P?.open?.(id, lang), 'hv-btn hv-small'); b.disabled = !hasPack || !P; c.append(b); return c;
  }

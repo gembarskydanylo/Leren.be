@@ -5,16 +5,16 @@
 (() => {
  'use strict';
  const COPY={
-  uk:{preview:'Перегляд: інші мови',soon:'Курс готується. Скоро тут будуть уроки.',close:'Закрити',start:'Почати урок',resume:'Продовжити урок',lesson:'Урок',done:'пройдено',study:'Вивчи',listen:'Почуй',check:'Перевір',
+  uk:{preview:'Перегляд: інші мови',soon:'Курс готується. Скоро тут будуть уроки.',loading:'Завантажуємо уроки курсу…',offline:'Немає з’єднання. Уроки цього курсу завантажаться, коли з’явиться інтернет.',close:'Закрити',start:'Почати урок',resume:'Продовжити урок',lesson:'Урок',done:'пройдено',study:'Вивчи',listen:'Почуй',check:'Перевір',
    next:'Далі',listenQ:'Що ти почув(ла)?',checkQ:'Як це сказати?',right:'Правильно!',wrong:'Правильна відповідь:',stepDone:'Крок завершено!',nextStep:'Наступний крок',result:'Урок пройдено!',score:'Правильних відповідей',
    nextLesson:'Наступний урок',back:'До курсу',allDone:'Розділ пройдено! Нові розділи — скоро.',rule:'Правило',sound:'Послухати',noVoice:'На цьому пристрої немає голосу для цієї мови ({n}), тому вимова може звучати неточно. Додай його в налаштуваннях телефона (Мова → Синтез мовлення).'},
-  en:{preview:'Preview: other languages',soon:'This course is being prepared. Lessons are coming soon.',close:'Close',start:'Start lesson',resume:'Continue lesson',lesson:'Lesson',done:'done',study:'Study',listen:'Listen',check:'Check',
+  en:{preview:'Preview: other languages',soon:'This course is being prepared. Lessons are coming soon.',loading:'Loading the lessons of this course…',offline:'No connection. The lessons of this course will load when you are online.',close:'Close',start:'Start lesson',resume:'Continue lesson',lesson:'Lesson',done:'done',study:'Study',listen:'Listen',check:'Check',
    next:'Next',listenQ:'What did you hear?',checkQ:'How do you say it?',right:'Correct!',wrong:'The right answer:',stepDone:'Step complete!',nextStep:'Next step',result:'Lesson complete!',score:'Correct answers',
    nextLesson:'Next lesson',back:'Back to the course',allDone:'Chapter complete! New chapters are coming soon.',rule:'Rule',sound:'Listen',noVoice:'This device has no voice for this language, so the pronunciation may be wrong. Add one in your phone settings (Language → Text-to-speech).'},
-  fr:{preview:'Aperçu : autres langues',soon:'Ce cours est en préparation. Les leçons arrivent bientôt.',close:'Fermer',start:'Commencer la leçon',resume:'Reprendre la leçon',lesson:'Leçon',done:'terminée',study:'Apprends',listen:'Écoute',check:'Vérifie',
+  fr:{preview:'Aperçu : autres langues',soon:'Ce cours est en préparation. Les leçons arrivent bientôt.',loading:'Chargement des leçons du cours…',offline:'Pas de connexion. Les leçons de ce cours se chargeront quand tu seras en ligne.',close:'Fermer',start:'Commencer la leçon',resume:'Reprendre la leçon',lesson:'Leçon',done:'terminée',study:'Apprends',listen:'Écoute',check:'Vérifie',
    next:'Suivant',listenQ:'Qu’as-tu entendu ?',checkQ:'Comment le dire ?',right:'Correct !',wrong:'La bonne réponse :',stepDone:'Étape terminée !',nextStep:'Étape suivante',result:'Leçon terminée !',score:'Bonnes réponses',
    nextLesson:'Leçon suivante',back:'Retour au cours',allDone:'Chapitre terminé ! De nouveaux chapitres arrivent bientôt.',rule:'Règle',sound:'Écouter',noVoice:'Cet appareil n’a pas de voix pour cette langue : la prononciation peut être fausse. Ajoute-en une dans les réglages (Langue → Synthèse vocale).'},
-  ar:{preview:'معاينة: لغات أخرى',soon:'هذه الدورة قيد الإعداد. الدروس قريبًا.',close:'إغلاق',start:'ابدأ الدرس',resume:'تابع الدرس',lesson:'الدرس',done:'مكتمل',study:'تعلّم',listen:'استمع',check:'تحقّق',
+  ar:{preview:'معاينة: لغات أخرى',soon:'هذه الدورة قيد الإعداد. الدروس قريبًا.',loading:'جارٍ تحميل دروس الدورة…',offline:'لا يوجد اتصال. ستُحمَّل دروس هذه الدورة عند الاتصال بالإنترنت.',close:'إغلاق',start:'ابدأ الدرس',resume:'تابع الدرس',lesson:'الدرس',done:'مكتمل',study:'تعلّم',listen:'استمع',check:'تحقّق',
    next:'التالي',listenQ:'ماذا سمعت؟',checkQ:'كيف تقولها؟',right:'صحيح!',wrong:'الإجابة الصحيحة:',stepDone:'اكتملت الخطوة!',nextStep:'الخطوة التالية',result:'اكتمل الدرس!',score:'الإجابات الصحيحة',
    nextLesson:'الدرس التالي',back:'العودة إلى الدورة',allDone:'اكتمل الفصل! فصول جديدة قريبًا.',rule:'قاعدة',sound:'استمع',noVoice:'لا يوجد صوت لهذه اللغة على هذا الجهاز، لذلك قد يكون النطق غير دقيق. أضف صوتًا من إعدادات الهاتف (اللغة ← تحويل النص إلى كلام).'}
  };
@@ -66,8 +66,15 @@
   const head=node('div','cp-head'),title=node('h2','cp-title',info.flag+' '+R.name(lang,ui)+' '+info.levels[0]),close=button('✕',()=>{try{globalThis.speechSynthesis?.cancel()}catch{}stage.remove();document.documentElement.classList.remove('cp-open');try{opts.onClose?.()}catch{}},'cp-close');
   close.setAttribute('aria-label',C.close);head.append(title,close);const body=node('div','cp-body');stage.append(head,body);
   document.body.appendChild(stage);document.documentElement.classList.add('cp-open');
+  globalThis.LerenLazy?.gate(stage,'course-player'); // release 283: its stylesheet loads with the player
   const pack=globalThis.LerenCourseData?.[lang];
   recLoad(lang);
+  // Release 283: the lessons of English and French load when the player opens them; it waits, then opens as before.
+  if(!pack&&R.FILES?.[lang]&&R.load){
+   const wait=node('p','cp-soon',C.loading);wait.setAttribute('role','status');body.setAttribute('aria-busy','true');body.append(node('div','cp-soon-icon','🐱📚'),wait);
+   R.load(lang).then(ok=>{if(!stage.isConnected)return;if(ok&&globalThis.LerenCourseData?.[lang]){open(lang,ui,opts);return}body.removeAttribute('aria-busy');wait.textContent=C.offline});
+   return stage;
+  }
   if(!pack){body.append(node('div','cp-soon-icon','🐱📚'),node('p','cp-soon',C.soon));return stage}
   const core=globalThis.LerenLearningPath,course=core.catalog(pack.data,pack.curriculum,{text:pack.text});
   const model=core.create(course,routeStorage,{key:R.key('leren_path_v1',lang)});
@@ -186,7 +193,7 @@
   const C=COPY[ui]||COPY.uk,box=node('section','cp-preview');box.appendChild(node('h3','',C.preview));
   const row=node('div','cp-preview-row');
   for(const c of Object.values(R.COURSES))if(c.status!=='live'){const b=button(c.flag+' '+R.name(c.id,ui)+' '+c.levels[0],()=>open(c.id,ui),'cp-btn');b.dataset.course=c.id;row.appendChild(b)}
-  box.appendChild(row);return box;
+  box.appendChild(row);globalThis.LerenLazy?.gate(box,'course-player');return box;
  }
  globalThis.LerenCoursePlayer={open,status,previewCard,speak,COPY};
 })();

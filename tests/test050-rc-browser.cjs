@@ -56,6 +56,8 @@ const root = path.join(__dirname, '..');
    const other = lang === 'en' ? 'fr' : 'en';
    const {ctx, page, errors} = await open({w: 360, h: 780, seed: {poly_ui: 'uk'}});
    await page.waitForSelector('dialog.td-onb[data-step="1"]', {timeout: 15000});
+   // release 283: English and French load on demand; the first step is drawn again with their size once they are there
+   await page.waitForFunction(l => !!globalThis.LerenCourseData?.[l] && /Бета/.test(document.querySelector(`dialog.td-onb .td-courses [data-value="${l}"]`)?.innerText || ''), lang, {timeout: 15000});
    const st = await page.evaluate(l => LerenCoursePlayer.status(l, 'uk'), lang);
    assert(st && st.beta && st.total > 0, lang + ': course status from data');
    const chip = await page.locator(`dialog.td-onb .td-courses [data-value="${lang}"]`).innerText();
