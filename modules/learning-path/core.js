@@ -1,7 +1,7 @@
 /* Guided course state. No network or DOM dependencies. */
 (() => {
  'use strict';
- const KEY='leren_path_v1';
+ const KEY='leren_path_v1',PASS=.6;
  const phases=['study','listen','check'];
  // opts.text: the card field with the target-language text ('nl' for the Dutch course, the default). A chapter may give its
  // level as a 4th tuple item; otherwise the Dutch rule applies (A2 list, first 12 chapters A1.1, then A1.2).
@@ -136,11 +136,14 @@
    save();return true;
   }
   function nextPhase(){const s=state.session;if(!s||s.index!==s.ids.length||s.kind==='review'||s.phase>=2)return false;s.phase++;s.index=0;s.answers=[];save();return true}
+  const passMark=total=>Math.ceil(total*PASS-1e-9);
   function finish(){
    const s=state.session;if(!s||s.index!==s.ids.length||s.phase!==2)return null;
    const result={kind:s.kind,id:s.lesson,total:s.ids.length,correct:s.answers.filter(Boolean).length};
+   // 285: passed = ≥60 % right in «Check»; below that the lesson stays open
+   result.passed=s.kind!=='lesson'||result.correct>=passMark(result.total);
    undo=s.kind==='lesson'?{id:s.lesson,had:Object.hasOwn(state.completed,s.lesson),prev:state.completed[s.lesson]}:null;
-   if(s.kind==='lesson')state.completed[s.lesson]=Math.max(state.completed[s.lesson]||0,result.correct);
+   if(s.kind==='lesson'&&result.passed)state.completed[s.lesson]=Math.max(state.completed[s.lesson]||0,result.correct);
    if(s.kind==='lesson'){undo.own=Object.hasOwn(ownDone,s.lesson);undo.ownPrev=ownDone[s.lesson];ownDone[s.lesson]=state.completed[s.lesson]}
    // Keep the complete session for a stable result screen after refresh.
    save();return result;
@@ -160,7 +163,7 @@
    const first=answers.indexOf(false),index=first<0?12:first;
    state.entry=course.chapters[index].lessons[0].id;state.course=lessonLevel(state.entry);state.entries[state.course]=state.entry;state.started=true;state.session=null;state.placement=null;save();return true;
   }
-  return {state,course,phases,get persistent(){return persistent},get fails(){return fails},undoFinish,save,sync,key,recommended,begin,beginReview,current,advance,nextPhase,finish,continueRoute,start,place,placementCard,placementAnswer,acceptPlacement,
+  return {state,course,phases,passMark,get persistent(){return persistent},get fails(){return fails},undoFinish,save,sync,key,recommended,begin,beginReview,current,advance,nextPhase,finish,continueRoute,start,place,placementCard,placementAnswer,acceptPlacement,
    home(){state.session=null;save()},cancelPlacement(){state.placement=null;save()},lesson:id=>byId.get(id),
    stats(chapter){const ls=chapter?course.chapters.find(c=>c.id===chapter).lessons:courseLessons(state.course);return {done:ls.filter(l=>Object.hasOwn(state.completed,l.id)).length,total:ls.length}},
    courseStats(level){const ls=courseLessons(level);return {done:ls.filter(l=>Object.hasOwn(state.completed,l.id)).length,total:ls.length}},
@@ -168,5 +171,5 @@
    mastered(id){const l=byId.get(id);return l&&state.completed[id]/l.ids.length>=.8}
   };
  }
- globalThis.LerenLearningPath={catalog,create,KEY};
+ globalThis.LerenLearningPath={catalog,create,KEY,PASS};
 })();

@@ -102,3 +102,6 @@
 @media (prefers-reduced-motion:reduce){.td-primary:active{transform:none}}
 /* TEST-050 RC: on narrow phones the dock tabs share the width by their label (long «Навчання», «Aujourd’hui» get more room than «Ще»), so no label is clipped at 320 px. */
 @media (max-width:420px){html body #modeButtons button{flex:1 1 auto;min-width:48px;padding-inline:3px}}
+/* LerenBe 285: inside a game (not the games list, not the Lexi chat) the bottom tab bar is hidden like in a lesson, so it
+   never covers the game's own buttons (hint, ⌫, «Далі»). The game's «← Ігри» button leads back; the tab bar returns there. */
+main[data-view="games"][data-gplay="game"]:not([data-ghome]) #modeButtons.td-dock{display:none}

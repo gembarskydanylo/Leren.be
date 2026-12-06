@@ -57,6 +57,6 @@ async function simulate(fail,{evict=null}={}){
  for(const f of SHELL)await simulate('shell:'+f); // every single shell file, not a sample
  await simulate('quota'); // storage full while caching optional media
  await simulate('slow'); // slow network: every file still arrives, one batch of 20 at a time
- await simulate(null,{evict:'./modules/learning-path/core.js?v=279'}); // evicted between install and activate
+ await simulate(null,{evict:'./modules/learning-path/core.js?v=285'}); // evicted between install and activate
  console.log('PASS: full install, optional failure tolerance, '+SHELL.length+' shell files each required (503 → no install, previous cache kept), cache quota, slow network, activation only with a complete shell');
 })().catch(e=>{console.error(e);process.exitCode=1});

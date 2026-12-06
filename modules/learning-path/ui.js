@@ -67,7 +67,7 @@
   function shell(){
    root.replaceChildren();root.lang=lang;root.dir=lang==='ar'?'rtl':'ltr';root.dataset.screen=screen;
    FL?.enter(focusOn());if(focusOn()){root.appendChild(focusBar());saveWarning();return}
-   root.appendChild(LerenFocus.tools({lang,backLabel:screen==='map'&&mapChapter?LerenFocus.tr(lang).all:null,back:screen==='home'?null:()=>{if(screen==='map'&&mapChapter){mapChapter=null;render()}else go('home')}}));
+   root.appendChild(LerenFocus.tools({lang,backLabel:screen==='map'&&mapChapter?LerenFocus.tr(lang).all:null,back:screen==='home'||screen==='map'&&!mapChapter&&guidedOn()?null:()=>{if(screen==='map'&&mapChapter){mapChapter=null;render()}else go('home')}}));
    saveWarning();
   }
   // LerenBe 273 (Codex P2-03): when the browser refuses to save the route or today's plan, every screen says so (the Focus
@@ -158,7 +158,7 @@
    try{
     result=model.finish();if(!result){tx?.abort();return null}
     gain=result.kind==='lesson'?bridge.complete(result.id,result.correct,result.total):0;
-    st=guidedMark(result,gain);
+    st=result.passed===false?null:guidedMark(result,gain);
    }catch(e){tx?.abort();model.undoFinish();G?.forget?.();throw e} // never leave a commit open or half applied
    const ok=model.fails===f0&&(G?.fails??0)===g0;
    if(tx?tx.commit(ok):ok)return {result,gain,st};
@@ -177,6 +177,21 @@
    const retry=button(tt[2],again,true);retry.dataset.action='retry-save';
    if(focusOn()){root.append(box,FL.actions(retry));FL.toTask();return}
    box.append(retry,button(t('home'),()=>go('home')));root.appendChild(box);
+  }
+  const FAIL_T={uk:{title:'Урок ще не зараховано',text:(n,t)=>'Щоб пройти урок, потрібно щонайменше '+n+' з '+t+' правильних відповідей. Повтори слова — і спробуй ще раз.',again:'Пройти урок ще раз',lexi:'Нічого страшного — ще одна спроба, і все вийде!'},
+   en:{title:'Lesson not passed yet',text:(n,t)=>'To pass the lesson you need at least '+n+' of '+t+' correct answers. Review the words and try again.',again:'Take the lesson again',lexi:'No problem — one more try and you will get it!'},
+   fr:{title:'Leçon pas encore validée',text:(n,t)=>'Pour valider la leçon, il faut au moins '+n+' bonnes réponses sur '+t+'. Révise les mots et réessaie.',again:'Refaire la leçon',lexi:'Pas grave — encore un essai et ça ira !'},
+   ar:{title:'لم يُحتسب الدرس بعد',text:(n,t)=>'لاجتياز الدرس تحتاج إلى '+n+' إجابات صحيحة على الأقل من '+t+'. راجع الكلمات وحاول مجدداً.',again:'أعد الدرس',lexi:'لا بأس — محاولة أخرى وستنجح!'}};
+  function failedLesson(box,result,ids,gain){
+   const T=FAIL_T[lang]||FAIL_T.uk,need=model.passMark(result.total);box.dataset.lessonResult='failed';
+   if(focusOn())box.prepend(FL.lexi(T.lexi,{live:true,tone:'wrong'}));
+   box.append(node('h3','',T.title),node('p','lp-result',result.correct+' / '+result.total),node('p','',T.text(need,result.total)));
+   if(gain)box.appendChild(node('p','lp-points','+'+gain+' '+t('points')));
+   const list=node('ul');ids.forEach(id=>list.appendChild(node('li','',word(id).nl+' — '+translation(word(id)))));box.appendChild(list);
+   const again=button(T.again,()=>begin(model.lesson(result.id)),true);again.dataset.action='retry-lesson';box.appendChild(again);
+   if(model.mistakes().length)box.appendChild(button(t('reviewBtn'),()=>{model.beginReview();go('lesson')}));
+   box.appendChild(button(t('home'),()=>go('home')));
+   root.appendChild(box);note();
   }
   function guidedPracticeDone(){
    if(!guidedOn())return false;const st=todayState(),step=G.current(st);if(step?.kind!=='practice')return false;
@@ -314,7 +329,14 @@
   function options(w,listen){
    const key=listen?lang:'nl',value=w[key]||w.uk,session=screen==='placement'?null:model.state.session,lesson=session?.lesson&&model.lesson(session.lesson),chapterWords=lesson?chapter(lesson).lessons.flatMap(l=>l.ids):[],nearby=[...new Set([...(session?.ids||[]),...chapterWords])].map(word),pool=[...nearby.sort(()=>Math.random()-.5),...[...course.cards.values()].sort(()=>Math.random()-.5)],seen=new Set([value]),opts=[{text:value,ok:true}];
    // Distinct text prevents two visually identical valid answers.
-   for(const x of pool){const text=x[key]||x.uk;if(!seen.has(text)){seen.add(text);opts.push({text,ok:false});if(opts.length===4)break}}
+   // 285: distractors of the same kind, lesson words first, no near-synonyms
+   const shape=v=>{const x=String(v).trim(),n=x.split(/\s+/).length;return /[.?!]$/.test(x)||n>3?'s':n>1?'p':'w'},want=shape(value);
+   const stems=v=>new Set(String(v||'').toLowerCase().split(/[^\p{L}]+/u).filter(z=>z.length>=5).map(z=>z.slice(0,5)));
+   const own=[stems(value),stems(w.nl)],close=x=>[stems(x[key]||x.uk),stems(x.nl)].some((S,i)=>[...S].some(z=>own[i].has(z)));
+   const learned=new Set(session?.ids||[]);
+   const tiers=[x=>learned.has(x.id)&&shape(x[key]||x.uk)===want,x=>shape(x[key]||x.uk)===want,x=>shape(x[key]||x.uk)!=='s'||want==='s',()=>true];
+   for(const fit of tiers){for(const x of pool){if(opts.length===4)break;const text=x[key]||x.uk;if(!seen.has(text)&&x.id!==w.id&&!close(x)&&fit(x)){seen.add(text);opts.push({text,ok:false})}}if(opts.length===4)break}
+   for(const x of pool){if(opts.length===4)break;const text=x[key]||x.uk;if(!seen.has(text)&&x.id!==w.id){seen.add(text);opts.push({text,ok:false})}}
    return opts.sort(()=>Math.random()-.5);
   }
   function exercises(){
@@ -358,6 +380,7 @@
     const fin=finishCommit();if(!fin){go('home');return}if(fin.failed){saveFailed(box);return}
     const {result,gain}=fin;
     if(guidedFinished(fin.st,result,gain,result.kind==='lesson'&&ch0&&!wasDone&&model.stats(ch0.id).done===model.stats(ch0.id).total?title(ch0):''))return;
+    if(result.kind==='lesson'&&result.passed===false){failedLesson(box,result,s.ids,gain);return}
     // Topic complete: a celebration card on top with the next topic and one clear next step. Last topic of a level = block complete.
     let topicCard=false;
     if(result.kind==='lesson'&&ch0&&!wasDone){const st1=model.stats(ch0.id);if(st1.done===st1.total){topicCard=true;
