@@ -100,7 +100,7 @@ function round(base,phone,laptop){const cloud1=syncMerge(base,phone,base),cloud2
  // ---- 8. App wiring.
  {for(const k of ['leren_device_id','leren_sync_uid','leren_sync_base','leren_backup_at'])assert.equal(syncable(k),false,k);
   for(const k of ['leren_xp_v2','leren_minutes_v2','leren_skills_v2','leren_slips_v2'])assert.equal(syncable(k),true,k);
-  for(const s of ['addXP(gain,"p:"+id)','addXP(gain,test?"t:"+test.id:undefined)','addXP(100,"w:"+w.w)','addXP(gain,"dp:"+kind)'])assert(html.includes(s),s);
+  for(const s of ['addXP(gain,"p:"+id,record)','addXP(gain,test?"t:"+test.id:undefined)','addXP(100,"w:"+w.w)','addXP(gain,"dp:"+kind)'])assert(html.includes(s),s);
   assert(read('modules/exam/exam-core.js').includes('addXP(xp,"x:"+KEY+":"+s.part)'));
   assert(html.includes('if(blob.length>=SYNC_MAX)return syncFail("size")')&&/blob\.size\(\) < 900000/.test(read('firestore.rules')),'cloud size limit checked before sending');
   assert(/lsSet\("leren_sync_base",cloud\)/.test(html),'the cloud copy becomes the base right after the merge');}

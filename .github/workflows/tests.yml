@@ -20,7 +20,9 @@ jobs:
           node-version: '24'
       - name: Fetch production main for the upgrade test
         shell: bash
-        run: git fetch --no-tags origin main:refs/remotes/origin/main
+        run: |
+          git fetch --no-tags origin main:refs/remotes/origin/main
+          git fetch --no-tags origin 1970e5aaea32ba3f3b1ee28e01e736548b28e889 fddbca97743e0e1f910801c7a2a23b9bd419ee7f
       # Release 282: a PR stacked on an unmerged release branch (e.g. release/281-reliability) also needs that branch, so the
       # migration test can install the previous release and tests/asset-versions.cjs can compare against its published URLs.
       - name: Fetch the PR base branch when it is not main

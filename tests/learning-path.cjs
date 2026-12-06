@@ -81,7 +81,7 @@ for(const raw of ['{','null','[]','{"version":1,"completed":{"bad":999},"session
 const denied=core.create(course,{getItem(){throw Error('denied')},setItem(){throw Error('denied')}});denied.begin(first.id);assert.equal(denied.persistent,false);assert(denied.current());
 // Real host rewards: improve a best once, including after page reload.
 const from=script.indexOf('function recordPathResult('),to=script.indexOf('\nfunction start()',from),ledger={};
-function host(){const x=vm.createContext({learningPath:{model:m},lsGet:k=>ledger[k],lsSet:(k,v)=>(ledger[k]=v,true),rewardCheck(){},queueProgressSync(){},addXP(){return true},saveStore(){},updateStats(){},
+function host(){const x=vm.createContext({learningPath:{model:m},lsGet:k=>ledger[k],lsSet:(k,v)=>(ledger[k]=v,true),rewardCheck(){},queueProgressSync(){},addXP(n,key,record){const paid=ledger[key]||0;record.gain=Math.min(n,Math.max(0,record.limit-paid));ledger[key]=paid+record.gain;return true},saveStore(){},updateStats(){},
   // LerenBe 276: recordPathResult writes the record and its points in one commit (app.js progressTx); here it always succeeds.
   progressTx:()=>({commit:()=>true,abort(){}}),progressAfter:f=>f(),rewardsKnown:{}});vm.runInContext('const pathSessionRewards={};'+script.slice(from,to),x);return x}
 let h=host();assert.equal(h.recordPathResult(first.id,2,first.ids.length),10);assert.equal(h.recordPathResult(first.id,2,first.ids.length),0);

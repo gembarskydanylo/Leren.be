@@ -1231,7 +1231,7 @@ let score=loadNumber("poly_score",0),roundPoints=0,sessionIds=[],store=loadStore
 // This browser's own id for per-device counters (modules/sync/merge.js). Never synced, never in backups.
 const DEVICE_ID=(()=>{let id=null;try{id=localStorage.getItem("leren_device_id")}catch(e){}if(!id||!/^d[a-z0-9]{4,30}$/.test(id)){id=LerenMerge.newDeviceId();try{localStorage.setItem("leren_device_id",id)}catch(e){}}return id})();
 // 281 A-01: each open tab adds unkeyed XP to its own ledger part (Web Lock; part 0 = DEVICE_ID). docs/RELEASE-281.md
-let xpPart=DEVICE_ID;
+let xpPart=LerenMerge.newDeviceId();
 (function claimXpPart(){const L=globalThis.navigator?.locks;if(!L||typeof L.request!=="function")return;
  const claim=n=>{if(n>15)return;L.request("leren-xp-part-"+n,{ifAvailable:true},lock=>{if(!lock){claim(n+1);return}xpPart=n?DEVICE_ID+"-"+n:DEVICE_ID;return new Promise(()=>{})}).catch(()=>{})};
  claim(0)})();
@@ -1447,10 +1447,16 @@ const slipsStore=()=>LerenMerge.slipsMerge(lsGet("leren_slips_v2",{}),LerenMerge
 const minutesToday=()=>LerenInsights.minutesOn(LerenMerge.minutesView(minutesStore()),dayStr());
 // Every XP gain goes through here. key: a record grant (lesson, test, exam part, weekly bonus) counted once on all devices.
 // 276: points only when the ledger was written; a refused write returns false (progressTx rolls the commit back).
-function addXP(n,key){
+function addXP(n,key,record){
  if(!Number.isFinite(n)||!(n>0))return false;
  const before=rankInfo().cur.id;
- const x=LerenMerge.xpAdd(LerenMerge.xpMerge(xpStored(),xpMine),xpPart,dayStr(),n,key);
+ const ledger=LerenMerge.xpMerge(xpStored(),xpMine);
+ // Another tab can pay for this result after the caller reads the previous best.
+ if(record){
+  n=record.gain=Math.max(0,Math.min(n,record.limit-(ledger.g[key]||0)));
+  if(n<=0)return true;
+ }
+ const x=LerenMerge.xpAdd(ledger,xpPart,dayStr(),n,key);
  if(!lsSet("leren_xp_v2",x)){score=LerenMerge.xpTotal(xpStored());return false}
  xpMineNote(x,key);score=LerenMerge.xpTotal(x);
  try{localStorage.setItem("poly_score",String(score))}catch(e){storageFails++}
@@ -6254,14 +6260,14 @@ function recordPathResult(id,correct,total){
  const gain=Math.max(0,correct-previous)*5;if(!gain){progressAfter(()=>{rewardCheck(true);queueProgressSync()});return 0}
  // LerenBe 276: the best result and the points are one record; without progressTx (a direct call) a refused write of
  // either undoes the other, so a result is never recorded without its points or paid without its record.
- const tx=progressTx();let ok=false;
+ const record={limit:correct*5},tx=progressTx();let ok=false;
  try{
-  best[id]=correct;ok=lsSet("leren_path_rewards_v1",best)&&addXP(gain,"p:"+id);
+  best[id]=correct;ok=lsSet("leren_path_rewards_v1",best)&&addXP(gain,"p:"+id,record);
   if(ok){pathSessionRewards[id]=correct;rewardsKnown.leren_path_rewards_v1={...(rewardsKnown.leren_path_rewards_v1||{}),[id]:correct}}
   saveStore();progressAfter(()=>{rewardCheck(true);queueProgressSync();updateStats()});
  }catch(e){tx.abort();throw e} // a commit is never left open
  if(!tx.commit(ok))return 0;
- return gain;
+ return record.gain;
 }
 
 // ========== OTHER LANGUAGES: English (and later French/German) lessons and exams feed the shared progress ==========
@@ -6273,9 +6279,9 @@ function courseGrant(lang,rec,correct,max,per,xpKey){
  const best=courseBest(lang),old=best[rec],sk=lang+":"+rec,previous=Math.max(Number.isInteger(old)&&old>=0&&old<=max?old:0,courseSessionRewards[sk]||0);
  const gain=Math.max(0,correct-previous)*per;if(!gain)return 0;
  // LerenBe 276: the best result and its points are written together or not at all (progressTx).
- const key=courseRewardsKey(lang),tx=progressTx([key]);best[rec]=correct;let ok=false;
- try{ok=lsSet(key,best)&&addXP(gain,xpKey);if(ok){courseSessionRewards[sk]=correct;rewardsKnown[key]={...(rewardsKnown[key]||{}),[rec]:correct}}}catch(e){tx.abort();throw e}
- return tx.commit(ok)&&ok?gain:0;
+ const key=courseRewardsKey(lang),record={limit:correct*per},tx=progressTx([key]);best[rec]=correct;let ok=false;
+ try{ok=lsSet(key,best)&&addXP(gain,xpKey,record);if(ok){courseSessionRewards[sk]=correct;rewardsKnown[key]={...(rewardsKnown[key]||{}),[rec]:correct}}}catch(e){tx.abort();throw e}
+ return tx.commit(ok)&&ok?record.gain:0;
 }
 function recordCourseLesson(lang,id,correct,total){
  if(lang==="nl")return recordPathResult(id,correct,total);
@@ -6367,7 +6373,7 @@ const UPD_UI={uk:{t:"Вийшла нова версія застосунку",ve
  ar:{t:"يتوفر إصدار جديد من التطبيق",ver:"الإصدار",go:"تحديث",done:"✓ تم تحديث التطبيق إلى الإصدار "}};
 const updU=()=>UPD_UI[uiLang]||UPD_UI.uk;
 // Keep the announcement available after updating, including users who already installed v87.
-const RELEASE_VERSION="287";
+const RELEASE_VERSION="288";
 // The release whose notes RELEASE_UI describes. A small update keeps the notes of the last bigger one: whoever already
 // saw those notes is not shown them again.
 const RELEASE_NOTES_VERSION="176";
