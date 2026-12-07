@@ -11,7 +11,7 @@
 .k-task{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:start;padding:12px 14px;border:2px solid var(--line);border-radius:16px;background:var(--surface);cursor:pointer;color:var(--ink);font:inherit;min-height:56px}
 .k-task-copy{display:grid;gap:2px;min-width:0}.k-task-copy small{font-size:12px;color:var(--ink-2)}
 .k-stars{flex:none;font-size:18px;letter-spacing:1px;color:var(--oranje)}
-.k-face{position:absolute;backface-visibility:hidden}
+
 .k-obj{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;cursor:pointer}
 .k-obj:focus-visible{outline:none}.k-obj:focus-visible .k-face,.k-obj:focus-visible .k-bb{outline:3px solid var(--oranje)}
 .k-box{position:absolute;left:50%;top:50%;transform-style:preserve-3d}

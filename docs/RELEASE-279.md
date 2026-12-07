@@ -56,8 +56,18 @@ git switch -c rollback/to-278-as-N origin/main
 ```
 
 ```bash
+git rm -r -q .
+```
+
+```bash
 git checkout release-278 -- .
 ```
+
+```bash
+git diff --cached --stat release-278
+```
+
+Остання команда має нічого не вивести: дерево точно дорівнює 278. Лише `git checkout release-278 -- .` без `git rm` лишив би файли, яких у 278 немає (тести й документи 279) — знайшов Codex 02.12. Робити в чистій копії репозиторію.
 
 Далі:
 

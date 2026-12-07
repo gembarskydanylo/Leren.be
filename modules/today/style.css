@@ -49,8 +49,6 @@
 .td-name-form{display:flex;flex-direction:column;gap:.5rem}
 .td-label{font-weight:700;font-size:.9rem;color:var(--ink-2)}
 .td-input{min-height:3rem;border-radius:var(--r-sm);border:2px solid var(--edge);background:var(--surface);color:var(--ink);font:700 1.05rem var(--font-body);padding:0 .8rem;width:100%;box-sizing:border-box}
-.td-check{display:flex;gap:.6rem;align-items:flex-start;min-height:2.75rem;font-size:.92rem;line-height:1.4;color:var(--ink)}
-.td-check input{width:1.35rem;height:1.35rem;margin:.1rem 0 0;flex:none;accent-color:var(--td-action)}
 /* Step and session results */
 .td-step-done h2,.td-result h2{margin:0;font-size:1.25rem;color:var(--ink)}
 .td-score,.td-xp,.td-topic-done,.td-met,.td-next{margin:0;font-size:1.05rem;color:var(--ink)}
@@ -104,3 +102,6 @@
 @media (prefers-reduced-motion:reduce){.td-primary:active{transform:none}}
 /* TEST-050 RC: on narrow phones the dock tabs share the width by their label (long «Навчання», «Aujourd’hui» get more room than «Ще»), so no label is clipped at 320 px. */
 @media (max-width:420px){html body #modeButtons button{flex:1 1 auto;min-width:48px;padding-inline:3px}}
+/* LerenBe 285: inside a game (not the games list, not the Lexi chat) the bottom tab bar is hidden like in a lesson, so it
+   never covers the game's own buttons (hint, ⌫, «Далі»). The game's «← Ігри» button leads back; the tab bar returns there. */
+main[data-view="games"][data-gplay="game"]:not([data-ghome]) #modeButtons.td-dock{display:none}

@@ -58,7 +58,8 @@ const pickCourse=async(page,id)=>{if(!await page.locator('.hv-pick-btn').count()
    assert.deepEqual(errors,[]);await ctx.close();report.push('uk phone: full lesson 5/5, saved in @en, Dutch untouched, de soon')}
   // 2a. English 1.1 finished: the course moves on to 1.2 (title, open chapter, first 1.2 lesson), 1.1 results kept.
   {const {ctx,page,errors}=await open('?multilang=1');
-   await page.evaluate(()=>{const P=LerenCourseData.en,core=LerenLearningPath,course=core.catalog(P.data,P.curriculum,{text:'en'}),m=core.create(course,localStorage,{key:'leren_path_v1@en'});
+   await page.evaluate(async()=>{await LerenCourses.load('en'); // release 283: English loads on demand
+    const P=LerenCourseData.en,core=LerenLearningPath,course=core.catalog(P.data,P.curriculum,{text:'en'}),m=core.create(course,localStorage,{key:'leren_path_v1@en'});
     for(const l of course.lessons)if(l.level==='1.1'||course.chapters.find(c=>c.id===l.chapter).level==='1.1')m.state.completed[l.id]=5;m.state.started=true;m.save()});
    await pickCourse(page,'en');await page.waitForSelector('.cp-stage .cp-primary');
    assert.match(await page.locator('.cp-title').textContent(),/Англійська 1\.2/,'title shows level 1.2');

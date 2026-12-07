@@ -5,7 +5,7 @@ const fs = require('node:fs'), path = require('node:path'), http = require('node
 const repo = path.join(__dirname, '..'), root = repo;
 (async () => {
  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), js = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
- assert(/<h1 id="appTitle">Lerenbe\.com<\/h1>/.test(html), 'brand text is «Lerenbe.com»');
+ assert(/<h1 id="appTitle">Lerenbe\.com<span class="sr-only" lang="uk">[^<]+<\/span><\/h1>/.test(html), 'brand text is «Lerenbe.com»');
  assert(/id="headerLangFlag"/.test(html) && /id="headerLangCode"/.test(html) && /id="headerUiLangPicker"/.test(html), 'switcher markup: flag + code + native select');
  for (const l of ['uk', 'en', 'fr', 'ar']) assert(new RegExp('<option value="' + l + '">').test(html), 'option ' + l);
  assert(/headerCode\.textContent=uiLang\.toUpperCase\(\)/.test(js) && /headerFlag\.dataset\.flag=FLAG_OF\[uiLang\]/.test(js), 'switcher is synced from uiLang');
@@ -27,7 +27,7 @@ const repo = path.join(__dirname, '..'), root = repo;
     const R = e => { const r = e.getBoundingClientRect(); return {l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height} };
     const hdr = document.querySelector('main>header, header'), h1 = document.querySelector('#appTitle'), brand = document.querySelector('.brand'), box = document.querySelector('.hl-box'), face = document.querySelector('#headerLangFace');
     const parts = {brand: R(h1), lang: R(box), streak: R(document.querySelector('#streakPill')), score: R(document.querySelector('#score')), settings: R(document.querySelector('#settingsBtn'))};
-    return {text: h1.textContent, dir: document.documentElement.getAttribute('dir'), rtl: getComputedStyle(hdr).direction, parts, brandBox: R(brand), hdr: R(hdr), font: parseFloat(getComputedStyle(h1).fontSize),
+    return {text: h1.firstChild.textContent, dir: document.documentElement.getAttribute('dir'), rtl: getComputedStyle(hdr).direction, parts, brandBox: R(brand), hdr: R(hdr), font: parseFloat(getComputedStyle(h1).fontSize),
      h1Clipped: h1.scrollWidth > h1.clientWidth + 1, face: {code: document.querySelector('#headerLangCode').textContent, flag: document.querySelector('#headerLangFlag').dataset.flag, clipped: face.scrollWidth > face.clientWidth + 1, dir: getComputedStyle(face).direction, hidden: face.getAttribute('aria-hidden')},
      select: {value: document.querySelector('#headerUiLangPicker').value, options: [...document.querySelectorAll('#headerUiLangPicker option')].map(o => o.value), r: R(document.querySelector('#headerUiLangPicker'))},
      boxR: R(box), hscroll: document.documentElement.scrollWidth > innerWidth, label: document.querySelector('#headerUiLangLabel').getAttribute('for')};

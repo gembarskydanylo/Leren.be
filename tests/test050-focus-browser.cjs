@@ -203,7 +203,7 @@ const root = path.join(__dirname, '..');
   // ---- 8 offline: the focus mode, Lexi and a lesson from the Service Worker cache
   {
    const {ctx, page, errors} = await open({w: 360, h: 780, seed: EXISTING, sw: true});
-   await page.waitForFunction(async () => { const ks = await caches.keys(); if (!ks.length) return false; const c = await caches.open(ks[0]); return !!(await c.match('./modules/focus-lesson/style.css?v=1')) && !!(await c.match('./modules/focus-lesson/ui.js?v=2')) }, null, {timeout: 60000});
+   await page.waitForFunction(async () => { const ks = await caches.keys(); if (!ks.length) return false; const c = await caches.open(ks[0]); return !!(await c.match('./modules/focus-lesson/style.css?v=1')) && !!(await c.match('./modules/focus-lesson/ui.js?v=290')) }, null, {timeout: 60000});
    await page.reload(); await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, {timeout: 20000});
    offline = true; await ctx.setOffline(true); await page.reload(); await page.waitForFunction(() => window.learningPath && window.LerenFocusLesson, null, {timeout: 20000});
    await page.click('.td-start'); await waitScreen(page, 'lesson');

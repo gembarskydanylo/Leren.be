@@ -81,11 +81,11 @@ for(const raw of ['{','null','[]','{"version":1,"completed":{"bad":999},"session
 const denied=core.create(course,{getItem(){throw Error('denied')},setItem(){throw Error('denied')}});denied.begin(first.id);assert.equal(denied.persistent,false);assert(denied.current());
 // Real host rewards: improve a best once, including after page reload.
 const from=script.indexOf('function recordPathResult('),to=script.indexOf('\nfunction start()',from),ledger={};
-function host(){const x=vm.createContext({learningPath:{model:m},lsGet:k=>ledger[k],lsSet:(k,v)=>(ledger[k]=v,true),rewardCheck(){},queueProgressSync(){},addXP(){return true},saveStore(){},updateStats(){},
+function host(){const x=vm.createContext({learningPath:{model:m},lsGet:k=>ledger[k],lsSet:(k,v)=>(ledger[k]=v,true),rewardCheck(){},queueProgressSync(){},addXP(n,key,record){const paid=ledger[key]||0;record.gain=Math.min(n,Math.max(0,record.limit-paid));ledger[key]=paid+record.gain;return true},saveStore(){},updateStats(){},
   // LerenBe 276: recordPathResult writes the record and its points in one commit (app.js progressTx); here it always succeeds.
   progressTx:()=>({commit:()=>true,abort(){}}),progressAfter:f=>f(),rewardsKnown:{}});vm.runInContext('const pathSessionRewards={};'+script.slice(from,to),x);return x}
 let h=host();assert.equal(h.recordPathResult(first.id,2,first.ids.length),10);assert.equal(h.recordPathResult(first.id,2,first.ids.length),0);
 h=host();assert.equal(h.recordPathResult(first.id,2,first.ids.length),0);assert.equal(h.recordPathResult(first.id,5,first.ids.length),15);assert.equal(h.recordPathResult('bad',5,5),0);
-const files=JSON.parse(read('sw.js').match(/const APP_FILES = (\[[^;]+\]);/)[1]);for(const file of ['core.js','ui.js','style.css'])assert(files.includes('./modules/learning-path/'+file+'?v='+({'core.js':'279','ui.js':'279','style.css':'196'})[file]));assert(files.includes('./modules/learning-path/invitation.js?v=2'));assert(files.includes('./modules/learning-path/invitation.css?v=1'));
+const files=JSON.parse(read('sw.js').match(/const APP_FILES = (\[[^;]+\]);/)[1]);for(const file of ['core.js','ui.js','style.css'])assert(files.includes('./modules/learning-path/'+file+'?v='+({'core.js':'290','ui.js':'290','style.css':'283'})[file]));assert(files.includes('./modules/learning-path/invitation.js?v=283'));assert(files.includes('./modules/learning-path/invitation.css?v=1'));
 new vm.Script(read('modules/learning-path/ui.js'));
 console.log(`PASS: ${course.chapters.length} chapters, ${course.lessons.length} lessons, all ${actual.length} course cards; phase-by-phase resume, stale answers, next lesson, targeted review, 12-question placement, corrupt/blocked storage, repeat-safe host XP and offline dependencies`);

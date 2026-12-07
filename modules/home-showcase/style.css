@@ -1,7 +1,5 @@
 /* Editorial desktop showcase; compact cards and a collapsible clock in the app. */
-.learning-path[data-screen="home"]{max-width:1240px}
 .hs-intro,.hs-features{font-family:var(--font-body);min-width:0}
-.learning-path[data-screen="home"] .fh-hero{scroll-margin-top:105px}
 .hs-intro{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) minmax(310px,.8fr);align-items:center;min-height:485px;overflow:hidden;margin:0 0 24px;padding:52px clamp(30px,5vw,68px);border-radius:32px;background:var(--be-black);color:#fff;box-shadow:0 22px 48px #2a1d122e}
 .hs-intro:before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(circle at 83% 31%,#fdda2460 0,transparent 29%),radial-gradient(circle at 12% 100%,#eb6a0060 0,transparent 42%),linear-gradient(115deg,#102b2b,#2a1d12 62%)}
 .hs-intro:after{content:"";position:absolute;inset:18px;border:1px solid #ffffff2e;border-radius:24px;pointer-events:none}
