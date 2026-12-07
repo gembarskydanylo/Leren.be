@@ -362,10 +362,13 @@
       else{const choices=node('div','lp-options');for(const o of options(w,false)){const choice=button(o.text,()=>{if(o.ok){feedback.practiceDone=true;render()}else{choice.disabled=true;choice.classList.add('lp-wrong')}});choice.lang='nl';choice.dir='ltr';choices.appendChild(choice)}practice.appendChild(choices)}fb.appendChild(practice);
      }
     }
+    // TEST-051: a short right / wrong tone once; after a mistake the right answer is said aloud by itself.
+    if(!feedback.voiced){feedback.voiced=true;bridge.audio?.()?.tone(feedback.ok);
+     if(!feedback.ok&&bridge.autoSpeak&&typeof setTimeout==='function'){const shown=feedback;setTimeout(()=>{const b=root.querySelector('.fl-answer .listen, .lp-card .fh-sound');if(feedback===shown)bridge.autoSpeak(w.nl,b,'answer')},450)}}
     const next=button(t('nextQ'),()=>{clearTimeout(autoNext);feedback=null;render()},true);
     // A right answer: the praise stays for a moment, then the next question opens by itself (no extra tap, no scrolling down to
     // «Далі» on a phone). Not while Lexi's window is open or the tab is hidden: then the button stays the way on.
-    if(feedback.ok&&typeof setTimeout==='function'){const shown=feedback;clearTimeout(autoNext);autoNext=setTimeout(()=>{const d=root.ownerDocument;if(feedback!==shown||!next.isConnected||d?.hidden||d?.querySelector('.lexi-host'))return;feedback=null;render()},AUTO_NEXT_MS);
+    if(feedback.ok&&bridge.audio?.()?.prefs.autoAdvance!==false&&typeof setTimeout==='function'){const shown=feedback;clearTimeout(autoNext);autoNext=setTimeout(()=>{const d=root.ownerDocument;if(feedback!==shown||!next.isConnected||d?.hidden||d?.querySelector('.lexi-host'))return;feedback=null;render()},AUTO_NEXT_MS);
      // The learner taps something in the answer (🔊 the word again, Lexi): they stay here, «Далі» goes on (the sound is not cut).
      fb.addEventListener('pointerdown',()=>clearTimeout(autoNext),{capture:true});fb.addEventListener('keydown',()=>clearTimeout(autoNext),{capture:true})}
     if(focusOn()){box.appendChild(fb);root.append(box,FL.actions(next));FL.toTask();next.focus({preventScroll:true});return}
@@ -418,7 +421,9 @@
    const F=focusOn(),L=F?FL.tr(lang):null;
    if(F)box.appendChild(FL.lexi(s.phase===0?L.study:s.phase===1?L.listen:L.check));
    if(s.phase>0){const head=node('p','lp-caption lp-listen-head');head.append(node('strong','',(s.index+1)+' / '+s.ids.length),' · '+t('phaseHint')[s.phase]);const row=node('div','lp-listen-row'+(listen?'':' lp-check-row')),art=illustration(w);art.classList.add('lp-listen-pic');
-    if(listen){const play=listenButton(w.nl);play.textContent='🎧 '+t('sound');row.append(art,play)}else row.append(art,node('p','lp-word',translation(w)));box.append(head,row)}
+    if(listen){const play=listenButton(w.nl);play.textContent='🎧 '+t('sound');row.append(art,play);
+     // TEST-051: a listening task starts with the sound (it was silent until «Почути» was tapped).
+     const heard='listen:'+(s.lesson||'review')+':'+s.index;if(autoSaid!==heard&&bridge.autoSpeak&&typeof setTimeout==='function'){autoSaid=heard;setTimeout(()=>{if(play.isConnected)bridge.autoSpeak(w.nl,play,'listen')},300)}}else row.append(art,node('p','lp-word',translation(w)));box.append(head,row)}
    else if(F){}else box.append(node('p','lp-caption',(s.index+1)+' / '+s.ids.length),node('p','',t('phaseHint')[s.phase]),illustration(w));
    if(s.phase===0){const text=node('p','lp-word',w.nl);text.lang='nl';text.dir='ltr';const row=node('div','fh-word-row'),say=button('🔊',()=>bridge.speak(w.nl,say));say.classList.add('listen','fh-say');say.setAttribute('aria-label',t('sound')+' · '+w.nl);row.append(text,say);
     const task=F?node('div','fl-task'):box;if(F){task.appendChild(illustration(w));box.appendChild(task)}task.append(row,node('p','lp-meaning',translation(w)));
@@ -443,6 +448,12 @@
    }
    const skip=button(t('skip'),()=>{model.start();begin(course.lessons[0])});skip.classList.add('lp-skip');box.appendChild(skip);root.appendChild(box);
   }
+  // TEST-051: the browser refused a sound before the first tap (Chrome, Samsung Internet, Safari, PWA): one clear button
+  // plays it inside the tap; it disappears as soon as sound works.
+  const GATE={uk:['🔊 Увімкнути звук','Браузер вимкнув автоматичний звук. Торкнися, щоб чути слова.'],en:['🔊 Turn on sound','The browser blocked automatic sound. Tap to hear the words.'],fr:['🔊 Activer le son','Le navigateur a bloqué le son automatique. Touche pour entendre les mots.'],ar:['🔊 تشغيل الصوت','أوقف المتصفح الصوت التلقائي. المس لسماع الكلمات.']};
+  function soundGate(st){const old=root.querySelector('.lp-sound-gate');if(!st||!st.blocked||screen!=='lesson'){old?.remove();return}if(old)return;
+   const g=node('div','lp-sound-gate'),[label,hint]=GATE[lang]||GATE.uk,b=button(label,()=>{bridge.audio?.()?.unlock();g.remove()},true);g.setAttribute('role','status');g.append(node('p','',hint),b);root.prepend(g)}
+  bridge.audio?.()?.subscribe?.(soundGate);
   function render(){talkView.cancel();bridge.stop();lang=languages.includes(lang)?lang:'uk';syncCourse();if(screen!=='map'||!mapChapter)mapLevel=model.course;shell();if(screen==='home')hero();else if(screen==='guided'){screen='home';shell();hero()}else if(screen==='intro')intro();else if(screen==='placement')placement();else if(screen==='map')courseMap();else if(screen==='talk'&&talkOk){if(focusOn()&&conversation.state.stage==='question'&&!conversation.state.hint)root.appendChild(FL.lexi(conversation.state.index===0?FL.tr(lang).talkIntro:FL.tr(lang).talkNext));talkView.render(root,lang);if(focusOn())FL.toTask()}else exercises();globalThis.LerenEmoji?.enhance(root)}
   // TEST-019: first run → the real first lesson (no detour through the home screen), or the optional starting check.
   function startFirst(){if(!pickCourse('A1.1'))return false;if(!model.state.started)model.start();const l=model.recommended();if(!l)return false;model.begin(l.id);go('lesson');return true}

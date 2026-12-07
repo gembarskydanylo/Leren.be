@@ -36,19 +36,19 @@
   en:['Result not saved','The browser could not save the lesson. No points were counted, so nothing gets lost. Free some browser storage and try again.','Try again'],
   fr:['Résultat non enregistré','Le navigateur n’a pas pu enregistrer la leçon. Aucun point n’a été compté, pour ne rien perdre. Libère de l’espace dans le navigateur et réessaie.','Réessayer'],
   ar:['لم تُحفظ النتيجة','تعذّر على المتصفح حفظ الدرس. لم تُحتسب النقاط حتى لا يضيع شيء. حرّر مساحة في المتصفح وحاول مجدداً.','حاول مجدداً']};
- const REC={};let recEl=null;
+ const REC={};
  function recLoad(lang){if(REC[lang])return REC[lang];const set=REC[lang]=new Set();
   try{fetch('audio/'+lang+'/manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(a=>{if(Array.isArray(a))a.forEach(h=>set.add(h))}).catch(()=>{})}catch{}return set}
- function speak(text,lang){
-  const h=typeof globalThis.audioHash==='function'?globalThis.audioHash(text):null;
-  if(h&&REC[lang]?.has(h)){
-   try{globalThis.speechSynthesis?.cancel()}catch{}try{recEl?.pause()}catch{}
-   try{const a=new Audio('audio/'+lang+'/'+h+'.m4a');recEl=a;a.preservesPitch=true;a.playbackRate=.9;a.onerror=()=>{REC[lang].delete(h);tts(text,lang)};
-    const p=a.play();if(p&&p.catch)p.catch(()=>{});globalThis.__cpSaid=(globalThis.__cpSaid||[]).concat(text);globalThis.__cpRecorded=(globalThis.__cpRecorded||[]).concat(h);return true}catch{}
-  }
+ // TEST-051: sounds go through the shared audio manager (one sound at a time, autoplay unlock, speeds, microphone lock).
+ // The course player only says which recorded clips exist for English and French.
+ function clip(text,lang){const h=typeof globalThis.audioHash==='function'?globalThis.audioHash(text):null;return h&&REC[lang]?.has(h)?'audio/'+lang+'/'+h+'.m4a':null}
+ function speak(text,lang,auto=false){
+  const A=globalThis.LerenAudio;recLoad(lang);
+  const url=clip(text,lang);if(url)globalThis.__cpRecorded=(globalThis.__cpRecorded||[]).concat(url.split('/').pop().slice(0,8));
+  if(A){A.source(lang,t=>clip(t,lang));A.play(text,{lang,auto,recRate:.9,ttsRate:.9});globalThis.__cpSaid=(globalThis.__cpSaid||[]).concat(text);return true}
   return tts(text,lang);
  }
- function tts(text,lang){
+ function tts(text,lang){ // only without the audio manager (unit tests of the player alone)
   try{const synth=globalThis.speechSynthesis;if(!synth||!globalThis.SpeechSynthesisUtterance)return false;
    const code=globalThis.LerenCourses?.VOICE?.[lang]||lang,u=new SpeechSynthesisUtterance(text);u.lang=code;u.rate=.9;
    const v=synth.getVoices().find(v=>v.lang===code)||synth.getVoices().find(v=>v.lang&&v.lang.slice(0,2)===code.slice(0,2));if(v)u.voice=v;

@@ -2011,10 +2011,10 @@ const AUDIO_DIRS={m:"audio/nl/",f:"audio/nl-f/"};
 // Versioned repairs bypass cached clips, retaining each teacher and text hash.
 const AUDIO_PRONUNCIATION_FIXES=new Set(["7dc692a9","c79493aa"]);
 function recordedAudioUrl(k,h){return AUDIO_DIRS[k]+(AUDIO_PRONUNCIATION_FIXES.has(h)?"pronunciation-v105/":"")+h+".m4a";}
-let audioSets={m:new Set(),f:new Set()},audioEl=null;
+let audioSets={m:new Set(),f:new Set()};
 function loadAudioManifest(){for(const k in AUDIO_DIRS){try{fetch(AUDIO_DIRS[k]+"manifest.json",{cache:"no-cache"}).then(r=>r.ok?r.json():[]).then(a=>{if(Array.isArray(a))audioSets[k]=new Set(a)}).catch(()=>{})}catch(e){}}}
 const REC_VOICE="__recorded",REC_VOICE_F="__recorded_f";
-const REC_RATE=.85; // recordings are made at -10%; played at 0.85 they are about 0.77 of normal speed (device voices use rate .75)
+const REC_RATE=.85; // (the audio manager's recRate) recordings are made at -10%; played at 0.85 they are about 0.77 of normal speed (device voices use rate .75)
 // v264: Lexi is the only AI teacher. The old Peter/Dafna "teacher" choice only picked the recorded voice:
 // carry it over once into the voice setting, after that the voice is chosen only in the voice settings.
 function migrateCharVoice(){if(lsGet("leren_voice_migrated",false))return;const v=lsGet("leren_rec_voice","");if(v!=="m"&&v!=="f"){const c=lsGet("leren_char","");if(c==="dafna"||c==="lotte")lsSet("leren_rec_voice","f")}lsSet("leren_voice_migrated",true)}
@@ -2022,32 +2022,24 @@ migrateCharVoice();
 function recVoice(){const v=lsGet("leren_rec_voice","");return v==="f"?"f":"m"}
 function recordedAvailable(){return targetLang==="nl"&&(audioSets.m.size>0||audioSets.f.size>0)}
 function useRecorded(){return targetLang==="nl"&&!lsGet("leren_voice_force_tts",false)}
-function playRecorded(text,button,onDone){
- const h=audioHash(text);if(!useRecorded())return false;
- const pref=recVoice(),k=audioSets[pref].has(h)?pref:audioSets[pref==="f"?"m":"f"].has(h)?(pref==="f"?"m":"f"):null;if(!k)return false;
- const token=++speechToken;
- try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}
- if(audioEl){audioEl.pause();audioEl=null}
- updateSpeechState(false);
- const a=new Audio(recordedAudioUrl(k,h));audioEl=a;a.preservesPitch=true;a.playbackRate=REC_RATE*sayRate;
- const done=()=>{if(token===speechToken){updateSpeechState(false);if(onDone)onDone()}};
- a.onplaying=()=>{if(token===speechToken)updateSpeechState(true,button)};a.onended=done;
- a.onerror=()=>{done();audioSets[k].delete(h);if(token===speechToken)sayTTS(text,button,onDone)};
- const pr=a.play();if(pr&&pr.catch)pr.catch(()=>done());
- return true;
+// TEST-051: every lesson sound goes through the shared audio manager (modules/audio-manager/audio.js): one sound at a
+// time, one reused <audio> element (iOS), «autoplay blocked» → an «enable sound» button, speeds, microphone lock.
+// app.js only says which clip a text has and which device voice to use.
+function recordedClip(text){
+ if(!useRecorded())return null;const h=audioHash(text),pref=recVoice(),alt=pref==="f"?"m":"f";
+ const k=audioSets[pref].has(h)?pref:audioSets[alt].has(h)?alt:null;return k?recordedAudioUrl(k,h):null;
 }
+function playRecorded(text,button,onDone){if(!recordedClip(text))return false;say(text,button,onDone);return true}
 let sayRate=1; // release 292: speed of one call (guided conversation: 0.7 / 0.85 / 1), 1 everywhere else
-function say(text,button,onDone,rate){
- sayRate=[0.7,0.85,1].includes(rate)?rate:1;
- try{if(playRecorded(text,button,onDone))return;
- sayTTS(text,button,onDone)}finally{sayRate=1}
+function say(text,button,onDone,rate,auto=false,kind="word"){
+ LerenAudio.play(text,{lang:targetLang,button,onDone:onDone?()=>onDone():null,rate:[0.7,0.85,1].includes(rate)?rate:1,auto,kind});
 }
-// Device speech. Chrome can hang: after a blocked call (speech before the first tap → "not-allowed") or a cancel()
-// (details: docs/APP-JS-NOTES.md)
+// Device speech for the multi-line dialogue readers (several utterances in a row). Plain words use say().
 const TTS={tok:0,keep:null};
-const ttsAllowed=()=>{const a=navigator.userActivation;return !a||a.hasBeenActive};
+const ttsAllowed=()=>LerenAudio.unlocked;
 function ttsSpeak(list,retried){
  const s=window.speechSynthesis;if(!s||!list.length||!ttsAllowed())return false;
+ if(!retried)LerenAudio.stop(); // one sound at a time, whoever started it
  const tok=++TTS.tok;
  const go=()=>{if(tok!==TTS.tok)return;let started=false;TTS.keep=list;
   list[0].addEventListener("start",()=>{started=true});
@@ -2061,34 +2053,29 @@ function ttsSpeak(list,retried){
  return true;
 }
 const TTS_FEMALE_RX=/\b(female|vrouw|ellen|claire|colette|fenna|dena|laura|lotte|saskia|nora|marijke|lize|google nederlands)\b/i,TTS_MALE_RX=/\b(male|man|xander|maarten|arnaud|frank|ruben|jasper|bart)\b/i;
-function sayTTS(text,button,onDone){
- try{
-  if(audioEl){audioEl.pause();audioEl=null}
-  if(!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window)){showSpeechNote();return}
-  const synth=window.speechSynthesis,token=++speechToken;
-  updateSpeechState(false);
-  const u=new SpeechSynthesisUtterance(String(text||""));
-  u.lang=speechLang();u.rate=.75*sayRate;u.volume=1;
-  const voices=speechVoices.length?speechVoices:(refreshSpeechVoices(),speechVoices),pre=u.lang.toLowerCase().split("-")[0];
-  const saved=lsGet("leren_voice_"+targetLang,"");
-  const byLang=voices.filter(x=>x.lang.toLowerCase().startsWith(pre)),exact=byLang.filter(x=>x.lang.toLowerCase()===u.lang.toLowerCase());
-  const wantF=targetLang==="nl"&&recVoice()==="f",gOf=x=>TTS_FEMALE_RX.test(x.name)?"f":TTS_MALE_RX.test(x.name)?"m":"";
-  const pickG=list=>list.find(x=>gOf(x)===(wantF?"f":"m"));
-  const chosen=voices.find(x=>speechVoiceKey(x)===saved);
-  const v=chosen||(targetLang==="nl"&&(pickG(exact)||pickG(byLang)))||exact[0]||byLang[0];
-  if(voices.length&&!v){showSpeechNote();return}
-  if(v){u.voice=v;u.lang=v.lang}
-  // The teacher's voice must differ even on devices with one Dutch voice: nudge the pitch unless a voice of the right gender was found.
-  if(targetLang==="nl"&&!chosen&&(!v||gOf(v)!==(wantF?"f":"m")))u.pitch=wantF?1.25:.8;
-  u.onstart=()=>{if(token===speechToken)updateSpeechState(true,button)};
-  const done=()=>{if(token===speechToken){updateSpeechState(false);if(onDone)onDone()}};
-  u.onend=done;
-  u.onerror=e=>{done();if(!["interrupted","canceled","not-allowed"].includes(e.error))showSpeechNote()};
-  ttsSpeak([u]);
- }catch(e){updateSpeechState(false);showSpeechNote()}
+// The device voice for an utterance: the saved one, else the teacher's gender for Dutch, else any voice of the language.
+// false = the device lists voices but none speaks this language (the learner gets the install help instead).
+const ttsLangOf=l=>(window.LerenCourses&&LerenCourses.VOICE&&LerenCourses.VOICE[l])||({nl:"nl-BE",en:"en-GB",fr:"fr-BE"})[l]||speechLang();
+function pickVoice(u,lang){
+ const L=lang||targetLang,voices=speechVoices.length?speechVoices:(refreshSpeechVoices(),speechVoices);u.lang=ttsLangOf(L);const pre=u.lang.toLowerCase().split("-")[0];
+ const saved=lsGet("leren_voice_"+L,"");
+ const byLang=voices.filter(x=>x.lang.toLowerCase().startsWith(pre)),exact=byLang.filter(x=>x.lang.toLowerCase()===u.lang.toLowerCase());
+ const wantF=L==="nl"&&recVoice()==="f",gOf=x=>TTS_FEMALE_RX.test(x.name)?"f":TTS_MALE_RX.test(x.name)?"m":"";
+ const pickG=list=>list.find(x=>gOf(x)===(wantF?"f":"m"));
+ const chosen=voices.find(x=>speechVoiceKey(x)===saved);
+ const v=chosen||(L==="nl"&&(pickG(exact)||pickG(byLang)))||exact[0]||byLang[0];
+ if(voices.length&&!v)return false;
+ if(v){u.voice=v;u.lang=v.lang}
+ // The teacher's voice must differ even on devices with one Dutch voice: nudge the pitch unless a voice of the right gender was found.
+ if(L==="nl"&&!chosen&&(!v||gOf(v)!==(wantF?"f":"m")))u.pitch=wantF?1.25:.8;
+ return true;
 }
+function sayTTS(text,button,onDone){say(text,button,onDone)} // kept for old callers: the manager picks clip or voice
+LerenAudio.configure({recorded:(text,lang)=>lang==="nl"?recordedClip(text):null,voice:(u,l)=>pickVoice(u,l),ttsLang:l=>ttsLangOf(l),noVoice:stuck=>showSpeechNote(stuck),
+ clipFailed:url=>{const m=/\/([0-9a-f]{8})\.m4a$/.exec(url);if(m)for(const k in audioSets)audioSets[k].delete(m[1])}});
+LerenAudio.subscribe(st=>{updateSpeechState(st.status==="playing",st.button);autoSpeech=LerenAudio.prefs.autoAudio});
 function autoSay(text){if(autoSpeech)say(text)}
-$("autoSpeechToggle").addEventListener("click",()=>{autoSpeech=!autoSpeech;lsSet("leren_auto_speech",autoSpeech);updateHeader()});
+$("autoSpeechToggle").addEventListener("click",()=>{autoSpeech=!autoSpeech;LerenAudio.set("autoAudio",autoSpeech);updateHeader()});
 $("voiceSettingsBtn").addEventListener("click",()=>{updateHeader();populateVoicePicker();$("voiceDialog").showModal()});
 $("voicePicker").addEventListener("change",e=>{const v=e.target.value;
  if(v===REC_VOICE||v===REC_VOICE_F){lsSet("leren_voice_force_tts",false);lsSet("leren_rec_voice",v===REC_VOICE_F?"f":"m")}else{if(recordedAvailable())lsSet("leren_voice_force_tts",true);lsSet("leren_voice_"+targetLang,v)}
@@ -2106,9 +2093,10 @@ function updateProgress(){
 // Diphthongs widget is a self-contained lesson, not a DATA quiz deck.
 window.LerenLessonWidgets={
  getLanguage:()=>uiLang,
- speak:(text,automatic=false,button,onDone,rate)=>{if(targetLang==="nl"&&(!automatic||autoSpeech))say(text,button,onDone,rate)},
+ speak:(text,automatic=false,button,onDone,rate,kind)=>{if(targetLang==="nl"&&(!automatic||autoSpeech))say(text,button,onDone,rate,automatic,kind)},
+ audio:()=>window.LerenAudio, // TEST-051: lesson screens read the shared audio state (blocked / playing / settings)
  completeDiphthongs:(kind,correct,total)=>recordDiphthongsResult(kind,correct,total),
- stop:()=>{++speechToken;++TTS.tok;if(audioEl){audioEl.pause();audioEl=null}if(window.speechSynthesis)window.speechSynthesis.cancel();updateSpeechState(false)}
+ stop:()=>{++speechToken;++TTS.tok;LerenAudio.stop();try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}updateSpeechState(false)}
 };
 // Personal-best rewards are shared with the host's daily goal and protected across reloads.
 const diphthongsSessionBest={};
@@ -2307,7 +2295,7 @@ function nextQuestion(){
 
 // Study: speak the new word immediately after rendering it.
 function studyNext(){
- try{if(audioEl){audioEl.pause();audioEl=null;++speechToken;updateSpeechState(false)}const s=window.speechSynthesis;if(s&&(s.speaking||s.pending)){++speechToken;s.cancel();updateSpeechState(false)}}catch(e){}
+ try{if(LerenAudio.state.status!=="idle"){++speechToken;LerenAudio.stop()}const s=window.speechSynthesis;if(s&&(s.speaking||s.pending)){++speechToken;s.cancel();updateSpeechState(false)}}catch(e){}
  nextQuestion();
  if(autoSpeech&&mode==="study"&&document.querySelector("#card .q"))say(spoken()); // round finished
 }
@@ -4659,14 +4647,14 @@ function gHead(title,sub,keep){
 }
 function gBar(p){const value=String(Math.round(Math.max(0,Math.min(1,p))*100));$("barfill").style.width=value+"%";$("barfill").parentElement.setAttribute("aria-valuenow",value)}
 function speakSeq(lines,i=0){ // dialogue with two voices
- try{const s=window.speechSynthesis;if(!s)return;if(audioEl){audioEl.pause();audioEl=null}
+ try{const s=window.speechSynthesis;if(!s)return;LerenAudio.stop();
   const voices=s.getVoices().filter(v=>v.lang.toLowerCase().startsWith("nl"));
   ttsSpeak(lines.map(([who,t])=>{const u=new SpeechSynthesisUtterance(t);u.lang="nl-BE";u.rate=.8;
    if(voices.length>1)u.voice=voices[who==="A"?0:1];else{const v=voices[0];if(v)u.voice=v;u.pitch=who==="A"?1.15:.8}
    return u}));
  }catch(e){}
 }
-function saySlow(t){try{const s=window.speechSynthesis;if(audioEl){audioEl.pause();audioEl=null}const u=new SpeechSynthesisUtterance(t);u.lang=speechLang();u.rate=.5;const pre=u.lang.slice(0,2).toLowerCase(),saved=lsGet("leren_voice_"+targetLang,""),vs=speechVoices.length?speechVoices:s.getVoices(),v=vs.find(x=>speechVoiceKey(x)===saved)||vs.find(x=>x.lang.toLowerCase().startsWith(pre));if(v){u.voice=v;u.lang=v.lang}ttsSpeak([u])}catch(e){}}
+function saySlow(t){try{const s=window.speechSynthesis;LerenAudio.stop();const u=new SpeechSynthesisUtterance(t);u.lang=speechLang();u.rate=.5;const pre=u.lang.slice(0,2).toLowerCase(),saved=lsGet("leren_voice_"+targetLang,""),vs=speechVoices.length?speechVoices:s.getVoices(),v=vs.find(x=>speechVoiceKey(x)===saved)||vs.find(x=>x.lang.toLowerCase().startsWith(pre));if(v){u.voice=v;u.lang=v.lang}ttsSpeak([u])}catch(e){}}
 function listenOnce(onText,onFail,lang){ // lang: recognition language, default = the studied language
  // Keeps listening through short pauses: stops ~2.5 s after the last heard word (8 s if nothing was said yet), 40 s at most,
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){onFail("unsupported");return}
@@ -4701,7 +4689,7 @@ function listenLong({onInterim,onDone,onFail,lang,silenceMs=2300,maxMs=40000}){
  const text=()=>merge([...finals,interim]);
  const finish=()=>{if(ended)return;ended=true;clearTimeout(silT);clearTimeout(maxT);gRec=null;const t=text().trim();if(t){const rest=merge(finals.slice(0,-1));onDone&&onDone([t,...alts.slice(1).map(a=>(rest?rest+" ":"")+a)].filter((x,i,arr)=>x&&arr.indexOf(x)===i))}else onFail&&onFail(heard?"no-speech":"no-speech")};
  const arm=()=>{clearTimeout(silT);silT=setTimeout(()=>{try{r.stop()}catch(e){finish()}},silenceMs)};
- try{try{window.speechSynthesis.cancel()}catch(e){}if(audioEl){audioEl.pause();audioEl=null}
+ try{try{window.speechSynthesis.cancel()}catch(e){}LerenAudio.stop();
   r=new SR();gRec=r;r.lang=lang||speechLang();r.continuous=true;r.interimResults=true;r.maxAlternatives=4;
   r.onresult=e=>{heard=true;const fin=[];interim="";for(let i=0;i<e.results.length;i++){const res=e.results[i];if(res.isFinal){fin.push(res[0].transcript);if(i===e.results.length-1||i===e.resultIndex)alts=[...res].map(a=>a.transcript)}else interim+=res[0].transcript}
    finals=fin;onInterim&&onInterim(text());arm()};
@@ -5687,7 +5675,7 @@ async function lexiMount(scenario,ctx){
     listenOnce(alts=>{onText(alts[0]);onEnd()},err=>{if(err==="no-speech"){onEnd();return}onError({code:err==="not-allowed"||err==="service-not-allowed"?"micDenied":err})},tag);
     return()=>{try{gRec&&gRec.stop&&gRec.stop()}catch(e){}}},
    speak:(text,target,onEnd)=>{let done=false;const end=()=>{if(!done){done=true;onEnd&&onEnd()}};if(target===targetLang)say(text,null,end);else{sayIn(text,target);setTimeout(end,Math.min(12000,800+String(text).length*70))}
-    return()=>{done=true;try{window.speechSynthesis.cancel()}catch(e){}try{audioEl&&audioEl.pause()}catch(e){}}}},
+    return()=>{done=true;try{window.speechSynthesis.cancel()}catch(e){}try{LerenAudio.stop()}catch(e){}}}},
   onReply:demo?null:(out,info)=>lexiAfterReply(out,info,memo),
   onStyle:v=>lsSet("leren_ai_style",v),onAutoVoice:v=>lsSet("leren_lexi_autovoice",!!v), // TEST-033: the conversation style and auto voice are remembered on this device
   onLeave:()=>lexiClose(false)});
@@ -5895,7 +5883,7 @@ async function aiSend(text,alts){
 // ========== ASK {N}: questions about Dutch, English or French, answered in the interface language ==========
 function sayIn(text,lang){ // examples may be in another language than the one being studied
  if(lang===targetLang){say(text);return}
- try{const s=window.speechSynthesis;if(audioEl){audioEl.pause();audioEl=null}
+ try{const s=window.speechSynthesis;LerenAudio.stop();
   const u=new SpeechSynthesisUtterance(text);u.lang={nl:"nl-BE",en:"en-GB",fr:"fr-BE"}[lang]||lang;u.rate=.8;
   const pre=u.lang.slice(0,2),v=(speechVoices.length?speechVoices:s.getVoices()).find(x=>x.lang.toLowerCase().startsWith(pre));if(v){u.voice=v;u.lang=v.lang}
   ttsSpeak([u])}catch(e){}
@@ -6219,7 +6207,7 @@ function initLearningPath(){
   lessonLabel:(id,lang)=>(UI[lang]||UI.uk).tabs[id],
   setLanguage:lang=>{uiLang=lang;saveStore();updateHeader()},
   dark:()=>document.documentElement.dataset.theme==="dark",
-  speak:(text,button,onDone,rate)=>window.LerenLessonWidgets.speak(text,false,button,onDone,rate),autoSpeak:(text,button)=>window.LerenLessonWidgets.speak(text,true,button),stop:()=>window.LerenLessonWidgets.stop(),
+  speak:(text,button,onDone,rate)=>window.LerenLessonWidgets.speak(text,false,button,onDone,rate),autoSpeak:(text,button,kind)=>window.LerenLessonWidgets.speak(text,true,button,undefined,undefined,kind),audio:()=>window.LerenAudio||null,stop:()=>window.LerenLessonWidgets.stop(),
   free:()=>openFree(true),
   games:()=>setView("games"),
   gameCards:()=>gameCards(),
@@ -6546,7 +6534,7 @@ function tourShow(i){
   const b=el("button","btn");b.type="button";
   if(k==="pickVoice"){b.textContent=u.pickVoice;b.onclick=()=>{updateHeader();populateVoicePicker();$("voiceDialog").showModal()}}
   else if(k==="sample"){b.textContent=u.sample;b.onclick=()=>say(speechSampleText(),b)}
-  else if(k==="auto"){const lab=()=>b.textContent=autoSpeech?u.autoOff:u.autoOn;lab();b.onclick=()=>{autoSpeech=!autoSpeech;lsSet("leren_auto_speech",autoSpeech);updateHeader();lab()}}
+  else if(k==="auto"){const lab=()=>b.textContent=autoSpeech?u.autoOff:u.autoOn;lab();b.onclick=()=>{autoSpeech=!autoSpeech;LerenAudio.set("autoAudio",autoSpeech);updateHeader();lab()}}
   a.appendChild(b)});card.appendChild(a)}
  const dots=el("div","tour-dots");TOUR_STEPS.forEach((_,j)=>dots.appendChild(el("i",j===tourIdx?"on":"")));card.appendChild(dots);
  const row=el("div","tour-row");

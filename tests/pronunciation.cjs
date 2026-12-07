@@ -3,8 +3,12 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const html=require(__dirname+'/lib/app-source.cjs')(),script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 let voice='peter',last;
 class Audio {constructor(src){last=this;this.src=src}pause(){}play(){return Promise.resolve()}}
+// TEST-051: playback goes through the shared audio manager (one reused element); app.js only picks the clip.
+const {create}=require('../modules/audio-manager/audio.js');
 const ctx=vm.createContext({Audio,targetLang:'nl',window:{speechSynthesis:{cancel(){}}},updateSpeechState(){},lsGet:(k,f)=>k==='leren_rec_voice'?(voice==='dafna'?'f':'m'):k==='leren_voice_migrated'?true:f,lsSet(){}}); // v264: the voice comes from the voice setting (Peter = m, Dafna = f), not from a teacher choice
-vm.runInContext('let speechToken=0;\n'+script.slice(script.indexOf('const audioNorm='),script.indexOf('// Device speech.')),ctx);
+ctx.LerenAudio=create({global:{Audio},storage:{get:(k,d)=>d,set(){}}});
+vm.runInContext('let speechToken=0;\n'+script.slice(script.indexOf('const audioNorm='),script.indexOf('// Device speech')),ctx);
+ctx.LerenAudio.configure({recorded:(t,l)=>l==='nl'?ctx.recordedClip(t):null});
 vm.runInContext('audioSets={m:new Set([audioHash("bom"),audioHash("boom"),audioHash("kat")]),f:new Set([audioHash("bom"),audioHash("boom"),audioHash("kat")])}',ctx);
 assert.equal(ctx.audioHash('bom'),'7dc692a9');assert.equal(ctx.audioHash('boom'),'c79493aa');assert.notEqual(ctx.audioHash('bom'),ctx.audioHash('boom'));
 for(const [teacher,folder] of [['peter','nl'],['dafna','nl-f']]){
