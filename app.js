@@ -6221,7 +6221,14 @@ function initLearningPath(){
   person:()=>({name:"Lexi",image:"./img/lexi/lexi.webp"}), // TEST-050: Lexi is the only teacher; Peter/Dafna stay story characters and voices
   xp:()=>score,
   canListen:()=>!!(window.SpeechRecognition||window.webkitSpeechRecognition),
-  listen:(ok,fail)=>listenOnce(a=>{skillSpoke();ok(a)},fail,"nl-BE"),
+  // Release 291: Belgian Dutch first; a browser without nl-BE recognition retries once with nl-NL.
+  listen:(ok,fail)=>listenOnce(a=>{skillSpoke();ok(a)},e=>{if(e==="language-not-supported")listenOnce(a=>{skillSpoke();ok(a)},fail,"nl-NL");else fail(e)},"nl-BE"),
+  // Release 291 (Conversation Engine 2.0): AI check of one answer the app could not judge. Only with AI consent (18+),
+  // online and where Lexi may run; sends the coach line, the sample and the learner's answer, nothing else.
+  aiCheckAllowed:()=>{try{const L=lexi();return !!L&&L.availability().ok&&lsGet("leren_ai_consent18",false)===true&&navigator.onLine!==false}catch(e){return false}},
+  aiCheck:async({question,answer,sample,lang})=>{try{const L=lexi(),av=L&&L.availability();if(!av||!av.ok||lsGet("leren_ai_consent18",false)!==true)return null;
+   const d=await window.LerenAICoach.request(av.endpoint,{mode:"check",target:"nl",lang:["uk","en","fr","ar"].includes(lang)?lang:"uk",level:curLevel==="a12"?"a12":curLevel==="a21"?"a2":"a11",question:String(question||"").slice(0,200),answer:String(answer||"").slice(0,200),sample:String(sample||"").slice(0,200)},{timeout:12000});
+   return d&&typeof d==="object"&&d.check&&typeof d.check==="object"?d.check:null}catch(e){return null}},
   stopListening:()=>{if(gRec)gRec.abort()},
   ai:chapter=>{const ids={comm:"buren",people:"buren",nums:"super",travelTime:"station",forms:"gemeente",health:"huisarts",food:"cafe",shopping:"super",travel:"station",service:"super",wonen:"gemeente",contact:"gemeente",zorg:"huisarts",stad:"gemeente",openbaar:"station"};aiStart(SCENES.find(sc=>sc.id===(ids[chapter]||"buren")))},
   answer:(id,ok,final,listen)=>{skillLog(listen?"luisteren":"lezen",ok);if(!final)return;const s=stateFor(id);s.seen++;LerenSRS.update(s,ok);saveStore();updateStats()},
@@ -6368,7 +6375,7 @@ const UPD_UI={uk:{t:"Вийшла нова версія застосунку",ve
  ar:{t:"يتوفر إصدار جديد من التطبيق",ver:"الإصدار",go:"تحديث",done:"✓ تم تحديث التطبيق إلى الإصدار "}};
 const updU=()=>UPD_UI[uiLang]||UPD_UI.uk;
 // Keep the announcement available after updating, including users who already installed v87.
-const RELEASE_VERSION="284";
+const RELEASE_VERSION="291";
 // The release whose notes RELEASE_UI describes. A small update keeps the notes of the last bigger one: whoever already
 // saw those notes is not shown them again.
 const RELEASE_NOTES_VERSION="176";

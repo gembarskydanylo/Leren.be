@@ -15,7 +15,7 @@
   const talkOk=!!globalThis.LerenLessonConversation?.createView;
   const conversation=talkOk?LerenLessonConversation.create(course,{getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)}):null;
   const talkText=key=>talkOk?LerenLessonConversation.tr(key,lang):'';
-  const talkView=talkOk?LerenLessonConversation.createView(conversation,{...bridge,render:()=>render(),lessonWords:id=>(model.lesson(id)?.ids||[]).map(id=>course.cards.get(id).nl),nextLesson(){if(guidedPracticeDone())return;const s=model.state.session;if(s&&s.kind==='lesson'&&(s.phase<2||s.index<s.ids.length)){go('lesson');return}const l=model.continueRoute();go(l?'intro':'home')}}):{cancel(){},clear(){},render(){}};
+  const talkView=talkOk?LerenLessonConversation.createView(conversation,{...bridge,render:()=>render(),exit:()=>go('home'),lessonWords:id=>(model.lesson(id)?.ids||[]).map(id=>course.cards.get(id).nl),nextLesson(){if(guidedPracticeDone())return;const s=model.state.session;if(s&&s.kind==='lesson'&&(s.phase<2||s.index<s.ids.length)){go('lesson');return}const l=model.continueRoute();go(l?'intro':'home')}}):{cancel(){},clear(){},render(){}};
   // TEST-050 RC: a conversation is offered only when the learner already knows most of its words (A1.1 beginners must not get
   // phrases far above their level). Known = Dutch words of the cards in finished lessons plus the lesson just played; offline.
   const TALK_READY=0.7,talkWords=s=>String(s||'').toLowerCase().replace(/[^a-zà-ÿ' ]/g,' ').split(/\s+/).filter(w=>w.length>1);
@@ -23,14 +23,14 @@
   // mistakes list. A lesson finished with 0/5 used to count, and the lesson asked about counted before it was played.
   // forecast=true only while drafting today's plan: the next lesson counts as if passed; the practice step checks again when
   // it comes and is skipped if the words are not known by then.
-  function talkCoverage(id,forecast=false){const l=model.lesson(id),turns=l&&talkOk&&LerenLessonConversation.SCENARIOS?.[l.chapter];if(!turns||!turns.length)return 0;
+  function talkCoverage(id,forecast=false){const l=model.lesson(id),C=LerenLessonConversation,words=l&&talkOk?(C.dialogWords?C.dialogWords(l):[...new Set((C.SCENARIOS?.[l.chapter]||[]).flatMap(t=>talkWords(t.q+' '+t.sample)))]):[];if(!words.length)return 0;
    const known=new Set(),wrong=new Set(model.state.mistakes),add=lid=>{for(const c of model.lesson(lid)?.ids||[])if(!wrong.has(c))for(const w of talkWords(course.cards.get(c)?.nl))known.add(w)};
    for(const lid of Object.keys(model.state.completed))if(model.mastered(lid))add(lid);if(forecast)add(id);
-   const words=[...new Set(turns.flatMap(t=>talkWords(t.q+' '+t.sample)))];return words.length?words.filter(w=>known.has(w)).length/words.length:0}
+   return words.filter(w=>known.has(w)).length/words.length} // release 291: the lesson's own dialogue when it has one, names excluded
   const talkReady=(id,forecast=false)=>talkCoverage(id,forecast)>=TALK_READY;
-  function beginTalk(id){if(!talkOk||!model.lesson(id))return;if(conversation.state.lesson===id&&conversation.state.index<3)conversation.resume();else conversation.begin(id);talkView.clear();go('talk')}
+  function beginTalk(id){if(!talkOk||!model.lesson(id))return;if(conversation.state.lesson===id&&conversation.unfinished())conversation.resume();else conversation.begin(id);talkView.clear();go('talk')}
   // A started but unfinished conversation (left for another screen or closed the app) is offered on the home screen.
-  const talkOpen=()=>talkOk&&!!model.lesson(conversation.state.lesson)&&conversation.state.index<3&&!conversation.state.completed.includes(conversation.state.lesson);
+  const talkOpen=()=>talkOk&&!!model.lesson(conversation.state.lesson)&&conversation.unfinished(); // release 291: 5–8 turns, not 3
   const languages=['uk','en','fr','ar'];let lang=bridge.language(),screen='home',feedback=null,mapLevel='A1.1',mapChapter=null,autoSaid=null,autoNext=null;const AUTO_NEXT_MS=1100;
   const t=k=>copy[lang][k],word=id=>course.cards.get(id),translation=w=>w[lang]||w.uk,title=ch=>(names[ch.id]||['📖',ch.nl,ch.nl,ch.nl,ch.nl])[languages.indexOf(lang)+1],icon=ch=>(names[ch.id]||['📖'])[0];
   const node=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
@@ -57,7 +57,7 @@
   function exitFocus(){stepView?.cancel?.();stepView=null;go('home')}
   function focusBar(){
    const s=model.state.session,base={lang,xp:bridge.xp?.(),onExit:exitFocus};
-   if(screen==='talk')return FL.bar({...base,kind:'talk',index:Math.min(conversation?.state.index||0,3),total:3});
+   if(screen==='talk')return FL.bar({...base,kind:'talk',index:Math.min(conversation?.state.index||0,conversation?.turns().length||3),total:conversation?.turns().length||3}) // release 291: the dialogue's real length;
    if(screen==='placement'){const p=model.state.placement;return FL.bar({...base,kind:'placement',index:p?.index||0,total:p?.ids?.length||12})}
    if(screen==='guided'){const st=G&&todayState();return FL.bar({...base,kind:'session',index:st?st.steps.filter(x=>x.done).length:0,total:st?st.steps.length:1})}
    if(!s)return FL.bar({...base,kind:'session',index:0,total:1});

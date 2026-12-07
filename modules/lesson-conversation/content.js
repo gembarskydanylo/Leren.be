@@ -1,4 +1,4 @@
-/* Original Leren.be practice material. Each chapter has three guided turns. */
+/* Original Leren.be practice material. Each chapter has three guided turns; lessons with their own dialogue are in lessons.js. */
 (() => {
  'use strict';
  const langs=['uk','en','fr','ar'];
@@ -6,7 +6,7 @@
  const SCENARIOS={
   comm:[
    turn('Hallo!','Hallo!','Hallo …','\\b(hallo|goedemorgen|goedemiddag|goedenavond|hoi)\\b',['Привіт!','Hello!','Bonjour !','مرحباً!'],['Привіт!','Hello!','Bonjour !','مرحباً!']),
-   turn('Hoe heet je?','Ik heet Anna.','Ik heet …','^(ik heet|ik ben|mijn naam is) .+',['Як тебе звати?','What is your name?','Comment t’appelles-tu ?','ما اسمك؟'],['Мене звати Анна.','My name is Anna.','Je m’appelle Anna.','اسمي آنا.']),
+   turn('Hoe heet je?','Ik heet Anna.','Ik heet …','(^|\\b(hallo|hoi|dag|goedemorgen|goedemiddag|goedenavond) )(ik heet|ik ben|mijn naam is|ik noem me) \\p{L}',['Як тебе звати?','What is your name?','Comment t’appelles-tu ?','ما اسمك؟'],['Мене звати Анна.','My name is Anna.','Je m’appelle Anna.','اسمي آنا.']),
    turn('Hoe gaat het?','Goed, dank je.','Goed, …','\\b(goed|prima|slecht|moe|gaat)\\b',['Як справи?','How are you?','Comment ça va ?','كيف حالك؟'],['Добре, дякую.','Fine, thank you.','Bien, merci.','بخير، شكراً.'])],
   people:[
    turn('Wie is dat?','Dat is mijn vriend.','Dat is …','\\b(dat is|dit is|vriend|familie|moeder|vader|zus|broer)\\b',['Хто це?','Who is that?','Qui est-ce ?','من هذا؟'],['Це мій друг.','That is my friend.','C’est mon ami.','هذا صديقي.']),
@@ -153,6 +153,8 @@
    turn('Wat deed je gisteren?','Gisteren ben ik naar de markt gegaan.','Gisteren ben ik … gegaan','\\b(gisteren|ben|heb|ging|gegaan|gewerkt|gekocht|naar|markt|winkel)\\b',['Що ти робив учора?','What did you do yesterday?','Qu’as-tu fait hier ?','ماذا فعلت أمس؟'],['Учора я ходив на ринок.','Yesterday I went to the market.','Hier, je suis allé au marché.','ذهبت أمس إلى السوق.']),
    turn('Wat denk je van het weer morgen?','Ik denk dat het morgen regent.','Ik denk dat het …','\\b(denk|dat|regent|zonnig|koud|warm|mooi|slecht|morgen)\\b',['Що ти думаєш про погоду завтра?','What do you think of tomorrow’s weather?','Que penses-tu de la météo demain ?','ما رأيك في الطقس غداً؟'],['Я думаю, що завтра буде дощ.','I think it will rain tomorrow.','Je pense qu’il pleuvra demain.','أظن أنها ستمطر غداً.'])]
  };
+ // Release 291: a one-word name answers «Hoe heet je?»; other chapter turns keep their patterns (engine.js judges them).
+ Object.assign(SCENARIOS.comm[1],{short:'name',intent:'name'});
  const RULES={
   zijn:{patterns:[[/\bik bent\b/i,'ik ben'],[/\bik zijn\b/i,'ik ben']],explain:['З «ik» використовуй «ben»: ik ben.','With “ik”, use “ben”: ik ben.','Avec « ik », utilise « ben » : ik ben.','مع ik استخدم ben: ik ben.'],practice:'Ik ben moe.',prompt:['Я втомився / втомилася.','I am tired.','Je suis fatigué(e).','أنا متعب / متعبة.']},
   hebben:{patterns:[[/\bik hebt\b/i,'ik heb']],explain:['З «ik» використовуй «heb», без кінцевої t.','With “ik”, use “heb”, without a final t.','Avec « ik », utilise « heb », sans t final.','مع ik استخدم heb دون t في النهاية.'],practice:'Ik heb een fiets.',prompt:['У мене є велосипед.','I have a bicycle.','J’ai un vélo.','لدي دراجة.']},

@@ -50,11 +50,13 @@ const root = path.join(__dirname, '..');
  }
  async function finishTalk(p) {
   await p.waitForFunction(() => document.querySelector('#learningPath')?.dataset.screen === 'talk', null, {timeout: 10000});
-  for (let i = 0; i < 3; i++) {
-   const sample = await p.evaluate(i => { const c = LerenLearningPath.catalog(DATA, LerenCurriculum), id = learningPath.model.state.session?.lesson || learningPath.model.lastDone?.() || ''; const t = JSON.parse(localStorage.getItem('leren_today_v1')); const les = t.steps.filter(s => s.kind === 'lesson' && s.lesson).at(-1).lesson; return LerenLessonConversation.SCENARIOS[c.lessons.find(l => l.id === les).chapter][i].sample }, i);
+  // Release 291: a dialogue has 5–8 turns (lesson dialogue) or 3 (chapter dialogue): answer each with its sample until the summary.
+  for (let i = 0; i < 8; i++) {
+   const sample = await p.evaluate(() => { const s = learningPath.conversation.state; return s.stage === 'summary' ? null : learningPath.conversation.current().sample });
+   if (sample == null) break;
    await p.locator('#learningPath textarea, #learningPath input[type=text]').first().fill(sample);
-   await p.locator('#learningPath .lc-card button[type=submit], #learningPath .lc-card .lp-primary').first().click();
-   await p.locator('#learningPath .lp-primary').last().click();
+   await p.locator('#learningPath .lc-card button[type=submit]').first().click();
+   await p.locator('#learningPath .lc-actions .lp-primary').first().click();
   }
   await p.locator('#learningPath .lp-primary').first().click();
  }

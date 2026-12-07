@@ -48,7 +48,7 @@ async function simulate(fail,{evict=null}={}){
 (async()=>{
  // The shell: every script and stylesheet the release has, the pages and the manifest; media is not in it.
  assert(SHELL.length>=100,'shell lists the scripts and stylesheets ('+SHELL.length+')');
- for(const f of ['./','./index.html','./manifest.webmanifest','./app.js?v=284','./modules/learning-path/core.js?v=279','./modules/guided/core.js?v=279','./modules/focus-lesson/style.css?v=1'])assert(SHELL.includes(f),'in the shell: '+f);
+ for(const f of ['./','./index.html','./manifest.webmanifest','./app.js?v=291','./modules/learning-path/core.js?v=279','./modules/guided/core.js?v=279','./modules/focus-lesson/style.css?v=1'])assert(SHELL.includes(f),'in the shell: '+f);
  assert(!SHELL.some(f=>/\.(png|webp|jpg|m4a|json|woff2?)(\?|$)/.test(f)),'no media in the shell');
  const html=fs.readFileSync('index.html','utf8');
  for(const [,f] of html.matchAll(/<(?:script src|link rel="stylesheet" href)="(\.\/[^"]+)"/g))assert(SHELL.includes(f),'first-screen file in the shell: '+f);
