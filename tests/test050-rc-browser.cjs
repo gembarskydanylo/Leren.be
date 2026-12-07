@@ -152,6 +152,16 @@ const root = path.join(__dirname, '..');
    await page.click('#learningPath [data-action=start]'); await page.waitForSelector('#learningPath .lp-options button');
    await page.evaluate(() => { const w = learningPath.model.current(); [...document.querySelectorAll('#learningPath .lp-options button')].find(b => b.textContent === w.nl).click() });
    await page.locator('#learningPath .lp-primary').last().click();
+   // Release 292: when the lesson's own dialogue is ready, the thematic conversation comes before the result.
+   await page.waitForFunction(() => document.querySelector('#learningPath .td-result') || document.querySelector('#learningPath')?.dataset.screen === 'talk', null, {timeout: 10000});
+   if (await page.evaluate(() => document.querySelector('#learningPath')?.dataset.screen === 'talk')) {
+    const talked = await page.evaluate(() => learningPath.conversation.state.lesson); assert(talked, 'the conversation belongs to a lesson');
+    for (let i = 0; i < 8; i++) {
+     const sample = await page.evaluate(() => learningPath.conversation.state.stage === 'summary' ? null : learningPath.conversation.current().sample); if (sample == null) break;
+     await page.locator('#learningPath .lc-card textarea').fill(sample); await page.locator('#learningPath .lc-card button[type=submit]').click(); await page.locator('#learningPath .lc-actions .lp-primary').first().click();
+    }
+    await page.locator('#learningPath .lc-actions .lp-primary').first().click();
+   }
    await page.waitForSelector('#learningPath .td-result');
    const btns = await page.locator('#learningPath .td-result [data-action]').evaluateAll(b => b.map(x => [x.dataset.action, x.textContent.trim()]));
    assert.deepEqual(btns.map(b => b[0]).sort(), ['more', 'stop'], 'two choices at the end');

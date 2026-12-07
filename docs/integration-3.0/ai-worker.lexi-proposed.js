@@ -9,12 +9,12 @@
 // Visitors are never stored in clear: the IP address and the random device code the app sends (X-Leren-Device) are only
 // kept as truncated HMAC hashes (secret: RATE_SALT, or ANTHROPIC_KEY / GEMINI_KEY when RATE_SALT is not set), for one day.
 //
-// Request:  {mode: "chat"|"ask"|"memo", target: "nl"|"en"|"fr", lang: UI language, level, scene, char, profile, memory, messages: [{role, content}]}
+// Request:  {mode: "chat"|"ask"|"memo"|"check" (check: {question, answer, sample, level} → {check: {status, feedback, suggestedAnswer, explanation}}), target: "nl"|"en"|"fr", lang: UI language, level, scene, char, profile, memory, messages: [{role, content}]}
 // Response: chat → {reply, reply_nl, translation, correction|null}
 //           ask  → {answer, examples: [{lang, text, translation}]}
 //           memo → {memory}   (updated notes about the learner; the app keeps them on the device)
 //           report → {ok}     (a learner flagged an AI answer; logged to Workers Logs for review)
-const WORKER_VERSION = "2026-11-21-lexi-3.0-proposed"; // bump on every change: shows in the X-Leren-AI response header after a deploy
+const WORKER_VERSION = "2026-12-06-check-292"; // bump on every change: shows in the X-Leren-AI response header after a deploy
 // LerenBe 3.0: gembarskydanylo.github.io is no longer allowed: the Leren.be-test beta snapshot lives on that origin and must
 // not use the production model or quota (lerenbe.com has its own domain; the old github.io address only redirects).
 const ALLOWED_ORIGINS = ["https://lerenbe.com", "https://www.lerenbe.com", "http://localhost:8765"];
@@ -226,6 +226,19 @@ const openerFor = style => style === "slow" ? "(Start: greet me with one very sh
   : style === "talk" ? "(Start: greet me the way a friendly neighbour would, in one or two short sentences, and ask one easy question.)"
   : "(Start: greet me in the target language and ask one easy question that fits the situation.)";
 
+// Release 292 (Conversation Engine 2.0): one answer of a guided conversation that the app could not judge offline.
+// Only the coach line, the sample answer and the learner's answer are sent (no profile, no notes, no history).
+const CHECK_STATUSES = ["correct", "correct_with_minor_errors", "needs_clarification", "off_topic"];
+function checkSystem(t, lang, level) {
+  const L = LANG[lang] || "Ukrainian", T = (TARGET[t] || TARGET.nl).name || "Dutch";
+  return `You check ONE answer in a guided ${T} conversation for a beginner (${level === "a12" ? "A1.2" : level === "a2" ? "A2" : "A1.1"}).
+The app shows a coach line; the learner answers it. Decide if the answer is a sensible reply to that line.
+- correct: a natural, sensible reply (any wording; short answers and different true facts are fine; it does not have to match the example).
+- correct_with_minor_errors: sensible reply with a small spelling or grammar mistake; give the fixed sentence in suggestedAnswer.
+- needs_clarification: not an answer yet (only repeats the question, unclear, a denial instead of an answer, or not in ${T}).
+- off_topic: a clear ${T} sentence that answers a different question.
+Never judge pronunciation. Be kind and brief: feedback is one short sentence in ${L}; explanation (may be empty) at most 2 short sentences in ${L}; suggestedAnswer is ${T} or empty.${INJECTION_RULE}`;
+}
 function memoSystem(lang) {
   const L = LANG[lang] || "Ukrainian";
   return `You keep short notes about a language learner so their AI tutor can remember them in the next conversation.
@@ -243,7 +256,11 @@ const SAY_IT = {uk: t => `Ти написав не ${TNAME.uk[t] || TNAME.uk.nl}
   fr: t => `Ce n'était pas ${TNAME.fr[t] || TNAME.fr.nl}. Voilà comment le dire ${TNAME.fr[t] || TNAME.fr.nl} — répète-le à voix haute.`,
   ar: t => `لم تكتب ${TNAME.ar[t] || TNAME.ar.nl}. هكذا تقولها ${TNAME.ar[t] || TNAME.ar.nl} — كرّرها بصوت عالٍ.`};
 const REPLY_TYPES = ["question", "grammar", "translation", "explanation", "correction", "conversation"], ANSWER_TYPES = ["grammar", "translation", "exercise", "other"];
-const schemaFor = (mode, L) => mode === "memo"
+const schemaFor = (mode, L) => mode === "check"
+  ? {type: "object", additionalProperties: false, required: ["status", "feedback", "suggestedAnswer", "explanation"], properties: {
+      status: {type: "string", enum: CHECK_STATUSES}, feedback: {type: "string", description: `One short sentence in ${L}.`},
+      suggestedAnswer: {type: "string", description: "The corrected or a better answer in the target language, or empty."}, explanation: {type: "string", description: `Optional short rule in ${L}, or empty.`}}}
+  : mode === "memo"
   ? {type: "object", additionalProperties: false, required: ["memory"], properties: {memory: {type: "string", description: `Notes about the learner in ${L}.`}}}
   : mode === "ask"
   ? {type: "object", additionalProperties: false, required: ["answer_type", "answer", "examples"], properties: {
@@ -266,6 +283,7 @@ function parseJSON(t) {
   try { return JSON.parse(m ? m[0] : t); } catch { return null; }
 }
 const cut = (s, n) => String(s || "").slice(0, n);
+const clipCheck = s => String(s == null ? "" : s).replace(/[{}<>«»\u0000-\u001F\u007F]/g, " ").replace(/\s+/g, " ").trim().slice(0, 200);
 // Replies in Dutch/English/French must be in Latin script: transliterate any Cyrillic the model mixes in (Данило → Danylo).
 const TRANSLIT = {а:"a",б:"b",в:"v",г:"h",ґ:"g",д:"d",е:"e",є:"ie",ж:"zh",з:"z",и:"y",і:"i",ї:"i",й:"i",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"kh",ц:"ts",ч:"ch",ш:"sh",щ:"shch",ь:"",ю:"iu",я:"ia",ы:"y",э:"e",ё:"io",ъ:"","'":"'"};
 const latin = s => String(s || "").replace(/[\u0400-\u04FF]/g, ch => { const l = ch.toLowerCase(), r = TRANSLIT[l] ?? ""; return ch !== l && r ? r[0].toUpperCase() + r.slice(1) : r; });
@@ -366,7 +384,14 @@ export default {
     if (usedBySlot >= deviceCap) return json({error: "limit", scope: "device", retry_after: left, reset_at: resetAt}, 429, {"Retry-After": String(left)});
     if (daily.n >= networkCap) return json({error: "limit", scope: "network", retry_after: left, reset_at: resetAt}, 429, {"Retry-After": String(left)});
     let delivered = false;
-    const mode = ["ask", "memo"].includes(body.mode) ? body.mode : "chat";
+    // Release 292: an unknown mode is refused (it used to become a chat and spend the learner's daily message).
+    const mode = ["ask", "memo", "check"].includes(body.mode) ? body.mode : body.mode == null || body.mode === "chat" ? "chat" : "";
+    if (!mode) return json({error: "mode"}, 400);
+    if (mode === "check") { // the three texts become one user message (quoted learning material, see INJECTION_RULE)
+      const q = clipCheck(body.question), a = clipCheck(body.answer), ex = clipCheck(body.sample);
+      if (!q || !a) return json({error: "empty"}, 400);
+      body.messages = [{role: "user", content: `Coach line: «${q}»\nExample answer (one of many possible): «${ex}»\nLearner's answer: «${a}»`}];
+    }
     const memory = String(body.memory || "").replace(/[{}<>]/g, " ").slice(0, 600).trim();
     const target = TARGET[body.target] ? body.target : "nl"; // older app versions send no target → Dutch
     const maxLen = mode === "chat" ? 400 : ["exam11", "exam12"].includes(body.focus) ? 1600 : 600;
@@ -382,12 +407,12 @@ export default {
     }
     // Preserve recent dialogue but ensure the newest learner turn is authoritative.
     // Previous assistant suggestions are conversation history, not instructions to repeat a drill.
-    const notes = learnerNotes(body.profile, mode, memory, style) + (mode === "chat" ? askedNote(msgs) : "") + (mode === "chat" && body.scene === "exam11" ? examScript(body.exam, LANG[body.lang] || "Ukrainian") : "") + (mode === "ask" && body.focus === "exam11" && (body.target || "nl") === "nl" ? EXAM11_COACH(LANG[body.lang] || "Ukrainian") : "");
+    const notes = mode === "check" ? "" : learnerNotes(body.profile, mode, memory, style) + (mode === "chat" ? askedNote(msgs) : "") + (mode === "chat" && body.scene === "exam11" ? examScript(body.exam, LANG[body.lang] || "Ukrainian") : "") + (mode === "ask" && body.focus === "exam11" && (body.target || "nl") === "nl" ? EXAM11_COACH(LANG[body.lang] || "Ukrainian") : "");
     // Prompt caching: the notes change on every turn, the rest of the prompt does not. The prompt is built with the notes
     // between two markers and sent as text blocks in the same order: everything before the notes is cached (cache reads cost
     // about a tenth), so the model sees exactly the same text as before.
     const CUT = "\u0001", wrapped = CUT + notes + CUT;
-    const parts = (mode === "memo" ? memoSystem(body.lang) : mode === "ask" ? askSystem(target, body.lang, body.level, body.char, wrapped) : chatSystem(target, body.lang, body.level, body.scene, body.char, wrapped, style)).split(CUT);
+    const parts = (mode === "check" ? checkSystem(target, body.lang, body.level) : mode === "memo" ? memoSystem(body.lang) : mode === "ask" ? askSystem(target, body.lang, body.level, body.char, wrapped) : chatSystem(target, body.lang, body.level, body.scene, body.char, wrapped, style)).split(CUT);
     const sys = parts.join("");
     const sysBlocks = [{type: "text", text: parts[0], cache_control: {type: "ephemeral"}}, ...(parts.length > 1 && parts.slice(1).join("") ? [{type: "text", text: parts.slice(1).join("")}] : [])];
     const schema = schemaFor(mode, LANG[body.lang] || "Ukrainian");
@@ -416,6 +441,11 @@ export default {
         text = typeof r?.response === "string" ? r.response : JSON.stringify(r?.response || "");
       }
       const o = parseJSON(text);
+      if (mode === "check") {
+        if (!o || !CHECK_STATUSES.includes(o.status)) return json({error: "format"}, 502);
+        delivered = true;
+        return json({check: {status: o.status, feedback: cut(o.feedback, 300), suggestedAnswer: cut(latin(o.suggestedAnswer || ""), 300), explanation: cut(o.explanation, 300)}});
+      }
       if (mode === "memo") { if (o && typeof o.memory === "string") delivered = true; return json({memory: cut(o && typeof o.memory === "string" ? o.memory : memory, 600)}); }
       if (mode === "ask") {
         if (!o || !o.answer) return json({error: "format"}, 502);
