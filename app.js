@@ -2076,7 +2076,21 @@ LerenAudio.configure({recorded:(text,lang)=>lang==="nl"?recordedClip(text):null,
 LerenAudio.subscribe(st=>{updateSpeechState(st.status==="playing",st.button);autoSpeech=LerenAudio.prefs.autoAudio});
 function autoSay(text){if(autoSpeech)say(text)}
 $("autoSpeechToggle").addEventListener("click",()=>{autoSpeech=!autoSpeech;LerenAudio.set("autoAudio",autoSpeech);updateHeader()});
-$("voiceSettingsBtn").addEventListener("click",()=>{updateHeader();populateVoicePicker();$("voiceDialog").showModal()});
+// TEST-051: the lesson sound settings next to the voice (saved on the device by the audio manager, shared by every lesson).
+const AUDIO_PREFS_T={uk:{autoAudio:"Автоматична вимова",autoAdvance:"Далі автоматично після правильної відповіді",answerSounds:"Звуки правильної й неправильної відповіді",lexiVoice:"Голос Lexi в розмові",rate:"Швидкість вимови"},
+ en:{autoAudio:"Automatic pronunciation",autoAdvance:"Move on automatically after a right answer",answerSounds:"Right / wrong sounds",lexiVoice:"Lexi’s voice in conversations",rate:"Speech speed"},
+ fr:{autoAudio:"Prononciation automatique",autoAdvance:"Passer automatiquement après une bonne réponse",answerSounds:"Sons bonne / mauvaise réponse",lexiVoice:"Voix de Lexi dans les discussions",rate:"Vitesse de la voix"},
+ ar:{autoAudio:"النطق التلقائي",autoAdvance:"الانتقال تلقائيًا بعد الإجابة الصحيحة",answerSounds:"أصوات الإجابة الصحيحة والخاطئة",lexiVoice:"صوت ليكسي في المحادثات",rate:"سرعة النطق"}};
+function renderAudioPrefs(){
+ const box=$("voiceDialog")?.querySelector(".voice-dialog-content");if(!box)return;$("audioPrefs")?.remove();
+ const T=AUDIO_PREFS_T[uiLang]||AUDIO_PREFS_T.uk,p=LerenAudio.prefs,wrap=el("div","audio-prefs");wrap.id="audioPrefs";
+ for(const k of ["autoAudio","autoAdvance","answerSounds","lexiVoice"]){const lab=el("label","audio-pref"),c=document.createElement("input");c.type="checkbox";c.setAttribute("role","switch");c.checked=!!p[k];c.dataset.pref=k;
+  c.onchange=()=>{LerenAudio.set(k,c.checked);if(k==="autoAudio"){autoSpeech=c.checked;updateHeader()}};lab.append(c,el("span","",T[k]));wrap.appendChild(lab)}
+ const sp=el("div","audio-pref audio-rate");sp.appendChild(el("span","",T.rate));
+ for(const r of LerenAudio.RATES){const b=el("button","btn"+(p.rate===r?" primary":""),r+"×");b.type="button";b.setAttribute("aria-pressed",String(p.rate===r));b.onclick=()=>{LerenAudio.set("rate",r);renderAudioPrefs();say(speechSampleText())};sp.appendChild(b)}
+ wrap.appendChild(sp);box.insertBefore(wrap,box.querySelector(".row"));
+}
+$("voiceSettingsBtn").addEventListener("click",()=>{updateHeader();populateVoicePicker();renderAudioPrefs();$("voiceDialog").showModal()});
 $("voicePicker").addEventListener("change",e=>{const v=e.target.value;
  if(v===REC_VOICE||v===REC_VOICE_F){lsSet("leren_voice_force_tts",false);lsSet("leren_rec_voice",v===REC_VOICE_F?"f":"m")}else{if(recordedAvailable())lsSet("leren_voice_force_tts",true);lsSet("leren_voice_"+targetLang,v)}
  say(speechSampleText())});
@@ -4655,12 +4669,15 @@ function speakSeq(lines,i=0){ // dialogue with two voices
  }catch(e){}
 }
 function saySlow(t){try{const s=window.speechSynthesis;LerenAudio.stop();const u=new SpeechSynthesisUtterance(t);u.lang=speechLang();u.rate=.5;const pre=u.lang.slice(0,2).toLowerCase(),saved=lsGet("leren_voice_"+targetLang,""),vs=speechVoices.length?speechVoices:s.getVoices(),v=vs.find(x=>speechVoiceKey(x)===saved)||vs.find(x=>x.lang.toLowerCase().startsWith(pre));if(v){u.voice=v;u.lang=v.lang}ttsSpeak([u])}catch(e){}}
+// TEST-051: while the microphone listens, automatic sounds wait (no voice is recorded as the learner's answer).
+// Released when listening ends, and in any case after the longest listening time.
+let micTimer=0;function micLock(on,ms){clearTimeout(micTimer);LerenAudio.mic(on);if(on)micTimer=setTimeout(()=>LerenAudio.mic(false),ms)}
 function listenOnce(onText,onFail,lang){ // lang: recognition language, default = the studied language
  // Keeps listening through short pauses: stops ~2.5 s after the last heard word (8 s if nothing was said yet), 40 s at most,
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){onFail("unsupported");return}
  const PAUSE=2500,WAIT=8000,MAX=40000,android=/Android/i.test(navigator.userAgent),t0=Date.now();
  let parts=[],alts1=null,sess=[],sessAlts=null,timer=0,stopping=false,over=false,cur=null,heard=false,failed="";
- const deliver=()=>{if(over)return;over=true;clearTimeout(timer);gRec=null;
+ const deliver=()=>{if(over)return;over=true;clearTimeout(timer);gRec=null;micLock(false);
   const text=parts.join(" ").replace(/\s+/g," ").trim();
   if(text)onText(parts.length===1&&alts1?alts1:[text]);else onFail(failed||"no-speech")};
  const stop=()=>{if(stopping||over)return;stopping=true;clearTimeout(timer);try{cur&&cur.stop()}catch(e){}setTimeout(()=>{if(!over){if(sess.length){parts.push(...sess);sess=[]}deliver()}},1500)};
@@ -4676,8 +4693,8 @@ function listenOnce(onText,onFail,lang){ // lang: recognition language, default 
    try{run()}catch(e){deliver()}};
   r.start()};
  try{try{window.speechSynthesis.cancel()}catch(e){}
-  gRec={stop,abort(){stopping=true;over=true;clearTimeout(timer);gRec=null;try{cur&&cur.abort()}catch(e){}}};
-  arm();run();
+  gRec={stop,abort(){stopping=true;over=true;clearTimeout(timer);gRec=null;micLock(false);try{cur&&cur.abort()}catch(e){}}};
+  micLock(true,MAX+3000);arm();run();
  }catch(e){gRec=null;onFail("error")}
 }
 // Long listening for free answers (AI chat, exam speaking): keeps listening through short pauses, shows the text live,
@@ -4687,9 +4704,9 @@ function listenLong({onInterim,onDone,onFail,lang,silenceMs=2300,maxMs=40000}){
  let r,finals=[],alts=[],interim="",ended=false,silT=0,maxT=0,heard=false;
  const merge=list=>{let acc="";list.forEach(seg=>{seg=seg.trim();if(!seg)return;const a=acc.toLowerCase(),b=seg.toLowerCase();if(!acc)acc=seg;else if(b.startsWith(a))acc=seg;else if(!a.endsWith(b))acc+=" "+seg});return acc};
  const text=()=>merge([...finals,interim]);
- const finish=()=>{if(ended)return;ended=true;clearTimeout(silT);clearTimeout(maxT);gRec=null;const t=text().trim();if(t){const rest=merge(finals.slice(0,-1));onDone&&onDone([t,...alts.slice(1).map(a=>(rest?rest+" ":"")+a)].filter((x,i,arr)=>x&&arr.indexOf(x)===i))}else onFail&&onFail(heard?"no-speech":"no-speech")};
+ const finish=()=>{if(ended)return;ended=true;clearTimeout(silT);clearTimeout(maxT);gRec=null;micLock(false);const t=text().trim();if(t){const rest=merge(finals.slice(0,-1));onDone&&onDone([t,...alts.slice(1).map(a=>(rest?rest+" ":"")+a)].filter((x,i,arr)=>x&&arr.indexOf(x)===i))}else onFail&&onFail(heard?"no-speech":"no-speech")};
  const arm=()=>{clearTimeout(silT);silT=setTimeout(()=>{try{r.stop()}catch(e){finish()}},silenceMs)};
- try{try{window.speechSynthesis.cancel()}catch(e){}LerenAudio.stop();
+ try{try{window.speechSynthesis.cancel()}catch(e){}LerenAudio.stop();micLock(true,maxMs+3000);
   r=new SR();gRec=r;r.lang=lang||speechLang();r.continuous=true;r.interimResults=true;r.maxAlternatives=4;
   r.onresult=e=>{heard=true;const fin=[];interim="";for(let i=0;i<e.results.length;i++){const res=e.results[i];if(res.isFinal){fin.push(res[0].transcript);if(i===e.results.length-1||i===e.resultIndex)alts=[...res].map(a=>a.transcript)}else interim+=res[0].transcript}
    finals=fin;onInterim&&onInterim(text());arm()};
@@ -6370,7 +6387,7 @@ const UPD_UI={uk:{t:"Вийшла нова версія застосунку",ve
  ar:{t:"يتوفر إصدار جديد من التطبيق",ver:"الإصدار",go:"تحديث",done:"✓ تم تحديث التطبيق إلى الإصدار "}};
 const updU=()=>UPD_UI[uiLang]||UPD_UI.uk;
 // Keep the announcement available after updating, including users who already installed v87.
-const RELEASE_VERSION="292";
+const RELEASE_VERSION="294";
 // The release whose notes RELEASE_UI describes. A small update keeps the notes of the last bigger one: whoever already
 // saw those notes is not shown them again.
 const RELEASE_NOTES_VERSION="176";

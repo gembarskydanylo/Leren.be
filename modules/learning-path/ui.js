@@ -420,7 +420,7 @@
    // Checking: the same compact row with the small picture and the word to translate.
    const F=focusOn(),L=F?FL.tr(lang):null;
    if(F)box.appendChild(FL.lexi(s.phase===0?L.study:s.phase===1?L.listen:L.check));
-   if(s.phase>0){const head=node('p','lp-caption lp-listen-head');head.append(node('strong','',(s.index+1)+' / '+s.ids.length),' · '+t('phaseHint')[s.phase]);const row=node('div','lp-listen-row'+(listen?'':' lp-check-row')),art=illustration(w);art.classList.add('lp-listen-pic');
+   if(s.phase>0){const head=node('p','lp-caption lp-listen-head');head.append(node('strong','',(s.index+1)+' / '+s.ids.length),' · '+t('phaseHint')[s.phase]);const row=node('div','lp-listen-row'+(listen?'':' lp-check-row')),art=node('img','lp-lexi-pic');art.src='./img/lexi/states/thinking.webp';art.alt='';art.width=186;art.height=240;art.decoding='async';art.classList.add('lp-listen-pic'); // TEST-051: no picture of the word in a question (it gave the answer away): Lexi listens / thinks
     if(listen){const play=listenButton(w.nl);play.textContent='🎧 '+t('sound');row.append(art,play);
      // TEST-051: a listening task starts with the sound (it was silent until «Почути» was tapped).
      const heard='listen:'+(s.lesson||'review')+':'+s.index;if(autoSaid!==heard&&bridge.autoSpeak&&typeof setTimeout==='function'){autoSaid=heard;setTimeout(()=>{if(play.isConnected)bridge.autoSpeak(w.nl,play,'listen')},300)}}else row.append(art,node('p','lp-word',translation(w)));box.append(head,row)}
