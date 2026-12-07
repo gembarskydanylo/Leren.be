@@ -1,4 +1,4 @@
-// Conversation Engine 2.0 (release 291): engine statuses, lesson dialogues, state v2 (+ v1 migration), UI and offline assets.
+// Conversation Engine 2.0 (release 292): engine statuses, lesson dialogues, state v2 (+ v1 migration), UI and offline assets.
 // No network, no browser. Run: node tests/lesson-conversation.cjs
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const read=p=>fs.readFileSync(p,'utf8'),html=require(__dirname+'/lib/app-source.cjs')(),script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
@@ -165,8 +165,8 @@ setTimeout(()=>{
   // ---- 8. Sync exclusion and offline assets
   assert(/"leren_path_talk_v1"[,\]]/.test(script),'conversation transcripts stay out of account sync');
   const sw=read('sw.js'),cache=JSON.parse(sw.match(/const APP_FILES = (\[[^;]+\]);/)[1]),idx=read('index.html');
-  for(const f of ['content','engine','lessons','core','ui']){const u='./modules/lesson-conversation/'+f+'.js?v=291';assert(cache.includes(u),'offline: '+u);assert(idx.includes('src="'+u+'"'),'index: '+u)}
-  assert(idx.indexOf('content.js?v=291"></script>')<idx.indexOf('engine.js?v=291"></script>')&&idx.indexOf('engine.js?v=291"></script>')<idx.indexOf('lessons.js?v=291"></script>')&&idx.indexOf('lessons.js?v=291"></script>')<idx.indexOf('core.js?v=291"></script>'),'load order content → engine → lessons → core → ui');
-  console.log('PASS lesson-conversation (release 291):\n - '+report.join('\n - '));
+  for(const f of ['content','engine','lessons','core','ui']){const u='./modules/lesson-conversation/'+f+'.js?v=292';assert(cache.includes(u),'offline: '+u);assert(idx.includes('src="'+u+'"'),'index: '+u)}
+  assert(idx.indexOf('content.js?v=292"></script>')<idx.indexOf('engine.js?v=292"></script>')&&idx.indexOf('engine.js?v=292"></script>')<idx.indexOf('lessons.js?v=292"></script>')&&idx.indexOf('lessons.js?v=292"></script>')<idx.indexOf('core.js?v=292"></script>'),'load order content → engine → lessons → core → ui');
+  console.log('PASS lesson-conversation (release 292):\n - '+report.join('\n - '));
  }catch(e){console.error(e);process.exit(1)}
 },20);

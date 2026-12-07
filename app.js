@@ -2036,7 +2036,7 @@ function playRecorded(text,button,onDone){
  const pr=a.play();if(pr&&pr.catch)pr.catch(()=>done());
  return true;
 }
-let sayRate=1; // release 291: speed of one call (guided conversation: 0.7 / 0.85 / 1), 1 everywhere else
+let sayRate=1; // release 292: speed of one call (guided conversation: 0.7 / 0.85 / 1), 1 everywhere else
 function say(text,button,onDone,rate){
  sayRate=[0.7,0.85,1].includes(rate)?rate:1;
  try{if(playRecorded(text,button,onDone))return;
@@ -6230,9 +6230,9 @@ function initLearningPath(){
   person:()=>({name:"Lexi",image:"./img/lexi/lexi.webp"}), // TEST-050: Lexi is the only teacher; Peter/Dafna stay story characters and voices
   xp:()=>score,
   canListen:()=>!!(window.SpeechRecognition||window.webkitSpeechRecognition),
-  // Release 291: Belgian Dutch first; a browser without nl-BE recognition retries once with nl-NL.
+  // Release 292: Belgian Dutch first; a browser without nl-BE recognition retries once with nl-NL.
   listen:(ok,fail)=>listenOnce(a=>{skillSpoke();ok(a)},e=>{if(e==="language-not-supported")listenOnce(a=>{skillSpoke();ok(a)},fail,"nl-NL");else fail(e)},"nl-BE"),
-  // Release 291 (Conversation Engine 2.0): AI check of one answer the app could not judge. Only with AI consent (18+),
+  // Release 292 (Conversation Engine 2.0): AI check of one answer the app could not judge. Only with AI consent (18+),
   // online and where Lexi may run; sends the coach line, the sample and the learner's answer, nothing else.
   aiCheckAllowed:()=>{try{const L=lexi();return !!L&&L.availability().ok&&lsGet("leren_ai_consent18",false)===true&&navigator.onLine!==false}catch(e){return false}},
   aiCheck:async({question,answer,sample,lang})=>{try{const L=lexi(),av=L&&L.availability();if(!av||!av.ok||lsGet("leren_ai_consent18",false)!==true)return null;
@@ -6382,7 +6382,7 @@ const UPD_UI={uk:{t:"Вийшла нова версія застосунку",ve
  ar:{t:"يتوفر إصدار جديد من التطبيق",ver:"الإصدار",go:"تحديث",done:"✓ تم تحديث التطبيق إلى الإصدار "}};
 const updU=()=>UPD_UI[uiLang]||UPD_UI.uk;
 // Keep the announcement available after updating, including users who already installed v87.
-const RELEASE_VERSION="291";
+const RELEASE_VERSION="292";
 // The release whose notes RELEASE_UI describes. A small update keeps the notes of the last bigger one: whoever already
 // saw those notes is not shown them again.
 const RELEASE_NOTES_VERSION="176";

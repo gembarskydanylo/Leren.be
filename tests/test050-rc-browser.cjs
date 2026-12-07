@@ -152,7 +152,7 @@ const root = path.join(__dirname, '..');
    await page.click('#learningPath [data-action=start]'); await page.waitForSelector('#learningPath .lp-options button');
    await page.evaluate(() => { const w = learningPath.model.current(); [...document.querySelectorAll('#learningPath .lp-options button')].find(b => b.textContent === w.nl).click() });
    await page.locator('#learningPath .lp-primary').last().click();
-   // Release 291: when the lesson's own dialogue is ready, the thematic conversation comes before the result.
+   // Release 292: when the lesson's own dialogue is ready, the thematic conversation comes before the result.
    await page.waitForFunction(() => document.querySelector('#learningPath .td-result') || document.querySelector('#learningPath')?.dataset.screen === 'talk', null, {timeout: 10000});
    if (await page.evaluate(() => document.querySelector('#learningPath')?.dataset.screen === 'talk')) {
     const talked = await page.evaluate(() => learningPath.conversation.state.lesson); assert(talked, 'the conversation belongs to a lesson');

@@ -14,7 +14,7 @@
 //           ask  → {answer, examples: [{lang, text, translation}]}
 //           memo → {memory}   (updated notes about the learner; the app keeps them on the device)
 //           report → {ok}     (a learner flagged an AI answer; logged to Workers Logs for review)
-const WORKER_VERSION = "2026-12-06-check-291"; // bump on every change: shows in the X-Leren-AI response header after a deploy
+const WORKER_VERSION = "2026-12-06-check-292"; // bump on every change: shows in the X-Leren-AI response header after a deploy
 // LerenBe 3.0: gembarskydanylo.github.io is no longer allowed: the Leren.be-test beta snapshot lives on that origin and must
 // not use the production model or quota (lerenbe.com has its own domain; the old github.io address only redirects).
 const ALLOWED_ORIGINS = ["https://lerenbe.com", "https://www.lerenbe.com", "http://localhost:8765"];
@@ -226,7 +226,7 @@ const openerFor = style => style === "slow" ? "(Start: greet me with one very sh
   : style === "talk" ? "(Start: greet me the way a friendly neighbour would, in one or two short sentences, and ask one easy question.)"
   : "(Start: greet me in the target language and ask one easy question that fits the situation.)";
 
-// Release 291 (Conversation Engine 2.0): one answer of a guided conversation that the app could not judge offline.
+// Release 292 (Conversation Engine 2.0): one answer of a guided conversation that the app could not judge offline.
 // Only the coach line, the sample answer and the learner's answer are sent (no profile, no notes, no history).
 const CHECK_STATUSES = ["correct", "correct_with_minor_errors", "needs_clarification", "off_topic"];
 function checkSystem(t, lang, level) {
@@ -384,7 +384,7 @@ export default {
     if (usedBySlot >= deviceCap) return json({error: "limit", scope: "device", retry_after: left, reset_at: resetAt}, 429, {"Retry-After": String(left)});
     if (daily.n >= networkCap) return json({error: "limit", scope: "network", retry_after: left, reset_at: resetAt}, 429, {"Retry-After": String(left)});
     let delivered = false;
-    // Release 291: an unknown mode is refused (it used to become a chat and spend the learner's daily message).
+    // Release 292: an unknown mode is refused (it used to become a chat and spend the learner's daily message).
     const mode = ["ask", "memo", "check"].includes(body.mode) ? body.mode : body.mode == null || body.mode === "chat" ? "chat" : "";
     if (!mode) return json({error: "mode"}, 400);
     if (mode === "check") { // the three texts become one user message (quoted learning material, see INJECTION_RULE)

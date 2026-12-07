@@ -1,4 +1,4 @@
-// Release 291 (Conversation Engine 2.0): the Worker's «check» mode, mocked model API, no key, no network.
+// Release 292 (Conversation Engine 2.0): the Worker's «check» mode, mocked model API, no key, no network.
 // Run: node tests/conversation-check-worker.cjs
 const assert = require("node:assert/strict");
 const fs = require("node:fs");

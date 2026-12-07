@@ -1,4 +1,4 @@
-/* Conversation Engine 2.0 (release 291): dialogues written for single lessons. A lesson listed here gets its own 5–6 turn
+/* Conversation Engine 2.0 (release 292): dialogues written for single lessons. A lesson listed here gets its own 5–6 turn
    dialogue built on that lesson's words (e.g. comm:phrases:20 practises «geen probleem», «mag ik…?», «ik weet het niet»,
    «spreekt u Engels?», «een moment, alstublieft»). Every other lesson keeps its chapter dialogue from content.js.
    Turn fields: q (coach line), sample (one possible answer, never stored as the learner's answer), stem (sentence starter),
@@ -143,7 +143,7 @@
   const v = {...d, turns, variant: k}; cache.set(key, v); return v;
  }
  const words = s => String(s || '').toLowerCase().replace(/[^a-zà-ÿ' ]/g, ' ').split(/\s+/).filter(w => w.length > 1);
- // Words the talk gate checks. Chapter dialogues: coach lines + samples, as before release 291. Lesson dialogues: the words
+ // Words the talk gate checks. Chapter dialogues: coach lines + samples, as before release 292. Lesson dialogues: the words
  // the learner has to SAY (the samples), without proper names and the core function words every A1.1 lesson uses; coach lines
  // come with listen and translation help, so they do not keep a learner out of the conversation.
  const CORE = new Set(['de', 'het', 'een', 'ik', 'je', 'jij', 'is', 'op', 'in', 'en', 'naar', 'met', 'voor', 'van', 'dat', 'dit', 'er', 'hij', 'zij', 'we', 'uw', 'mijn', 'ben', 'bent', 'heb', 'heeft', 'wat', 'hoe', 'waar', 'wie', 'ja', 'nee', 'niet', 'geen', 'oké', 'ok']);

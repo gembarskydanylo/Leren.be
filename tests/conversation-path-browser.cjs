@@ -1,4 +1,4 @@
-// Release 291 · Conversation Engine 2.0 in the real app (Playwright Chromium, emulated phone — NOT a physical device).
+// Release 292 · Conversation Engine 2.0 in the real app (Playwright Chromium, emulated phone — NOT a physical device).
 // Lesson → its own conversation → answers (the reported «Hoe heet je? Ik heet Danylo!») → reload restores → summary with the
 // learner's own answers; different lessons give different dialogues; a chapter dialogue is not offered again after another
 // lesson; no network needed for local checks; 360 px without horizontal scroll; Arabic RTL. Run: node tests/conversation-path-browser.cjs
@@ -12,7 +12,7 @@ const root = path.join(__dirname, '..');
  await new Promise(r => server.listen(0, '127.0.0.1', r)); const base = 'http://127.0.0.1:' + server.address().port + '/';
  let browser; try { browser = await chromium.launch() } catch { console.log('SKIP: no Chromium'); server.close(); return }
  const done = ['comm:phrases:0', 'comm:phrases:5', 'comm:phrases:10', 'comm:phrases:15', 'comm:phrases:20', 'comm:questions:0', 'comm:questions:5', 'comm:questions:10', 'comm:alphabet:0', 'people:pronouns:0', 'people:pronouns:5'];
- const SEED = {poly_ui: 'uk', leren_welcome_seen: 'true', leren_tour_done: 'true', leren_level_asked: 'true', leren_start_known_v1: '"zero"', leren_release_seen: '"291"', poly_streak: '2', leren_goal_min: '15',
+ const SEED = {poly_ui: 'uk', leren_welcome_seen: 'true', leren_tour_done: 'true', leren_level_asked: 'true', leren_start_known_v1: '"zero"', leren_release_seen: '"292"', poly_streak: '2', leren_goal_min: '15',
   leren_profile_v1: JSON.stringify({v: 1, goals: ['belgium'], pace: 'balanced', namePrompt: 'done', source: 'existing'}), leren_path_v1: JSON.stringify({version: 1, started: true, completed: Object.fromEntries(done.map(id => [id, 5]))})};
  const report = [], aiCalls = [];
  async function open({w = 390, h = 844, ui = 'uk'} = {}) {

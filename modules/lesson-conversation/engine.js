@@ -1,4 +1,4 @@
-/* Conversation Engine 2.0 (release 291): local answer checking for the guided conversations.
+/* Conversation Engine 2.0 (release 292): local answer checking for the guided conversations.
    One pure function, evaluate(turn, text), shared by every dialogue (chapter dialogues in content.js, lesson dialogues
    in lessons.js) and reusable for other target languages: the language data (normalisation variants, negation words,
    intents) sits in LANGS, the turn data (accept pattern, short answers, notes) in the dialogue files.

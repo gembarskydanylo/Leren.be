@@ -1,4 +1,4 @@
-/* Persisted guided conversations (Conversation Engine 2.0, release 291); practice, never a pronunciation score.
+/* Persisted guided conversations (Conversation Engine 2.0, release 292); practice, never a pronunciation score.
    State v2: any number of turns (the lesson's own dialogue or its chapter's), the learner's real answers kept apart from the
    sample answer, statuses from engine.js, skip without a penalty, and AI checks for answers the app cannot judge.
    A v1 state (release ≤ 290) is migrated: finished lessons, the review list and an unfinished conversation are kept.

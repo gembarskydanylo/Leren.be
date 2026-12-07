@@ -1,7 +1,8 @@
-# Release 291 · Conversation Engine 2.0
+# Release 292 · Conversation Engine 2.0
 
 Status: **Draft PR. Not merged and not deployed.** Base: production `main` 51926e6d (release 290), merged into the branch. Branch: `ccr-6a1ddd5b-744uu4`.
 Merging to `main` also deploys the Worker (`deploy-worker.yml` runs when `tools/ai-worker.js` changes) and the site. Do not merge without the owner's explicit permission.
+Number: **292**. 291 stays reserved for the emergency rollback of production 290 (`docs/RELEASE-290.md`, `tools/release-288/rollback.cjs 291`); `tests/migration-progress-288.cjs` now checks 279 / 284 → 292 and 292 → that rollback.
 
 ## 1. Reported problems → root causes → fixes
 
@@ -17,7 +18,7 @@ Merging to `main` also deploys the Worker (`deploy-worker.yml` runs when `tools/
 | 8 | XP / statistics / saving | Conversations add no XP (by design since TEST-050). «Saved» was shown from `persistent`, which starts `true` before any write | XP economy unchanged (no extra points; tested). «Saved» shows only after `localStorage.setItem` succeeded (`lastSaved`); a failed write says so |
 | 9 | Only 3 turns | `3` hard-coded in `core.js` (restore), `ui.js` («/ 3»), `learning-path/ui.js` (`beginTalk`, `talkOpen`, focus bar) and the focus-mode Lexi text («Коротка розмова з 3 реплік») | Turn count comes from the dialogue: 5–6 for lesson dialogues, 3 for chapter dialogues |
 | 10 | Long «unconfirmed» message | One fixed paragraph | One short line per status |
-| 11 | Repeated «Hallo / Hoe heet je / Hoe gaat het» after different lessons (video) | Same as #3: every «Знайомство» lesson (questions, alphabet…) got the `comm` chapter dialogue. Audit: in **195 of 347** lessons fewer than 20 % of the lesson's words appear in their dialogue | 11 lesson dialogues (all 9 «Знайомство» lessons + both «Займенники» lessons). A lesson without its own dialogue gets its chapter dialogue **labelled «Повторення теми»** with a note, and **only once per chapter** — never again after another lesson. Full table: `CONVERSATION-COVERAGE-291.md` |
+| 11 | Repeated «Hallo / Hoe heet je / Hoe gaat het» after different lessons (video) | Same as #3: every «Знайомство» lesson (questions, alphabet…) got the `comm` chapter dialogue. Audit: in **195 of 347** lessons fewer than 20 % of the lesson's words appear in their dialogue | 11 lesson dialogues (all 9 «Знайомство» lessons + both «Займенники» lessons). A lesson without its own dialogue gets its chapter dialogue **labelled «Повторення теми»** with a note, and **only once per chapter** — never again after another lesson. Full table: `CONVERSATION-COVERAGE-292.md` |
 
 ## 2. Architecture
 
@@ -49,7 +50,7 @@ tools/ai-worker.js   mode "check"
 | `tests/lesson-conversation.cjs` (rewritten) | the «Hoe heet je?» regression table (18 answers × 2 dialogues), other dialogues, all 157+ turns and 4 languages, state v2, v1 migration, corrupt/blocked/full storage, UI in a small DOM (history, TTS stopped before the mic, no auto-send, echo, AI via bridge only, skip/exit/resume, summary), variants, preferences, dialogues not copies, offline assets |
 | `tests/conversation-check-worker.cjs` (new) | Worker `check`: verdict shape, no personal data in the prompt, failed checks free, empty / unknown mode refused, markup neutralised, chat without mode unchanged |
 | `tests/conversation-path-browser.cjs` (new) | Chromium (emulated phone, **not a physical device**): the reported answer in the real app, Enter, reload restore, four lessons → four different dialogues, chapter dialogue offered once, 360×780 / 360×420 (keyboard-sized) / Arabic RTL, no AI call without consent |
-| updated | `test050-rc-browser` (lesson → conversation → result), `test050-guided-browser` (dialogue length), version pins (291) in `sw-install`, `header-language`, `first-lesson`, `learning-path`, `test050-guided`, `test050-focus-browser`, `v3/suite/home-v2` |
+| updated | `test050-rc-browser` (lesson → conversation → result), `test050-guided-browser` (dialogue length), version pins (292) in `sw-install`, `header-language`, `first-lesson`, `learning-path`, `test050-guided`, `test050-focus-browser`, `v3/suite/home-v2` |
 
 Regression table «Hoe heet je?»:
 
@@ -71,7 +72,7 @@ Unchanged (`tests/v3/suite/perf-budget.cjs`: ≤ 760 KB gzip render-blocking, �
 
 ## 5. Not done / risks
 
-- **336 of 347 lessons still use their chapter dialogue** (now labelled and offered once per chapter). Writing and checking lesson dialogues for them is content work for the next releases; priority list = lessons with < 20 % overlap in `CONVERSATION-COVERAGE-291.md`. «Питання 3/3» (welk/welke) has its own dialogue, but its answers use words taught later, so the talk gate only offers it once those are known.
+- **336 of 347 lessons still use their chapter dialogue** (now labelled and offered once per chapter). Writing and checking lesson dialogues for them is content work for the next releases; priority list = lessons with < 20 % overlap in `CONVERSATION-COVERAGE-292.md`. «Питання 3/3» (welk/welke) has its own dialogue, but its answers use words taught later, so the talk gate only offers it once those are known.
 - Long practice (10–15 turns) is not built; free AI conversation stays available from the summary (existing Lexi).
 - Grammar explanations exist for 7 rules (4 languages); other slips are reported by the AI check only.
 - Real-device checks (Android/iOS microphone, keyboard, TTS) were **not** done here; only emulated Chromium.
@@ -84,4 +85,4 @@ Revert the merge commit of this PR (one commit range, no data migration needed b
 
 ## Screenshots (emulated 390×844, Chromium)
 
-`release-291/before-phone-2-feedback.png` → `release-291/after-phone-2-feedback.png` (the reported answer), `before-phone-3-summary.png` → `after-phone-3-summary.png`, `after-phone-dark-1-question.png`, `before-desktop-2-feedback.png` → `after-desktop-2-feedback.png`.
+`release-292/before-phone-2-feedback.png` → `release-292/after-phone-2-feedback.png` (the reported answer), `before-phone-3-summary.png` → `after-phone-3-summary.png`, `after-phone-dark-1-question.png`, `before-desktop-2-feedback.png` → `after-desktop-2-feedback.png`.

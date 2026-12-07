@@ -1,9 +1,9 @@
-# Release 291 · Lesson ↔ conversation coverage
+# Release 292 · Lesson ↔ conversation coverage
 
 Generated from the real catalog (LerenLearningPath.catalog) and LerenLessonConversation.dialogFor on 2026-12-07.
 
 - Lessons: **347**
-- With their own dialogue (release 291): **11**
+- With their own dialogue (release 292): **11**
 - Using their chapter dialogue (3 turns, shown as «Повторення теми», offered once per chapter): **336**
 - Lessons whose words appear in their dialogue for less than 20 %: **195** (these need their own dialogue)
 

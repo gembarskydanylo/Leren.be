@@ -26,14 +26,14 @@
   function talkCoverage(id,forecast=false){const l=model.lesson(id),C=LerenLessonConversation,words=l&&talkOk?(C.dialogWords?C.dialogWords(l):[...new Set((C.SCENARIOS?.[l.chapter]||[]).flatMap(t=>talkWords(t.q+' '+t.sample)))]):[];if(!words.length)return 0;
    const known=new Set(),wrong=new Set(model.state.mistakes),add=lid=>{for(const c of model.lesson(lid)?.ids||[])if(!wrong.has(c))for(const w of talkWords(course.cards.get(c)?.nl))known.add(w)};
    let passed=0;for(const lid of Object.keys(model.state.completed))if(model.mastered(lid)){add(lid);passed++}if(forecast&&!passed)return 0;if(forecast)add(id); // TEST-050: the very first session stays one lesson
-   return words.filter(w=>known.has(w)).length/words.length} // release 291: the lesson's own dialogue when it has one, names excluded
-  // Release 291 (video report: the same «Hallo / Hoe heet je» dialogue after every lesson): a lesson without its own dialogue
+   return words.filter(w=>known.has(w)).length/words.length} // release 292: the lesson's own dialogue when it has one, names excluded
+  // Release 292 (video report: the same «Hallo / Hoe heet je» dialogue after every lesson): a lesson without its own dialogue
   // gets its chapter's dialogue once — labelled as a topic review in the conversation — never again after another lesson.
   const chapterTalkDone=l=>{const C=LerenLessonConversation;if(!C.dialogFor||C.dialogFor(l)?.own)return false;return conversation.state.completed.some(x=>{const o=model.lesson(x);return o&&o.chapter===l.chapter&&!C.dialogFor(o)?.own})};
   const talkReady=(id,forecast=false)=>{const l=model.lesson(id);if(talkOk&&l&&chapterTalkDone(l))return false;return talkCoverage(id,forecast)>=TALK_READY};
   function beginTalk(id){if(!talkOk||!model.lesson(id))return;if(conversation.state.lesson===id&&conversation.unfinished())conversation.resume();else conversation.begin(id);talkView.clear();go('talk')}
   // A started but unfinished conversation (left for another screen or closed the app) is offered on the home screen.
-  const talkOpen=()=>talkOk&&!!model.lesson(conversation.state.lesson)&&conversation.unfinished(); // release 291: 5–8 turns, not 3
+  const talkOpen=()=>talkOk&&!!model.lesson(conversation.state.lesson)&&conversation.unfinished(); // release 292: 5–8 turns, not 3
   const languages=['uk','en','fr','ar'];let lang=bridge.language(),screen='home',feedback=null,mapLevel='A1.1',mapChapter=null,autoSaid=null,autoNext=null;const AUTO_NEXT_MS=1100;
   const t=k=>copy[lang][k],word=id=>course.cards.get(id),translation=w=>w[lang]||w.uk,title=ch=>(names[ch.id]||['📖',ch.nl,ch.nl,ch.nl,ch.nl])[languages.indexOf(lang)+1],icon=ch=>(names[ch.id]||['📖'])[0];
   const node=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
@@ -60,7 +60,7 @@
   function exitFocus(){stepView?.cancel?.();stepView=null;go('home')}
   function focusBar(){
    const s=model.state.session,base={lang,xp:bridge.xp?.(),onExit:exitFocus};
-   if(screen==='talk')return FL.bar({...base,kind:'talk',index:Math.min(conversation?.state.index||0,conversation?.turns().length||3),total:conversation?.turns().length||3}) // release 291: the dialogue's real length;
+   if(screen==='talk')return FL.bar({...base,kind:'talk',index:Math.min(conversation?.state.index||0,conversation?.turns().length||3),total:conversation?.turns().length||3}) // release 292: the dialogue's real length;
    if(screen==='placement'){const p=model.state.placement;return FL.bar({...base,kind:'placement',index:p?.index||0,total:p?.ids?.length||12})}
    if(screen==='guided'){const st=G&&todayState();return FL.bar({...base,kind:'session',index:st?st.steps.filter(x=>x.done).length:0,total:st?st.steps.length:1})}
    if(!s)return FL.bar({...base,kind:'session',index:0,total:1});

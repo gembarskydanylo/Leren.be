@@ -50,7 +50,7 @@ const root = path.join(__dirname, '..');
  }
  async function finishTalk(p) {
   await p.waitForFunction(() => document.querySelector('#learningPath')?.dataset.screen === 'talk', null, {timeout: 10000});
-  // Release 291: a dialogue has 5–8 turns (lesson dialogue) or 3 (chapter dialogue): answer each with its sample until the summary.
+  // Release 292: a dialogue has 5–8 turns (lesson dialogue) or 3 (chapter dialogue): answer each with its sample until the summary.
   for (let i = 0; i < 8; i++) {
    const sample = await p.evaluate(() => { const s = learningPath.conversation.state; return s.stage === 'summary' ? null : learningPath.conversation.current().sample });
    if (sample == null) break;

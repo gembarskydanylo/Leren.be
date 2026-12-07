@@ -19,7 +19,8 @@ const CHANGES = /^(leren_release_seen|leren_upd_done|leren_sync_at|leren_sync_ba
 const DEVICE_ONLY = ['leren_learner_name', 'leren_today_v1'];
 (async () => {
  const C=Object.fromEntries(Object.keys(DIR).map(k=>[k,cacheOf(k)]));
- assert.equal(C[284],'leren-be-v284');assert.equal(C.now,'leren-be-v290');assert.equal(C.back,'leren-be-v291');
+ assert.equal(C[284],'leren-be-v284');assert.equal(C.now,'leren-be-v292'); // release 292 (291 stays reserved for the rollback of 290, docs/RELEASE-290.md)
+ assert.equal(C.back,'leren-be-v291');
  let tree='279', offline=false;
  const server = http.createServer((q, r) => { if (offline) { q.socket.destroy(); return }
   let p = decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/^\/+/, ''); if (!p || p.endsWith('/')) p += 'index.html';
@@ -47,10 +48,10 @@ const DEVICE_ONLY = ['leren_learner_name', 'leren_today_v1'];
   for (const l of ls.slice(lessons[0], lessons[1])) m.state.completed[l.id] = l.ids.length; m.save(); return score }, [tag, lessons]);
  const BASE = {poly_ui: 'uk', leren_home_v1: 'path', leren_profile_v1: JSON.stringify({v:1,pace:'balanced',namePrompt:'done',source:'existing'}), leren_welcome_seen: 'true', leren_onboarding_language_v1: '1', leren_start_known_v1: 'zero', leren_tour_done: 'true', leren_level_asked: '1'};
  const CHAINS={
-  '279→290':{start:'279',moves:['now']},
-  '284→290':{start:'284',moves:['now']},
-  '279→284→290':{start:'279',moves:['284','now']},
-  '290→291 rollback':{start:'now',moves:['back']}
+  '279→292':{start:'279',moves:['now']},
+  '284→292':{start:'284',moves:['now']},
+  '279→284→292':{start:'279',moves:['284','now']},
+  '292→291 rollback':{start:'now',moves:['back']}
  };
  const results = [], notes = [];
  try {

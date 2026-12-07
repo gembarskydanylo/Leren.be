@@ -1,4 +1,4 @@
-/* Conversation UI 2.0 (release 291): a message history (coach on the left, learner on the right), compact listen / hint
+/* Conversation UI 2.0 (release 292): a message history (coach on the left, learner on the right), compact listen / hint
    buttons, text or voice input (the transcript is editable and never sent automatically), short feedback per status, retry,
    skip, exit and resume, and a summary built from the learner's own answers. The sample answer is shown as help only. */
 (() => {

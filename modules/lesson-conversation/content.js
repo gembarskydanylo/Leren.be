@@ -153,7 +153,7 @@
    turn('Wat deed je gisteren?','Gisteren ben ik naar de markt gegaan.','Gisteren ben ik … gegaan','\\b(gisteren|ben|heb|ging|gegaan|gewerkt|gekocht|naar|markt|winkel)\\b',['Що ти робив учора?','What did you do yesterday?','Qu’as-tu fait hier ?','ماذا فعلت أمس؟'],['Учора я ходив на ринок.','Yesterday I went to the market.','Hier, je suis allé au marché.','ذهبت أمس إلى السوق.']),
    turn('Wat denk je van het weer morgen?','Ik denk dat het morgen regent.','Ik denk dat het …','\\b(denk|dat|regent|zonnig|koud|warm|mooi|slecht|morgen)\\b',['Що ти думаєш про погоду завтра?','What do you think of tomorrow’s weather?','Que penses-tu de la météo demain ?','ما رأيك في الطقس غداً؟'],['Я думаю, що завтра буде дощ.','I think it will rain tomorrow.','Je pense qu’il pleuvra demain.','أظن أنها ستمطر غداً.'])]
  };
- // Release 291: a one-word name answers «Hoe heet je?»; other chapter turns keep their patterns (engine.js judges them).
+ // Release 292: a one-word name answers «Hoe heet je?»; other chapter turns keep their patterns (engine.js judges them).
  Object.assign(SCENARIOS.comm[1],{short:'name',intent:'name'});
  const RULES={
   zijn:{patterns:[[/\bik bent\b/i,'ik ben'],[/\bik zijn\b/i,'ik ben']],explain:['З «ik» використовуй «ben»: ik ben.','With “ik”, use “ben”: ik ben.','Avec « ik », utilise « ben » : ik ben.','مع ik استخدم ben: ik ben.'],practice:'Ik ben moe.',prompt:['Я втомився / втомилася.','I am tired.','Je suis fatigué(e).','أنا متعب / متعبة.']},
