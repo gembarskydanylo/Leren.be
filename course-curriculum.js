@@ -163,13 +163,20 @@ het glas|склянка, скло|glass|le verre|الكوب|🥛
   reading: [['Читаємо й реагуємо','Розумій оголошення та інструкції, знаходь потрібну інформацію.'],['Reading & responding','Understand notices and instructions and find key information.'],['Lire et réagir','Comprends les annonces et les consignes et trouve les informations utiles.'],['القراءة والتفاعل','افهم الإعلانات والتعليمات واعثر على المعلومات المهمة.']],
   grammar2: [['Граматика в розмові','Порівнюй речі та замінюй іменники займенниками.'],['Grammar in conversation','Compare things and replace nouns with pronouns.'],['La grammaire en conversation','Compare des choses et remplace les noms par des pronoms.'],['القواعد في المحادثة','قارن الأشياء واستبدل الأسماء بالضمائر.']]
  };
+ const topicImages={}; // chapter id → existing picture name in img/topics (chapters added by extend())
  function topicInfo(id,lang='uk') {
   const row=topicLabels[id];if(!row)return null;
   const [title,description]=row[{uk:0,en:1,fr:2,ar:3}[lang]??0];
   const chapter=chapters.findIndex(c=>c[0]===id),advancedIndex=advanced.findIndex(c=>c[0]===id);
   const dutch=chapter>=0?chapters[chapter][1]:advancedIndex>=0?advanced[advancedIndex][1].replace(/^\S+\s/,''):'Grammatica & uitspraak';
   const a2Index=typeof a2!=='undefined'?a2.chapters.findIndex(c=>c[0]===id):-1;
-  return {title,description,dutch,number:chapter>=0?chapter+1:a2Index>=0?a2Index+1:advancedIndex>=0?advancedIndex+1:null,image:`./img/topics/${id}.svg`};
+  return {title,description,dutch,number:chapter>=0?chapter+1:a2Index>=0?a2Index+1:advancedIndex>=0?advancedIndex+1:null,image:`./img/topics/${topicImages[id]||id}.svg`};
+ }
+ // A chapter whose data arrives later (deferred module, e.g. modules/book-words): placed after the last A1.2 chapter, before A2.
+ function extend(id,title,tabs,labels,image){
+  if(advanced.some(c=>c[0]===id))return false;
+  const at=advanced.findIndex(c=>a2Ids.has(c[0]));advanced.splice(at<0?advanced.length:at,0,[id,title,[...tabs]]);
+  topicLabels[id]=labels;if(image)topicImages[id]=image;return true;
  }
  // Rows: Dutch | Ukrainian | English | French | Arabic.
  const lessons = {
@@ -1964,5 +1971,5 @@ Dit is een gezellige straat.|Це затишна вулиця.|This is a cosy st
   for(const [id,icon,uk,en,fr,ar,lines] of a2.dialogues)dialogues.push({id:`course_${id}`,lvl:'a21',icon,title:{uk,en,fr,ar},a:'Alex',b:'Sam',hint:'A2',lines:lines.map((row,i)=>[i%2?'B':'A',...row])});
   for(const [q,uk,en,m] of a2.speech)speech.push({q,uk,en,m,lvl:'a21',open:true});
  }
- return {chapters,advanced,a12,a2,a2Ids:[...a2Ids],lessons,topicInfo,testId,apply,buildBank,assessments,games};
+ return {chapters,advanced,a12,a2,a2Ids:[...a2Ids],lessons,topicInfo,testId,apply,buildBank,assessments,games,extend};
 })();

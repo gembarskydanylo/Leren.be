@@ -1396,7 +1396,8 @@ const artOf=it=>tab!=="dehet"?"":targetLang==="nl"?(it.art_nl||""):targetLang===
 const shown=it=>(artOf(it)?artOf(it)+" ":"")+labelFor(it);
 
 function stateFor(id){if(!store[id])store[id]={seen:0,correct:0,wrong:0,streak:0,due:0,known:false};if(typeof store[id].streak!=="number")store[id].streak=0;return store[id]}
-const allItems=()=>Object.values(DATA).flatMap(d=>d.items);
+// One card can sit in two topics (book words refer to existing cards): count it once.
+const allItems=()=>{const seen=new Set();return Object.values(DATA).flatMap(d=>d.items||[]).filter(x=>x&&!seen.has(x.id)&&seen.add(x.id))};
 // Words of one course (its topics); a word card belongs to the course of its topic.
 const levelItems=lv=>{const seen=new Set();return levelCats(lv).flatMap(c=>c.tabs).flatMap(t=>DATA[t]?.items||[]).filter(x=>x&&x.id&&!seen.has(x.id)&&seen.add(x.id))};
 // Words to review, most urgent first (forgotten words before words that only reached their date): modules/review/srs.js.
@@ -2305,6 +2306,8 @@ function nextQuestion(){
  if(mode==="audio")autoSay(spoken());
 }
 
+// Book words (modules/book-words): «Belgian word · standard Dutch: …» under the meaning (Dutch course only).
+function wordNote(fb){const t=targetLang==="nl"&&window.LerenBookWords?LerenBookWords.note(item,uiLang):"";if(!t)return;const p=el("p","word-note",t);fb.appendChild(p)}
 // Study: speak the new word immediately after rendering it.
 function studyNext(){
  try{if(audioEl){audioEl.pause();audioEl=null;++speechToken;updateSpeechState(false)}const s=window.speechSynthesis;if(s&&(s.speaking||s.pending)){++speechToken;s.cancel();updateSpeechState(false)}}catch(e){}
@@ -2314,6 +2317,7 @@ function studyNext(){
 function renderStudyControls(card){
  const u=getUI(),fb=el("div","feedback");fb.id="feedback";
  fb.appendChild(el("strong","",u.meaning+": "+meaningFor(item)));
+ wordNote(fb);
  if(item["ex_"+targetLang])fb.appendChild(tgt(el("p","example",item["ex_"+targetLang])));
  if(item["ex_"+uiLang])fb.appendChild(el("p","",item["ex_"+uiLang]));
  card.appendChild(fb);
@@ -2344,6 +2348,7 @@ function answer(ok,btn){
  fb.appendChild(el("strong","",ok?u.correct:u.incorrect));
  fb.appendChild(tgt(el("p","",shown(item))));
  fb.appendChild(el("p","",meaningFor(item)));
+ wordNote(fb);
  const exK="ex_"+targetLang,trK="ex_"+uiLang;
  if(item[exK])fb.appendChild(tgt(el("p","example",item[exK])));
  if(item[trK])fb.appendChild(el("p","",item[trK]));
@@ -3582,12 +3587,12 @@ $("headerUiLangPicker").addEventListener("change",e=>changeUiLang(e.target.value
 
 // --- Mini translator / word search ---
 function allVocab(){
-  const out=[];
+  const out=[],seen=new Set();
   Object.keys(DATA).forEach(k=>{
     const block=DATA[k];
     if(block&&Array.isArray(block.items)){
       block.items.forEach(it=>{
-        if(it&&it.nl) out.push(it);
+        if(it&&it.nl&&!seen.has(it)){seen.add(it);out.push(it)}
       });
     }
   });
@@ -6353,8 +6358,19 @@ function gameTitles(){
  Object.keys(G_UI).forEach(l=>{if(!window.LerenKamer)return;const k=LerenKamer.tr(l);G_UI[l].kamer=k.title;G_UI[l].kamerS=k.sub});
  Object.keys(G_UI).forEach(l=>{if(!window.LerenKamer)return;const k=LerenKamer.A1T?LerenKamer.A1T(l):null;if(!k)return;G_UI[l].kamer1=k.title;G_UI[l].kamer1S=k.sub});
 }
+// Book 2 words load with `defer` (not on the first screen): their A1.2 chapter joins the topics, bank, dialogues and tests here,
+// before the topics and the learning path are drawn. A lesson saved in that chapter is reopened.
+function bookWordsApply(){
+ if(!window.LerenBookWords||!LerenBookWords.apply)return;
+ const r=LerenBookWords.apply({DATA,CATEGORIES,UI,R,curriculum:LerenCurriculum,TOETS,BANK:BUILD_BANK,SENT,DIALOGUES,cardArt:window.LerenCardArt});
+ if(!r)return;
+ let saved=null;try{saved=localStorage.getItem("poly_tab")}catch(e){}
+ // As at start-up for any saved lesson: the level follows the lesson's chapter (A1.2 is always open).
+ if(saved&&r.tabs.includes(saved)&&tabVisible(saved)&&levelUnlocked("a12")){tab=saved;currentCat=LerenBookWords.chapter[0];curLevel="a12"}
+}
 function start(){
  gameTitles();
+ bookWordsApply();
  try{
   const t=localStorage.getItem("poly_theme");
   document.documentElement.dataset.theme=(t==="dark"||t==="glass")?"dark":"light"; // old "glass" was a dark look
@@ -6382,7 +6398,7 @@ const UPD_UI={uk:{t:"Вийшла нова версія застосунку",ve
  ar:{t:"يتوفر إصدار جديد من التطبيق",ver:"الإصدار",go:"تحديث",done:"✓ تم تحديث التطبيق إلى الإصدار "}};
 const updU=()=>UPD_UI[uiLang]||UPD_UI.uk;
 // Keep the announcement available after updating, including users who already installed v87.
-const RELEASE_VERSION="292";
+const RELEASE_VERSION="296";
 // The release whose notes RELEASE_UI describes. A small update keeps the notes of the last bigger one: whoever already
 // saw those notes is not shown them again.
 const RELEASE_NOTES_VERSION="176";
