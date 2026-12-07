@@ -59,11 +59,11 @@
 .lp-feedback .lp-word{font-size:28px}
 .lp-result{font-size:48px;font-weight:900;margin:14px 0}
 .lp-points{color:var(--ok);font-weight:900}
-.lc-coach{display:flex;align-items:center;gap:14px;margin-bottom:16px}.lc-coach img{flex:none;width:64px;height:64px;object-fit:cover;border-radius:22px;background:var(--surface-2)}.learning-path .lc-coach h2{font-size:24px;margin:6px 0}
-.lc-bubble{border:1px solid var(--line);background:var(--surface-2);padding:18px;border-radius:22px}.lc-bubble .lp-word{font-size:27px;margin:4px 0 14px}.lc-hints{display:grid;gap:8px;margin:18px 0}.lc-hints .lp-button{font-size:14px;min-height:44px}.lc-help{border-inline-start:4px solid var(--oranje);border-radius:12px;background:var(--surface-2);padding:12px 16px;margin:14px 0}.lc-help p{margin:8px 0}
-.lc-form{display:grid;gap:12px;margin:20px 0}.lc-form label{font-size:14px;font-weight:800}.lc-form textarea{display:block;width:100%;min-height:92px;resize:vertical;border:2px solid var(--line);border-radius:16px;padding:12px;margin-top:8px;font:inherit;font-size:18px;line-height:1.5;background:var(--surface);color:var(--ink)}.lc-form button{width:100%}.lc-form [role=status]:empty{display:none}.lc-form [role=status]{margin:0}
-.lc-feedback{padding:18px;background:var(--surface-2);border:1px solid var(--line);border-radius:20px;margin:18px 0}.lc-reply{font-weight:900;font-size:23px;overflow-wrap:anywhere;line-height:1.5}.lc-success{color:var(--ok);font-weight:800}.lc-word-bag{padding:14px;border:1px dashed var(--edge);border-radius:12px;font-size:20px;line-height:1.6}.lc-limits{border-top:1px solid var(--line);padding-top:16px;margin-top:24px}
-.lc-summary{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}.lc-summary dt{font-size:15px}.lc-summary dd{font-size:24px;font-weight:900;margin:0}.lc-transcript{padding-inline-start:24px;line-height:1.7;overflow-wrap:anywhere}
+.lc-coach{display:flex;align-items:center;gap:14px;margin-bottom:8px}.lc-coach img{flex:none;width:48px;height:48px;object-fit:cover;border-radius:16px;background:var(--surface-2)}.lc-coach>div{flex:1;min-width:0}.learning-path .lc-coach h2{font-size:20px;margin:2px 0}
+.lc-hints{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}.lc-help{border-inline-start:4px solid var(--oranje);border-radius:12px;background:var(--surface-2);padding:8px 12px;margin:8px 0}.lc-help p{margin:8px 0}
+.lc-form{display:grid;gap:4px;margin:10px 0}.lc-form label{font-size:14px;font-weight:800}.lc-form textarea{display:block;width:100%;min-height:48px;flex:1;resize:vertical;border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin:0;font:inherit;font-size:17px;line-height:1.5;background:var(--surface);color:var(--ink)}.lc-form [role=status]:empty{display:none}.lc-form [role=status]{margin:0}
+.lc-feedback{padding:10px 14px;background:var(--surface-2);border:1px solid var(--line);border-radius:16px;margin:10px 0}.lc-feedback strong{display:block}.lc-reply{font-weight:900;font-size:19px;margin:4px 0;overflow-wrap:anywhere;line-height:1.5}.lc-limits{border-top:1px solid var(--line);padding-top:10px;margin-top:14px;font-size:13px}
+.lc-summary{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}.lc-summary dd{font-size:24px;font-weight:900;margin:0}
 #pathReturn{display:block;margin:16px 0;padding:8px 0;border:0;background:none;color:var(--ink-2);font:inherit;font-weight:800;cursor:pointer}
 #pathReturn[hidden]{display:none}
 @media(max-width:480px){.learning-path{margin-top:16px}.lp-hero{padding:22px 20px 48px}.lp-start,.lp-next{margin:-26px 8px 22px}.lp-card{padding:20px 16px}.lp-toolbar{gap:8px}.lp-toolbar label{flex-wrap:wrap;gap:4px}.lp-toolbar .lp-button{padding:10px;font-size:13px}.lp-options{grid-template-columns:1fr}.lp-options .lp-button{min-height:52px}.lp-chapter summary{gap:10px;padding:14px 12px}.lp-chapter-title{font-size:16px}.lp-chapter-icon{width:42px;height:42px;font-size:25px}.lp-steps li{font-size:12px}.lp-preview{font-size:17px}}
@@ -168,28 +168,22 @@
 @media (prefers-reduced-motion:reduce){.lp-topic-done{animation:none}}
 /* TEST-027: the «How does it work?» toggle of the starting check was a 20 px tall tap target; 44 px like the other controls. */
 .lp-placement-help summary{padding-block:12px}
-/* Release 291 — Conversation Engine 2.0: chat history, compact controls (logical properties: RTL for Arabic works as is). */
-.lc-v2 .lc-coach{margin-bottom:8px}.lc-v2 .lc-coach img{width:48px;height:48px;border-radius:16px}.lc-v2 .lc-coach>div{flex:1;min-width:0}.learning-path .lc-v2 .lc-coach h2{font-size:20px;margin:2px 0}
+/* 291: chat (logical properties → RTL) */
 .lc-scene{margin:0 0 10px;padding:8px 12px;border-radius:12px;background:var(--surface-2);font-size:14px}
 .lc-icon{min-width:44px;min-height:44px;width:44px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:18px;flex:none}
 .lc-chat{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .lc-msg{max-width:88%;padding:8px 12px;border-radius:18px;border:1px solid var(--line);overflow-wrap:anywhere}.lc-msg p{margin:0}
-.lc-msg-coach{align-self:flex-start;background:var(--surface-2);border-end-start-radius:6px}.lc-msg-coach .lp-word{font-size:20px;margin:0;flex:1}
-.lc-v2 .lc-msg.lc-bubble{padding:8px 12px;border-radius:18px;border-end-start-radius:6px}.lc-v2 .lc-msg.lc-bubble .lp-word{font-size:22px;margin:0}
+.lc-msg-coach{align-self:flex-start;background:var(--surface-2);border-end-start-radius:6px}#learningPath .lc-chat .lc-msg .lp-word{font-size:20px;line-height:1.25;letter-spacing:0;margin:0;flex:1}
+#learningPath .lc-chat .lc-bubble .lp-word{font-size:22px}
 .lc-msg-row{display:flex;align-items:center;gap:8px}.lc-msg-row>p{flex:1;min-width:0}
-.lc-msg-scene,.lc-msg-tr{display:block;font-size:13px;opacity:.8;margin-bottom:2px}.lc-msg-tr{margin:4px 0 0}
+.lc-msg-scene,.lc-msg-tr{display:block;font-size:13px;opacity:.8}
 .lc-msg-me{align-self:flex-end;background:var(--surface);border-color:var(--edge,var(--line));border-end-end-radius:6px;display:flex;gap:8px;align-items:baseline;font-size:18px}
 .lc-msg-me.lc-correct,.lc-msg-me.lc-correct_with_minor_errors{border-color:var(--ok)}.lc-msg-me.lc-off_topic,.lc-msg-me.lc-needs_clarification{border-style:dashed}
 .lc-status{font-weight:900;color:var(--ok)}.lc-off_topic .lc-status,.lc-needs_clarification .lc-status,.lc-unverified .lc-status{color:var(--muted,inherit)}
-.lc-v2 .lc-hints{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}.lc-chip{min-height:40px;padding:4px 14px;border-radius:999px;font-size:14px;width:auto}.lc-skip{margin-inline-start:auto}
-.lc-v2 .lc-help{margin:8px 0;padding:8px 12px}.lc-v2 .lc-form{margin:10px 0;gap:4px}
-.lc-input-row{display:flex;align-items:flex-end;gap:6px}.lc-v2 .lc-form textarea{margin:0;min-height:48px;flex:1;font-size:17px;padding:10px 12px;border-radius:14px}
-.lc-v2 .lc-form button.lc-send{width:auto;min-height:48px;padding:0 16px}.lc-v2 .lc-form .lc-icon{width:48px;height:48px;min-height:48px}.lc-mic.rec{background:var(--oranje);color:#fff}
-.lc-status-line{min-height:0;font-size:14px}
-.lc-v2 .lc-feedback{padding:10px 14px;margin:10px 0;border-radius:16px}.lc-v2 .lc-feedback strong{display:block}.lc-v2 .lc-reply{font-size:19px;margin:4px 0}
-.lc-fb-correct,.lc-fb-correct_with_minor_errors{border-color:var(--ok)}.lc-ai{font-style:italic}
+.lc-chip{min-height:40px;padding:4px 14px;border-radius:999px;font-size:14px;width:auto}.lc-skip{margin-inline-start:auto}
+.lc-input-row{display:flex;align-items:flex-end;gap:6px}
+.lc-send{min-height:48px;padding:0 16px}.lc-form .lc-icon{width:48px;height:48px;min-height:48px}.lc-mic.rec{background:var(--oranje);color:#fff}
+.lc-fb-correct,.lc-fb-correct_with_minor_errors{border-color:var(--ok)}
 .lc-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.lc-actions .lp-button{flex:1 1 140px;min-height:48px}
 .lc-sub{font-size:15px;margin:14px 0 4px}.lc-words{font-weight:800}.lc-review{padding-inline-start:20px;line-height:1.6}
-.lc-v2 .lc-summary{margin:8px 0}.lc-v2 .lc-limits{margin-top:14px;padding-top:10px;font-size:13px}.lc-saved{font-size:13px}
-@media (max-width:420px){.lc-msg{max-width:94%}.lc-v2 .lc-form button.lc-send{padding:0 12px}}
 .lc-prefs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px}.lc-speed{display:inline-flex;gap:4px;margin-inline-start:auto}.lc-chip[aria-pressed=true]{background:var(--ink);color:var(--surface);border-color:var(--ink)}.lc-rate{min-width:52px;padding:4px 10px}

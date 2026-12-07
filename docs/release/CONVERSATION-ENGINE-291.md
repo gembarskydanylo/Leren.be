@@ -69,6 +69,8 @@ Regression table «Hoe heet je?»:
 
 The first-screen budget (`tests/v3/suite/perf-budget.cjs`) goes from 760 to **785 KB gzip** (+25 KB): `engine.js` 4.4 KB, `lessons.js` ~13 KB, larger `ui.js`. They cannot be deferred today: `app.js` mounts the learning path synchronously and restores an unfinished conversation at once. Follow-up: load the dialogue data on demand and restore lazily.
 
+Stylesheets: 45 → **46 KB gzip**. Main was already at 44.7 KB; the chat view adds 0.5 KB after the old conversation rules were merged into it (45.2 KB).
+
 ## 5. Not done / risks
 
 - **336 of 347 lessons still use their chapter dialogue** (now labelled and offered once per chapter). Writing and checking lesson dialogues for them is content work for the next releases; priority list = lessons with < 20 % overlap in `CONVERSATION-COVERAGE-291.md`. «Питання 3/3» (welk/welke) has its own dialogue, but its answers use words taught later, so the talk gate only offers it once those are known.
