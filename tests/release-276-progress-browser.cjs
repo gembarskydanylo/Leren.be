@@ -22,7 +22,7 @@ let chromium;try{({chromium}=require('playwright'))}catch{console.log('SKIP: Pla
 const root=process.env.ROOT?path.resolve(process.env.ROOT):path.join(__dirname,'..');
 const MIME={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.json':'application/json','.svg':'image/svg+xml','.webmanifest':'application/manifest+json','.woff2':'font/woff2'};
 const server=http.createServer((q,r)=>{let f=path.join(root,decodeURIComponent(new URL(q.url,'http://x').pathname));if(f.endsWith(path.sep))f+='index.html';if(!f.startsWith(root)||!fs.existsSync(f)||!fs.statSync(f).isFile()){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream','cache-control':'no-store'});fs.createReadStream(f).pipe(r)});
-const SEED={poly_ui:'uk',leren_welcome_seen:'true',leren_tour_done:'true',leren_level_asked:'true',leren_onboarding_language_v1:'1',leren_start_known_v1:'"zero"',leren_release_seen:'"279"',leren_profile_v1:JSON.stringify({v:1,pace:'balanced',namePrompt:'done',source:'existing'})};
+const SEED={poly_ui:'uk',leren_welcome_seen:'true',leren_tour_done:'true',leren_level_asked:'true',leren_onboarding_language_v1:'1',leren_start_known_v1:'"zero"',leren_release_seen:JSON.stringify(fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8').match(/const RELEASE_VERSION="(\d+)"/)[1]),leren_profile_v1:JSON.stringify({v:1,pace:'balanced',namePrompt:'done',source:'existing'})};
 const KEYS=['leren_path_v1','leren_path_rewards_v1','leren_xp_v2','poly_score','poly_daily','leren_today_v1'];
 // What the app has stored (and what a reload would show).
 const stored=p=>p.evaluate(()=>{const j=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
@@ -163,7 +163,7 @@ const finishOpen=p=>p.evaluate(()=>{const m=learningPath.model,s=m.state.session
    await p.evaluate(s=>{for(const [k,v] of Object.entries(s))localStorage.setItem(k,v)},SEED);await reload(p);
    // The real player: «Почати урок», five study cards, listen and check with the right answers (the last answer is given
    // while the browser refuses the route key, so the finish of the lesson is refused).
-   const id=await p.evaluate(()=>{const P=LerenCourseData.en,l=LerenLearningPath.catalog(P.data,P.curriculum,{text:'en'}).lessons[0];LerenCoursePlayer.open('en','uk');return l.id});
+   const id=await p.evaluate(async()=>{await LerenCourses.load('en'); /* release 283: English loads on demand */ const P=LerenCourseData.en,l=LerenLearningPath.catalog(P.data,P.curriculum,{text:'en'}).lessons[0];LerenCoursePlayer.open('en','uk');return l.id});
    await p.locator('.cp-stage .cp-primary').first().click();
    const tr=cid=>p.evaluate(cid=>{for(const t of Object.values(LerenCourseData.en.data))for(const w of t.items)if(w.id===cid)return {en:w.en,uk:w.uk};return null},cid);
    for(let i=0;i<5;i++)await p.locator('.cp-stage .cp-primary').click();

@@ -1,6 +1,6 @@
 # Release 291 · Conversation Engine 2.0
 
-Status: **Draft PR. Not merged and not deployed.** Base: production `main` fddbca97 (release 284). Branch: `ccr-6a1ddd5b-744uu4`.
+Status: **Draft PR. Not merged and not deployed.** Base: production `main` 51926e6d (release 290), merged into the branch. Branch: `ccr-6a1ddd5b-744uu4`.
 Merging to `main` also deploys the Worker (`deploy-worker.yml` runs when `tools/ai-worker.js` changes) and the site. Do not merge without the owner's explicit permission.
 
 ## 1. Reported problems → root causes → fixes
@@ -49,7 +49,7 @@ tools/ai-worker.js   mode "check"
 | `tests/lesson-conversation.cjs` (rewritten) | the «Hoe heet je?» regression table (18 answers × 2 dialogues), other dialogues, all 157+ turns and 4 languages, state v2, v1 migration, corrupt/blocked/full storage, UI in a small DOM (history, TTS stopped before the mic, no auto-send, echo, AI via bridge only, skip/exit/resume, summary), variants, preferences, dialogues not copies, offline assets |
 | `tests/conversation-check-worker.cjs` (new) | Worker `check`: verdict shape, no personal data in the prompt, failed checks free, empty / unknown mode refused, markup neutralised, chat without mode unchanged |
 | `tests/conversation-path-browser.cjs` (new) | Chromium (emulated phone, **not a physical device**): the reported answer in the real app, Enter, reload restore, four lessons → four different dialogues, chapter dialogue offered once, 360×780 / 360×420 (keyboard-sized) / Arabic RTL, no AI call without consent |
-| updated | `test050-rc-browser` (lesson → conversation → result), `test050-guided-browser` (dialogue length), version pins (291) in `sw-install`, `header-language`, `first-lesson`, `learning-path`, `test050-guided`, `test050-focus-browser`, `v3/suite/home-v2`, `v3/suite/perf-budget` |
+| updated | `test050-rc-browser` (lesson → conversation → result), `test050-guided-browser` (dialogue length), version pins (291) in `sw-install`, `header-language`, `first-lesson`, `learning-path`, `test050-guided`, `test050-focus-browser`, `v3/suite/home-v2` |
 
 Regression table «Hoe heet je?»:
 
@@ -67,9 +67,7 @@ Regression table «Hoe heet je?»:
 
 ## 4. Performance budget
 
-The first-screen budget (`tests/v3/suite/perf-budget.cjs`) goes from 760 to **785 KB gzip** (+25 KB): `engine.js` 4.4 KB, `lessons.js` ~13 KB, larger `ui.js`. They cannot be deferred today: `app.js` mounts the learning path synchronously and restores an unfinished conversation at once. Follow-up: load the dialogue data on demand and restore lazily.
-
-Stylesheets: 45 → **46 KB gzip**. Main was already at 44.7 KB; the chat view adds 0.5 KB after the old conversation rules were merged into it (45.2 KB).
+Unchanged (`tests/v3/suite/perf-budget.cjs`: ≤ 760 KB gzip render-blocking, ≤ 45 KB styles). After merging production `main` (release 290, lazy course player and lazy English/French data) the first screen is **711 KB** gzip (43 scripts 648 KB, 13 styles 33 KB, html 29 KB). The new `engine.js` (4.4 KB) and `lessons.js` (~13 KB) load with the first screen because `app.js` restores an unfinished conversation synchronously; loading the dialogue data on demand is a possible follow-up.
 
 ## 5. Not done / risks
 

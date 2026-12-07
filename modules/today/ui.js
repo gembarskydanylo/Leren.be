@@ -5,6 +5,8 @@
  'use strict';
  const ukWords=n=>n%10===1&&n%100!==11?'слово':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'слова':'слів';
  const cap=s=>s?s[0].toLocaleUpperCase()+s.slice(1):s;
+ const pts=(n,l)=>{n=Math.abs(Number(n)||0);if(l==='uk')return n%10===1&&n%100!==11?'бал':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'бали':'балів';return ({en:n===1?'point':'points',fr:n>1?'points':'point',ar:'نقاط'})[l]||'points'};
+ const ukLessons=n=>n%10===1&&n%100!==11?'урок':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'уроки':'уроків';
  const T={
   uk:{hi:n=>n?'Привіт, '+n+'!':'Привіт!',todayTopic:t=>'Сьогодні: '+t,session:'Заняття на сьогодні',about:m=>'≈ '+m+' хв',
    review:n=>'Повторення · '+n+' '+ukWords(n),lesson:l=>'Урок · '+l,lessonNext:'Урок · наступний за маршрутом',practice:'Практика · коротка розмова',
@@ -13,11 +15,10 @@
    streak:'серія',days:n=>n+' '+(n%10===1&&n%100!==11?'день':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'дні':'днів'),goal:'мета дня',min:'хв',course:c=>'курс '+c,
    lexiIntro:'Я Lexi — твій AI-викладач. Поясню помилку й поговорю з тобою нідерландською.',lexiBtn:'Поговорити з Lexi',lexiOff:'Для розмови з Lexi потрібен інтернет. Уроки працюють і без нього.',
    plan:(n,r,l)=>cap((n?n+', ':'')+(r?'спершу повторимо '+r+' '+ukWords(r)+', потім урок «'+l+'».':'сьогодні урок «'+l+'».'))+' Почнемо?',
-   planResume:n=>cap((n?n+', ':'')+'продовжимо з того самого місця.'),planPaused:(n,l)=>cap((n?n+', ':'')+'урок «'+l+'» ще не завершено. Продовжимо з того самого місця?'),startPaused:'Продовжити урок',betaChip:(n,l)=>'Бета · '+n+' уроків ('+l+')',betaNote:(n,l)=>'Бета-курс: '+n+' уроків ('+l+'). Повторення помилок і розмовна практика з Lexi поки є лише в нідерландському курсі.',planDone:n=>cap((n?n+', ':'')+'на сьогодні заняття виконано. Можна ще одне — або відпочити.'),
+   planResume:n=>cap((n?n+', ':'')+'продовжимо з того самого місця.'),planPaused:(n,l)=>cap((n?n+', ':'')+'урок «'+l+'» ще не завершено. Продовжимо з того самого місця?'),startPaused:'Продовжити урок',betaChip:(n,l)=>'Бета · '+n+' '+ukLessons(n)+' ('+l+')',betaNote:(n,l)=>'Бета-курс: '+n+' '+ukLessons(n)+' ('+l+'). Повторення помилок і розмовна практика з Lexi поки є лише в нідерландському курсі.',planDone:n=>cap((n?n+', ':'')+'на сьогодні заняття виконано. Можна ще одне — або відпочити.'),
    planPlacing:'Спершу закінчимо короткий тест рівня, а потім я складу план занять.',
    ask:'Привіт! Ми вже знайомі, але я ще не знаю, як тебе звати. Як мені до тебе звертатися?',enter:'Ввести ім’я',later:'Пізніше',nameLabel:'Ім’я',save:'Зберегти',
-   nameNote:'Ім’я зберігається лише на цьому пристрої. Змінити або видалити його можна в «Ще → Профіль».',
-   forAI:'Дозволити Lexi звертатися на ім’я і в AI-розмові. Без цієї згоди ім’я не надсилається AI-сервісу.',
+   nameNote:'Ім’я зберігається лише на цьому пристрої: Lexi звертається на ім’я тільки в текстах застосунку. В AI-розмову, акаунт і резервні копії воно не потрапляє. Змінити або видалити — «Ще → Профіль».',
    step:k=>'Крок '+k+' з 5',meetT:'Привіт! Я Lexi',meetX:'Я вестиму тебе крок за кроком: щодня скажу, що вчити, і поясню помилки.',courseQ:'Яку мову вивчаємо?',langLabel:'Мова пояснень',meet:'Познайомимось',skipStart:'Пропустити й почати урок',
    nameQ:'Як я можу до тебе звертатися?',next:'Далі',skip:'Пропустити',back:'Назад',
    goalsQ:'Навіщо тобі нідерландська?',goalsHint:'Можна обрати кілька. Від цього залежать приклади й поради Lexi.',
@@ -26,7 +27,7 @@
    test:'Короткий тест · 12 питань · ≈ 3 хв',basics:'Без тесту — почати з основ',self:'Оберу рівень сам',selfS:'Відкрию карту курсу й оберу тему',
    timeQ:'Скільки часу на день?',paceQ:'Темп',pace:{calm:['Спокійний','менше нового, більше повторень'],balanced:['Збалансований','урок, повторення й практика'],intensive:['Інтенсивний','більше уроків за заняття']},
    go:'Почати перше заняття',
-   stepDone:(k,n)=>'Крок '+k+' з '+n+' готово!',score:'Правильних відповідей',xp:n=>'+'+n+' XP',nextIs:l=>'Далі: '+l,auto:s=>'Продовжуємо через '+s+' с',pause:'Пауза',stop:'Завершити на сьогодні',topicDone:t=>'Тему «'+t+'» пройдено!',
+   stepDone:(k,n)=>'Крок '+k+' з '+n+' готово!',score:'Правильних відповідей',xp:n=>'+'+n+' '+pts(n,'uk'),nextIs:l=>'Далі: '+l,auto:s=>'Продовжуємо через '+s+' с',pause:'Пауза',stop:'Завершити на сьогодні',topicDone:t=>'Тему «'+t+'» пройдено!',
    resultT:'Заняття завершено!',resultLexi:n=>cap((n?n+', ':'')+'чудова робота! Усе збережено, навіть без інтернету.'),minutes:(m,g)=>m+' з '+g+' хв сьогодні',goalMet:'Мету дня виконано ✓',
    badges:'Нові досягнення',nextT:'Наступний крок',cont:'Продовжити навчання',home:'На головну',
    nav:{today:'Сьогодні',learn:'Навчання',lexi:'Lexi',games:'Ігри',more:'Ще'},
@@ -43,8 +44,7 @@
    planResume:n=>cap((n?n+', ':'')+'let’s pick up right where you stopped.'),planPaused:(n,l)=>cap((n?n+', ':'')+'the lesson “'+l+'” isn’t finished yet. Shall we carry on where you stopped?'),startPaused:'Continue the lesson',betaChip:(n,l)=>'Beta · '+n+' lessons ('+l+')',betaNote:(n,l)=>'Beta course: '+n+' lessons ('+l+'). Mistake review and conversation practice with Lexi are only in the Dutch course for now.',planDone:n=>cap((n?n+', ':'')+'today’s session is done. You can do another one — or take a break.'),
    planPlacing:'Let’s finish the short level check first, then I’ll plan your sessions.',
    ask:'Hi! We’ve met before, but I don’t know your name yet. What should I call you?',enter:'Enter my name',later:'Later',nameLabel:'Name',save:'Save',
-   nameNote:'Your name stays on this device only. Change or delete it in More → Profile.',
-   forAI:'Let Lexi use my name in the AI chat too. Without this consent the name is never sent to the AI service.',
+   nameNote:'Your name stays on this device only: Lexi uses it only in the app’s own texts. It never goes to the AI chat, your account or backups. Change or delete it in More → Profile.',
    step:k=>'Step '+k+' of 5',meetT:'Hi! I’m Lexi',meetX:'I’ll guide you step by step: every day I’ll tell you what to learn and explain your mistakes.',courseQ:'Which language are we learning?',langLabel:'Explanation language',meet:'Let’s get started',skipStart:'Skip and start a lesson',
    nameQ:'What should I call you?',next:'Next',skip:'Skip',back:'Back',
    goalsQ:'Why are you learning Dutch?',goalsHint:'Pick as many as you like. Lexi uses them for examples and tips.',
@@ -53,7 +53,7 @@
    test:'Short check · 12 questions · ≈ 3 min',basics:'No check — start with the basics',self:'I’ll choose my level',selfS:'I’ll open the course map and pick a topic',
    timeQ:'How much time per day?',paceQ:'Pace',pace:{calm:['Calm','less new material, more review'],balanced:['Balanced','a lesson, review and practice'],intensive:['Intensive','more lessons per session']},
    go:'Start my first session',
-   stepDone:(k,n)=>'Step '+k+' of '+n+' done!',score:'Correct answers',xp:n=>'+'+n+' XP',nextIs:l=>'Next: '+l,auto:s=>'Continuing in '+s+' s',pause:'Pause',stop:'Stop for today',topicDone:t=>'Topic “'+t+'” complete!',
+   stepDone:(k,n)=>'Step '+k+' of '+n+' done!',score:'Correct answers',xp:n=>'+'+n+' '+pts(n,'en'),nextIs:l=>'Next: '+l,auto:s=>'Continuing in '+s+' s',pause:'Pause',stop:'Stop for today',topicDone:t=>'Topic “'+t+'” complete!',
    resultT:'Session complete!',resultLexi:n=>cap((n?n+', ':'')+'great work! Everything is saved, even offline.'),minutes:(m,g)=>m+' of '+g+' min today',goalMet:'Daily goal reached ✓',
    badges:'New achievements',nextT:'Next step',cont:'Continue learning',home:'Back to Today',
    nav:{today:'Today',learn:'Learn',lexi:'Lexi',games:'Games',more:'More'},
@@ -70,8 +70,7 @@
    planResume:n=>cap((n?n+', ':'')+'on reprend au même endroit.'),planPaused:(n,l)=>cap((n?n+', ':'')+'la leçon « '+l+' » n’est pas finie. On reprend au même endroit ?'),startPaused:'Continuer la leçon',betaChip:(n,l)=>'Bêta · '+n+' leçons ('+l+')',betaNote:(n,l)=>'Cours bêta : '+n+' leçons ('+l+'). La révision des erreurs et la conversation avec Lexi existent pour l’instant seulement dans le cours de néerlandais.',planDone:n=>cap((n?n+', ':'')+'la séance du jour est faite. Tu peux en faire une autre — ou faire une pause.'),
    planPlacing:'Terminons d’abord le court test de niveau, puis je préparerai tes séances.',
    ask:'Salut ! On se connaît déjà, mais je ne connais pas encore ton prénom. Comment dois-je t’appeler ?',enter:'Saisir mon prénom',later:'Plus tard',nameLabel:'Prénom',save:'Enregistrer',
-   nameNote:'Ton prénom reste uniquement sur cet appareil. Modifie-le ou supprime-le dans Plus → Profil.',
-   forAI:'Autoriser Lexi à utiliser mon prénom aussi dans le chat IA. Sans cet accord, le prénom n’est jamais envoyé au service d’IA.',
+   nameNote:'Ton prénom reste uniquement sur cet appareil : Lexi ne l’utilise que dans les textes de l’application. Il n’est jamais envoyé au chat IA, à ton compte ni dans les sauvegardes. Modifie-le ou supprime-le dans Plus → Profil.',
    step:k=>'Étape '+k+' sur 5',meetT:'Bonjour ! Je suis Lexi',meetX:'Je te guide pas à pas : chaque jour, je te dis quoi apprendre et je t’explique tes erreurs.',courseQ:'Quelle langue apprenons-nous ?',langLabel:'Langue des explications',meet:'Faisons connaissance',skipStart:'Passer et commencer une leçon',
    nameQ:'Comment dois-je t’appeler ?',next:'Suivant',skip:'Passer',back:'Retour',
    goalsQ:'Pourquoi apprends-tu le néerlandais ?',goalsHint:'Choisis-en plusieurs si tu veux. Lexi s’en sert pour les exemples et les conseils.',
@@ -80,7 +79,7 @@
    test:'Court test · 12 questions · ≈ 3 min',basics:'Sans test — commencer par les bases',self:'Je choisis mon niveau',selfS:'J’ouvre la carte du cours et je choisis',
    timeQ:'Combien de temps par jour ?',paceQ:'Rythme',pace:{calm:['Calme','moins de nouveau, plus de révision'],balanced:['Équilibré','leçon, révision et pratique'],intensive:['Intensif','plus de leçons par séance']},
    go:'Commencer ma première séance',
-   stepDone:(k,n)=>'Étape '+k+' sur '+n+' terminée !',score:'Bonnes réponses',xp:n=>'+'+n+' XP',nextIs:l=>'Ensuite : '+l,auto:s=>'On continue dans '+s+' s',pause:'Pause',stop:'Arrêter pour aujourd’hui',topicDone:t=>'Thème « '+t+' » terminé !',
+   stepDone:(k,n)=>'Étape '+k+' sur '+n+' terminée !',score:'Bonnes réponses',xp:n=>'+'+n+' '+pts(n,'fr'),nextIs:l=>'Ensuite : '+l,auto:s=>'On continue dans '+s+' s',pause:'Pause',stop:'Arrêter pour aujourd’hui',topicDone:t=>'Thème « '+t+' » terminé !',
    resultT:'Séance terminée !',resultLexi:n=>cap((n?n+', ':'')+'super travail ! Tout est enregistré, même hors ligne.'),minutes:(m,g)=>m+' sur '+g+' min aujourd’hui',goalMet:'Objectif du jour atteint ✓',
    badges:'Nouveaux succès',nextT:'Étape suivante',cont:'Continuer à apprendre',home:'Retour à Aujourd’hui',
    nav:{today:'Aujourd’hui',learn:'Apprendre',lexi:'Lexi',games:'Jeux',more:'Plus'},
@@ -97,8 +96,7 @@
    planResume:n=>(n?n+'، ':'')+'لنكمل من حيث توقفت.',planPaused:(n,l)=>(n?n+'، ':'')+'لم يكتمل درس «'+l+'» بعد. هل نكمل من حيث توقفت؟',startPaused:'تابع الدرس',betaChip:(n,l)=>'تجريبي · '+n+' درسًا ('+l+')',betaNote:(n,l)=>'دورة تجريبية: '+n+' درسًا ('+l+'). مراجعة الأخطاء والمحادثة مع Lexi متاحتان حاليًا في دورة الهولندية فقط.',planDone:n=>(n?n+'، ':'')+'أنجزت درس اليوم. يمكنك درساً آخر أو أخذ استراحة.',
    planPlacing:'لننهِ أولاً اختبار المستوى القصير، ثم أضع لك خطة الدروس.',
    ask:'مرحباً! نحن نعرف بعضنا، لكني لا أعرف اسمك بعد. بماذا أناديك؟',enter:'أدخل اسمي',later:'لاحقاً',nameLabel:'الاسم',save:'حفظ',
-   nameNote:'يبقى اسمك على هذا الجهاز فقط. يمكنك تغييره أو حذفه من «المزيد ← الملف الشخصي».',
-   forAI:'اسمح لـ Lexi باستخدام اسمي في محادثة الذكاء الاصطناعي أيضاً. دون هذه الموافقة لا يُرسل الاسم إلى خدمة الذكاء الاصطناعي.',
+   nameNote:'يبقى اسمك على هذا الجهاز فقط: تستخدمه Lexi في نصوص التطبيق فقط. لا يُرسل أبداً إلى محادثة الذكاء الاصطناعي ولا إلى حسابك ولا إلى النسخ الاحتياطية. يمكنك تغييره أو حذفه من «المزيد ← الملف الشخصي».',
    step:k=>'الخطوة '+k+' من 5',meetT:'مرحباً! أنا Lexi',meetX:'سأرشدك خطوة بخطوة: كل يوم أخبرك بما تتعلّمه وأشرح أخطاءك.',courseQ:'أي لغة سنتعلّم؟',langLabel:'لغة الشرح',meet:'لنتعارف',skipStart:'تخطَّ وابدأ درساً',
    nameQ:'بماذا أناديك؟',next:'التالي',skip:'تخطٍّ',back:'رجوع',
    goalsQ:'لماذا تتعلّم الهولندية؟',goalsHint:'يمكنك اختيار أكثر من هدف. يستخدمها Lexi للأمثلة والنصائح.',
@@ -107,7 +105,7 @@
    test:'اختبار قصير · 12 سؤالاً · ≈ 3 د',basics:'دون اختبار — ابدأ بالأساسيات',self:'سأختار مستواي',selfS:'سأفتح خريطة الدورة وأختار موضوعًا',
    timeQ:'كم من الوقت يومياً؟',paceQ:'الوتيرة',pace:{calm:['هادئة','جديد أقل ومراجعة أكثر'],balanced:['متوازنة','درس ومراجعة وتدريب'],intensive:['مكثفة','دروس أكثر في الجلسة']},
    go:'ابدأ أول درس',
-   stepDone:(k,n)=>'اكتملت الخطوة '+k+' من '+n+'!',score:'الإجابات الصحيحة',xp:n=>'+'+n+' XP',nextIs:l=>'التالي: '+l,auto:s=>'نكمل بعد '+s+' ث',pause:'إيقاف مؤقت',stop:'أنهِ لليوم',topicDone:t=>'اكتمل موضوع «'+t+'»!',
+   stepDone:(k,n)=>'اكتملت الخطوة '+k+' من '+n+'!',score:'الإجابات الصحيحة',xp:n=>'+'+n+' '+pts(n,'ar'),nextIs:l=>'التالي: '+l,auto:s=>'نكمل بعد '+s+' ث',pause:'إيقاف مؤقت',stop:'أنهِ لليوم',topicDone:t=>'اكتمل موضوع «'+t+'»!',
    resultT:'اكتمل الدرس!',resultLexi:n=>(n?n+'، ':'')+'عمل رائع! كل شيء محفوظ، حتى دون إنترنت.',minutes:(m,g)=>m+' من '+g+' د اليوم',goalMet:'تحقق هدف اليوم ✓',
    badges:'إنجازات جديدة',nextT:'الخطوة التالية',cont:'تابع التعلّم',home:'العودة إلى اليوم',
    nav:{today:'اليوم',learn:'التعلّم',lexi:'Lexi',games:'الألعاب',more:'المزيد'},
@@ -119,7 +117,7 @@
  const LEXI_IMG='./img/lexi/lexi.webp';
  // Own stylesheet, loaded by this module (not render-blocking in index.html: the perf budget of blocking styles is 45 KB gzip).
  // It is in the Service Worker cache, so offline it comes from there. Until it is ready a new block stays invisible (no flash).
- const CSS_HREF='./modules/today/style.css?v=4';let cssOk=false;
+ const CSS_HREF='./modules/today/style.css?v=290';let cssOk=false;
  const cssReady=(()=>{try{let l=document.querySelector('link[data-td-css]');if(!l){l=document.createElement('link');l.rel='stylesheet';l.href=CSS_HREF;l.dataset.tdCss='1';document.head.appendChild(l)}
   return new Promise(r=>{const done=()=>{cssOk=true;r()};if(l.sheet){done();return}l.addEventListener('load',done,{once:true});l.addEventListener('error',done,{once:true});setTimeout(done,2000)})}catch{cssOk=true;return Promise.resolve()}})();
  const styled=el=>{if(!cssOk){el.style.visibility='hidden';cssReady.then(()=>{el.style.visibility=''})}return el};
@@ -132,10 +130,10 @@
  const focusHeading=root=>{const h=root.querySelector('h1,h2');if(h){h.tabIndex=-1;try{h.focus({preventScroll:true})}catch{}}};
 
  /* vm: {lang, name, topic, steps:[{kind,label,min,done,current}], minutes, mode:'start'|'resume'|'placing'|'done'|'allDone', paused (a lesson is unfinished: «Продовжити урок»), advice:{text,label,run} (Lexi's advice), note (a short honest line, e.g. a beta course), position:{index,total},
-         review, lessonLabel, stats:{streak,min,goal,pct,course}, lexi:{available,onOpen}, ask:{onSave(name,forAI),onLater()}|null, onStart, onLearn} */
+         review, lessonLabel, stats:{streak,min,goal,pct,course}, lexi:{available,onOpen}, ask:{onSave(name,forAI=false),onLater()}|null, onStart, onLearn} */
  function home(root,vm){
   const t=tr(vm.lang),wrap=styled(node('section','td-home'));wrap.lang=vm.lang;wrap.dir=dirOf(vm.lang);wrap.dataset.mode=vm.mode;
-  const head=node('div','td-head');head.append(node('h1','td-hi',t.hi(iso(vm.name))));if(vm.topic)head.append(node('p','td-sub',t.todayTopic(vm.topic)));wrap.appendChild(head);
+  const head=node('div','td-head');head.append(node('h2','td-hi',t.hi(iso(vm.name))));if(vm.topic)head.append(node('p','td-sub',t.todayTopic(vm.topic)));wrap.appendChild(head);
   if(vm.ask)wrap.appendChild(askCard(vm.lang,vm.ask));
   const card=node('section','td-today');card.setAttribute('aria-labelledby','tdSessionTitle');
   const top=node('div','td-today-top'),h=node('h2','td-today-title',t.session);h.id='tdSessionTitle';top.append(h);if(vm.minutes&&vm.mode!=='allDone')top.append(node('span','td-min',t.about(vm.minutes)));card.appendChild(top);
@@ -166,16 +164,17 @@
   const t=tr(lang),card=node('section','td-ask');card.setAttribute('role','status');card.dataset.card='ask-name';
   const row=node('div','td-say');row.append(avatar(48),node('p','',t.ask));card.appendChild(row);
   const actions=node('div','td-ask-actions');
-  const enter=btn(t.enter,()=>{actions.replaceChildren(nameForm(lang,'',false,(n,ai)=>ask.onSave(n,ai)))},'td-btn td-ghost'); // the lesson stays the one main action on «Сьогодні»
+  const enter=btn(t.enter,()=>{actions.replaceChildren(nameForm(lang,'',n=>ask.onSave(n,false)))},'td-btn td-ghost'); // the lesson stays the one main action on «Сьогодні»
   enter.dataset.action='name';const later=btn(t.later,()=>ask.onLater(),'td-btn td-ghost');later.dataset.action='later';actions.append(enter,later);card.appendChild(actions);return card;
  }
- function nameForm(lang,value,forAI,onSave){
+ // LerenBe 281 (audit 279, B2): the «let Lexi use my name in the AI chat» checkbox did nothing (the name is never sent to
+ // the AI, and the privacy policy keeps it on the device), so it is gone; the note says plainly where the name is used.
+ function nameForm(lang,value,onSave){
   const t=tr(lang),f=node('form','td-name-form');f.noValidate=true;
   const id='tdName'+Math.random().toString(36).slice(2,7),label=node('label','td-label',t.nameLabel);label.htmlFor=id;
   const input=node('input','td-input');input.id=id;input.type='text';input.maxLength=60;input.autocomplete='given-name';input.value=value||'';input.setAttribute('autocapitalize','words');input.spellcheck=false;
-  const consent=node('label','td-check'),cb=node('input');cb.type='checkbox';cb.checked=!!forAI;consent.append(cb,node('span','',t.forAI));
-  f.append(label,input,node('p','td-note',t.nameNote),consent,btn(t.save,null,'td-btn td-primary'));f.lastChild.type='submit';
-  f.onsubmit=e=>{e.preventDefault();onSave(input.value,cb.checked)};setTimeout(()=>{try{input.focus()}catch{}},30);return f;
+  f.append(label,input,node('p','td-note',t.nameNote),btn(t.save,null,'td-btn td-primary'));f.lastChild.type='submit';
+  f.onsubmit=e=>{e.preventDefault();onSave(input.value)};setTimeout(()=>{try{input.focus()}catch{}},30);return f;
  }
 
  /* Step finished inside a session. vm: {lang, index, total, correct, all, gain, topic, nextLabel, onNext, onStop, autoMs} */
@@ -200,7 +199,7 @@
   const t=tr(vm.lang),box=styled(node('section','td-card td-result'));box.lang=vm.lang;box.dir=dirOf(vm.lang);box.setAttribute('role','status');
   box.append(node('h2','',t.resultT));const say=node('div','td-say');say.append(avatar(48),node('p','td-bubble',t.resultLexi(iso(vm.name))));box.append(say);
   const dl=node('dl','td-sum');const row=(k,v,id)=>{const d=node('div','td-sum-row');d.dataset.sum=id;const dd=node('dd','',v);dd.dir='ltr';d.append(node('dt','',k),dd);dl.appendChild(d)};
-  if(vm.all>0)row(t.score,vm.correct+' / '+vm.all,'score');row('XP',t.xp(vm.gain||0),'xp');row(t.goal,t.minutes(vm.min,vm.goal),'minutes');box.append(dl);
+  if(vm.all>0)row(t.score,vm.correct+' / '+vm.all,'score');row(({uk:'Бали',en:'Points',fr:'Points',ar:'النقاط'})[vm.lang]||'Points',t.xp(vm.gain||0),'xp');row(t.goal,t.minutes(vm.min,vm.goal),'minutes');box.append(dl);
   if(vm.min>=vm.goal)box.append(node('p','td-met',t.goalMet));
   if(vm.badges?.length){box.append(node('h3','',t.badges));const ul=node('ul','td-badges');vm.badges.forEach(b=>ul.appendChild(node('li','','🏅 '+b)));box.append(ul)}
   if(vm.nextLabel){box.append(node('h3','',t.nextT),node('p','td-next',vm.nextLabel))}
@@ -231,8 +230,7 @@
     sel.onchange=()=>{lang=opts.setLang(sel.value)||sel.value;draw()};box.append(label,sel);nav.append(next(t.meet,()=>{step=2;draw()}),skip(t.skipStart))}
    else if(step===2){const say=node('div','td-say');say.append(avatar(48));const q=node('h2','td-bubble',t.nameQ);say.append(q);box.append(say);
     const label=node('label','td-label',t.nameLabel),input=node('input','td-input');input.id='tdOnbName';label.htmlFor=input.id;input.type='text';input.maxLength=60;input.autocomplete='given-name';input.value=st.name;input.spellcheck=false;
-    const consent=node('label','td-check'),cb=node('input');cb.type='checkbox';cb.checked=st.forAI;consent.append(cb,node('span','',t.forAI));
-    box.append(label,input,node('p','td-note',t.nameNote),consent);const keep=()=>{st.name=input.value;st.forAI=cb.checked};input.oninput=keep;cb.onchange=keep;
+    box.append(label,input,node('p','td-note',t.nameNote));const keep=()=>{st.name=input.value;st.forAI=false};input.oninput=keep;
     nav.append(next(t.next,()=>{keep();st.nameAsked=true;step=3;draw()}),btn(t.skip,()=>{st.name='';st.forAI=false;st.nameAsked=true;step=3;draw()},'td-link'))}
    else if(step===3){box.append(node('h2','',t.goalsQ),node('p','td-note',t.goalsHint),chips(Object.entries(t.goals),id=>st.goals.includes(id),id=>{st.goals=st.goals.includes(id)?st.goals.filter(x=>x!==id):[...st.goals,id]},'group',t.goalsQ));
     nav.append(next(t.next,()=>{step=4;draw()}),skip())}
@@ -247,6 +245,8 @@
     const go=next(t.go,()=>finish(false));go.dataset.action='finish';nav.append(go)}
    d.append(box,nav);focusHeading(d);
   }
+  // Release 283: English and French load on demand; when they arrive the first step is drawn again with their size.
+  d.redraw=()=>{if(d.isConnected&&step===1)draw()};
   draw();return d;
  }
 
@@ -254,12 +254,12 @@
  function more(opts){const t=tr(opts.lang),d=dialog(opts.lang,'td-sheet td-more',t.more.title);const head=node('div','td-sheet-head');head.append(node('h2','',t.more.title),btn(t.more.close,()=>d.close(),'td-link'));d.appendChild(head);
   const list=node('ul','td-more-list');opts.items.forEach(it=>{const li=node('li'),b=btn('',()=>{d.close();setTimeout(it.run,30)},'td-more-item');b.dataset.more=it.id;const ic=node('span','td-more-ic',it.icon);ic.setAttribute('aria-hidden','true');b.append(ic,node('span','',it.label||t.more[it.id]||it.id));li.appendChild(b);list.appendChild(li)});d.appendChild(list);focusHeading(d);return d}
 
- /* «Profile»: name (edit / delete), AI consent, goals, pace, daily goal. opts: {lang,name,forAI,goals,pace,goal,onSave(data),onDeleteName()} */
+ /* «Profile»: name (edit / delete), goals, pace, daily goal. opts: {lang,name,goals,pace,goal,onSave(data),onDeleteName()} */
  function profile(opts){
   const t=tr(opts.lang),d=dialog(opts.lang,'td-sheet td-profile',t.prof.title),st={goals:[...opts.goals],pace:opts.pace,goal:opts.goal};
   const head=node('div','td-sheet-head');head.append(node('h2','',t.prof.title),btn(t.more.close,()=>d.close(),'td-link'));d.appendChild(head);
-  const form=nameForm(opts.lang,opts.name,opts.forAI,()=>{});form.querySelector('button[type=submit]').remove();d.appendChild(form);
-  if(opts.name){const del=btn(t.prof.del,()=>{opts.onDeleteName();form.querySelector('input[type=text]').value='';form.querySelector('input[type=checkbox]').checked=false;status.textContent=t.prof.saved},'td-link td-danger');del.dataset.action='delete-name';d.appendChild(del)}
+  const form=nameForm(opts.lang,opts.name,()=>{});form.querySelector('button[type=submit]').remove();d.appendChild(form);
+  if(opts.name){const del=btn(t.prof.del,()=>{opts.onDeleteName();form.querySelector('input[type=text]').value='';status.textContent=t.prof.saved},'td-link td-danger');del.dataset.action='delete-name';d.appendChild(del)}
   const body=node('div','td-prof-body');d.appendChild(body);
   const drawPrefs=()=>{body.replaceChildren();
    const mk=(list,isOn,set,role,label)=>{const g=node('div','td-chips');g.setAttribute('role',role);g.setAttribute('aria-label',label);list.forEach(([id,text])=>{const b=btn(text,()=>{set(id);drawPrefs()},'td-chip'+(isOn(id)?' is-on':''));b.dataset.value=id;if(role==='group')b.setAttribute('aria-pressed',String(isOn(id)));else{b.setAttribute('role','radio');b.setAttribute('aria-checked',String(isOn(id)))}g.appendChild(b)});return g};
@@ -268,7 +268,7 @@
     node('h3','',t.timeQ),mk([5,10,15,20,30].map(m=>[String(m),m+' '+t.min]),id=>String(st.goal)===id,id=>{st.goal=Number(id)},'radiogroup',t.timeQ))};
   drawPrefs();const status=node('p','td-note');status.setAttribute('role','status');
   // LerenBe 273 (Codex P2-03): «Saved» only when the browser really saved it (onSave returns false when it refused).
-  const save=btn(t.save,()=>{const ok=opts.onSave({name:form.querySelector('input[type=text]').value,forAI:form.querySelector('input[type=checkbox]').checked,...st})!==false;status.textContent=ok?t.prof.saved:t.prof.failed;status.dataset.save=ok?'ok':'failed'},'td-btn td-primary');save.dataset.action='save-profile';
+  const save=btn(t.save,()=>{const ok=opts.onSave({name:form.querySelector('input[type=text]').value,forAI:false,...st})!==false;status.textContent=ok?t.prof.saved:t.prof.failed;status.dataset.save=ok?'ok':'failed'},'td-btn td-primary');save.dataset.action='save-profile';
   d.append(save,status);focusHeading(d);return d;
  }
 

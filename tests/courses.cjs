@@ -67,7 +67,7 @@ for(const d of dlg){assert(d.lines.length>=6);for(const l of d.lines)assert(l[1]
 for(const q of speak)assert(q.q&&q.uk&&q.en&&q.m,'Empty speaking task');
 assert.equal(new Set(dlg.map(d=>d.id)).size,15);
 // Spell-the-word, blitz, memory and dictation keep answer texts and pairs unique.
-assert(script.includes('wrong=[...new Set(shuffle(s.pool.filter(x=>meaningFor(x)!==right)).map(meaningFor))].slice(0,3)'));
+assert(script.includes('const others=shuffle(s.pool.filter(x=>meaningFor(x)!==right)).map(meaningFor);')&&script.includes('const wrong=[...new Set([...others.filter(v=>shape(v)===want)'),'blitz: four different answer texts, wrong ones of the same kind first (285)');
 assert(script.includes('seenNl.has(a)||seenTr.has(b)'));
 
 // 7–8. A1.2 lessons, sentence builder and tests: no empty task, no duplicate choices.

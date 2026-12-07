@@ -1,5 +1,5 @@
 /* Learning languages of lerenbe.com: which courses exist, which one the learner is studying, and where each course keeps
-   its progress. No DOM or network. See MULTILANG.md.
+   its progress. No DOM of its own: load() asks LerenLazy (boot.js) for the scripts of a course. See MULTILANG.md.
 
    Storage rule: the Dutch course (the original one) keeps every existing key unchanged, so the progress of current
    learners is never moved or renamed. Another language stores the same kind of data under the same key with a suffix:
@@ -40,5 +40,22 @@
   return lang===DEFAULT||!PER_COURSE.has(base)?base:base+'@'+lang;
  }
  const name=(id,ui)=>(COURSES[id]?.names[ui])||COURSES[id]?.names.uk||id;
- globalThis.LerenCourses={COURSES,VOICE,DEFAULT,LANG_KEY,FLAG_KEY,PER_COURSE,available,current,choose,key,name,preview};
+ // Release 283: the lessons and exams of English and French load when that course is needed — they no longer block the
+ // first screen of the Dutch course. The Service Worker keeps them (sw.js APP_FILES, same URLs) for offline use.
+ // load(id) → Promise<boolean>: true when the course data is there. Without a page (node tests) it only reports that.
+ const FILES={
+  en:['./modules/courses/en.js?v=3','./modules/courses/en12.js?v=2','./modules/courses/en-exam.js?v=1','./modules/courses/en-exam12.js?v=1','./modules/course-player/exam.js?v=3'],
+  fr:['./modules/courses/fr.js?v=2','./modules/course-player/exam.js?v=3']
+ };
+ const loaded=id=>!!globalThis.LerenCourseData?.[id];
+ const packs={};
+ function load(id){
+  if(id===DEFAULT||!FILES[id])return Promise.resolve(id===DEFAULT||loaded(id));
+  const L=globalThis.LerenLazy;if(!L)return Promise.resolve(loaded(id));
+  return packs[id]||(packs[id]=Promise.all(FILES[id].map(L.script)).then(ok=>{if(!ok.every(Boolean))delete packs[id];return loaded(id)}));
+ }
+ // A learner of English or French sees that course at once, so its lessons start loading now (with the other scripts);
+ // a first run (nothing chosen yet) offers every course with its size on its first screen.
+ try{const ls=globalThis.localStorage,c=ls&&current(ls);if(c&&c!==DEFAULT)load(c);else if(ls&&ls.getItem('leren_welcome_seen')===null)for(const c2 of available(ls))load(c2.id)}catch{}
+ globalThis.LerenCourses={COURSES,VOICE,DEFAULT,LANG_KEY,FLAG_KEY,PER_COURSE,FILES,available,current,choose,key,name,preview,load};
 })();

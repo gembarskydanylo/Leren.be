@@ -22,16 +22,17 @@
 <style>
 @font-face{font-family:"Nunito";src:url("./fonts/nunito.woff") format("woff");font-weight:200 1000;font-display:swap}
 @font-face{font-family:"Unbounded";src:url("./fonts/unbounded.woff") format("woff");font-weight:200 900;font-display:swap}
-:root{--oranje:#EB6A00;--oranje-deep:#B04A00;--bg:#FFF6EC;--surface:#fff;--line:#EED9C4;--edge:#E2C7AC;--ink:#2A1D12;--ink-2:#6F5A47}
+:root{--oranje:#EB6A00;--oranje-deep:#B04A00;--on-oranje:#2A1D12;--bg:#FFF6EC;--surface:#fff;--line:#EED9C4;--edge:#E2C7AC;--ink:#2A1D12;--ink-2:#6F5A47}
 @media (prefers-color-scheme:dark){:root{--bg:#1A1411;--surface:#271F19;--line:#41352B;--edge:#120D0A;--ink:#FFF4E8;--ink-2:#C7B29E}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Nunito",system-ui,sans-serif;font-weight:600}
 main{max-width:720px;margin:0 auto;padding:20px 16px 48px}
-.hero{background:var(--oranje);color:#fff;border-radius:22px;padding:20px;box-shadow:0 5px 0 var(--oranje-deep)}
+/* D-4 (release 282): the brand orange stays; its text is the brand ink, 5.1:1 in both themes (white was 3.2:1, the 90 % white meta lines 2.85:1) */
+.hero{background:var(--oranje);color:var(--on-oranje);border-radius:22px;padding:20px;box-shadow:0 5px 0 var(--oranje-deep)}
 h1{font-family:"Unbounded",sans-serif;font-size:24px;line-height:1.2;margin:0 0 6px;font-weight:800;display:flex;align-items:center;gap:10px}
 h1::before{content:"";width:36px;height:36px;border-radius:10px;flex:none;background:#FCC447 url("./icon-192.png") center/cover no-repeat;box-shadow:0 0 0 2px rgba(255,255,255,.9)}
 h2{font-family:"Unbounded",sans-serif;font-size:18px;margin:0 0 8px;font-weight:700}
-.mut{color:rgba(255,255,255,.9);font-size:14px;margin:0}
+.mut{color:var(--on-oranje);font-size:14px;margin:0}
 section{background:var(--surface);border:2px solid var(--line);border-radius:22px;padding:18px 20px;margin:16px 0;box-shadow:0 5px 0 var(--edge)}
 li{margin-bottom:6px}
 a{color:var(--oranje-deep)}

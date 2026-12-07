@@ -69,6 +69,8 @@
     const back=make('button','midcall-back',copy.close);back.type='button';back.onclick=close;result.appendChild(back);card.appendChild(result);
    }
    shade.appendChild(card);document.body.appendChild(shade);overlay=shade;
+   // release 283: hidden until its stylesheet is there (then the focus goes in, as below)
+   globalThis.LerenLazy?.gate(shade,'invitation')?.then(()=>{if(overlay===shade&&!shade.contains(document.activeElement))(card.querySelector('button')||card).focus?.({preventScroll:true})});
    (card.querySelector('button')||card).focus?.({preventScroll:true});
   }
   function start(){
@@ -79,7 +81,8 @@
   }
   function tick(){
    const now=Date.now(),delta=Math.max(0,Math.min(now-last,5000));last=now;
-   if(!shown&&config.active?.()&&!document.hidden){elapsed+=delta;save();if(elapsed>=target)start()}
+   // release 283: the call's stylesheet loads during an active lesson (before the call rings), not with the first screen
+   if(!shown&&config.active?.()&&!document.hidden){globalThis.LerenLazy?.style('invitation');elapsed+=delta;save();if(elapsed>=target)start()}
   }
   document.addEventListener('keydown',onKeyDown);interval=setInterval(tick,1000);
   return {close,destroy(){clearInterval(interval);document.removeEventListener('keydown',onKeyDown);close()}};

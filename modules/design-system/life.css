@@ -39,3 +39,5 @@ body:has(.ll-top) button{min-width:44px;min-height:44px}
 footer a{display:inline-flex;align-items:center;min-height:44px}
 /* Release 276: the «Швидка фраза ↗» link in the top bar used --forest (dark green) also on the dark surface (1.35:1). */
 .ll-top-quick{color:var(--lb-brand)}
+/* Post-281 QA D-3: the 3.0 hero is white; the «0 / 20» badge kept the old dark-hero yellow (1.5:1) and a white border. */
+.ll-hero-badge{background:var(--lb-brand-soft);border-color:var(--lb-line)}.ll-hero-badge strong{color:var(--lb-brand)}

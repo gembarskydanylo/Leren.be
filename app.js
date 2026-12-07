@@ -1230,15 +1230,24 @@ let mode="quiz",deck=[],q=0,right=0,round=1,roundTotal=0,roundBase=0,locked=fals
 let score=loadNumber("poly_score",0),roundPoints=0,sessionIds=[],store=loadStore();
 // This browser's own id for per-device counters (modules/sync/merge.js). Never synced, never in backups.
 const DEVICE_ID=(()=>{let id=null;try{id=localStorage.getItem("leren_device_id")}catch(e){}if(!id||!/^d[a-z0-9]{4,30}$/.test(id)){id=LerenMerge.newDeviceId();try{localStorage.setItem("leren_device_id",id)}catch(e){}}return id})();
-// Points are a ledger (leren_xp_v2): base (points from before v175 or from older app versions) + record grants with a key
-// (counted once on any number of devices) + this device's points per day. poly_score keeps the total for older versions.
-function xpInit(){let raw=null;try{raw=JSON.parse(localStorage.getItem("leren_xp_v2"))}catch(e){}const x=LerenMerge.xpAbsorb(raw,loadNumber("poly_score",0));score=LerenMerge.xpTotal(x);xpKnown=x;try{localStorage.setItem("leren_xp_v2",JSON.stringify(x));localStorage.setItem("poly_score",String(score))}catch(e){}}
-// LerenBe 276: the ledger as this tab last wrote or read it. A storage event with a ledger that lacks part of it (another
-// tab's write, made a few milliseconds after ours from an older copy, won) is repaired by progressRepair().
-let xpKnown=null;
-// Points as stored (the ledger, plus points that only an older version wrote into poly_score). Never this tab's memory:
+// 281 A-01: each open tab adds unkeyed XP to its own ledger part (Web Lock; part 0 = DEVICE_ID). docs/RELEASE-281.md
+let xpPart=LerenMerge.newDeviceId();
+(function claimXpPart(){const L=globalThis.navigator?.locks;if(!L||typeof L.request!=="function")return;
+ const claim=n=>{if(n>15)return;L.request("leren-xp-part-"+n,{ifAvailable:true},lock=>{if(!lock){claim(n+1);return}xpPart=n?DEVICE_ID+"-"+n:DEVICE_ID;return new Promise(()=>{})}).catch(()=>{})};
+ claim(0)})();
+// Points = ledger leren_xp_v2: base (pre-v175 / older apps) + keyed record grants (once on all devices) + per-device days;
+// poly_score keeps the total for older versions and is never absorbed at runtime next to a ledger (281, docs/RELEASE-281.md).
+const xpLedger=raw=>!!raw&&typeof raw==="object"&&!Array.isArray(raw)&&raw.v===2;
+const xpFrom=(raw,legacyScore)=>xpLedger(raw)?LerenMerge.cleanXp(raw):LerenMerge.xpAbsorb(raw,legacyScore);
+function xpInit(){let raw=null,text=null;try{text=localStorage.getItem("leren_xp_v2");raw=JSON.parse(text)}catch(e){}const x=LerenMerge.xpAbsorb(raw,loadNumber("poly_score",0));score=LerenMerge.xpTotal(x);
+ // Written only when it changed: an unchanged copy written back could overwrite another tab's newer ledger.
+ try{if(JSON.stringify(x)!==text)localStorage.setItem("leren_xp_v2",JSON.stringify(x));if(localStorage.getItem("poly_score")!==String(score))localStorage.setItem("poly_score",String(score))}catch(e){}}
+// 281: this tab's own writes (grants, its part's days): addXP builds on them, progressRepair puts them back. docs/RELEASE-281.md
+let xpMine={v:2,base:0,g:{},d:{}};
+function xpMineNote(x,key){const g=key&&Object.hasOwn(x.g,key);if(g){xpMine.g[key]=x.g[key];return}const day=dayStr(),v=x.d[xpPart]?.[day];if(v)(xpMine.d[xpPart]||(xpMine.d[xpPart]={}))[day]=v}
+// Points as stored (the ledger; poly_score only while there is no ledger, see xpFrom). Never this tab's memory:
 // memory can hold points whose write was refused, and absorbing them would turn them into unkeyed «base» points.
-const xpStored=()=>LerenMerge.xpAbsorb(lsGet("leren_xp_v2",null),loadNumber("poly_score",0));
+const xpStored=()=>xpFrom(lsGet("leren_xp_v2",null),loadNumber("poly_score",0));
 xpInit();
 let curLevel=validStored("poly_level",LEVELS.map(l=>l.id),"a11");
 if(tab!=="all"&&levelUnlocked(catLevel(currentCat)))curLevel=catLevel(currentCat);
@@ -1319,9 +1328,7 @@ function questionPicture(it,context={}){
  const box=iconBox(emoji);box.classList.add("question-picture");return box;
 }
 
-// LerenBe 273 (Codex P1-01, words): a second open tab used to overwrite the word progress with its own older copy. Before a
-// save, what another tab wrote since this tab last read or wrote poly_progress is merged in against that last common copy
-// (LerenMerge.wordsMerge, the rule of account sync: the newer answer decides the schedule, both tabs' new answers count).
+// LerenBe 273 (Codex P1-01): before saving word progress, merge what another tab wrote since our last read (LerenMerge.wordsMerge).
 let storeSeen=null,storeBaseText="{}";try{storeSeen=localStorage.getItem("poly_progress");storeBaseText=JSON.stringify(store)}catch(e){}
 function storeAbsorb(){
  let raw;try{raw=localStorage.getItem("poly_progress")}catch(e){return}if(raw===storeSeen)return;
@@ -1438,16 +1445,20 @@ const minutesStore=()=>LerenMerge.minutesMerge(lsGet("leren_minutes_v2",{}),Lere
 const skillsStore=()=>LerenMerge.skillsMerge(lsGet("leren_skills_v2",{}),LerenMerge.skillsFromV1(lsGet("leren_skills_v1",{})));
 const slipsStore=()=>LerenMerge.slipsMerge(lsGet("leren_slips_v2",{}),LerenMerge.slipsFromV1(lsGet("leren_slips_v1",{})));
 const minutesToday=()=>LerenInsights.minutesOn(LerenMerge.minutesView(minutesStore()),dayStr());
-// every XP gain goes through here
-// key: a record grant (route lesson, test, exam part, weekly bonus) that must count once on all devices; no key: a new event.
-// LerenBe 276: points are granted only when the ledger was written. A refused write leaves the score as stored (no
-// points that exist only in this page) and returns false; inside progressTx the whole commit is then rolled back.
-function addXP(n,key){
+// Every XP gain goes through here. key: a record grant (lesson, test, exam part, weekly bonus) counted once on all devices.
+// 276: points only when the ledger was written; a refused write returns false (progressTx rolls the commit back).
+function addXP(n,key,record){
  if(!Number.isFinite(n)||!(n>0))return false;
  const before=rankInfo().cur.id;
- const x=LerenMerge.xpAdd(xpStored(),DEVICE_ID,dayStr(),n,key);
+ const ledger=LerenMerge.xpMerge(xpStored(),xpMine);
+ // Another tab can pay for this result after the caller reads the previous best.
+ if(record){
+  n=record.gain=Math.max(0,Math.min(n,record.limit-(ledger.g[key]||0)));
+  if(n<=0)return true;
+ }
+ const x=LerenMerge.xpAdd(ledger,xpPart,dayStr(),n,key);
  if(!lsSet("leren_xp_v2",x)){score=LerenMerge.xpTotal(xpStored());return false}
- xpKnown=x;score=LerenMerge.xpTotal(x);
+ xpMineNote(x,key);score=LerenMerge.xpTotal(x);
  try{localStorage.setItem("poly_score",String(score))}catch(e){storageFails++}
  const d=dailyState();d.xp+=n;lsSet("poly_daily",d); // points of the day; the daily goal and the streak count study minutes now
  progressAfter(()=>{
@@ -1458,20 +1469,14 @@ function addXP(n,key){
  });
  return true;
 }
-// ---- LerenBe 276: one commit for a finished lesson (Codex NO-GO of 275) ----
-// Finishing a lesson writes several keys: the route (leren_path_v1), the best result (leren_path_rewards_v1), the XP
-// ledger and poly_score, the points of the day and today's plan step. They used to be written one by one, and a refused
-// write left some of them saved and some not: the lesson stayed open while its XP was paid, or the step was marked done
-// for a lesson that was not saved, and points kept only in memory were later absorbed as unkeyed XP. progressTx() keeps
-// the stored values of these keys, counts refused writes while the commit runs, and on any refusal puts every stored
-// value back (memory follows: score, the session rewards, the route and today's plan are taken from storage again), so
-// a reload shows the same as the page. Celebrations, sync pushes and toasts wait until the commit succeeded.
+// ---- LerenBe 276: one commit for a finished lesson (route, best result, XP ledger + poly_score, points of the day, today step).
+// progressTx keeps the stored values; any refused write puts all of them back (memory follows), so a reload shows the same.
 const TX_KEYS=["leren_path_v1","leren_path_rewards_v1","leren_xp_v2","poly_score","poly_daily","leren_today_v1"];
 let txAfter=null;
 function progressAfter(fn){if(txAfter)txAfter.push(fn);else fn()}
 function progressTx(extra=[]){
  if(txAfter)return {commit:()=>true,abort(){}}; // nested: the outer commit decides
- const keys=[...TX_KEYS,...extra],before={},fails0=storageFails,rewards0={...pathSessionRewards},course0={...courseSessionRewards},known0=JSON.stringify(rewardsKnown);
+ const keys=[...TX_KEYS,...extra],before={},fails0=storageFails,rewards0={...pathSessionRewards},course0={...courseSessionRewards},known0=JSON.stringify(rewardsKnown),mine0=JSON.stringify(xpMine);
  for(const k of keys){try{before[k]=localStorage.getItem(k)}catch(e){before[k]=null}}
  txAfter=[];
  const restore=()=>{
@@ -1479,7 +1484,7 @@ function progressTx(extra=[]){
   for(const k of keys){try{const now=localStorage.getItem(k);if(now===before[k])continue;if(before[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,before[k])}catch(e){}}
   for(const k of Object.keys(pathSessionRewards))delete pathSessionRewards[k];Object.assign(pathSessionRewards,rewards0);
   rewardsKnown=JSON.parse(known0);
-  let x=null;try{x=JSON.parse(localStorage.getItem("leren_xp_v2"))}catch(e){}xpKnown=LerenMerge.cleanXp(x);score=LerenMerge.xpTotal(xpStored());
+  xpMine=JSON.parse(mine0);score=LerenMerge.xpTotal(xpStored()); // the rolled-back grants are not this tab's any more
  };
  return {
   // extra(): false when a part written by a module (the route, today's plan) was refused.
@@ -1487,10 +1492,8 @@ function progressTx(extra=[]){
   abort(){txAfter=null;restore()}
  };
 }
-// LerenBe 276: another tab wrote the ledger or the best results from an older copy and erased part of this tab's (the
-// two writes were a few milliseconds apart, in two renderer processes). Both values only grow (record grants and best
-// results keep the maximum), so the merge is written back once and the tabs agree. Not after the whole progress was
-// replaced in another tab (account switch: progressEpochOk).
+// LerenBe 276: another tab wrote the ledger or best results from an older copy; both only grow, so the merge is written back
+// once. Not after the whole progress was replaced in another tab (account switch: progressEpochOk).
 const PROGRESS_EPOCH_KEY="leren_epoch_v1";
 let progressEpoch=null;try{progressEpoch=localStorage.getItem(PROGRESS_EPOCH_KEY)}catch(e){}
 function progressEpochOk(){try{return localStorage.getItem(PROGRESS_EPOCH_KEY)===progressEpoch}catch(e){return false}}
@@ -1499,7 +1502,7 @@ function progressEpochBump(){try{const v=Date.now().toString(36)+Math.random().t
 let rewardsKnown={};
 function progressRepair(){
  if(!progressEpochOk())return false;let wrote=false;
- const disk=LerenMerge.cleanXp(lsGet("leren_xp_v2",null)),merged=LerenMerge.xpMerge(disk,xpKnown);
+ const disk=LerenMerge.cleanXp(lsGet("leren_xp_v2",null)),merged=LerenMerge.xpMerge(disk,xpMine);
  // Only this tab's own writes are repaired: another tab's rolled-back finish must stay gone.
  if(LerenMerge.xpTotal(merged)>LerenMerge.xpTotal(disk)){if(lsSet("leren_xp_v2",merged)){wrote=true;try{localStorage.setItem("poly_score",String(LerenMerge.xpTotal(xpStored())))}catch(e){}}}
  for(const [k,mine] of Object.entries(rewardsKnown)){
@@ -1507,6 +1510,8 @@ function progressRepair(){
   for(const [id,v] of Object.entries(mine))if(Number.isInteger(v)&&!(best[id]>=v)){best[id]=v;miss=true}
   if(miss&&lsSet(k,best))wrote=true;
  }
+ // LerenBe 281 (B1): this tab's finished steps of today's plan, erased by another tab's write (modules/guided/core.js).
+ try{if(window.LerenGuided?.repair?.(localStorage))wrote=true}catch(e){}
  const s=LerenMerge.xpTotal(xpStored());if(s!==score){score=s;updateStats()}
  return wrote;
 }
@@ -1515,7 +1520,7 @@ globalThis.addEventListener?.("storage",e=>{
  if(e.key===PROGRESS_EPOCH_KEY&&e.newValue!==progressEpoch){location.reload();return} // the whole progress was replaced elsewhere
  // A removed key or a cleared storage is deliberate: nothing is written back.
  if(e.key===null||e.newValue===null)return;
- if(e.key==="leren_xp_v2"||e.key==="poly_score"||/^leren_path_rewards_v1(@[a-z]{2})?$/.test(e.key))progressRepair();
+ if(e.key==="leren_xp_v2"||e.key==="poly_score"||e.key==="leren_today_v1"||/^leren_path_rewards_v1(@[a-z]{2})?$/.test(e.key))progressRepair();
 });
 // A tab that was frozen or in the back/forward cache missed storage events: check once when it is shown again.
 globalThis.addEventListener?.("pageshow",e=>{if(e.persisted)progressRepair()});
@@ -1596,11 +1601,7 @@ function renderInsights(host){
  const reminder=backupReminder();host.replaceChildren(...(reminder?[reminder]:[]),peter,box);
 }
 // ========== BACKUP of learning progress (v3) ==========
-// Progress lives in this browser (localStorage). Clearing the browser cache or an app update never touches it
-// (sw.js only replaces its own file caches), but "clear site data" / "delete cookies and site data" does.
-// The backup holds every progress key the account sync holds (syncSnapshot: words, points, route, tests, exams,
-// streak, skills, minutes, rewards…), as a file and in the clipboard. Restoring merges with what is already here
-// (syncMerge): the better value of each result is kept, so an old backup never erases newer progress.
+// The file / clipboard holds what the account sync holds (syncSnapshot); restoring merges (syncMerge), never erases newer progress.
 const BACKUP_UI={
  uk:{saved:f=>"Резервну копію збережено: "+f+". Копія також у буфері обміну.",savedClip:"Резервну копію скопійовано в буфер обміну. Встав її в нотатки чи лист собі.",paste:"Встав резервну копію (текст):",restored:"Прогрес відновлено. Нові результати на цьому пристрої збережено.",bad:"Цю резервну копію не відновлено: файл пошкоджений або це не копія lerenbe.com. Прогрес не змінено.",
   warn:"Прогрес зберігається лише в цьому браузері. Очищення кешу його не видаляє, але «видалення даних сайту» видалить. Збережи резервну копію або увійди в акаунт — тоді копія буде в хмарі.",save:"💾 Зберегти копію",login:"Увійти"},
@@ -1612,7 +1613,7 @@ const BACKUP_UI={
   warn:"تقدّمك محفوظ في هذا المتصفح فقط. مسح ذاكرة التخزين المؤقت لا يحذفه، لكن «حذف بيانات الموقع» يحذفه. احفظ نسخة احتياطية أو سجّل الدخول لنسخة سحابية.",save:"💾 احفظ نسخة",login:"تسجيل الدخول"}};
 const backupU=()=>BACKUP_UI[uiLang]||BACKUP_UI.uk;
 // Export (v4): every synced key + a SHA-256 digest, so a damaged or edited file is recognised before anything changes.
-async function backupData(){saveStore();return LerenMerge.buildBackup(syncSnapshot())}
+async function backupData(){saveStore();await xpSettle();return LerenMerge.buildBackup(syncSnapshot())}
 async function backupExport(){
  const txt=JSON.stringify(await backupData()),name="leren-progress-"+dayStr()+".json",bu=backupU();
  try{const url=URL.createObjectURL(new Blob([txt],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}catch(e){}
@@ -1620,9 +1621,7 @@ async function backupExport(){
  try{navigator.clipboard.writeText(txt).then(()=>done(bu.saved(name))).catch(()=>done(bu.saved(name)))}catch(e){done(bu.saved(name))}
  return txt;
 }
-// Restore any backup (v4, v3, v2): read and check the whole file first (LerenMerge.readBackup), then merge it with the
-// progress on this device by the same rules as the account sync (the better result of each item wins, counters never
-// add twice), then write all values or none. Returns {ok, error}.
+// Restore a backup (v4/v3/v2): check the whole file, merge by the account sync rules, write all values or none. Returns {ok, error}.
 async function backupRestore(txt){
  const r=await LerenMerge.readBackup(txt,syncable);if(!r.ok)return r;
  const local=syncSnapshot(),merged=syncMerge({},local,{...local,...r.keys}),writes={};
@@ -1752,6 +1751,8 @@ function updateHeader(){
  $("tagline").textContent=u.tagline;
  $("progressLabel").textContent=u.learned;
  $("footText").textContent=u.footer;$("footRights").textContent=u.rights||"All rights reserved";$("footPrivacy").textContent=u.privacy||"Privacy";
+  // S-2 (post-281 QA): the settings footer links were Ukrainian in every interface language
+  {const f={uk:["Історії","Посібники"],en:["Stories","Guides"],fr:["Histoires","Guides"],ar:["قصص","أدلة"]}[uiLang]||["Stories","Guides"];const s=$("footStories"),g=$("footGuides");if(s)s.textContent=f[0];if(g)g.textContent=f[1]}
  // Telegram channel: daily word, quiz, tips and facts about Belgium (tools/tg-bot).
  const tg=$("tgChannelLink");if(tg)tg.textContent={uk:"✈️ Наш канал у Telegram",en:"✈️ Our Telegram channel",fr:"✈️ Notre chaîne Telegram",ar:"✈️ قناتنا على Telegram"}[uiLang]||"✈️ Telegram";
  const rbtn=$("reportBugBtn");
@@ -2003,9 +2004,7 @@ function populateVoicePicker(){
 }
 if("speechSynthesis" in window){refreshSpeechVoices();window.speechSynthesis.addEventListener?.("voiceschanged",()=>{refreshSpeechVoices();if($("voiceDialog")?.open)populateVoicePicker()})}
 let speechToken=0;
-// Recorded audio: audio/nl/<hash>.m4a (male, Arnaud) and audio/nl-f/<hash>.m4a (female, Dena), each listed in its manifest.json
-// (made by tools/make-audio-azure.sh). The voice follows the character (Dafna → female) unless chosen in voice settings.
-// Falls back to the other recorded voice, then to the device voice, for anything not recorded.
+// Recorded audio audio/nl[-f]/<hash>.m4a (manifest.json, tools/make-audio-azure.sh); voice follows the character, else device TTS.
 const audioNorm=t=>String(t||"").trim().replace(/\s+/g," ").toLowerCase();
 function audioHash(t){let h=0x811c9dc5;const s=audioNorm(t);for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,"0")}
 const AUDIO_DIRS={m:"audio/nl/",f:"audio/nl-f/"};
@@ -2850,7 +2849,7 @@ const TOETS = [
     questions: [
       {type:"mc", q:{uk:"Як привітатися вранці?", en:"How do you say good morning?", fr:"Comment dit-on bonjour le matin ?", ar:"كيف تقول صباح الخير؟"},
         opts:["Goedemorgen","Goedenavond","Tot ziens","Dank u wel"], ok:0},
-      {type:"mc", q:{uk:"Що означає «Hoe gaat het?»", en:"What does «Hoe gaat het?» mean?", fr:"Que signifie «Hoe gaat het?» ?", ar:"ماذا يعني «Hoe gaat het?»؟"},
+      {type:"mc", q:{uk:"Що означає «Hoe gaat het?»", en:"What does «Hoe gaat het?» mean?", fr:"Que signifie «Hoe gaat het?» ?", ar:"ماذا يعني «Hoe gaat het?»"},
         opts:[
           {uk:"Як справи?",en:"How are you?",fr:"Comment ça va ?",ar:"كيف الحال؟"},
           {uk:"Як тебе звати?",en:"What is your name?",fr:"Comment t'appelles-tu ?",ar:"ما اسمك؟"},
@@ -3742,6 +3741,7 @@ DX.search=(ix,raw,{lang="uk",pos="",limit=60}={})=>{
   for(const e of ix.entries){const cands=sc==="lat"?[e.h2,...e.fm,...e.te]:sc==="uk"?e.tu:e.ta;
    for(const c of cands){if(Math.abs(c.length-q.length)>max)continue;const dd=DX.lev(c,q,max);if(dd<=max){put(e,10+dd,"fuzzy");fuzzy=true;nf++;break}}if(nf>=8)break}
   list=[...res.values()];}
+ if(list.some(r=>r.s<=1))list=list.filter(r=>r.s<7);
  list.sort((a,b)=>a.s-b.s||a.e.l-b.e.l||(a.e.p==="phr")-(b.e.p==="phr")||a.e.w.length-b.e.w.length||a.e.w.localeCompare(b.e.w,"nl"));
  return{list:list.slice(0,limit),q,total:list.length,fuzzy:fuzzy&&list.every(r=>r.s>=10)};
 };
@@ -3788,9 +3788,7 @@ function dictMerge(list){
  });
  return list;
 }
-// LRN-001: a failed download (offline, server error, broken file) leaves the lesson-word fallback in place and is retried —
-// when the dictionary is opened again after a bounded exponential backoff with jitter (≈5 s, 10 s … max 5 min), at once when
-// the browser goes online, or with «Try again». One request at a time; a failed download is never kept as the full dictionary.
+// LRN-001: a failed dictionary download keeps the lesson-word fallback and is retried (backoff ≈5 s … 5 min, online, «Try again»).
 function dictLoad(force){
  if(DICT.loading)return DICT.loading;
  if(DICT.ix&&!DICT.offline)return Promise.resolve(DICT.ix);
@@ -3996,7 +3994,7 @@ if(lessonMode==="build"&&targetLang!=="nl")lessonMode="quiz";
 mode=lessonMode;
 function applyView(){
  if(view!=="toets"){$("card").classList.remove("test-library");$("card").removeAttribute("dir");}
- const m=document.querySelector("main");if(m)m.dataset.view=view;
+ const m=document.querySelector("main");if(m){m.dataset.view=view;if(view!=="games")delete m.dataset.gplay}
  document.querySelectorAll("[data-views]").forEach(e=>{e.hidden=!e.dataset.views.split(" ").includes(view)});
  // Variant B: on the lesson page the question number and progress bar sit in the card header.
  const head=$("lessonHead"),prog=$("prog"),bar=document.querySelector("main > .bar")||document.querySelector(".lesson-head .bar"),meta=document.querySelector(".meta");
@@ -4025,36 +4023,37 @@ const guidedOn=()=>!!(window.LerenGuided&&window.LerenToday&&targetLang==="nl");
 function guidedTab(){let chat=false;try{chat=!!lexiView}catch(e){}if(chat)return "lexi";if(view==="games")return "games";if(view==="path")return learningPath&&learningPath.screen==="map"?"learn":"today";if(view==="lesson"||view==="toets")return "learn";return "more"}
 function openLearn(){setHomePref("path");setView("path");if(learningPath)learningPath.map();renderDock()}
 function openToday(){setHomePref("path");setView("path");if(learningPath)learningPath.today();renderDock()}
+function openFree(pref){if(pref)setHomePref("free");if(tab==="clock"){const c=CATEGORIES.find(x=>x.id===currentCat);tab=(c&&c.tabs.find(t=>t!=="clock"&&tabVisible(t)))||"all";saveStore();buildNav()}setView("lesson");newRound();openSheet("topicsSheet")}
 function openClock(){switchCourse("a11");currentCat="nums";tab="clock";saveStore();buildNav();setView("lesson");newRound()}
 function openMore(){
  LerenToday.more({lang:uiLang,items:[
   {id:"profile",icon:"👤",run:openProfile},{id:"dict",icon:"🔎",run:()=>setView("dict")},{id:"progress",icon:"🏆",run:()=>setView("progress")},
   {id:"tests",icon:"📝",run:()=>setView("toets")},{id:"life",icon:"🎬",run:()=>{location.href="./learn-life.html"}},{id:"clock",icon:"🕒",run:openClock},
-  {id:"free",icon:"🗂️",run:()=>{setView("lesson");newRound()}},{id:"settings",icon:"⚙️",run:()=>$("settingsBtn").click()},
+  {id:"free",icon:"🗂️",run:()=>openFree(false)},{id:"settings",icon:"⚙️",run:()=>$("settingsBtn").click()},
   // TEST-050 RC: the old home's footer links (guides, about) live here now; «Мої подарунки» = «Прогрес і досягнення»
   {id:"guides",icon:"📘",run:()=>{location.href="./guides/"}},{id:"about",icon:"ℹ️",run:()=>{try{LerenFocus.about(uiLang)}catch(e){}}}]});
 }
 function openProfile(){
  const G=LerenGuided,p=G.profile(localStorage),n=G.name(localStorage);
- LerenToday.profile({lang:uiLang,name:n.name,forAI:n.forAI,goals:p.goals,pace:p.pace,goal:goalMin(),
-  onSave:d=>{const named=G.cleanName(d.name)?!!G.setName(localStorage,d.name,d.forAI):(G.clearName(localStorage),true),prof=!!G.saveProfile(localStorage,{goals:d.goals,pace:d.pace,namePrompt:"done"});let goal=true;try{localStorage.setItem("leren_goal_min",JSON.stringify(d.goal))}catch(e){goal=false}updateStats();if(learningPath)learningPath.refresh();return named&&prof&&goal}, // LerenBe 273: false = not saved (the profile says so)
+ LerenToday.profile({lang:uiLang,name:n.name,goals:p.goals,pace:p.pace,goal:goalMin(),
+  onSave:d=>{const named=G.cleanName(d.name)?!!G.setName(localStorage,d.name,false):(G.clearName(localStorage),true),prof=!!G.saveProfile(localStorage,{goals:d.goals,pace:d.pace,namePrompt:"done"});let goal=true;try{localStorage.setItem("leren_goal_min",JSON.stringify(d.goal))}catch(e){goal=false}updateStats();if(learningPath)learningPath.refresh();return named&&prof&&goal}, // LerenBe 273: false = not saved (the profile says so)
   onDeleteName:()=>{G.clearName(localStorage);if(learningPath)learningPath.refresh()}});
 }
 // The courses offered at the first run: Dutch first, then the other live courses that have lessons on this device.
 function guidedCourses(){
  const R=window.LerenCourses;
- let list=["nl"];try{if(R)list=R.available(localStorage).map(c=>c.id).filter(id=>id==="nl"||(window.LerenCourseData&&window.LerenCourseData[id]))}catch(e){}
+ let list=["nl"];try{if(R)list=R.available(localStorage).map(c=>c.id).filter(id=>id==="nl"||(window.LerenCourseData&&window.LerenCourseData[id])||(R.FILES&&R.FILES[id]))}catch(e){}
  // TEST-050 RC: English and French are honest about their size (counted from the course data, never hard-coded).
  const sub=id=>{if(id==="nl")return "A1.1 – A2";try{const st=window.LerenCoursePlayer.status(id,uiLang);return LerenToday.tr(uiLang).betaChip(st.total,st.levels)}catch(e){return ""}};
  return list.map(id=>[id,R?R.name(id,uiLang):id,sub(id)]);
 }
 function startGuidedOnboarding(){
  const G=LerenGuided;
- LerenToday.onboarding({lang:uiLang,langs:UI_LANGS.map(l=>[l,LANG_NAMES[l]||l]),setLang:l=>{changeUiLang(l);const p=$("uiLangPicker");if(p)p.value=uiLang;return uiLang},
+ const dlg=LerenToday.onboarding({lang:uiLang,langs:UI_LANGS.map(l=>[l,LANG_NAMES[l]||l]),setLang:l=>{changeUiLang(l);const p=$("uiLangPicker");if(p)p.value=uiLang;return uiLang},
   courses:()=>guidedCourses(), // names in the current interface language (step 1 can switch it)
   onDone:d=>{
    lsSet("leren_welcome_seen",true);lsSet("leren_level_asked",true);lsSet("leren_goal_min",[5,10,15,20].includes(d.goal)?d.goal:10);
-   if(d.name)G.setName(localStorage,d.name,d.forAI);
+   if(d.name)G.setName(localStorage,d.name,false); // LerenBe 281 (B2): no AI consent any more, the name stays on the device
    G.saveProfile(localStorage,{goals:d.goals,pace:d.pace,onboarded:G.day(),source:"new",namePrompt:d.nameAsked?"done":null});
    // TEST-050: English / French chosen → that course and its first lesson; the Dutch route is not started.
    const R=window.LerenCourses,P=window.LerenCoursePlayer;
@@ -4067,6 +4066,9 @@ function startGuidedOnboarding(){
    setView("path");setTimeout(()=>{if(!learningPath)initLearningPath();if(!learningPath)return;
     if(d.start==="test")learningPath.startPlacement();else if(d.start==="self")openLearn();else{learningPath.start();renderDock()}},60);
   }});
+ // Release 283: the size of English and French (step 1) comes from their lessons, which load on demand.
+ if(window.LerenCourses&&LerenCourses.load&&dlg&&dlg.redraw){const miss=guidedCourses().map(c=>c[0]).filter(id=>id!=="nl"&&!(window.LerenCourseData&&window.LerenCourseData[id]));
+  if(miss.length)Promise.all(miss.map(id=>LerenCourses.load(id))).then(()=>dlg.redraw())}
 }
 function renderDock(){
  const u=navU(),wrap=$("modeButtons");if(!wrap)return;wrap.replaceChildren();
@@ -4225,9 +4227,7 @@ function welcomeScreen(then,onTour){
   setTimeout(()=>{try{go.focus({preventScroll:true})}catch(e){}},30);
  });
 }
-// TEST-019 · First run for the Dutch route: (1) explanation language + daily goal, (2) «How much Dutch do you know?»,
-// (3) only for «a few words» / «can speak a little»: a short starting check OR the basics — never a forced test.
-// «Starting from zero» and «the basics» open the real first A1.1 lesson, not the home screen.
+// TEST-019 · First run: language + goal, «How much Dutch?», a short check or the basics (never forced); zero → first A1.1 lesson.
 const ONB_UI={
  uk:{lang:"Мова пояснень",next:"Далі",back:"‹ Назад",q:"Скільки нідерландської ти вже знаєш?",qHint:"Ніякого іспиту. Відповідь лише допоможе вибрати, з чого почати.",zero:"Починаю з нуля",zeroS:"Одразу відкриємо перший урок: привітання й знайомство",words:"Знаю кілька слів",wordsS:"Наприклад: hallo, dank je, ja, nee",speak:"Можу трохи говорити",speakS:"Можу сказати кілька простих речень",how:"Як почнемо?",howHint:"Обидва шляхи ведуть до уроків. Перевірку можна пройти й пізніше або не проходити зовсім.",check:"Пройти коротку перевірку",checkS:"12 коротких питань · приблизно 3 хв · це не іспит",basics:"Почати з основ",basicsS:"Перший урок: привітання й знайомство"},
  en:{lang:"Explanation language",next:"Next",back:"‹ Back",q:"How much Dutch do you already know?",qHint:"No exam. Your answer only helps us choose where to start.",zero:"Starting from zero",zeroS:"We open the first lesson right away: greetings and introductions",words:"I know a few words",wordsS:"For example: hallo, dank je, ja, nee",speak:"I can speak a little",speakS:"I can say a few simple sentences",how:"How shall we start?",howHint:"Both ways lead to the lessons. You can take the check later, or not at all.",check:"Take a short check",checkS:"12 short questions · about 3 min · not an exam",basics:"Start with the basics",basicsS:"First lesson: greetings and introductions"},
@@ -4335,10 +4335,8 @@ const PUSH_UI={
  ar:{label:"التذكيرات",on:h=>"يوميًا الساعة "+h+" إن لم تحقق هدف اليوم بعد",off:"سأذكّرك بالحفاظ على سلسلتك 🔥",denied:"الإشعارات محظورة. اسمح بها لـ lerenbe.com في إعدادات الهاتف.",fail:"تعذّر تفعيل التذكيرات. تحقّق من الاتصال وحاول مجددًا.",ok:"تم تفعيل التذكيرات 🔔",time:"وقت التذكير",wait:"جارٍ التفعيل…",waitOff:"جارٍ الإيقاف…"}
 };
 const pushU=()=>PUSH_UI[uiLang]||PUSH_UI.uk;
-// TEST-028 · Production services (Firebase Auth, Firestore users/ and subs/, App Check, push reminders) only from the
-// production site: lerenbe.com and a page that is not marked <meta name="leren-env" content="beta">. The beta snapshot
-// keeps that marker, so it never signs in to or writes into the live project — even on a lerenbe.com subdomain and even
-// if its CSP is loosened. CSP stays the first wall; this is the second one, in code. tests/firebase-isolation.cjs.
+// TEST-028 · Production services (Firebase, Firestore, App Check, push) only on lerenbe.com without <meta name="leren-env" content="beta">:
+// a second wall after CSP, a beta copy never writes into the live project (tests/firebase-isolation.cjs).
 function prodServices(){try{return /(^|\.)lerenbe\.com$/.test(location.hostname)&&document.querySelector('meta[name="leren-env"]')?.content!=="beta"}catch(e){return false}}
 function prodOnly(){if(!prodServices())throw new Error("production services are off in this copy (leren-env=beta or not lerenbe.com)")}
 const pushReady=()=>!!(prodServices()&&PUSH_CONFIG.projectId&&PUSH_CONFIG.apiKey&&"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window);
@@ -4443,40 +4441,40 @@ $("remindHour").addEventListener("change",e=>{const st=pushState();st.hour=Numbe
 // ========== GAMES: dialogue puzzle, role-play, speaking, blitz, memory, dictation, my day ==========
 const G_UI={
  uk:{games:"Ігри",story:"День у Бельгії",storyS:"{Nu} проведе тебе через день у Бельгії: кафе, магазин, аптека, комуна, вокзал, {сусід|сусідка}",ai:"Praat met Lexi · AI",aiS:"Вільна розмова з AI: пиши або говори, Lexi виправить помилки",ask:"Запитай Lexi · AI",askS:"Граматика, слова, переклад, вправи: питай українською",title:"Ігри",sub:"Говори, слухай і грай — так, як на уроці в CVO",back:"← Ігри",best:"Рекорд",week:"Виклик тижня",weekT:"Зіграй 5 різних ігор цього тижня — отримаєш +100 балів",weekDone:"Виклик тижня виконано! +100 ⭐",nlOnly:"Ця гра — для нідерландської. Обери 🇧🇪 BE у налаштуваннях.",
-  dlg:"Діалог-пазл",dlgS:"Розклади репліки в правильному порядку",rp:"Рольова гра",rpS:"Веди розмову: ти — одна з двох людей",sp:"Відповідай на питання",spS:"Скажи відповідь у мікрофон, як на уроці",bl:"Бліц 60 секунд",blS:"Скільки слів устигнеш за хвилину?",mm:"Мемо",mmS:"Знайди пари: слово й переклад",dc:"Диктант",dcS:"Послухай і напиши речення",md:"Мій день",mdS:"Розкажи про свій день: «Om 7 uur sta ik op»",
+  dlg:"Діалог-пазл",dlgS:"Розклади репліки в правильному порядку",rp:"Рольова гра",rpS:"Веди розмову: ти — одна з двох людей",sp:"Відповідай на питання",spS:"Скажи відповідь у мікрофон, як на уроці",bl:"Бліц 60 секунд",blS:"Скільки слів устигнеш за хвилину?",mm:"Мемо",mmS:"Знайди пари: слово й переклад",dc:"Диктант",dcS:"Послухай і напиши речення",md:"Мій день",mdS:"Розкажи про свій день: «Om 9 uur werk ik»",
   pick:"Обери діалог",order:"Натискай репліки по порядку — від першої до останньої",check:"Перевірити",again:"Ще раз",wrongOrder:"Майже! Зелені репліки на місці, решту переставимо.",solved:"Правильно! Ось увесь діалог:",play:"▶ Прослухати діалог",clear:"Очистити",
   role:"Твоя роль",level:"Рівень",l1:"Вибрати",l2:"Скласти",l3:"Сказати",yourTurn:"Твоя черга:",choose:"Обери, що сказати",build:"Склади репліку з карток",say:"Натисни 🎤 і скажи",mic:"🎤 Говорити",listening:"Слухаю…",type:"⌨ Написати",send:"Готово",heard:"Почуто:",tryAgain:"Спробуй ще раз",noMic:"Розпізнавання мови недоступне тут — напиши відповідь.",micDenied:"Немає доступу до мікрофона. Дозволь його в налаштуваннях або напиши відповідь.",wellDone:"Чудова розмова! 🎉",
   spQ:"Питання",model:"Приклад відповіді",ok:"Правильно!",chkIk:"є «ik»",chkVerb:v=>"дієслово «"+v+"» поруч з «ik»",chkPart:p=>"«"+p+"» у кінці речення",chkForm:(w,v)=>"з «ik» без -t: «ik "+v+"», а не «"+w+"»",chkInf:(w,v)=>"не інфінітив «"+w+"», а «ik "+v+"»",chkLen:"повне речення (3+ слова)",next:"Далі",
   time:"Час!",score:"Рахунок",start:"Почати",moves:"Ходів",found:"Знайдено всі пари!",
-  write:"Напиши, що почув(-ла)",slow:"🐢 Повільно",correctIs:"Правильно:",
-  mdPick:"О котрій?",mdBuild:"Склади речення",mdRule:"Час на початку → спочатку дієслово, потім «ik»: Om zeven uur sta ik op.",mdAll:"Мій день",
+  write:"Напиши, що почув(-ла)",slow:"🐢 Повільно",correctIs:"Правильна відповідь:",
+  mdPick:"О котрій?",mdBuild:"Склади речення",mdRule:"Час на початку → спочатку дієслово, потім «ik»: Om negen uur werk ik.",mdAll:"Мій день",
   pts:n=>"+"+n+" ⭐"},
  en:{games:"Games",story:"A day in Belgium",storyS:"{N} takes you through a day in Belgium: café, shop, pharmacy, town hall, station, neighbour",ai:"Praat met Lexi · AI",aiS:"Free conversation with AI: write or speak, Lexi corrects you",ask:"Ask Lexi · AI",askS:"Grammar, words, translation, exercises: ask anything about the language",title:"Games",sub:"Speak, listen and play — like in class",back:"← Games",best:"Best",week:"Weekly challenge",weekT:"Play 5 different games this week to earn +100 points",weekDone:"Weekly challenge complete! +100 ⭐",nlOnly:"This game is for Dutch. Choose 🇧🇪 BE in Settings.",
-  dlg:"Dialogue puzzle",dlgS:"Put the lines in the right order",rp:"Role-play",rpS:"Hold the conversation: you are one of the two people",sp:"Answer the question",spS:"Say your answer into the microphone",bl:"60-second blitz",blS:"How many words in one minute?",mm:"Memory",mmS:"Find the pairs: word and translation",dc:"Dictation",dcS:"Listen and type the sentence",md:"My day",mdS:"Tell about your day: “Om 7 uur sta ik op”",
+  dlg:"Dialogue puzzle",dlgS:"Put the lines in the right order",rp:"Role-play",rpS:"Hold the conversation: you are one of the two people",sp:"Answer the question",spS:"Say your answer into the microphone",bl:"60-second blitz",blS:"How many words in one minute?",mm:"Memory",mmS:"Find the pairs: word and translation",dc:"Dictation",dcS:"Listen and type the sentence",md:"My day",mdS:"Tell about your day: “Om 9 uur werk ik”",
   pick:"Choose a dialogue",order:"Tap the lines in order — from first to last",check:"Check",again:"Again",wrongOrder:"Almost! Green lines are in place, let's fix the rest.",solved:"Correct! Here is the whole dialogue:",play:"▶ Play dialogue",clear:"Clear",
   role:"Your role",level:"Level",l1:"Choose",l2:"Build",l3:"Speak",yourTurn:"Your turn:",choose:"Choose what to say",build:"Build the line from cards",say:"Tap 🎤 and speak",mic:"🎤 Speak",listening:"Listening…",type:"⌨ Type",send:"Done",heard:"Heard:",tryAgain:"Try again",noMic:"Speech recognition isn't available here — type your answer.",micDenied:"No microphone access. Allow it in settings or type your answer.",wellDone:"Great conversation! 🎉",
   spQ:"Question",model:"Example answer",ok:"Correct!",chkIk:"contains “ik”",chkVerb:v=>"verb “"+v+"” next to “ik”",chkPart:p=>"“"+p+"” at the end",chkForm:(w,v)=>"with “ik” no -t: “ik "+v+"”, not “"+w+"”",chkInf:(w,v)=>"not the infinitive “"+w+"” but “ik "+v+"”",chkLen:"a full sentence (3+ words)",next:"Next",
   time:"Time!",score:"Score",start:"Start",moves:"Moves",found:"All pairs found!",
-  write:"Type what you heard",slow:"🐢 Slow",correctIs:"Correct:",
-  mdPick:"What time?",mdBuild:"Build the sentence",mdRule:"Time first → verb, then “ik”: Om zeven uur sta ik op.",mdAll:"My day",
+  write:"Type what you heard",slow:"🐢 Slow",correctIs:"Correct answer:",
+  mdPick:"What time?",mdBuild:"Build the sentence",mdRule:"Time first → verb, then “ik”: Om negen uur werk ik.",mdAll:"My day",
   pts:n=>"+"+n+" ⭐"},
  fr:{games:"Jeux",story:"Une journée en Belgique",storyS:"{N} t'emmène à travers une journée en Belgique : café, magasin, pharmacie, commune, gare, {voisin|voisine}",ai:"Praat met Lexi · AI",aiS:"Conversation libre avec l'IA : Lexi corrige tes erreurs",ask:"Demande à Lexi · IA",askS:"Grammaire, mots, traduction, exercices : pose tes questions",title:"Jeux",sub:"Parle, écoute et joue — comme en classe",back:"← Jeux",best:"Record",week:"Défi de la semaine",weekT:"Joue à 5 jeux différents cette semaine : +100 points",weekDone:"Défi de la semaine réussi ! +100 ⭐",nlOnly:"Ce jeu est pour le néerlandais. Choisis 🇧🇪 BE dans les réglages.",
-  dlg:"Puzzle de dialogue",dlgS:"Remets les répliques dans l'ordre",rp:"Jeu de rôle",rpS:"Mène la conversation : tu es l'une des deux personnes",sp:"Réponds à la question",spS:"Dis ta réponse au micro",bl:"Blitz 60 secondes",blS:"Combien de mots en une minute ?",mm:"Memory",mmS:"Trouve les paires : mot et traduction",dc:"Dictée",dcS:"Écoute et écris la phrase",md:"Ma journée",mdS:"Raconte ta journée : « Om 7 uur sta ik op »",
+  dlg:"Puzzle de dialogue",dlgS:"Remets les répliques dans l'ordre",rp:"Jeu de rôle",rpS:"Mène la conversation : tu es l'une des deux personnes",sp:"Réponds à la question",spS:"Dis ta réponse au micro",bl:"Blitz 60 secondes",blS:"Combien de mots en une minute ?",mm:"Memory",mmS:"Trouve les paires : mot et traduction",dc:"Dictée",dcS:"Écoute et écris la phrase",md:"Ma journée",mdS:"Raconte ta journée : « Om 9 uur werk ik »",
   pick:"Choisis un dialogue",order:"Touche les répliques dans l'ordre",check:"Vérifier",again:"Encore",wrongOrder:"Presque ! Les répliques vertes sont bien placées.",solved:"Correct ! Voici tout le dialogue :",play:"▶ Écouter le dialogue",clear:"Effacer",
   role:"Ton rôle",level:"Niveau",l1:"Choisir",l2:"Construire",l3:"Parler",yourTurn:"À toi :",choose:"Choisis quoi dire",build:"Construis la réplique",say:"Touche 🎤 et parle",mic:"🎤 Parler",listening:"J'écoute…",type:"⌨ Écrire",send:"OK",heard:"Entendu :",tryAgain:"Réessaie",noMic:"Reconnaissance vocale indisponible — écris ta réponse.",micDenied:"Pas d'accès au micro. Autorise-le ou écris ta réponse.",wellDone:"Belle conversation ! 🎉",
   spQ:"Question",model:"Exemple de réponse",ok:"Correct !",chkIk:"contient « ik »",chkVerb:v=>"verbe « "+v+" » à côté de « ik »",chkPart:p=>"« "+p+" » à la fin",chkForm:(w,v)=>"avec « ik » sans -t : « ik "+v+" », pas « "+w+" »",chkInf:(w,v)=>"pas l'infinitif « "+w+" » mais « ik "+v+" »",chkLen:"une phrase complète (3+ mots)",next:"Suivant",
   time:"Temps !",score:"Score",start:"Commencer",moves:"Coups",found:"Toutes les paires trouvées !",
-  write:"Écris ce que tu entends",slow:"🐢 Lent",correctIs:"Correct :",
-  mdPick:"À quelle heure ?",mdBuild:"Construis la phrase",mdRule:"L'heure d'abord → le verbe, puis « ik » : Om zeven uur sta ik op.",mdAll:"Ma journée",
+  write:"Écris ce que tu entends",slow:"🐢 Lent",correctIs:"Bonne réponse :",
+  mdPick:"À quelle heure ?",mdBuild:"Construis la phrase",mdRule:"L'heure d'abord → le verbe, puis « ik » : Om negen uur werk ik.",mdAll:"Ma journée",
   pts:n=>"+"+n+" ⭐"},
  ar:{games:"ألعاب",story:"يوم في بلجيكا",storyS:"{يأخذك|تأخذك} {Na} في يوم ببلجيكا: مقهى، متجر، صيدلية، بلدية، محطة، {جار|جارة}",ai:"Praat met Lexi · AI",aiS:"محادثة حرة مع الذكاء الاصطناعي تصحح أخطاءك",ask:"اسأل Lexi · AI",askS:"القواعد والكلمات والترجمة والتمارين: اسأل عن اللغة",title:"ألعاب",sub:"تكلّم واستمع والعب — كما في الصف",back:"→ الألعاب",best:"الأفضل",week:"تحدّي الأسبوع",weekT:"العب 5 ألعاب مختلفة هذا الأسبوع لتربح 100 نقطة",weekDone:"أنجزت تحدّي الأسبوع! +100 ⭐",nlOnly:"هذه اللعبة للهولندية. اختر 🇧🇪 BE في الإعدادات.",
-  dlg:"لغز الحوار",dlgS:"رتّب الجمل بالترتيب الصحيح",rp:"لعب الأدوار",rpS:"أدِر الحوار: أنت أحد الشخصين",sp:"أجب عن السؤال",spS:"قل إجابتك في الميكروفون",bl:"تحدّي 60 ثانية",blS:"كم كلمة في دقيقة؟",mm:"الذاكرة",mmS:"اعثر على الأزواج: الكلمة والترجمة",dc:"إملاء",dcS:"استمع واكتب الجملة",md:"يومي",mdS:"احكِ عن يومك: «Om 7 uur sta ik op»",
+  dlg:"لغز الحوار",dlgS:"رتّب الجمل بالترتيب الصحيح",rp:"لعب الأدوار",rpS:"أدِر الحوار: أنت أحد الشخصين",sp:"أجب عن السؤال",spS:"قل إجابتك في الميكروفون",bl:"تحدّي 60 ثانية",blS:"كم كلمة في دقيقة؟",mm:"الذاكرة",mmS:"اعثر على الأزواج: الكلمة والترجمة",dc:"إملاء",dcS:"استمع واكتب الجملة",md:"يومي",mdS:"احكِ عن يومك: «Om 9 uur werk ik»",
   pick:"اختر حوارًا",order:"اضغط الجمل بالترتيب",check:"تحقّق",again:"مرة أخرى",wrongOrder:"تقريبًا! الجمل الخضراء في مكانها.",solved:"صحيح! هذا الحوار كاملًا:",play:"▶ استمع إلى الحوار",clear:"مسح",
   role:"دورك",level:"المستوى",l1:"اختيار",l2:"تركيب",l3:"نطق",yourTurn:"دورك:",choose:"اختر ما تقوله",build:"ركّب الجملة من البطاقات",say:"اضغط 🎤 وتكلّم",mic:"🎤 تكلّم",listening:"أستمع…",type:"⌨ اكتب",send:"تم",heard:"سمعت:",tryAgain:"حاول مرة أخرى",noMic:"التعرف على الكلام غير متاح هنا — اكتب إجابتك.",micDenied:"لا يوجد إذن للميكروفون. اسمح به أو اكتب إجابتك.",wellDone:"حوار رائع! 🎉",
   spQ:"السؤال",model:"مثال للإجابة",ok:"صحيح!",chkIk:"فيها «ik»",chkVerb:v=>"الفعل «"+v+"» بجانب «ik»",chkPart:p=>"«"+p+"» في النهاية",chkForm:(w,v)=>"مع «ik» بدون -t: «ik "+v+"» وليس «"+w+"»",chkInf:(w,v)=>"ليس المصدر «"+w+"» بل «ik "+v+"»",chkLen:"جملة كاملة (3 كلمات أو أكثر)",next:"التالي",
   time:"انتهى الوقت!",score:"النتيجة",start:"ابدأ",moves:"المحاولات",found:"وجدت كل الأزواج!",
-  write:"اكتب ما سمعته",slow:"🐢 ببطء",correctIs:"الصحيح:",
-  mdPick:"في أي ساعة؟",mdBuild:"ركّب الجملة",mdRule:"الوقت أولًا ← ثم الفعل ثم «ik»: Om zeven uur sta ik op.",mdAll:"يومي",
+  write:"اكتب ما سمعته",slow:"🐢 ببطء",correctIs:"الإجابة الصحيحة:",
+  mdPick:"في أي ساعة؟",mdBuild:"ركّب الجملة",mdRule:"الوقت أولًا ← ثم الفعل ثم «ik»: Om negen uur werk ik.",mdAll:"يومي",
   pts:n=>"+"+n+" ⭐"}
 };
 Object.assign(G_UI.uk,{om:"Omdat-катапульта",omS:"Куди летить дієслово після omdat і want?"});
@@ -4653,6 +4651,7 @@ function gameDone(id,xp){
 }
 function gHead(title,sub,keep){
  if(!keep)gStop();cardOwner="games";delete document.querySelector("main").dataset.ghome;
+ document.querySelector("main").dataset.gplay=gState&&(gState.chat||gState.lexiRetry)?"lexi":"game";
  $("prog").textContent=title;$("rnd").textContent=sub||"";gBar(0);
  const card=$("card");card.classList.remove("ai-chat-card","lexi-b");card.replaceChildren(); // TEST-033: screen classes never leak to the next game
  const top=el("div","g-top");const examBack=gState&&gState.fromExam?window[gState.fromExam===true?"EXAM11":gState.fromExam]:null,fromExam=!!examBack;const back=el("button","g-back",fromExam?({uk:"← Іспит",fr:"← Examen",ar:"→ الامتحان"}[uiLang]||"← Exam"):gU().back);back.type="button";back.onclick=()=>{if(examBack){if(gState.chat)aiRemember(gState);gStop();examBack.open()}else renderGamesHome()};top.appendChild(back);card.appendChild(top);
@@ -4670,8 +4669,6 @@ function speakSeq(lines,i=0){ // dialogue with two voices
 function saySlow(t){try{const s=window.speechSynthesis;if(audioEl){audioEl.pause();audioEl=null}const u=new SpeechSynthesisUtterance(t);u.lang=speechLang();u.rate=.5;const pre=u.lang.slice(0,2).toLowerCase(),saved=lsGet("leren_voice_"+targetLang,""),vs=speechVoices.length?speechVoices:s.getVoices(),v=vs.find(x=>speechVoiceKey(x)===saved)||vs.find(x=>x.lang.toLowerCase().startsWith(pre));if(v){u.voice=v;u.lang=v.lang}ttsSpeak([u])}catch(e){}}
 function listenOnce(onText,onFail,lang){ // lang: recognition language, default = the studied language
  // Keeps listening through short pauses: stops ~2.5 s after the last heard word (8 s if nothing was said yet), 40 s at most,
- // or when the mic button is tapped again (gRec.stop()). Browsers end a session on any pause, so it restarts until then.
- // Android Chrome repeats words in continuous mode, so there each session is single-shot and simply restarted.
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){onFail("unsupported");return}
  const PAUSE=2500,WAIT=8000,MAX=40000,android=/Android/i.test(navigator.userAgent),t0=Date.now();
  let parts=[],alts1=null,sess=[],sessAlts=null,timer=0,stopping=false,over=false,cur=null,heard=false,failed="";
@@ -4788,6 +4785,7 @@ Object.keys(G_UI).forEach(l=>{const k=KS_UI[l]||KS_UI.en;G_UI[l].ks=k.title;G_UI
 // --- 12. Spell the word: picture → Dutch word from letter tiles (modules/word-builder) ---
 function wbStart(){
  if(!window.LerenWordBuilder){toast(gU().nlOnly);return}
+ if(window.LerenLazy)LerenLazy.gate($("card"),"word-builder"); // release 283: the game's stylesheet loads with the game
  gState={wb:1};
  LerenWordBuilder.start({lang:()=>uiLang,words:()=>wbCourseWords(),picture:icon=>{if(String(icon).startsWith('<')){const d=el("div","wb-emoji");d.innerHTML=icon;return d}return window.LerenEmoji?LerenEmoji.make(icon,'wb-emoji'):null},head:(t,s)=>gHead(t,s,true),bar:gBar,say:t=>say(t),mistake:t=>logMistake(t,"wb"),
   done:xp=>{if(xp)toast(gU().pts(xp));gameDone("wb",xp)},home:renderGamesHome});
@@ -4795,12 +4793,14 @@ function wbStart(){
 // --- 13. Kamer van Pieter: CSS-3D room (A2, modules/kamer) ---
 function kamer1Start(){
  if(!window.LerenKamer){toast(gU().nlOnly);return}
+ if(window.LerenLazy)LerenLazy.gate($("card"),"kamer"); // release 283: the game's stylesheet loads with the game
  gState={kamer1:1};
  LerenKamer.startA1({lang:()=>uiLang,head:(t,s)=>gHead(t,s,true),bar:gBar,say:t=>say(t),icon:e=>window.LerenEmoji?LerenEmoji.make(e,"k-pic"):null,mistake:t=>logMistake(t,"kamer1"),
   done:xp=>{if(xp)toast(gU().pts(xp));gameDone("kamer1",xp)},home:renderGamesHome});
 }
 function kamerStart(){
  if(!window.LerenKamer){toast(gU().nlOnly);return}
+ if(window.LerenLazy)LerenLazy.gate($("card"),"kamer"); // release 283: the game's stylesheet loads with the game
  gState={kamer:1};
  LerenKamer.start({lang:()=>uiLang,head:(t,s)=>gHead(t,s,true),bar:gBar,say:t=>say(t),icon:e=>window.LerenEmoji?LerenEmoji.make(e,"k-pic"):null,mistake:t=>logMistake(t,"kamer"),
   done:xp=>{if(xp)toast(gU().pts(xp));gameDone("kamer",xp)},home:renderGamesHome});
@@ -4946,8 +4946,10 @@ const gameArt=id=>id==="wb"?"./img/games/wb-v114.webp":id==="kamer"?"./img/games
 // Games of the current level that open right now (not the AI chat: the home page has its own «Meet Lexi» block).
 function gameCards(){const g=gU();return GAMES.filter(([id,,nl])=>id!=="ai"&&gameForLevel(id)&&!(nl&&targetLang!=="nl")&&!(id==="ask"&&!AI_ENDPOINT)).map(([id])=>({id,title:g[id],text:g[id+"S"]||"",art:gameArt(id)}))}
 function renderGamesHome(){
+ // Release 283: the two games with their own stylesheet get it now, so they open without waiting.
+ if(window.LerenLazy){LerenLazy.style("kamer");LerenLazy.style("word-builder")}
  if(gState&&gState.chat)aiRemember(gState); // leaving the AI chat: save what was learned about the learner
- gStop();gState=null;cardOwner="games";document.querySelector("main").dataset.ghome="1";const g=gU(),rec=gRecords(),w=weekState();
+ gStop();gState=null;cardOwner="games";document.querySelector("main").dataset.ghome="1";delete document.querySelector("main").dataset.gplay;const g=gU(),rec=gRecords(),w=weekState();
  $("prog").textContent=g.title;$("rnd").textContent="";gBar(Math.min(1,w.played.length/5));
  const card=$("card");card.replaceChildren();
  const head=el("div","g-home-head");head.append(el("h2","",g.title),el("p","",g.sub));card.appendChild(head);
@@ -5291,7 +5293,10 @@ function blStart(){
 function blNext(){
  const s=gState,g=gU();s.cur=s.pool[Math.floor(Math.random()*s.pool.length)];
  // Different cards can share a translation: the four answer texts must all be different.
- const right=meaningFor(s.cur),wrong=[...new Set(shuffle(s.pool.filter(x=>meaningFor(x)!==right)).map(meaningFor))].slice(0,3);
+ const right=meaningFor(s.cur);
+ const shape=v=>{const x=String(v).trim(),n=x.split(/\s+/).length;return /[.?!]$/.test(x)||n>3?"s":n>1?"p":"w"},want=shape(right);
+ const others=shuffle(s.pool.filter(x=>meaningFor(x)!==right)).map(meaningFor);
+ const wrong=[...new Set([...others.filter(v=>shape(v)===want),...others.filter(v=>shape(v)!=="s"||want==="s"),...others])].slice(0,3);
  const card=gHead(g.bl,"",true);$("rnd").textContent=g.score+": "+s.score;gBar(s.left/60);
  const top=el("div","g-blitz");top.append(el("span","g-time",""),el("strong","g-score","⭐ "+s.score));top.firstChild.id="gTime";top.firstChild.textContent=s.left+"s";card.appendChild(top);
  const w=el("h2","g-word",shown(s.cur));tgt(w);card.appendChild(w);
@@ -5440,7 +5445,6 @@ const SCENE_ART={
 };
 const sceneArt=id=>`<svg class="sc-art" viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${SCENE_ART[id]||""}</svg>`;
 
-// ========== STORY MODE: "Een dag in België" with guide {N} ==========
 // ========== STORY MODE: "Een dag in België" with guide {N} (offline, no AI) ==========
 // each turn: [{N} nl, uk, en, options:[[nl, ok, explanation uk, explanation en]] ]
 const SCENES=[
@@ -5632,7 +5636,7 @@ let lexiView=null,lexiReturn=""; // lexiReturn: the screen to go back to when th
 let lexiResume=null;
 function lexiOpen(scenario,ctx){const L=lexi(),sc=L?L.scenario(scenario):"free",c=ctx&&typeof ctx==="object"?ctx:{},title=sc==="grammar"||sc==="lesson"?aiU().askTitle:aiTitle();
  if(!lexiDemo()){const ready=L&&L.availability().ok&&lsGet("leren_ai_consent18",false);
-  if(!ready){if(view!=="games"){lexiReturn=view;setView("games")}gState={lexiRetry:()=>lexiOpen(scenario,ctx)};if(lexiBlocked(title))return;if(!aiConsent(title,()=>lexiOpen(scenario,ctx)))return}}
+  if(!ready){if(view!=="games"){lexiReturn=view;setView("games")}gState={lexiRetry:()=>lexiOpen(scenario,ctx)};if(lexiBlocked(title))return;if(!aiConsent(title,()=>lexiOpen(scenario,ctx),sc==="grammar"||sc==="lesson"))return}}
  lexiMount(sc,c)}
 window.lexiOpen=lexiOpen;
 function lexiClose(fromHistory){const v=lexiView;if(!v)return;lexiView=null;
@@ -5688,9 +5692,7 @@ async function lexiMount(scenario,ctx){
   onStyle:v=>lsSet("leren_ai_style",v),onAutoVoice:v=>lsSet("leren_lexi_autovoice",!!v), // TEST-033: the conversation style and auto voice are remembered on this device
   onLeave:()=>lexiClose(false)});
 }
-// What the old chat did after every answer, unchanged: corrections go to the Dutch mistakes list (always in the teacher /
-// slow style and in the scenarios; in the light conversation style only major ones, as the old «talk» style),
-// 5 messages in a conversation = «ai» game (30 XP), 3 questions = «ask» (15 XP), notes every third message.
+// As the old chat: corrections → Dutch mistakes list; 5 messages = «ai» (30 XP), 3 questions = «ask» (15 XP); notes every 3rd.
 function lexiAfterReply(out,info,memo){
  const uc=info.messages.filter(m=>m.role==="user").length;
  if(out.kind==="ask"){if(uc===3)gameDone("ask",15);return}
@@ -5703,16 +5705,16 @@ window.lexiOpen=lexiOpen;
 const AI_TITLE={nl:"Praat met Lexi · AI",en:"Talk to Lexi · AI",fr:"Parle avec {N} · IA"};
 // Game and chat title in the interface language (the conversation itself stays in Dutch).
 const aiTitle=()=>({uk:"Розмова з Lexi · AI",ar:"تحدّث مع Lexi · AI",fr:AI_TITLE.fr.replace("{N}","Lexi"),en:AI_TITLE.en.replace("{N}","Lexi")})[uiLang]||AI_TITLE.en.replace("{N}","Lexi");
-const AI_UI={uk:{sub:{nl:"Пиши або говори нідерландською",en:"Пиши або говори англійською",fr:"Пиши або говори французькою"},intro:"Говори зі мною просто, як на A1. Помилки я виправлю й поясню.",consentT:"Перед початком",consent:"Розмова з AI працює через інтернет. Текст твоїх повідомлень надсилається на сервер lerenbe.com і до AI-моделі, щоб {Nu} {міг|могла} відповісти. Розмови не зберігаються. Не пиши паролі, номери документів чи банківські дані. {Nu} запам’ятовує кілька фактів про тебе лише на цьому пристрої, щоб наступного разу продовжити розмову; їх можна переглянути й видалити.",adult:"Мені виповнилося 18 років",trShow:"🇺🇦 Перекласти українською",trHide:"Сховати переклад",memT:"🧠 Що {Nu} пам’ятає про тебе",memForget:"Забути все",memNote:"Зберігається лише на цьому пристрої.",report:"⚑ Поскаржитися",reportQ:"Поскаржитися на цю відповідь AI (образлива, небезпечна або хибна)? Текст відповіді буде надіслано розробнику.",reportOk:"Дякуємо! Скаргу надіслано.",agree:"Зрозуміло, почати",fix:"Краще сказати:",tr:"Переклад",err:"{Nu} зараз {недоступний|недоступна}. Перевір інтернет і спробуй ще раз.",limit:"На сьогодні розмов досить 🙂 Повертайся завтра!",limitHead:"На сьогодні розмов досить 🙂",limitAt:"Доступ відновиться {t}.",netLimit:"З цієї мережі Wi‑Fi сьогодні вже багато запитів 🙂",slowIn:"Забагато повідомлень за хвилину. Зачекай {s} с і надішли ще раз.",slow:"Забагато повідомлень за хвилину. Зачекай трохи й надішли ще раз.",
+const AI_UI={uk:{sub:{nl:"Пиши або говори нідерландською",en:"Пиши або говори англійською",fr:"Пиши або говори французькою"},intro:"Говори зі мною просто, як на A1. Помилки я виправлю й поясню.",askIntro:"Питай українською: граматика, слова, переклад, вправи. Поясню просто, з прикладами.",consentT:"Перед початком",consent:"Розмова з AI працює через інтернет. Текст твоїх повідомлень надсилається на сервер lerenbe.com і до AI-моделі, щоб {Nu} {міг|могла} відповісти. Розмови не зберігаються. Не пиши паролі, номери документів чи банківські дані. {Nu} запам’ятовує кілька фактів про тебе лише на цьому пристрої, щоб наступного разу продовжити розмову; їх можна переглянути й видалити.",adult:"Мені виповнилося 18 років",trShow:"🇺🇦 Перекласти українською",trHide:"Сховати переклад",memT:"🧠 Що {Nu} пам’ятає про тебе",memForget:"Забути все",memNote:"Зберігається лише на цьому пристрої.",report:"⚑ Поскаржитися",reportQ:"Поскаржитися на цю відповідь AI (образлива, небезпечна або хибна)? Текст відповіді буде надіслано розробнику.",reportOk:"Дякуємо! Скаргу надіслано.",agree:"Зрозуміло, почати",fix:"Краще сказати:",tr:"Переклад",err:"{Nu} зараз {недоступний|недоступна}. Перевір інтернет і спробуй ще раз.",limit:"На сьогодні розмов досить 🙂 Повертайся завтра!",limitHead:"На сьогодні розмов досить 🙂",limitAt:"Доступ відновиться {t}.",netLimit:"З цієї мережі Wi‑Fi сьогодні вже багато запитів 🙂",slowIn:"Забагато повідомлень за хвилину. Зачекай {s} с і надішли ще раз.",slow:"Забагато повідомлень за хвилину. Зачекай трохи й надішли ще раз.",
   askTitle:"Запитай {Пітера|Дафну} · AI",askSub:"Нідерландська, англійська, французька",askIntro:"Привіт! Я {Nu}. Питай мене про граматику, слова, переклад чи вимову, або попроси вправу.",askPh:"Твоє питання…",send:"Надіслати",ex:"Приклади (натисни, щоб послухати)",
   chips:{nl:["Коли «de», а коли «het»?","Поясни інверсію: «Om 7 uur sta ik op»","Як утворюється perfectum?","Дай мені вправу на дієслово «zijn»"],en:["Коли «do», а коли «does»?","Яка різниця між «a» і «the»?","Як утворюється Past Simple?","Дай мені вправу на «to be»"],fr:["Коли «le», а коли «la»?","Як відмінюється «être»?","Що таке «septante» і «nonante»?","Дай мені вправу на «avoir»"]}},
- en:{sub:{nl:"Write or speak Dutch",en:"Write or speak English",fr:"Write or speak French"},intro:"Talk to me simply, A1 style. I'll correct and explain your mistakes.",consentT:"Before you start",consent:"The AI chat works online. Your messages are sent to the lerenbe.com server and an AI model so {N} can answer. Chats are not stored. Don't type passwords, ID numbers or bank details. {N} remembers a few facts about you, only on this device, to continue next time; you can view and delete them.",adult:"I am 18 or older",trShow:"Show translation",trHide:"Hide translation",memT:"🧠 What {N} remembers about you",memForget:"Forget everything",memNote:"Stored only on this device.",report:"⚑ Report",reportQ:"Report this AI answer (offensive, harmful or wrong)? The answer text will be sent to the developer.",reportOk:"Thank you! Your report was sent.",agree:"OK, start",fix:"Better:",tr:"Translation",err:"{N} is unavailable right now. Check your connection and try again.",limit:"That's enough chatting for today 🙂 Come back tomorrow!",limitHead:"That's enough chatting for today 🙂",limitAt:"Access returns {t}.",netLimit:"This Wi‑Fi network has sent a lot of requests today 🙂",slowIn:"Too many messages in a minute. Wait {s} s and send it again.",slow:"Too many messages in a minute. Wait a moment and send it again.",
+ en:{sub:{nl:"Write or speak Dutch",en:"Write or speak English",fr:"Write or speak French"},intro:"Talk to me simply, A1 style. I'll correct and explain your mistakes.",askIntro:"Ask in English: grammar, words, translation, exercises. I'll explain simply, with examples.",consentT:"Before you start",consent:"The AI chat works online. Your messages are sent to the lerenbe.com server and an AI model so {N} can answer. Chats are not stored. Don't type passwords, ID numbers or bank details. {N} remembers a few facts about you, only on this device, to continue next time; you can view and delete them.",adult:"I am 18 or older",trShow:"Show translation",trHide:"Hide translation",memT:"🧠 What {N} remembers about you",memForget:"Forget everything",memNote:"Stored only on this device.",report:"⚑ Report",reportQ:"Report this AI answer (offensive, harmful or wrong)? The answer text will be sent to the developer.",reportOk:"Thank you! Your report was sent.",agree:"OK, start",fix:"Better:",tr:"Translation",err:"{N} is unavailable right now. Check your connection and try again.",limit:"That's enough chatting for today 🙂 Come back tomorrow!",limitHead:"That's enough chatting for today 🙂",limitAt:"Access returns {t}.",netLimit:"This Wi‑Fi network has sent a lot of requests today 🙂",slowIn:"Too many messages in a minute. Wait {s} s and send it again.",slow:"Too many messages in a minute. Wait a moment and send it again.",
   askTitle:"Ask {N} · AI",askSub:"Dutch, English, French",askIntro:"Hi! I'm {N}. Ask me about grammar, words, translation or pronunciation, or ask for an exercise.",askPh:"Your question…",send:"Send",ex:"Examples (tap to listen)",
   chips:{nl:["When «de» and when «het»?","Explain inversion: «Om 7 uur sta ik op»","How is the perfectum formed?","Give me an exercise with «zijn»"],en:["When «do» and when «does»?","What's the difference between «a» and «the»?","How is the past simple formed?","Give me an exercise with «to be»"],fr:["When «le» and when «la»?","How do you conjugate «être»?","What do «septante» and «nonante» mean?","Give me an exercise with «avoir»"]}},
- fr:{sub:{nl:"Écris ou parle en néerlandais",en:"Écris ou parle en anglais",fr:"Écris ou parle en français"},intro:"Parle-moi simplement, niveau A1. Je corrige et j'explique tes erreurs.",consentT:"Avant de commencer",consent:"Le chat IA fonctionne en ligne. Tes messages sont envoyés au serveur lerenbe.com et à un modèle d'IA pour que {N} puisse répondre. Les conversations ne sont pas enregistrées. N'écris pas de mots de passe, de numéros de document ou de données bancaires. {N} retient quelques informations sur toi, uniquement sur cet appareil, pour continuer la prochaine fois ; tu peux les voir et les supprimer.",adult:"J'ai 18 ans ou plus",trShow:"Voir la traduction",trHide:"Masquer la traduction",memT:"🧠 Ce que {N} retient de toi",memForget:"Tout oublier",memNote:"Enregistré uniquement sur cet appareil.",report:"⚑ Signaler",reportQ:"Signaler cette réponse de l’IA (offensante, dangereuse ou fausse) ? Le texte de la réponse sera envoyé au développeur.",reportOk:"Merci ! Ton signalement a été envoyé.",agree:"D'accord, commencer",fix:"Mieux :",tr:"Traduction",err:"{N} n'est pas disponible pour le moment. Vérifie ta connexion et réessaie.",limit:"Assez de conversation pour aujourd'hui 🙂 Reviens demain !",limitHead:"Assez de conversation pour aujourd'hui 🙂",limitAt:"L'accès revient {t}.",netLimit:"Ce réseau Wi‑Fi a déjà envoyé beaucoup de demandes aujourd'hui 🙂",slowIn:"Trop de messages en une minute. Attends {s} s et renvoie-le.",slow:"Trop de messages en une minute. Attends un peu et renvoie-le.",
+ fr:{sub:{nl:"Écris ou parle en néerlandais",en:"Écris ou parle en anglais",fr:"Écris ou parle en français"},intro:"Parle-moi simplement, niveau A1. Je corrige et j'explique tes erreurs.",askIntro:"Pose ta question en français : grammaire, mots, traduction, exercices. J'explique simplement, avec des exemples.",consentT:"Avant de commencer",consent:"Le chat IA fonctionne en ligne. Tes messages sont envoyés au serveur lerenbe.com et à un modèle d'IA pour que {N} puisse répondre. Les conversations ne sont pas enregistrées. N'écris pas de mots de passe, de numéros de document ou de données bancaires. {N} retient quelques informations sur toi, uniquement sur cet appareil, pour continuer la prochaine fois ; tu peux les voir et les supprimer.",adult:"J'ai 18 ans ou plus",trShow:"Voir la traduction",trHide:"Masquer la traduction",memT:"🧠 Ce que {N} retient de toi",memForget:"Tout oublier",memNote:"Enregistré uniquement sur cet appareil.",report:"⚑ Signaler",reportQ:"Signaler cette réponse de l’IA (offensante, dangereuse ou fausse) ? Le texte de la réponse sera envoyé au développeur.",reportOk:"Merci ! Ton signalement a été envoyé.",agree:"D'accord, commencer",fix:"Mieux :",tr:"Traduction",err:"{N} n'est pas disponible pour le moment. Vérifie ta connexion et réessaie.",limit:"Assez de conversation pour aujourd'hui 🙂 Reviens demain !",limitHead:"Assez de conversation pour aujourd'hui 🙂",limitAt:"L'accès revient {t}.",netLimit:"Ce réseau Wi‑Fi a déjà envoyé beaucoup de demandes aujourd'hui 🙂",slowIn:"Trop de messages en une minute. Attends {s} s et renvoie-le.",slow:"Trop de messages en une minute. Attends un peu et renvoie-le.",
   askTitle:"Demande à {N} · IA",askSub:"Néerlandais, anglais, français",askIntro:"Salut ! Je suis {N}. Pose-moi tes questions de grammaire, de vocabulaire, de traduction ou de prononciation, ou demande un exercice.",askPh:"Ta question…",send:"Envoyer",ex:"Exemples (touche pour écouter)",
   chips:{nl:["Quand «de» et quand «het» ?","Explique l'inversion : «Om 7 uur sta ik op»","Comment se forme le perfectum ?","Donne-moi un exercice avec «zijn»"],en:["Quand «do» et quand «does» ?","Quelle différence entre «a» et «the» ?","Comment se forme le past simple ?","Donne-moi un exercice avec «to be»"],fr:["Quand «le» et quand «la» ?","Comment conjuguer «être» ?","Que veulent dire «septante» et «nonante» ?","Donne-moi un exercice avec «avoir»"]}},
- ar:{sub:{nl:"اكتب أو تحدّث بالهولندية",en:"اكتب أو تحدّث بالإنجليزية",fr:"اكتب أو تحدّث بالفرنسية"},intro:"تحدّث معي ببساطة بمستوى A1. سأصحّح أخطاءك وأشرحها.",consentT:"قبل البدء",consent:"تعمل المحادثة مع الذكاء الاصطناعي عبر الإنترنت. تُرسل رسائلك إلى خادم lerenbe.com وإلى نموذج ذكاء اصطناعي ليتمكّن {Na} من الرد. لا تُحفظ المحادثات. لا تكتب كلمات المرور أو أرقام الوثائق أو البيانات البنكية. يتذكر {Na} بعض المعلومات عنك على هذا الجهاز فقط لمتابعة الحديث لاحقًا، ويمكنك عرضها وحذفها.",adult:"عمري 18 عامًا أو أكثر",trShow:"عرض الترجمة",trHide:"إخفاء الترجمة",memT:"🧠 ما يتذكره {Na} عنك",memForget:"انسَ كل شيء",memNote:"محفوظ على هذا الجهاز فقط.",report:"⚑ إبلاغ",reportQ:"الإبلاغ عن رد الذكاء الاصطناعي هذا (مسيء أو ضار أو خاطئ)؟ سيُرسل نص الرد إلى المطوّر.",reportOk:"شكرًا! تم إرسال البلاغ.",agree:"حسنًا، ابدأ",fix:"الأفضل:",tr:"الترجمة",err:"{Na} غير متاح الآن. تحقّق من الاتصال وحاول مرة أخرى.",limit:"يكفي حديثًا لهذا اليوم 🙂 عد غدًا!",limitHead:"يكفي حديثًا لهذا اليوم 🙂",limitAt:"يعود الوصول {t}.",netLimit:"أرسلت شبكة الواي فاي هذه الكثير من الطلبات اليوم 🙂",slowIn:"رسائل كثيرة في دقيقة واحدة. انتظر {s} ثانية ثم أرسل مرة أخرى.",slow:"رسائل كثيرة في دقيقة واحدة. انتظر قليلًا ثم أرسل مرة أخرى.",
+ ar:{sub:{nl:"اكتب أو تحدّث بالهولندية",en:"اكتب أو تحدّث بالإنجليزية",fr:"اكتب أو تحدّث بالفرنسية"},intro:"تحدّث معي ببساطة بمستوى A1. سأصحّح أخطاءك وأشرحها.",askIntro:"اسأل بالعربية: القواعد والكلمات والترجمة والتمارين. سأشرح ببساطة مع أمثلة.",consentT:"قبل البدء",consent:"تعمل المحادثة مع الذكاء الاصطناعي عبر الإنترنت. تُرسل رسائلك إلى خادم lerenbe.com وإلى نموذج ذكاء اصطناعي ليتمكّن {Na} من الرد. لا تُحفظ المحادثات. لا تكتب كلمات المرور أو أرقام الوثائق أو البيانات البنكية. يتذكر {Na} بعض المعلومات عنك على هذا الجهاز فقط لمتابعة الحديث لاحقًا، ويمكنك عرضها وحذفها.",adult:"عمري 18 عامًا أو أكثر",trShow:"عرض الترجمة",trHide:"إخفاء الترجمة",memT:"🧠 ما يتذكره {Na} عنك",memForget:"انسَ كل شيء",memNote:"محفوظ على هذا الجهاز فقط.",report:"⚑ إبلاغ",reportQ:"الإبلاغ عن رد الذكاء الاصطناعي هذا (مسيء أو ضار أو خاطئ)؟ سيُرسل نص الرد إلى المطوّر.",reportOk:"شكرًا! تم إرسال البلاغ.",agree:"حسنًا، ابدأ",fix:"الأفضل:",tr:"الترجمة",err:"{Na} غير متاح الآن. تحقّق من الاتصال وحاول مرة أخرى.",limit:"يكفي حديثًا لهذا اليوم 🙂 عد غدًا!",limitHead:"يكفي حديثًا لهذا اليوم 🙂",limitAt:"يعود الوصول {t}.",netLimit:"أرسلت شبكة الواي فاي هذه الكثير من الطلبات اليوم 🙂",slowIn:"رسائل كثيرة في دقيقة واحدة. انتظر {s} ثانية ثم أرسل مرة أخرى.",slow:"رسائل كثيرة في دقيقة واحدة. انتظر قليلًا ثم أرسل مرة أخرى.",
   askTitle:"اسأل {Na} · AI",askSub:"الهولندية، الإنجليزية، الفرنسية",askIntro:"مرحبًا! أنا {Na}. اسألني عن القواعد أو الكلمات أو الترجمة أو النطق، أو اطلب تمرينًا.",askPh:"سؤالك…",send:"إرسال",ex:"أمثلة (اضغط للاستماع)",
   chips:{nl:["متى نستخدم «de» ومتى «het»؟","اشرح القلب: «Om 7 uur sta ik op»","كيف يُصاغ الـ perfectum؟","أعطني تمرينًا على «zijn»"],en:["متى «do» ومتى «does»؟","ما الفرق بين «a» و«the»؟","كيف يُصاغ الماضي البسيط؟","أعطني تمرينًا على «to be»"],fr:["متى «le» ومتى «la»؟","كيف يُصرَّف «être»؟","ما معنى «septante» و«nonante»؟","أعطني تمرينًا على «avoir»"]}}};
 const lexiName=o=>typeof o==="string"?o.replace(/\{Пітера\|Дафну\}/g,"Lexi").replace(/\{([^{}|]*)\|([^{}|]*)\}/g,(_,m)=>m).replace(/\{N[ua]?\}/g,"Lexi"):Array.isArray(o)?o.map(lexiName):o&&typeof o==="object"?Object.fromEntries(Object.entries(o).map(([k,v])=>[k,typeof v==="function"?v:lexiName(v)])):o;
@@ -5766,9 +5768,9 @@ function aiMemoryBox(rerender){
 }
 // Voice input: send the other transcriptions too, so the tutor can guess what was really said.
 const aiMsgs=msgs=>msgs.slice(-12).map(m=>({role:m.role,content:m.alts&&m.alts.length>1?m.content+"\n[spoken; other possible transcriptions: "+m.alts.slice(1,4).join(" | ")+"]":m.content}));
-function aiConsent(title,go){
+function aiConsent(title,go,ask){
  if(lsGet("leren_ai_consent18",false))return true; // AI chat is for adults: consent includes 18+
- {const g=aiU(),card=gHead(title,"");const h=el("div","st-head");const av=el("div","st-av");av.innerHTML=lexiAv();h.append(av,el("div","st-say",g.intro));card.appendChild(h);
+ {const g=aiU(),card=gHead(title,"");const h=el("div","st-head");const av=el("div","st-av");av.innerHTML=lexiAv();h.append(av,el("div","st-say",ask&&g.askIntro?g.askIntro:g.intro));card.appendChild(h);
   const box=el("div","ai-consent");box.append(el("h3","",g.consentT),el("p","",g.consent));const age=el("label","ai-age");const cb=el("input");cb.type="checkbox";age.append(cb,el("span","",g.adult));box.appendChild(age);const ok=el("button","btn primary",g.agree);ok.disabled=true;cb.onchange=()=>{ok.disabled=!cb.checked};ok.onclick=()=>{if(!cb.checked)return;lsSet("leren_ai_consent18",true);go()};box.appendChild(ok);card.appendChild(box);return false}
 }
 function aiStart(scene,scenario){ // TEST-032: conversations open the Lexi chat; the A1.1 mock speaking exam keeps its own screen
@@ -5902,7 +5904,7 @@ function askStart(opts){ // TEST-032: questions open the Lexi chat; the exam wri
  if(!(opts&&opts.focus))return lexiOpen(opts&&opts.scenario==="lesson"?"lesson":"grammar",{...(opts&&opts.lexiCtx||{}),send:opts&&opts.send});
  return askStartExam(opts)}
 function askStartExam(opts){
- const g=aiU();gState={lexiRetry:()=>askStartExam(opts)};if(lexiBlocked(g.askTitle))return;if(!aiConsent(g.askTitle,()=>askStartExam(opts)))return;
+ const g=aiU();gState={lexiRetry:()=>askStartExam(opts)};if(lexiBlocked(g.askTitle))return;if(!aiConsent(g.askTitle,()=>askStartExam(opts),true))return;
  gState={ask:true,msgs:[],busy:false,focus:opts&&opts.focus||null,scenario:opts&&opts.scenario==="lesson"?"lesson":"grammar",lexiCtx:opts&&opts.lexiCtx||null,fromExam:opts&&opts.focus==="exam11"?"EXAM11":opts&&opts.focus==="exam12"?"EXAM12":false};askRender();
  if(opts&&opts.send)askSend(opts.send);
 }
@@ -5957,13 +5959,9 @@ function renderMistakes(box){
 // ========== ACCOUNT (optional): Google or e-mail sign-in; progress and settings synced to Firestore users/{uid} ==========
 // Without signing in nothing changes. Firebase is loaded only when the user signs in (or signed in before on this device).
 const FB_SDK="https://www.gstatic.com/firebasejs/10.12.2/";
-// TEST-024: requests the UI or the one-at-a-time sync queue waits on get a deadline. On a stalled mobile connection a
-// fetch can hang for minutes: the AI chat kept «• • •» and refused new questions, and every later sync queued behind the
-// hung one. The abort (also of a stalled body) ends in each caller's existing error path (retry, «check the connection»).
+// TEST-024: UI and sync requests get a deadline: a stalled connection ends in the caller's error path instead of hanging.
 function fetchT(url,opts={},ms=20000){const c=new AbortController();setTimeout(()=>c.abort(),ms);return fetch(url,{...opts,signal:c.signal})}
-// App Check (Firebase, reCAPTCHA Enterprise): proves to Firestore that a request comes from lerenbe.com, so bots cannot
-// write through the REST API. Loaded only on lerenbe.com and only when a Firestore request is about to be sent. Best effort:
-// if no token comes within 5 s (offline, blocked), the request goes without it, which is fine until Enforce is switched on.
+// App Check: proves to Firestore that a request comes from lerenbe.com (loaded only then); no token within 5 s → sent without it.
 const APPCHECK_KEY="6Lct5RYuAAAAABhPFLfNjJzc-QTy4hleZyGPAQHV";
 const onLerenbe=()=>/(^|\.)lerenbe\.com$/.test(location.hostname);
 // Every named Firebase app gets its own App Check instance on lerenbe.com, so the Auth SDK (sign-in, token refresh) sends
@@ -6017,10 +6015,8 @@ const SYNC_SKIP=new Set(["leren_banner_last","leren_device_id","leren_epoch_v1",
  "leren_learner_name","leren_today_v1"]); // TEST-050: the learner's name stays on this device (not in the account, not in backups)
 const syncable=k=>/^(poly_|leren_)/.test(k)&&!SYNC_SKIP.has(k)&&!k.startsWith("leren_voice_"); // voices and push are per device
 function syncSnapshot(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(syncable(k))o[k]=localStorage.getItem(k)}return o}
-// Three-way merge: base = the copy both sides last agreed on, local = this device, cloud = the account.
-// A side that didn't change a value takes the other side's change (deletions included); when both changed it,
-// objects merge field by field, lists keep what either side added and drop what either side removed,
-// numbers and dates take the larger value, and anything else keeps this device's value. Nothing is summed.
+// Three-way merge (base = last agreed copy): an unchanged side takes the other's change; both changed → objects per field,
+// lists keep additions and drop removals, numbers / dates the larger, else this device. Nothing is summed.
 const syncEq=(a,b)=>a===b||JSON.stringify(a)===JSON.stringify(b);
 const syncObj=v=>v!==null&&typeof v==="object"&&!Array.isArray(v);
 const syncDate=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}/.test(v);
@@ -6061,15 +6057,13 @@ function acctLoad(){
   acct.mod=b;return b;
  })().finally(()=>{acct.loading=null}));
 }
-async function fsUserDoc(method,body){
+async function fsUserDoc(method,body,q=""){
  prodOnly();
  const t=await acct.user.getIdToken();
- return fetchT("https://firestore.googleapis.com/v1/projects/"+PUSH_CONFIG.projectId+"/databases/(default)/documents/users/"+acct.user.uid,{method,headers:await appCheckHeaders({Authorization:"Bearer "+t,"Content-Type":"application/json"}),body:body?JSON.stringify(body):undefined});
+ return fetchT("https://firestore.googleapis.com/v1/projects/"+PUSH_CONFIG.projectId+"/databases/(default)/documents/users/"+acct.user.uid+q,{method,headers:await appCheckHeaders({Authorization:"Bearer "+t,"Content-Type":"application/json"}),body:body?JSON.stringify(body):undefined});
 }
 const syncPaused=()=>!acct.user||acct.deleting||lsGet("leren_del_pending",false);
-// Writes only if the cloud copy is still the one we last saw (Firestore precondition), so two devices can't
-// overwrite each other: a conflict makes us read the newer copy, merge and try again.
-// Firestore rules allow a blob below 900,000 characters (firestore.rules); a larger copy is not sent at all.
+// Writes only over the copy we last saw (updateTime precondition); a conflict → read, merge, retry. Blob < 900,000 chars (rules).
 const SYNC_MAX=899000;
 async function syncWrite(snap){
  if(!prodServices())return syncFail("denied");
@@ -6086,10 +6080,8 @@ async function syncWrite(snap){
  // Only now, with the server's answer, the copy counts as saved in the cloud.
  lsSet("leren_sync_base",snap);acct.lastSnap=JSON.stringify(snap);lsSet("leren_sync_at",ts);lsSet("leren_sync_uid",acct.user.uid);syncOk();return "ok";
 }
-// Sync status: "synced" only after the server confirmed this exact copy; "pending" while local changes wait;
-// "error" with a reason after a failed attempt (retried automatically: 30 s, 2, 5, then every 10 min, and when back online).
-// Compared with sorted keys: the browser may list stored keys in a different order after a write.
-// Same content, whatever the order of keys (also inside each stored value).
+// Sync status: «synced» only after the server confirmed this copy, «pending» while changes wait, «error» + reason (retried
+// at 30 s, 2, 5, then every 10 min and when online). Compared by content, whatever the key order.
 const syncDeep=v=>{let x=v;if(typeof v==="string"){try{x=JSON.parse(v)}catch(e){return JSON.stringify(v)}}if(Array.isArray(x))return "["+x.map(syncDeep).join(",")+"]";if(x&&typeof x==="object")return "{"+Object.keys(x).sort().map(k=>JSON.stringify(k)+":"+syncDeep(x[k])).join(",")+"}";return JSON.stringify(x)};
 const syncSame=(snapText,snap)=>{try{return !!snapText&&syncDeep(JSON.parse(snapText))===syncDeep(snap)}catch(e){return false}};
 // The base is stored, so the status survives a reload: it is the last copy the server confirmed (or the cloud copy just
@@ -6103,12 +6095,27 @@ addEventListener("online",()=>{if(acct.user&&acct.err)syncPush().catch(()=>{})})
 function syncOnce(fn){ // one sync at a time; later calls wait for the running one
  const run=(acct.syncing||Promise.resolve()).catch(()=>{}).then(fn);acct.syncing=run.finally(()=>{if(acct.syncing===run)acct.syncing=null});return run;
 }
+// 281: before a sync / backup snapshot wait (≤ 0.6 s) until the tabs agree, so a lagging ledger is not taken as old points.
+async function xpSettle(){for(let i=0;i<5;i++){const raw=lsGet("leren_xp_v2",null);if(!xpLedger(raw)||loadNumber("poly_score",0)<=LerenMerge.xpTotal(LerenMerge.cleanXp(raw)))return;progressRepair();await new Promise(r=>setTimeout(r,120))}}
 function syncPush(){return syncOnce(async()=>{
- if(syncPaused())return;const base=lsGet("leren_sync_base",null);if(!base||!acct.rev||acct.err)return syncPullNow();
+ if(syncPaused())return;await xpSettle();const base=lsGet("leren_sync_base",null);if(!base||!acct.rev||acct.err)return syncPullNow();
  const snap=syncSnapshot();if(syncSame(acct.lastSnap,snap)){acctRender();return}
  if(await syncWrite(snap)==="conflict")return syncPullNow();
 })}
 function syncPull(){return syncOnce(syncPullNow)}
+// 281 A-11: back on screen (≤ every 5 min) drop device-only keys an old 264 client put into the account copy; local data untouched.
+// The rule that stops the old write: docs/privacy/A11-REWRITE-PROTECTION.md.
+function syncScrub(){
+ if(syncPaused()||!prodServices()||Date.now()-(acct.scrubAt||0)<300000)return Promise.resolve();acct.scrubAt=Date.now();
+ return syncOnce(async()=>{
+  if(syncPaused())return;const r=await fsUserDoc("GET").catch(()=>null);if(!r||!r.ok)return;
+  const d=await r.json().catch(()=>null);let o=null;try{o=JSON.parse(d.fields.blob.stringValue)}catch(e){}if(!syncObj(o))return;
+  const keep=Object.fromEntries(Object.entries(o).filter(([k,v])=>syncable(k)&&typeof v==="string"));
+  if(Object.keys(keep).length===Object.keys(o).length)return;
+  const w=await fsUserDoc("PATCH",{fields:{...d.fields,blob:{stringValue:JSON.stringify(keep)}}},"?currentDocument.updateTime="+encodeURIComponent(d.updateTime)).catch(()=>null);
+  if(w&&w.ok){const n=await w.json().catch(()=>({}));if(acct.rev===d.updateTime)acct.rev=n.updateTime||""} // a later conflict re-reads and merges as usual
+ });
+}
 async function syncPullNow(tries=0){
  if(syncPaused()||tries>3)return;
  let r;try{r=await fsUserDoc("GET")}catch(e){syncFail(navigator.onLine===false?"offline":"network");return}
@@ -6117,6 +6124,7 @@ async function syncPullNow(tries=0){
  else{if(!r.ok){syncFail(r.status===401||r.status===403?"denied":r.status===429?"busy":"server");return}const d=await r.json();acct.rev=d.updateTime||"";
   try{const o=JSON.parse(d.fields.blob.stringValue);if(syncObj(o)){cloudKeys=Object.keys(o).length;Object.entries(o).forEach(([k,v])=>{if(syncable(k)&&typeof v==="string")cloud[k]=v})}}catch(e){}}
  // Another account's progress on this device is not merged into this account without asking (shared devices).
+ await xpSettle();
  const prevUid=lsGet("leren_sync_uid",""),local=syncSnapshot();
  if(prevUid&&prevUid!==acct.user.uid&&Object.keys(local).length&&!confirm(acctU().otherAcct)){lsSet("leren_sync_backup",{at:Date.now(),snap:local});
   progressEpochBump();Object.keys(local).forEach(k=>localStorage.removeItem(k));Object.entries(cloud).forEach(([k,v])=>localStorage.setItem(k,v));lsSet("leren_sync_uid",acct.user.uid);lsSet("leren_sync_base",cloud);acct.lastSnap=JSON.stringify(cloud);location.reload();return}
@@ -6160,9 +6168,8 @@ async function acctEmailLinkReturn(){ // the page was opened from the sign-in e-
  history.replaceState(null,"",location.origin+location.pathname); // drop the one-time code from the address
 }
 async function acctSignOut(){try{await acct.mod.signOut(acct.auth)}catch(e){}lsSet("leren_acct",false);["leren_sync_at","leren_sync_base","leren_del_pending","leren_del_after_link"].forEach(k=>localStorage.removeItem(k));acct.lastSnap="";acct.rev="";acctRender()}
-// Deleting the account: first prove it's the owner the way they signed in (Google popup or a fresh e-mail link),
-// then delete the cloud copy and the account while sync is paused. If anything breaks halfway, a flag remembers it
-// and the next tap on "Delete account" finishes the job instead of leaving an unknown state.
+// Deleting the account: re-auth (Google popup / fresh e-mail link), then delete the cloud copy and the account with sync paused;
+// a flag lets the next tap finish a deletion that broke halfway.
 const acctFresh=user=>Date.now()-Date.parse(user.metadata&&user.metadata.lastSignInTime||0)<4*60*1000;
 async function acctDelete(){
  const u=acctU(),user=acct.user;if(!user||!confirm(u.delQ))return;
@@ -6201,7 +6208,7 @@ function acctInit(){
  if(/[?&]oobCode=/.test(location.search)&&/[?&]mode=signIn/.test(location.search))acctEmailLinkReturn();
  else if(lsGet("leren_acct",false))acctLoad().catch(()=>{}); // signed in before on this device: restore the session
  setInterval(()=>{if(acct.user)syncPush().catch(()=>{})},60000);
- document.addEventListener("visibilitychange",()=>{if(document.hidden&&acct.user)syncPush().catch(()=>{})});
+ document.addEventListener("visibilitychange",()=>{if(!acct.user)return;(document.hidden?syncPush():syncScrub()).catch(()=>{})});
 }
 
 function initLearningPath(){
@@ -6213,7 +6220,7 @@ function initLearningPath(){
   setLanguage:lang=>{uiLang=lang;saveStore();updateHeader()},
   dark:()=>document.documentElement.dataset.theme==="dark",
   speak:(text,button,onDone,rate)=>window.LerenLessonWidgets.speak(text,false,button,onDone,rate),autoSpeak:(text,button)=>window.LerenLessonWidgets.speak(text,true,button),stop:()=>window.LerenLessonWidgets.stop(),
-  free:()=>{setHomePref("free");setView("lesson");newRound()},
+  free:()=>openFree(true),
   games:()=>setView("games"),
   gameCards:()=>gameCards(),
   game:id=>{if(id==="kamer1"&&curLevel==="a21")switchCourse("a11");setView("games");gameStart(id)?.()},
@@ -6233,7 +6240,7 @@ function initLearningPath(){
    return d&&typeof d==="object"&&d.check&&typeof d.check==="object"?d.check:null}catch(e){return null}},
   stopListening:()=>{if(gRec)gRec.abort()},
   ai:chapter=>{const ids={comm:"buren",people:"buren",nums:"super",travelTime:"station",forms:"gemeente",health:"huisarts",food:"cafe",shopping:"super",travel:"station",service:"super",wonen:"gemeente",contact:"gemeente",zorg:"huisarts",stad:"gemeente",openbaar:"station"};aiStart(SCENES.find(sc=>sc.id===(ids[chapter]||"buren")))},
-  answer:(id,ok,final,listen)=>{skillLog(listen?"luisteren":"lezen",ok);if(!final)return;const s=stateFor(id);s.seen++;LerenSRS.update(s,ok);saveStore();updateStats()},
+  answer:(id,ok,final,listen)=>{skillLog(listen?"luisteren":"lezen",ok);if(!final&&!listen)return;const s=stateFor(id);s.seen++;LerenSRS.update(s,ok);saveStore();updateStats()},
   due:()=>dueItems(curLevel).map(x=>x.id),
   stats:()=>({streak:streakState().n,min:minutesToday(),goal:goalMin(),points:score}),
   goal:()=>{actStep();return {min:minutesToday(),goal:goalMin()}},goalText:g=>{const iu=LerenInsights.ui(uiLang);return {done:iu.lessonDone,goal:g.min>=g.goal?iu.goalMet:iu.goalLeft(g.min,g.goal)}},
@@ -6262,14 +6269,14 @@ function recordPathResult(id,correct,total){
  const gain=Math.max(0,correct-previous)*5;if(!gain){progressAfter(()=>{rewardCheck(true);queueProgressSync()});return 0}
  // LerenBe 276: the best result and the points are one record; without progressTx (a direct call) a refused write of
  // either undoes the other, so a result is never recorded without its points or paid without its record.
- const tx=progressTx();let ok=false;
+ const record={limit:correct*5},tx=progressTx();let ok=false;
  try{
-  best[id]=correct;ok=lsSet("leren_path_rewards_v1",best)&&addXP(gain,"p:"+id);
+  best[id]=correct;ok=lsSet("leren_path_rewards_v1",best)&&addXP(gain,"p:"+id,record);
   if(ok){pathSessionRewards[id]=correct;rewardsKnown.leren_path_rewards_v1={...(rewardsKnown.leren_path_rewards_v1||{}),[id]:correct}}
   saveStore();progressAfter(()=>{rewardCheck(true);queueProgressSync();updateStats()});
  }catch(e){tx.abort();throw e} // a commit is never left open
  if(!tx.commit(ok))return 0;
- return gain;
+ return record.gain;
 }
 
 // ========== OTHER LANGUAGES: English (and later French/German) lessons and exams feed the shared progress ==========
@@ -6281,9 +6288,9 @@ function courseGrant(lang,rec,correct,max,per,xpKey){
  const best=courseBest(lang),old=best[rec],sk=lang+":"+rec,previous=Math.max(Number.isInteger(old)&&old>=0&&old<=max?old:0,courseSessionRewards[sk]||0);
  const gain=Math.max(0,correct-previous)*per;if(!gain)return 0;
  // LerenBe 276: the best result and its points are written together or not at all (progressTx).
- const key=courseRewardsKey(lang),tx=progressTx([key]);best[rec]=correct;let ok=false;
- try{ok=lsSet(key,best)&&addXP(gain,xpKey);if(ok){courseSessionRewards[sk]=correct;rewardsKnown[key]={...(rewardsKnown[key]||{}),[rec]:correct}}}catch(e){tx.abort();throw e}
- return tx.commit(ok)&&ok?gain:0;
+ const key=courseRewardsKey(lang),record={limit:correct*per},tx=progressTx([key]);best[rec]=correct;let ok=false;
+ try{ok=lsSet(key,best)&&addXP(gain,xpKey,record);if(ok){courseSessionRewards[sk]=correct;rewardsKnown[key]={...(rewardsKnown[key]||{}),[rec]:correct}}}catch(e){tx.abort();throw e}
+ return tx.commit(ok)&&ok?record.gain:0;
 }
 function recordCourseLesson(lang,id,correct,total){
  if(lang==="nl")return recordPathResult(id,correct,total);
@@ -6300,9 +6307,7 @@ function recordCourseExam(lang,examId,best){
 }
 // LerenBe 276: a course lesson's finish (its route key) and its points are one commit, like the Dutch route.
 globalThis.LerenCourseRewards={lesson:recordCourseLesson,exam:recordCourseExam,transaction:lang=>lang==="nl"?progressTx():progressTx([LerenCourses.key("leren_path_v1",lang),courseRewardsKey(lang)])};
-// LerenBe LIFE stories (learn-life-story.html) keep the best XP per "<story>:<scene>" in leren_life_xp_v1. Here only the
-// part not granted yet is added to the shared XP, under the key "l:<story>:<scene>", so a replay or a second device never
-// counts twice (record grants merge by maximum). Values are capped to what a scene can give.
+// LIFE stories: only the not yet granted part of a scene's best XP is added, key "l:<story>:<scene>" (never twice), capped.
 function absorbLifeXP(){
  let o;try{o=JSON.parse(localStorage.getItem("leren_life_xp_v1")||"{}")}catch(e){return 0}
  if(!o||typeof o!=="object"||Array.isArray(o))return 0;
@@ -6416,7 +6421,9 @@ async function showUpdateBar(){
  const x=el("button","upd-x","✕");x.type="button";x.setAttribute("aria-label","✕");x.onclick=()=>bar.remove();
  bar.append(el("span","",u.t+(v?" ("+u.ver+" "+v+")":"")),go,x);document.body.appendChild(bar);
 }
-(function(){const v=lsGet("leren_upd_done","");if(v){lsSet("leren_upd_done","");setTimeout(()=>toast(updU().done+(v==="1"?"":v)),600)}})();
+// 281 A-05: only "1" or a version number (written by «Update») shows the toast; any other value is dropped.
+(function(){let raw=null,v=null;try{raw=localStorage.getItem("leren_upd_done")}catch(e){}if(raw===null||raw==='""')return;lsSet("leren_upd_done","");
+ try{v=JSON.parse(raw)}catch(e){}if(typeof v==="string"&&/^(1|\d{2,5})$/.test(v))setTimeout(()=>toast(updU().done+RELEASE_VERSION),600)})();
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   const hadController = !!navigator.serviceWorker.controller; // first install is not an "update"
   navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadController) showUpdateBar(); });
