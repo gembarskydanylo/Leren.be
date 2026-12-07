@@ -4209,11 +4209,14 @@ const WELCOME_UI={
  fr:{title:"Ce que tu sauras faire dans 7 jours",sub:"De courtes leçons chaque jour, avec des explications dans ta langue.",items:["👋 Saluer, te présenter et parler de ta famille","🔢 Dire les nombres, les prix et l’heure","🏥 Comprendre des phrases simples au magasin, chez le médecin et à la commune"],meta:"Gratuit · sans inscription · fonctionne hors ligne",start:"Commencer",tour:"Montre-moi comment ça marche",goal:"Combien de minutes par jour ?"},
  ar:{title:"ماذا ستتقن بعد 7 أيام",sub:"دروس قصيرة كل يوم مع شرح بلغتك.",items:["👋 التحية والتعريف بنفسك والحديث عن عائلتك","🔢 قول الأرقام والأسعار والوقت","🏥 فهم عبارات بسيطة في المتجر وعند الطبيب وفي البلدية"],meta:"مجاني · بلا تسجيل · يعمل دون إنترنت",start:"ابدأ",tour:"أرِني كيف يعمل",goal:"كم دقيقة في اليوم؟"}
 };
+const WELCOME_CITY={uk:"🏥 Зрозуміти прості фрази в магазині, у лікаря й у місті",en:"🏥 Understand simple phrases in a shop, at the doctor’s and around town",fr:"🏥 Comprendre des phrases simples au magasin, chez le médecin et en ville",ar:"🏥 فهم عبارات بسيطة في المتجر وعند الطبيب وفي المدينة"};
 const ONBOARD_SKIP={uk:'Пропустити',en:'Skip for now',fr:'Passer pour le moment',ar:'تخطي الآن'};
 function skipOnboarding(){lsSet("leren_welcome_seen",true);lsSet("leren_level_asked",true);lsSet("leren_tour_done",true)}
 function hasLearningHistory(){const path=lsGet("leren_path_v1",null);return score>0||learnedCount(curLevel)>0||streakState().n>0||minutesToday()>0||!!(path&&(path.started||path.session||path.placement||Object.keys(path.completed||{}).length))}
 function welcomeScreen(then,onTour){
- const w=WELCOME_UI[uiLang]||WELCOME_UI.uk;
+ const w0=WELCOME_UI[uiLang]||WELCOME_UI.uk;
+ // TEST-051 audit: «gemeente / commune» is the Belgian town hall of the Dutch course; the English and French courses promise the city in general.
+ const w=targetLang==="nl"?w0:{...w0,items:[w0.items[0],w0.items[1],WELCOME_CITY[uiLang]||WELCOME_CITY.uk]};
  popup((panel,close,m)=>{
   m.dataset.lock="1";panel.classList.add("welcome-panel");
   const list=el("ul","welcome-list");w.items.forEach(t=>list.appendChild(el("li","",t)));

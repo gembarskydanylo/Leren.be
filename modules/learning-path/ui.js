@@ -317,8 +317,24 @@
    box.append(node('span','lp-eyebrow',ch.level+' · '+title(ch)),node('h2','',lessonTitle(l)),node('p','',t('goalText')));
    const list=node('ul','lp-preview-list');l.ids.forEach(id=>{const w=word(id);list.appendChild(node('li','',w.nl+' — '+translation(w)))});box.append(list,node('p','lp-caption',t('minutes')),button(t('begin'),()=>go('lesson'),true));root.appendChild(box);note()}
   function listenButton(text){const b=button('▶ '+t('sound'),()=>bridge.speak(text,b));b.classList.add('listen','fh-sound');b.setAttribute('aria-label',t('sound')+' · '+text);return b}
+  // TEST-051: pictures from the image catalog (data/image-catalog.json, one entry per meaning, shared by every course).
+  // The catalog is fetched only when a lesson opens (not on the first screen); each picture loads with its word (AVIF / WebP,
+  // 360 / 720 px) and the Service Worker keeps it for offline. A word without a ready picture keeps its drawing / emoji.
+  let pics=null,picsAsked=false;
+  function loadPics(){if(picsAsked||typeof fetch!=='function')return;picsAsked=true;
+   fetch('./data/image-catalog.json').then(r=>r.ok?r.json():null).then(c=>{if(!c||!Array.isArray(c.concepts))return;const m=new Map();
+    for(const x of c.concepts)if(x.status==='ready')for(const id of (x.words&&x.words[course.lang||'nl'])||x.words?.nl||[])m.set(id,x);
+    pics=m;
+    // swap the drawings already on screen in place: a full render would stop the word that is being said
+    for(const f of root.querySelectorAll('figure.lp-word-art[data-word]')){const w=word(f.dataset.word),ph=w&&photo(w);if(ph){ph.className=f.className.replace(/\blp-drawn\b/,'')+' lp-photo';ph.removeAttribute('aria-label');f.replaceWith(ph)}}
+   }).catch(()=>{picsAsked=false})}
+  function photo(w){const x=pics&&pics.get(w.id);if(!x)return null;
+   const figure=node('figure','lp-word-art lp-photo'),pic=node('picture'),base='./img/catalog/'+x.id+'-';
+   for(const [type,ext] of [['image/avif','avif'],['image/webp','webp']]){const src=node('source');src.type=type;src.srcset=base+'360.'+ext+' 360w, '+base+'720.'+ext+' 720w';src.sizes='(min-width:700px) 420px, 92vw';pic.appendChild(src)}
+   const img=node('img');img.src=base+'720.webp';img.alt=(x.alt&&(x.alt[lang]||x.alt.uk))||w.nl;img.width=720;img.height=540;img.decoding='async';pic.appendChild(img);figure.appendChild(pic);return figure}
   function illustration(w){
-   const figure=node('figure','lp-word-art');
+   const ph=photo(w);if(ph)return ph;
+   const figure=node('figure','lp-word-art');figure.dataset.word=w.id;
    if(w.id==='b_wakker'||w.nl==='wakker worden'){
     const img=node('img');img.src='./img/learning-path/wake-cat-v1-656.webp';img.alt='Кіт прокидається і потягується біля будильника';figure.appendChild(img);
    }else{
@@ -414,6 +430,7 @@
     if(result.kind==='lesson')box.appendChild(button(t('repeat'),()=>begin(model.lesson(result.id))));
     root.appendChild(box);note();return;
    }
+   loadPics();
    const w=model.current(),listen=s.phase===1;
    // Listening: the counter and the task on one line, then the picture and the yellow "Listen" button side by side,
    // so all four answers fit on a phone screen without scrolling (no big headphones icon above the button).

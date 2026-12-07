@@ -7,7 +7,7 @@ const flat=n=>[n.text||'',...(n.children||[]).flatMap(flat)];
 // 1. Welcome screen: four languages, three outcomes, primary start + optional tour, shown once, then the level question follows.
 for(const lang of ['uk','en','fr','ar']){
  const store={},calls=[];
- const ctx=vm.createContext({uiLang:lang,lsGet:(k,d)=>store[k]??d,lsSet:(k,v)=>{store[k]=v},el:(tag,cls,text)=>Object.assign(mk(),{text:text||'',tag,cls}),setTimeout:f=>f(),LerenInsights:{ui:()=>({min:'min'})},
+ const ctx=vm.createContext({uiLang:lang,targetLang:'nl',lsGet:(k,d)=>store[k]??d,lsSet:(k,v)=>{store[k]=v},el:(tag,cls,text)=>Object.assign(mk(),{text:text||'',tag,cls}),setTimeout:f=>f(),LerenInsights:{ui:()=>({min:'min'})},
   popup:build=>{const p=mk();build(p,()=>{},mk());ctx.panel=p}});
  vm.runInContext(welcome+fn('welcomeScreen')+`;globalThis.run=()=>welcomeScreen(()=>calls.push('then'),()=>calls.push('tour'))`,ctx);
  ctx.calls=calls;vm.runInContext('globalThis.calls=calls',ctx);
@@ -23,9 +23,16 @@ for(const lang of ['uk','en','fr','ar']){
 }
 // 1b. Dutch route: no tour link, Start just closes the screen.
 {
- const store={},calls=[];const ctx=vm.createContext({uiLang:'uk',lsGet:(k,d)=>store[k]??d,lsSet:(k,v)=>{store[k]=v},el:(tag,cls,text)=>Object.assign(mk(),{text:text||'',tag,cls}),setTimeout:f=>f(),LerenInsights:{ui:()=>({min:'хв'})},popup:build=>{const p=mk();build(p,()=>{},mk());ctx.panel=p}});
+ const store={},calls=[];const ctx=vm.createContext({uiLang:'uk',targetLang:'nl',lsGet:(k,d)=>store[k]??d,lsSet:(k,v)=>{store[k]=v},el:(tag,cls,text)=>Object.assign(mk(),{text:text||'',tag,cls}),setTimeout:f=>f(),LerenInsights:{ui:()=>({min:'хв'})},popup:build=>{const p=mk();build(p,()=>{},mk());ctx.panel=p}});
  vm.runInContext(welcome+fn('welcomeScreen')+';globalThis.run=()=>welcomeScreen(()=>calls.push(\'then\'),null)',ctx);ctx.run();
  assert.equal(ctx.panel.children.filter(c=>c.tag==='button').length,2,'Start and Skip without a tour');
+}
+// 1c. TEST-051: the Dutch course promises the gemeente; the English / French courses promise the town in general.
+for(const [target,want,not] of [['nl','gemeente','around town'],['en','around town','gemeente'],['fr','around town','gemeente']]){
+ const ctx=vm.createContext({uiLang:'en',targetLang:target,lsGet:(k,d)=>d,lsSet(){},el:(tag,cls,text)=>Object.assign(mk(),{text:text||'',tag,cls}),setTimeout:f=>f(),LerenInsights:{ui:()=>({min:'min'})},popup:build=>{const p=mk();build(p,()=>{},mk());ctx.panel=p}});
+ vm.runInContext(welcome+fn('welcomeScreen')+';globalThis.run=()=>welcomeScreen(()=>{},null)',ctx);ctx.run();
+ const items=ctx.panel.children.find(c=>c.cls==='welcome-list').children.map(c=>c.text);
+ assert.equal(items.length,3);assert(items[2].includes(want)&&!items[2].includes(not),target+': '+items[2]);
 }
 // 2. firstRun shows the welcome first for new learners, never for returning ones.
 {
