@@ -25,9 +25,12 @@
   // it comes and is skipped if the words are not known by then.
   function talkCoverage(id,forecast=false){const l=model.lesson(id),C=LerenLessonConversation,words=l&&talkOk?(C.dialogWords?C.dialogWords(l):[...new Set((C.SCENARIOS?.[l.chapter]||[]).flatMap(t=>talkWords(t.q+' '+t.sample)))]):[];if(!words.length)return 0;
    const known=new Set(),wrong=new Set(model.state.mistakes),add=lid=>{for(const c of model.lesson(lid)?.ids||[])if(!wrong.has(c))for(const w of talkWords(course.cards.get(c)?.nl))known.add(w)};
-   for(const lid of Object.keys(model.state.completed))if(model.mastered(lid))add(lid);if(forecast)add(id);
+   let passed=0;for(const lid of Object.keys(model.state.completed))if(model.mastered(lid)){add(lid);passed++}if(forecast&&!passed)return 0;if(forecast)add(id); // TEST-050: the very first session stays one lesson
    return words.filter(w=>known.has(w)).length/words.length} // release 291: the lesson's own dialogue when it has one, names excluded
-  const talkReady=(id,forecast=false)=>talkCoverage(id,forecast)>=TALK_READY;
+  // Release 291 (video report: the same «Hallo / Hoe heet je» dialogue after every lesson): a lesson without its own dialogue
+  // gets its chapter's dialogue once — labelled as a topic review in the conversation — never again after another lesson.
+  const chapterTalkDone=l=>{const C=LerenLessonConversation;if(!C.dialogFor||C.dialogFor(l)?.own)return false;return conversation.state.completed.some(x=>{const o=model.lesson(x);return o&&o.chapter===l.chapter&&!C.dialogFor(o)?.own})};
+  const talkReady=(id,forecast=false)=>{const l=model.lesson(id);if(talkOk&&l&&chapterTalkDone(l))return false;return talkCoverage(id,forecast)>=TALK_READY};
   function beginTalk(id){if(!talkOk||!model.lesson(id))return;if(conversation.state.lesson===id&&conversation.unfinished())conversation.resume();else conversation.begin(id);talkView.clear();go('talk')}
   // A started but unfinished conversation (left for another screen or closed the app) is offered on the home screen.
   const talkOpen=()=>talkOk&&!!model.lesson(conversation.state.lesson)&&conversation.unfinished(); // release 291: 5–8 turns, not 3
@@ -420,7 +423,7 @@
   // LerenBe 273 (Codex P1-01): another tab finished a lesson or changed the route → take it in (model.sync never drops this
   // tab's progress); the home and the map show it at once, a running lesson is not interrupted.
   root.ownerDocument?.defaultView?.addEventListener('storage',e=>{if(e.key!==null&&e.key!==model.key)return;const busy=focusOn()||screen==='talk';if(model.sync(!busy)&&!busy)render()});
-  render();return {talkCoverage,talkReady,startFirst,startPlacement,refresh(){lang=bridge.language();render()},home(){go('home')},chapter(id){if(course.chapters.some(c=>c.id===id))openMap(id)},open(){go(talkOpen()&&screen==='talk'?'talk':'home')},review(ids){if(!model.reviewWords(ids))return false;go('lesson');return true},pauseSpeech(){talkView.cancel();bridge.stop()},model,conversation,
+  render();return {talk(id){if(!talkOk||!model.lesson(id))return false;beginTalk(id);return true},talkCoverage,talkReady,startFirst,startPlacement,refresh(){lang=bridge.language();render()},home(){go('home')},chapter(id){if(course.chapters.some(c=>c.id===id))openMap(id)},open(){go(talkOpen()&&screen==='talk'?'talk':'home')},review(ids){if(!model.reviewWords(ids))return false;go('lesson');return true},pauseSpeech(){talkView.cancel();bridge.stop()},model,conversation,
    // TEST-050: the bottom navigation opens «Today» or «Learn» (the course map), and can start today's session.
    today(){go('home')},map(){openMap()},start(){if(guidedOn())guidedStart()},get screen(){return screen}};
  }

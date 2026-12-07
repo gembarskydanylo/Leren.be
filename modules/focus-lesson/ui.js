@@ -19,28 +19,28 @@
    right:['Так! Чудово.','Правильно, так тримати!','Саме так!','Молодець, відповідь правильна.'],wrong:c=>'Майже! Правильно: «'+c+'». Це слово ще повернеться в повторенні.',
    phaseDone:['Слова знайомі. Тепер послухай їх без підказки.','Добре чуєш! Тепер перевір себе: від перекладу до нідерландської.'],
    result:(c,t)=>c===t?'Усі '+t+' правильно! Чудовий урок.':'Правильно '+c+' з '+t+'. Гарна робота!',nextLesson:'Далі — наступний урок, він уже готовий.',nextReview:'Є слова з помилками: повторімо їх, це хвилина.',
-   talkIntro:'Коротка розмова з 3 реплік. Відповідай нідерландською, підказки під питанням.',talkNext:'Наступна репліка. Відповідай нідерландською.',xp:'XP'},
+   talkIntro:'Коротка розмова за темою уроку. Відповідай нідерландською — текстом або голосом, підказки під питанням.',talkNext:'Наступна репліка. Відповідай нідерландською.',xp:'XP'},
   en:{exit:'Leave the lesson. Progress is saved',phases:['Learn','Listen','Check'],talk:'Conversation',review:'Review',placement:'Level check',session:'Session',of:(a,b)=>a+' of '+b,
    plan:n=>'Today: '+n+' new '+(n===1?'word':'words')+'. First we learn them, then listen and check ourselves.',
    study:'Listen, say it out loud, then tap «Next».',listen:'Listen and choose what you heard.',check:'How do you say this in Dutch?',checkAny:'Choose the right answer.',
    right:['Yes! Great.','Correct, keep going!','Exactly!','Well done, that’s right.'],wrong:c=>'Almost! The answer is “'+c+'”. This word will come back in your review.',
    phaseDone:['You know the words now. Next, listen to them without a hint.','Good listening! Now check yourself: from the translation to Dutch.'],
    result:(c,t)=>c===t?'All '+t+' correct! A great lesson.':c+' of '+t+' correct. Good work!',nextLesson:'Next up: the next lesson is ready.',nextReview:'Some words were tricky: let’s review them, it takes a minute.',
-   talkIntro:'A short conversation, 3 turns. Answer in Dutch; hints are under the question.',talkNext:'Next turn. Answer in Dutch.',xp:'XP'},
+   talkIntro:'A short conversation on the lesson topic. Answer in Dutch — type or speak; hints are under the question.',talkNext:'Next turn. Answer in Dutch.',xp:'XP'},
   fr:{exit:'Quitter la leçon. Progression enregistrée',phases:['Apprends','Écoute','Vérifie'],talk:'Conversation',review:'Révision',placement:'Test de niveau',session:'Séance',of:(a,b)=>a+' sur '+b,
    plan:n=>'Aujourd’hui : '+n+' '+(n===1?'nouveau mot':'nouveaux mots')+'. On apprend, on écoute, puis on vérifie.',
    study:'Écoute, répète à voix haute, puis touche « Suivant ».',listen:'Écoute et choisis ce que tu as entendu.',check:'Comment le dire en néerlandais ?',checkAny:'Choisis la bonne réponse.',
    right:['Oui ! Bravo.','Correct, continue !','Exactement !','Bien joué, c’est juste.'],wrong:c=>'Presque ! La réponse est « '+c+' ». Ce mot reviendra dans ta révision.',
    phaseDone:['Tu connais les mots. Maintenant, écoute-les sans indice.','Bonne écoute ! Vérifie-toi : de la traduction au néerlandais.'],
    result:(c,t)=>c===t?'Les '+t+' réponses sont justes ! Super leçon.':c+' sur '+t+' justes. Bon travail !',nextLesson:'Ensuite : la leçon suivante est prête.',nextReview:'Quelques mots étaient difficiles : révisons-les, ça prend une minute.',
-   talkIntro:'Une courte conversation en 3 répliques. Réponds en néerlandais ; les indices sont sous la question.',talkNext:'Réplique suivante. Réponds en néerlandais.',xp:'XP'},
+   talkIntro:'Une courte conversation sur le thème de la leçon. Réponds en néerlandais — à l’écrit ou à voix haute ; les indices sont sous la question.',talkNext:'Réplique suivante. Réponds en néerlandais.',xp:'XP'},
   ar:{exit:'الخروج من الدرس. تم حفظ التقدّم',phases:['تعلّم','استمع','تحقّق'],talk:'محادثة',review:'مراجعة',placement:'اختبار المستوى',session:'الجلسة',of:(a,b)=>a+' من '+b,
    plan:n=>'اليوم '+n+' كلمات جديدة. نتعلّمها أولاً، ثم نستمع ونختبر أنفسنا.',
    study:'استمع، كرّر بصوت عالٍ، ثم اضغط «التالي».',listen:'استمع واختر ما سمعته.',check:'كيف تقولها بالهولندية؟',checkAny:'اختر الإجابة الصحيحة.',
    right:['نعم! رائع.','صحيح، واصل!','تماماً!','أحسنت، إجابة صحيحة.'],wrong:c=>'قريب جداً! الإجابة الصحيحة «'+c+'». ستعود هذه الكلمة في المراجعة.',
    phaseDone:['تعرّفت على الكلمات. الآن استمع إليها دون مساعدة.','استماع جيد! الآن اختبر نفسك: من الترجمة إلى الهولندية.'],
    result:(c,t)=>c===t?'كل الإجابات الـ'+t+' صحيحة! درس رائع.':c+' من '+t+' صحيحة. عمل جيد!',nextLesson:'التالي: الدرس القادم جاهز.',nextReview:'بعض الكلمات كانت صعبة: لنراجعها، الأمر يستغرق دقيقة.',
-   talkIntro:'محادثة قصيرة من 3 ردود. أجب بالهولندية؛ التلميحات تحت السؤال.',talkNext:'الرد التالي. أجب بالهولندية.',xp:'XP'}
+   talkIntro:'محادثة قصيرة عن موضوع الدرس. أجب بالهولندية — كتابةً أو صوتاً؛ التلميحات تحت السؤال.',talkNext:'الرد التالي. أجب بالهولندية.',xp:'XP'}
  };
  const tr=lang=>T[lang]||T.uk;
  const node=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};

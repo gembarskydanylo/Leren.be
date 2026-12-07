@@ -192,3 +192,4 @@
 .lc-sub{font-size:15px;margin:14px 0 4px}.lc-words{font-weight:800}.lc-review{padding-inline-start:20px;line-height:1.6}
 .lc-v2 .lc-summary{margin:8px 0}.lc-v2 .lc-limits{margin-top:14px;padding-top:10px;font-size:13px}.lc-saved{font-size:13px}
 @media (max-width:420px){.lc-msg{max-width:94%}.lc-v2 .lc-form button.lc-send{padding:0 12px}}
+.lc-prefs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px}.lc-speed{display:inline-flex;gap:4px;margin-inline-start:auto}.lc-chip[aria-pressed=true]{background:var(--ink);color:var(--surface);border-color:var(--ink)}.lc-rate{min-width:52px;padding:4px 10px}

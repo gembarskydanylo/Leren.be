@@ -2,7 +2,7 @@
 // No network, no browser. Run: node tests/lesson-conversation.cjs
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const read=p=>fs.readFileSync(p,'utf8'),html=require(__dirname+'/lib/app-source.cjs')(),script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
-const ctx=vm.createContext({console});vm.runInContext(read('course-curriculum.js')+'\n'+script.slice(0,script.indexOf('function validStored'))+'\nglobalThis.fixture={DATA,LerenCurriculum}',ctx);
+const ctx=vm.createContext({console,setTimeout});vm.runInContext(read('course-curriculum.js')+'\n'+script.slice(0,script.indexOf('function validStored'))+'\nglobalThis.fixture={DATA,LerenCurriculum}',ctx);
 for(const p of ['learning-path/core','lesson-conversation/content','lesson-conversation/engine','lesson-conversation/lessons','lesson-conversation/core'])vm.runInContext(read('modules/'+p+'.js'),ctx);
 const api=ctx.LerenLessonConversation,course=ctx.LerenLearningPath.catalog(ctx.fixture.DATA,ctx.fixture.LerenCurriculum);
 function storage(initial={}){const data={...initial};return {data,getItem:k=>data[k]||null,setItem:(k,v)=>data[k]=v}}
@@ -105,6 +105,24 @@ for(const [text,key,corrected] of [['Ik hebt een kat.','hebben','Ik heb een kat.
  const denied=api.create(course,{getItem(){throw Error('denied')},setItem(){throw Error('denied')}});denied.begin('comm:phrases:0');assert(denied.current());assert.equal(denied.persistent,false);assert.equal(denied.lastSaved,false,'a failed write never shows «saved»');
  const full=storage();full.setItem=()=>{throw Error('QuotaExceededError')};const q=api.create(course,full);assert.equal(q.lastSaved,null,'nothing reported before a write');q.begin('comm:phrases:0');assert.equal(q.lastSaved,false);
  report.push('v1 → v2 migration, corrupt state, blocked or full storage (no false «saved»)');
+}
+// ---- 6b. Addendum (video report): lesson-aware dialogues are not copies, repeat runs vary, preferences persist
+{
+ const own=Object.keys(api.LESSON_DIALOGS);assert(own.includes('people:pronouns:0')&&own.includes('people:pronouns:5'),'pronoun lessons have their own dialogues');
+ for(const id of own){const l=course.lessons.find(x=>x.id===id);assert(l,'dialogue for an existing lesson: '+id);const d=api.dialogFor(l);assert(d.own&&d.turns.length>=5&&d.turns.length<=8,id);
+  for(const t of d.turns){assert.equal(api.evaluate(t,t.sample).status,'correct',id+': '+t.sample);for(const a of t.alt||[]){assert(a[0]&&a[1].length===4,id+' alt')}}}
+ const sig=id=>api.LESSON_DIALOGS[id].turns.map(t=>t.q).join('|'),sigs=own.map(sig);assert.equal(new Set(sigs).size,sigs.length,'no two lesson dialogues are copies');
+ const greet=own.filter(id=>/Hoe heet je/.test(sig(id)));assert(greet.length<=2,'«Hoe heet je?» only where the lesson is about names: '+greet);
+ const pr=api.dialogFor(course.lessons.find(x=>x.id==='people:pronouns:0')).turns.map(t=>t.sample).join(' ').toLowerCase();for(const w of [' hij ',' zij ',' ik','u?'])assert(pr.includes(w.trim()),'pronoun dialogue uses «'+w.trim()+'»');
+ const ev=(i,a)=>api.evaluate(api.LESSON_DIALOGS['people:pronouns:5'].turns[i],a);assert.equal(ev(0,'We wonen in Gent.').status,'correct');assert.equal(ev(4,'Waar wonen jullie?').status,'correct');
+ // variant: the second run of a finished lesson uses other coach lines with the same answers
+ const st=storage(),x=api.create(course,st);x.begin('people:pronouns:0');const q1=x.current().q;while(x.state.stage!=='summary'){const t=x.token();x.submit(x.current().sample,t);x.next(t)}
+ assert(x.state.completed.includes('people:pronouns:0'));x.begin('people:pronouns:0');assert.equal(x.state.variant,1);assert.notEqual(x.current().q,q1,'repeat run: another coach line');assert.equal(x.current().sample,'Hij is mijn zoon.');
+ const y=api.create(course,st);assert.equal(y.state.variant,1,'variant restored');assert.equal(y.current().q,x.current().q);
+ x.setPrefs({auto:true,rate:0.85});assert.deepEqual({...api.create(course,st).state.prefs},{auto:true,rate:0.85},'preferences persist on the device');x.setPrefs({rate:2});assert.equal(x.state.prefs.rate,0.85,'only 0.7/0.85/1');
+ x.begin('comm:phrases:0');assert.equal(x.state.prefs.auto,true,'preferences survive a new conversation');
+ assert.equal(api.dialogFor(course.lessons.find(l=>l.chapter==='food')).own,false,'fallback is marked (UI shows «Повторення теми»)');
+ report.push(own.length+' lesson dialogues, none a copy; pronoun dialogues; variants on repeat; auto-speak/speed preferences');
 }
 // ---- 7. UI in a small DOM: chat history, real answers, no auto-send of voice, TTS stopped before the mic, echo removed
 function element(tag){return {tag,children:[],textContent:'',attrs:{},classList:{add(){},remove(){}},append(...xs){this.children.push(...xs)},appendChild(x){this.children.push(x)},setAttribute(k,v){this.attrs[k]=v},focus(){},replaceChildren(...xs){this.children=xs}}}

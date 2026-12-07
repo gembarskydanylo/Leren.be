@@ -5,7 +5,8 @@
    accept (pattern on the normalised answer), translations {uk,en,fr,ar:{q,sample}}, and optionally:
    short ('name' | 'spelling' | 'yesno' — a one-word answer is complete), intent (what the answer is about, so it is not
    called off topic), negation (true when «niet/geen» belongs to a correct answer), notes ([{re, kind:'context', better}] —
-   a real phrase in the wrong situation: accepted with a tip), scene {uk,en,fr,ar} (the situation for this line).
+   a real phrase in the wrong situation: accepted with a tip), scene {uk,en,fr,ar} (the situation for this line),
+   alt ([[q, [uk,en,fr,ar]]] — other coach lines for a repeated run; same answers and checks).
    Every dialogue: level, topic, scene (4 languages), names (proper names in the lines, not counted as vocabulary). */
 (() => {
  'use strict';
@@ -99,16 +100,47 @@
     turn('Hoe spel je je naam?', 'A-N-N-A.', 'A-…', '^(\\p{L}[ -]+){1,}\\p{L}$|\\bbegint met\\b', ['Як пишеться твоє ім’я (по літерах)?', 'How do you spell your name?', 'Comment épelles-tu ton nom ?', 'كيف تتهجّى اسمك؟'], ['А-Н-Н-А.', 'A-N-N-A.', 'A-N-N-A.', 'A-N-N-A.'], {short: 'spelling', intent: 'name'}),
     turn('Begint je naam met een A?', 'Ja, mijn naam begint met een A.', 'Ja, mijn naam begint met …', '\\b(ja|nee|neen|begint met)\\b', ['Твоє ім’я починається на A?', 'Does your name start with an A?', 'Ton nom commence par un A ?', 'هل يبدأ اسمك بحرف A؟'], ['Так, моє ім’я починається на A.', 'Yes, my name starts with an A.', 'Oui, mon nom commence par un A.', 'نعم، يبدأ اسمي بحرف A.'], {short: 'yesno', negation: true, intent: 'name'}),
     turn('Is dat een hoofdletter?', 'Ja, dat is een hoofdletter.', 'Ja, dat is …', '\\b(ja|nee|neen|hoofdletter|kleine letter)\\b', ['Це велика літера?', 'Is that a capital letter?', 'C’est une majuscule ?', 'هل هذا حرف كبير؟'], ['Так, це велика літера.', 'Yes, that is a capital letter.', 'Oui, c’est une majuscule.', 'نعم، هذا حرف كبير.'], {short: 'yesno', negation: true}),
-    turn('Schrijf je naam op, alstublieft.', 'Oké. Kunt u dat herhalen?', 'Oké …', '\\b(oké|ok|ja|goed|herhalen|pardon|alstublieft|hier)\\b', ['Запиши своє ім’я, будь ласка.', 'Write down your name, please.', 'Écris ton nom, s’il te plaît.', 'اكتب اسمك من فضلك.'], ['Добре. Можете повторити?', 'Okay. Could you repeat that?', 'D’accord. Pouvez-vous répéter ?', 'حسناً. هل يمكنك أن تكرّر؟'], {negation: true})]}
+    turn('Schrijf je naam op, alstublieft.', 'Oké. Kunt u dat herhalen?', 'Oké …', '\\b(oké|ok|ja|goed|herhalen|pardon|alstublieft|hier)\\b', ['Запиши своє ім’я, будь ласка.', 'Write down your name, please.', 'Écris ton nom, s’il te plaît.', 'اكتب اسمك من فضلك.'], ['Добре. Можете повторити?', 'Okay. Could you repeat that?', 'D’accord. Pouvez-vous répéter ?', 'حسناً. هل يمكنك أن تكرّر؟'], {negation: true})]},
+  'people:pronouns:0': {level: 'A1.1', topic: 'family photo', names: ['gent', 'peeters'],
+   scene: ['Ти показуєш сусідці фото своєї родини.', 'You show your neighbour a photo of your family.', 'Tu montres une photo de ta famille à ta voisine.', 'تُري جارتك صورة عائلتك.'],
+   turns: [
+    turn('Mooie foto! Wie is hij?', 'Hij is mijn zoon.', 'Hij is …', '\\bhij\\b|\\b(zoon|broer|vader|man|vriend|opa|oom)\\b', ['Гарне фото! Хто він?', 'Nice photo! Who is he?', 'Belle photo ! Qui est-ce (lui) ?', 'صورة جميلة! من هو؟'], ['Він мій син.', 'He is my son.', 'C’est mon fils.', 'هو ابني.'],
+     {alt: [['Wie is die man op de foto?', ['Хто цей чоловік на фото?', 'Who is that man in the photo?', 'Qui est cet homme sur la photo ?', 'من هذا الرجل في الصورة؟']]]}),
+    turn('En wie is zij?', 'Zij is mijn dochter.', 'Zij is …', '\\b(zij|ze)\\b|\\b(dochter|zus|moeder|vrouw|vriendin|oma|tante)\\b', ['А хто вона?', 'And who is she?', 'Et qui est-ce (elle) ?', 'ومن هي؟'], ['Вона моя донька.', 'She is my daughter.', 'C’est ma fille.', 'هي ابنتي.'],
+     {alt: [['En die vrouw, wie is dat?', ['А ця жінка — хто це?', 'And that woman, who is that?', 'Et cette femme, qui est-ce ?', 'وتلك المرأة، من هي؟']]]}),
+    turn('En ben jij dat, links?', 'Ja, dat ben ik.', 'Ja, dat ben …', '\\b(ja|nee|neen|ik|dat ben ik)\\b', ['А це ти, ліворуч?', 'And is that you, on the left?', 'Et c’est toi, à gauche ?', 'وهل هذا أنت على اليسار؟'], ['Так, це я.', 'Yes, that’s me.', 'Oui, c’est moi.', 'نعم، هذا أنا.'], {short: 'yesno'}),
+    turn('Woont hij ook in België?', 'Ja, hij woont in Gent.', 'Ja, hij woont …', '\\b(ja|nee|neen|hij|ze|woont)\\b', ['Він теж живе в Бельгії?', 'Does he live in Belgium too?', 'Il habite aussi en Belgique ?', 'هل يسكن هو أيضاً في بلجيكا؟'], ['Так, він живе в Генті.', 'Yes, he lives in Ghent.', 'Oui, il habite à Gand.', 'نعم، يسكن في غنت.'], {short: 'yesno', intent: 'home'}),
+    turn('Spreek jij ook Engels?', 'Ja, ik spreek een beetje Engels.', 'Ja, ik spreek …', '\\b(ja|nee|neen|ik spreek|spreek|een beetje)\\b', ['Ти теж говориш англійською?', 'Do you speak English too?', 'Tu parles aussi anglais ?', 'هل تتكلم الإنجليزية أيضاً؟'], ['Так, я трохи говорю англійською.', 'Yes, I speak a little English.', 'Oui, je parle un peu anglais.', 'نعم، أتكلم الإنجليزية قليلاً.'], {short: 'yesno'}),
+    turn('Kijk, daar is meneer Peeters, mijn buurman.', 'Dag meneer, hoe gaat het met u?', 'Dag meneer, … u?', '\\bu\\b|\\bmeneer\\b|\\b(dag|hallo|goedemorgen|goedemiddag|goedenavond)\\b', ['Дивись, ось пан Петерс, мій сусід.', 'Look, there is Mr Peeters, my neighbour.', 'Regarde, voilà M. Peeters, mon voisin.', 'انظر، هذا السيد بيترز، جاري.'], ['Добрий день, пане, як ваші справи?', 'Hello sir, how are you?', 'Bonjour monsieur, comment allez-vous ?', 'مرحباً يا سيدي، كيف حالك؟'],
+     {intent: 'greeting', scene: ['Звернися ввічливо — на «u».', 'Address him politely — with «u».', 'Adresse-toi à lui poliment — avec « u ».', 'خاطبه بأدب — بصيغة u.']})]},
+  'people:pronouns:5': {level: 'A1.1', topic: 'your family', names: ['antwerpen'],
+   scene: ['Нова сусідка розпитує про твою сім’ю.', 'A new neighbour asks about your family.', 'Une nouvelle voisine pose des questions sur ta famille.', 'جارة جديدة تسأل عن عائلتك.'],
+   turns: [
+    turn('Waar wonen jullie?', 'Wij wonen in Antwerpen.', 'Wij wonen …', '\\b(wij|we)\\b|\\bwonen\\b', ['Де ви живете?', 'Where do you (all) live?', 'Où habitez-vous ?', 'أين تسكنون؟'], ['Ми живемо в Антверпені.', 'We live in Antwerp.', 'Nous habitons à Anvers.', 'نسكن في أنتويرب.'], {intent: 'home'}),
+    turn('Hoeveel kinderen hebben jullie?', 'We hebben twee kinderen.', 'We hebben …', '\\b(wij|we|hebben|geen|een|twee|drie|vier|vijf|\\d+)\\b', ['Скільки у вас дітей?', 'How many children do you have?', 'Combien d’enfants avez-vous ?', 'كم طفلاً لديكم؟'], ['У нас двоє дітей.', 'We have two children.', 'Nous avons deux enfants.', 'لدينا طفلان.'],
+     {alt: [['Hebben jullie kinderen?', ['У вас є діти?', 'Do you have children?', 'Avez-vous des enfants ?', 'هل لديكم أطفال؟']]]}),
+    turn('Spreken jullie thuis Nederlands?', 'Nee, wij spreken Oekraïens.', 'Nee, wij spreken …', '\\b(ja|nee|neen|wij|we|spreken)\\b', ['Ви вдома говорите нідерландською?', 'Do you speak Dutch at home?', 'Vous parlez néerlandais à la maison ?', 'هل تتكلمون الهولندية في البيت؟'], ['Ні, ми говоримо українською.', 'No, we speak Ukrainian.', 'Non, nous parlons ukrainien.', 'لا، نتكلم الأوكرانية.'], {short: 'yesno'}),
+    turn('Komen jullie zaterdag naar ons feest?', 'Ja, we komen graag!', 'Ja, we …', '\\b(ja|nee|neen|graag|komen|kunnen|wij|we)\\b', ['Ви прийдете в суботу на наше свято?', 'Are you coming to our party on Saturday?', 'Vous venez à notre fête samedi ?', 'هل تأتون إلى حفلتنا يوم السبت؟'], ['Так, ми охоче прийдемо!', 'Yes, we’d love to come!', 'Oui, avec plaisir !', 'نعم، سنأتي بكل سرور!'], {short: 'yesno'}),
+    turn('Wij wonen hier al tien jaar.', 'Waar werken jullie?', '… jullie?', '\\bjullie\\b', ['Ми живемо тут уже десять років.', 'We have lived here for ten years.', 'Nous habitons ici depuis dix ans.', 'نسكن هنا منذ عشر سنوات.'], ['Де ви працюєте?', 'Where do you work?', 'Où travaillez-vous ?', 'أين تعملون؟'],
+     {scene: ['Тепер запитай їх — із «jullie».', 'Now ask them — with «jullie».', 'À toi de demander — avec « jullie ».', 'الآن اسألهم — باستخدام jullie.']})]},
  };
  for (const d of Object.values(DIALOGS)) d.scene = four(d.scene);
  // The dialogue of a lesson: its own when written, otherwise its chapter's (content.js).
  function dialogFor(lesson) {
   if (!lesson) return null;
   const own = DIALOGS[lesson.id];
-  if (own) return {id: lesson.id, own: true, ...own};
+  if (own) return {id: lesson.id, own: true, ...own, variants: 1 + Math.max(0, ...own.turns.map(t => (t.alt || []).length))};
   const turns = api.SCENARIOS?.[lesson.chapter];
-  return turns ? {id: lesson.chapter, own: false, turns, names: []} : null;
+  return turns ? {id: lesson.chapter, own: false, turns, names: [], variants: 1} : null;
+ }
+ // Repeating a lesson can give other coach lines: variant k uses each turn's alt[k-1] when it has one (answers and checks stay).
+ const cache = new Map();
+ function dialogVariant(lesson, k) {
+  const d = dialogFor(lesson); if (!d || !d.own || !k) return d;
+  const key = lesson.id + ':' + k; if (cache.has(key)) return cache.get(key);
+  const turns = d.turns.map(t => { const a = (t.alt || [])[(k - 1) % Math.max(1, (t.alt || []).length)]; if (!a) return t;
+   return {...t, q: a[0], translations: Object.fromEntries(L.map((l, i) => [l, {q: a[1][i], sample: t.translations[l].sample}]))} });
+  const v = {...d, turns, variant: k}; cache.set(key, v); return v;
  }
  const words = s => String(s || '').toLowerCase().replace(/[^a-zà-ÿ' ]/g, ' ').split(/\s+/).filter(w => w.length > 1);
  // Words the talk gate checks. Chapter dialogues: coach lines + samples, as before release 291. Lesson dialogues: the words
@@ -121,5 +153,5 @@
   const names = new Set(d.names || []);
   return [...new Set(d.turns.flatMap(t => words(t.sample)))].filter(w => !names.has(w) && !CORE.has(w));
  }
- Object.assign(api, {LESSON_DIALOGS: DIALOGS, dialogFor, dialogWords});
+ Object.assign(api, {LESSON_DIALOGS: DIALOGS, dialogFor, dialogVariant, dialogWords});
 })();

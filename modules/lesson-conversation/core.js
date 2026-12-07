@@ -9,20 +9,21 @@
  const ACCEPTED=['correct','correct_with_minor_errors','unverified'],ALL=['correct','correct_with_minor_errors','needs_clarification','off_topic','unverified'];
  function create(course,storage){
   const lessons=new Map(course.lessons.map(l=>[l.id,l]));let persistent=true,lastSaved=null;
-  const dialog=id=>api.dialogFor?api.dialogFor(lessons.get(id)):(lessons.has(id)&&api.SCENARIOS[lessons.get(id).chapter]?{turns:api.SCENARIOS[lessons.get(id).chapter]}:null);
+  const dialog=(id,v=0)=>api.dialogVariant?api.dialogVariant(lessons.get(id),v):api.dialogFor?api.dialogFor(lessons.get(id)):(lessons.has(id)&&api.SCENARIOS[lessons.get(id).chapter]?{turns:api.SCENARIOS[lessons.get(id).chapter]}:null);
   const count=id=>dialog(id)?.turns.length||0;
-  const blank=()=>({version:2,lesson:null,open:false,index:0,stage:'question',hint:0,example:false,draft:'',pending:null,replies:[],corrections:[],completed:[]});
+  const blank=()=>({version:2,lesson:null,variant:0,prefs:{auto:false,rate:1},open:false,index:0,stage:'question',hint:0,example:false,draft:'',pending:null,replies:[],corrections:[],completed:[]});
   let state=blank(),raw,value;try{value=storage.getItem(KEY)}catch{persistent=false}try{raw=JSON.parse(value||'null')}catch{}
   const obj=x=>x&&typeof x==='object'&&!Array.isArray(x),short=x=>typeof x==='string'&&x.length<=300,bool=x=>x===true;
   const validFix=x=>obj(x)&&short(x.original)&&short(x.corrected)&&(x.rule==null||Object.hasOwn(api.RULES,x.rule));
   const cleanReply=x=>obj(x)&&short(x.text)?{text:x.text,status:ALL.includes(x.status)?x.status:(x.skipped?'unverified':'correct'),assisted:bool(x.assisted),hints:Number.isInteger(x.hints)&&x.hints>=0&&x.hints<=3?x.hints:0,example:bool(x.example),skipped:bool(x.skipped),ai:bool(x.ai),...(short(x.corrected)&&x.corrected?{corrected:x.corrected}:{})}:null;
   const cleanPending=p=>obj(p)&&short(p.original)&&ALL.includes(p.status)?{status:p.status,original:p.original,reason:typeof p.reason==='string'?p.reason.slice(0,30):undefined,...(short(p.corrected)&&p.corrected?{corrected:p.corrected}:{}),...(p.rule&&Object.hasOwn(api.RULES,p.rule)?{rule:p.rule}:{}),...(obj(p.fix)&&short(p.fix.from)&&short(p.fix.to)?{fix:{from:p.fix.from,to:p.fix.to}}:{}),echo:bool(p.echo),short:bool(p.short),assisted:bool(p.assisted),hints:Number.isInteger(p.hints)?Math.min(3,Math.max(0,p.hints)):0,example:bool(p.example),ai:obj(p.ai)?api.validateAi?.(p.ai)||undefined:undefined,aiState:['pending','done','failed','off'].includes(p.aiState)?(p.aiState==='pending'?'failed':p.aiState):undefined}:null;
   if(obj(raw)&&(raw.version===1||raw.version===2)){
+   if(obj(raw.prefs))state.prefs={auto:raw.prefs.auto===true,rate:[0.7,0.85,1].includes(raw.prefs.rate)?raw.prefs.rate:1};
    if(Array.isArray(raw.completed))state.completed=[...new Set(raw.completed.filter(id=>lessons.has(id)))];
    if(Array.isArray(raw.corrections))state.corrections=raw.corrections.filter(x=>validFix(x)&&lessons.has(x.lesson)&&Number.isInteger(x.turn)&&x.turn>=0&&x.turn<count(x.lesson)).slice(-30).map(x=>({lesson:x.lesson,turn:x.turn,original:x.original,corrected:x.corrected,...(x.rule?{rule:x.rule}:{}),practised:x.practised===true}));
    const n=lessons.has(raw.lesson)?count(raw.lesson):0,replies=Array.isArray(raw.replies)?raw.replies.map(cleanReply):[];
    if(n&&Number.isInteger(raw.index)&&raw.index>=0&&raw.index<=n&&replies.length===raw.index&&replies.every(Boolean)){
-    state.lesson=raw.lesson;state.index=raw.index;state.open=raw.open===true;state.replies=replies;state.draft=short(raw.draft)?raw.draft:'';
+    state.lesson=raw.lesson;state.variant=Number.isInteger(raw.variant)&&raw.variant>=0&&raw.variant<10?raw.variant:0;state.index=raw.index;state.open=raw.open===true;state.replies=replies;state.draft=short(raw.draft)?raw.draft:'';
     state.hint=Number.isInteger(raw.hint)&&raw.hint>=0&&raw.hint<=3?raw.hint:0;state.example=raw.example===true;
     if(raw.index===n)state.stage='summary';
     else if(raw.version===2&&raw.stage==='feedback'&&cleanPending(raw.pending)){state.pending=cleanPending(raw.pending);state.stage='feedback'}
@@ -30,8 +31,9 @@
    }
   }
   function save(){try{storage.setItem(KEY,JSON.stringify(state));lastSaved=true;persistent=true}catch{persistent=false;lastSaved=false}return lastSaved}
-  const lesson=()=>lessons.get(state.lesson),turns=()=>dialog(state.lesson)?.turns||[],current=()=>turns()[state.index],token=()=>state.lesson+':'+state.index;
-  function begin(id){if(!count(id))return false;const {corrections,completed}=state;state={...blank(),lesson:id,open:true,corrections,completed};save();return true}
+  const lesson=()=>lessons.get(state.lesson),turns=()=>dialog(state.lesson,state.variant)?.turns||[],current=()=>turns()[state.index],token=()=>state.lesson+':'+state.index;
+  // A repeated run of a finished lesson takes the next variant of its dialogue (other coach lines), when it has one.
+  function begin(id){if(!count(id))return false;const {corrections,completed,prefs}=state,n=dialog(id)?.variants||1,variant=completed.includes(id)&&n>1?((state.lesson===id?state.variant:0)+1)%n:0;state={...blank(),lesson:id,variant,prefs,open:true,corrections,completed};save();return true}
   function submit(text,expected,opts={}){
    const value=String(text||'').trim().slice(0,300),turn=current();
    if(state.stage!=='question'||!turn||token()!==expected||!value)return false;
@@ -82,7 +84,9 @@
     unverified:answered.filter(x=>x.status==='unverified').length,skipped:r.filter(x=>x.skipped).length,
     corrections:state.corrections.filter(x=>x.lesson===state.lesson).length};
   }
-  return {get state(){return state},get persistent(){return persistent},get lastSaved(){return lastSaved},begin,submit,applyAi,aiState,hint,next,skip,retry,current,token,lesson,save,turns,dialog:()=>dialog(state.lesson),stats,count,
+  return {get state(){return state},get persistent(){return persistent},get lastSaved(){return lastSaved},begin,submit,applyAi,aiState,hint,next,skip,retry,current,token,lesson,save,turns,dialog:()=>dialog(state.lesson,state.variant),stats,count,
+   // Per-device listening preferences: the coach line read aloud automatically, speech speed 0.7 / 0.85 / 1.
+   setPrefs(p){state.prefs={auto:typeof p.auto==='boolean'?p.auto:state.prefs.auto,rate:[0.7,0.85,1].includes(p.rate)?p.rate:state.prefs.rate};save()},
    draft(text){state.draft=String(text||'').slice(0,300);save()},
    pause(){state.open=false;save()},resume(){if(!lesson())return false;state.open=true;save();return true},
    unfinished(){return !!lesson()&&state.index<turns().length&&!state.completed.includes(state.lesson)}

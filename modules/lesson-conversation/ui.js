@@ -7,7 +7,9 @@
  const rows={
   try:['Спробувати розмову за темою','Try a topic conversation','Essayer un dialogue du thème','جرّب محادثة عن الموضوع'],
   talk:['Поговорити після уроку','Talk after the lesson','Parler après la leçon','تحدّث بعد الدرس'],resume:['Продовжити розмову','Resume conversation','Reprendre la conversation','تابع المحادثة'],with:['Розмова з','Conversation with','Conversation avec','محادثة مع'],
-  guided:['Керований діалог','Guided dialogue','Dialogue guidé','حوار موجّه'],turnOf:['Репліка','Turn','Réplique','الرد'],
+  guided:['Керований діалог','Guided dialogue','Dialogue guidé','حوار موجّه'],chapterReview:['Повторення теми','Topic review','Révision du thème','مراجعة الموضوع'],
+  chapterNote:['Окремої розмови для цього уроку ще немає — це загальна розмова за темою розділу.','This lesson has no conversation of its own yet — this is the chapter’s general conversation.','Cette leçon n’a pas encore de dialogue propre — voici le dialogue général du chapitre.','لا توجد محادثة خاصة بهذا الدرس بعد — هذه محادثة عامة عن موضوع الفصل.'],
+  autoSpeak:['Озвучувати репліки','Read lines aloud','Lire les répliques','اقرأ الردود بصوت'],speed:['Швидкість','Speed','Vitesse','السرعة'],turnOf:['Репліка','Turn','Réplique','الرد'],
   intro:['Відповідай нідерландською — текстом або голосом.','Answer in Dutch — type or speak.','Réponds en néerlandais — à l’écrit ou à voix haute.','أجب بالهولندية — كتابةً أو صوتاً.'],
   listen:['Послухати','Listen','Écouter','استمع'],answer:['Твоя відповідь нідерландською','Your answer in Dutch','Ta réponse en néerlandais','إجابتك بالهولندية'],send:['Надіслати','Send','Envoyer','أرسل'],
   mic:['Голосом','Voice','Voix','بالصوت'],stop:['Зупинити','Stop','Arrêter','أوقف'],
@@ -52,7 +54,7 @@
  const tr=(key,lang)=>rows[key]?.[api.langs.indexOf(lang)]||rows[key]?.[0]||key;
  const ICON={correct:'✓',correct_with_minor_errors:'✓',needs_clarification:'?',off_topic:'↺',unverified:'•'};
  function createView(model,bridge){
-  let generation=0,recording=false,message='',aiBusy=null;
+  let generation=0,recording=false,message='',aiBusy=null,spoken=null;
   const node=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
   const nl=e=>{e.lang='nl';e.dir='ltr';return e};
   function cancel(){generation++;recording=false;bridge.stopListening?.()}
@@ -69,14 +71,18 @@
    cancel();const t=k=>tr(k,lang),li=api.langs.indexOf(lang),state=model.state,turns=model.turns(),turn=model.current(),token=model.token(),dlg=model.dialog?.()||{};
    const rerender=()=>bridge.render();
    const button=(text,fn,cls='')=>{const b=node('button','lp-button'+(cls?' '+cls:''),text);b.type='button';b.onclick=fn;return b};
-   const speak=text=>{cancel();bridge.speak(text)};
+   const prefs=state.prefs||{auto:false,rate:1},speak=text=>{cancel();bridge.speak(text,undefined,undefined,prefs.rate)};
    const listenBtn=text=>{const b=button('🔊',()=>speak(text),'lc-icon');b.setAttribute('aria-label',t('listen'));b.title=t('listen');return b};
    const box=node('div','lp-card lc-card lc-v2'),person=bridge.person();
    const coach=node('div','lc-coach'),img=node('img');img.src=person.image;img.alt=person.name;img.width=48;img.height=48;
-   const heading=node('div');heading.append(node('span','lp-eyebrow',t('guided')+(turns.length?' · '+Math.min(state.index+1,turns.length)+' / '+turns.length:'')),node('h2','',t('with')+' '+person.name));coach.append(img,heading);
+   const heading=node('div');heading.append(node('span','lp-eyebrow',t(dlg.own===false?'chapterReview':'guided')+(turns.length?' · '+Math.min(state.index+1,turns.length)+' / '+turns.length:'')),node('h2','',t('with')+' '+person.name));coach.append(img,heading);
    const exit=button('✕',()=>{cancel();model.pause();(bridge.exit||bridge.nextLesson)()},'lc-icon lc-exit');exit.setAttribute('aria-label',t('exit'));exit.title=t('exit');coach.appendChild(exit);
    box.appendChild(coach);
    if(dlg.scene?.[lang])box.appendChild(node('p','lp-caption lc-scene',dlg.scene[lang]));
+   else if(dlg.own===false&&state.stage!=='summary')box.appendChild(node('p','lp-caption lc-scene',t('chapterNote')));
+   // Listening preferences: compact chips (auto read-aloud, speed).
+   if(state.stage!=='summary'){const pr=node('div','lc-prefs'),auto=button(prefs.auto?'🔊':'🔈',()=>{model.setPrefs({auto:!prefs.auto});rerender()},'lc-chip');auto.setAttribute('aria-pressed',String(!!prefs.auto));auto.setAttribute('aria-label',t('autoSpeak'));auto.title=t('autoSpeak');auto.classList?.add('lc-auto');pr.appendChild(auto);
+    const sp=node('span','lc-speed');sp.setAttribute('role','group');sp.setAttribute('aria-label',t('speed'));for(const r of [0.7,0.85,1]){const b=button(String(r).replace(/^0/,'0')+'×',()=>{model.setPrefs({rate:r});rerender()},'lc-chip lc-rate');b.setAttribute('aria-pressed',String(prefs.rate===r));sp.appendChild(b)}pr.appendChild(sp);box.appendChild(pr)}
    // History: coach lines and the learner's own answers.
    const chat=node('ol','lc-chat');chat.setAttribute('aria-live','polite');
    const coachMsg=(tt,i,current)=>{const m=node('li','lc-msg lc-msg-coach'+(current?' lc-bubble':''));if(tt.scene?.[lang])m.appendChild(node('small','lc-msg-scene',tt.scene[lang]));const row=node('div','lc-msg-row');row.append(nl(node('p','lp-word',tt.q)),listenBtn(tt.q));m.appendChild(row);if(current&&state.hint>=3)m.appendChild(node('small','lc-msg-tr',tt.translations?.[lang]?.q||''));return m};
@@ -89,6 +95,9 @@
    else if(turn&&state.stage==='feedback')feedback();
    const foot=node('p','lp-caption lc-limits',t('limits'));box.appendChild(foot);root.appendChild(box);
    if(model.lastSaved!==null)root.appendChild(node('p','lp-caption lc-saved',t(model.lastSaved?'saved':'memory')));
+   // Keep the newest message (or the feedback) in view; read the new coach line aloud when the learner asked for it.
+   const gen=generation;setTimeout(()=>{if(gen!==generation)return;const el=box.querySelector?.('.lc-feedback')||box.querySelector?.('.lc-bubble')||box.querySelector?.('.lc-summary');if(state.index>0||state.stage!=='question')el?.scrollIntoView?.({block:'center',behavior:'smooth'});
+    if(prefs.auto&&turn&&state.stage==='question'&&spoken!==token){spoken=token;bridge.speak(turn.q,undefined,undefined,prefs.rate)}},0);
    function question(){
     const hints=node('div','lc-hints');
     for(let i=1;i<=3;i++){const b=button(t('hint'+i),()=>{model.hint(i);message='';rerender()},'lc-chip');b.setAttribute('aria-expanded',String(state.hint>=i));hints.appendChild(b)}
@@ -133,7 +142,7 @@
     box.appendChild(actions);
    }
    function addForm(){
-    const form=node('form','lc-form'),input=nl(node('textarea'));input.rows=2;input.maxLength=300;input.value=state.draft;input.placeholder=t('answer');input.setAttribute('aria-label',t('answer'));input.autocomplete='off';input.spellcheck=false;input.setAttribute('autocapitalize','sentences');input.oninput=()=>model.draft(input.value);
+    const form=node('form','lc-form'),input=nl(node('textarea'));input.rows=2;input.maxLength=300;input.value=state.draft;input.placeholder=t('answer');input.setAttribute('aria-label',t('answer'));input.autocomplete='off';input.spellcheck=false;input.setAttribute('autocapitalize','sentences');input.oninput=()=>model.draft(input.value);input.onfocus=()=>setTimeout(()=>form.scrollIntoView?.({block:'end',behavior:'smooth'}),350); // above the phone keyboard
     const status=node('p','lp-caption lc-status-line');status.setAttribute('role','status');status.textContent=message?t(message):'';
     const row=node('div','lc-input-row'),send=node('button','lp-button lp-primary lc-send',t('send'));send.type='submit';
     form.onsubmit=e=>{e.preventDefault();if(!input.value.trim()||recording)return;cancel();if(model.submit(input.value,token,{voice:message==='recognized'||message==='echoHeard'})){message='';rerender()}};

@@ -2030,16 +2030,18 @@ function playRecorded(text,button,onDone){
  try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}
  if(audioEl){audioEl.pause();audioEl=null}
  updateSpeechState(false);
- const a=new Audio(recordedAudioUrl(k,h));audioEl=a;a.preservesPitch=true;a.playbackRate=REC_RATE;
+ const a=new Audio(recordedAudioUrl(k,h));audioEl=a;a.preservesPitch=true;a.playbackRate=REC_RATE*sayRate;
  const done=()=>{if(token===speechToken){updateSpeechState(false);if(onDone)onDone()}};
  a.onplaying=()=>{if(token===speechToken)updateSpeechState(true,button)};a.onended=done;
  a.onerror=()=>{done();audioSets[k].delete(h);if(token===speechToken)sayTTS(text,button,onDone)};
  const pr=a.play();if(pr&&pr.catch)pr.catch(()=>done());
  return true;
 }
-function say(text,button,onDone){
- if(playRecorded(text,button,onDone))return;
- sayTTS(text,button,onDone);
+let sayRate=1; // release 291: speed of one call (guided conversation: 0.7 / 0.85 / 1), 1 everywhere else
+function say(text,button,onDone,rate){
+ sayRate=[0.7,0.85,1].includes(rate)?rate:1;
+ try{if(playRecorded(text,button,onDone))return;
+ sayTTS(text,button,onDone)}finally{sayRate=1}
 }
 // Device speech. Chrome can hang: after a blocked call (speech before the first tap → "not-allowed") or a cancel()
 // (details: docs/APP-JS-NOTES.md)
@@ -2067,7 +2069,7 @@ function sayTTS(text,button,onDone){
   const synth=window.speechSynthesis,token=++speechToken;
   updateSpeechState(false);
   const u=new SpeechSynthesisUtterance(String(text||""));
-  u.lang=speechLang();u.rate=.75;u.volume=1;
+  u.lang=speechLang();u.rate=.75*sayRate;u.volume=1;
   const voices=speechVoices.length?speechVoices:(refreshSpeechVoices(),speechVoices),pre=u.lang.toLowerCase().split("-")[0];
   const saved=lsGet("leren_voice_"+targetLang,"");
   const byLang=voices.filter(x=>x.lang.toLowerCase().startsWith(pre)),exact=byLang.filter(x=>x.lang.toLowerCase()===u.lang.toLowerCase());
@@ -2105,7 +2107,7 @@ function updateProgress(){
 // Diphthongs widget is a self-contained lesson, not a DATA quiz deck.
 window.LerenLessonWidgets={
  getLanguage:()=>uiLang,
- speak:(text,automatic=false,button,onDone)=>{if(targetLang==="nl"&&(!automatic||autoSpeech))say(text,button,onDone)},
+ speak:(text,automatic=false,button,onDone,rate)=>{if(targetLang==="nl"&&(!automatic||autoSpeech))say(text,button,onDone,rate)},
  completeDiphthongs:(kind,correct,total)=>recordDiphthongsResult(kind,correct,total),
  stop:()=>{++speechToken;++TTS.tok;if(audioEl){audioEl.pause();audioEl=null}if(window.speechSynthesis)window.speechSynthesis.cancel();updateSpeechState(false)}
 };
@@ -6210,7 +6212,7 @@ function initLearningPath(){
   lessonLabel:(id,lang)=>(UI[lang]||UI.uk).tabs[id],
   setLanguage:lang=>{uiLang=lang;saveStore();updateHeader()},
   dark:()=>document.documentElement.dataset.theme==="dark",
-  speak:(text,button,onDone)=>window.LerenLessonWidgets.speak(text,false,button,onDone),autoSpeak:(text,button)=>window.LerenLessonWidgets.speak(text,true,button),stop:()=>window.LerenLessonWidgets.stop(),
+  speak:(text,button,onDone,rate)=>window.LerenLessonWidgets.speak(text,false,button,onDone,rate),autoSpeak:(text,button)=>window.LerenLessonWidgets.speak(text,true,button),stop:()=>window.LerenLessonWidgets.stop(),
   free:()=>{setHomePref("free");setView("lesson");newRound()},
   games:()=>setView("games"),
   gameCards:()=>gameCards(),
