@@ -14,7 +14,7 @@
 //           ask  → {answer, examples: [{lang, text, translation}]}
 //           memo → {memory}   (updated notes about the learner; the app keeps them on the device)
 //           report → {ok}     (a learner flagged an AI answer; logged to Workers Logs for review)
-const WORKER_VERSION = "2026-12-06-check-292"; // bump on every change: shows in the X-Leren-AI response header after a deploy
+const WORKER_VERSION = "2026-12-07-check-lang-292"; // bump on every change: shows in the X-Leren-AI response header after a deploy
 // LerenBe 3.0: gembarskydanylo.github.io is no longer allowed: the Leren.be-test beta snapshot lives on that origin and must
 // not use the production model or quota (lerenbe.com has its own domain; the old github.io address only redirects).
 const ALLOWED_ORIGINS = ["https://lerenbe.com", "https://www.lerenbe.com", "http://localhost:8765"];
@@ -231,7 +231,9 @@ const openerFor = style => style === "slow" ? "(Start: greet me with one very sh
 const CHECK_STATUSES = ["correct", "correct_with_minor_errors", "needs_clarification", "off_topic"];
 function checkSystem(t, lang, level) {
   const L = LANG[lang] || "Ukrainian", T = (TARGET[t] || TARGET.nl).name || "Dutch";
-  return `You check ONE answer in a guided ${T} conversation for a beginner (${level === "a12" ? "A1.2" : level === "a2" ? "A2" : "A1.1"}).
+  // Live check after release 292: with only the language rule at the end, the model wrote feedback in Dutch (4 of 4).
+  return `Write "feedback" and "explanation" ONLY in ${L}, the learner's own language, never in ${T}: the learner is a beginner and does not read ${T} explanations yet.
+You check ONE answer in a guided ${T} conversation for a beginner (${level === "a12" ? "A1.2" : level === "a2" ? "A2" : "A1.1"}).
 The app shows a coach line; the learner answers it. Decide if the answer is a sensible reply to that line.
 - correct: a natural, sensible reply (any wording; short answers and different true facts are fine; it does not have to match the example).
 - correct_with_minor_errors: sensible reply with a small spelling or grammar mistake; give the fixed sentence in suggestedAnswer.
@@ -390,7 +392,7 @@ export default {
     if (mode === "check") { // the three texts become one user message (quoted learning material, see INJECTION_RULE)
       const q = clipCheck(body.question), a = clipCheck(body.answer), ex = clipCheck(body.sample);
       if (!q || !a) return json({error: "empty"}, 400);
-      body.messages = [{role: "user", content: `Coach line: «${q}»\nExample answer (one of many possible): «${ex}»\nLearner's answer: «${a}»`}];
+      body.messages = [{role: "user", content: `Coach line: «${q}»\nExample answer (one of many possible): «${ex}»\nLearner's answer: «${a}»\n(Write feedback and explanation in ${LANG[body.lang] || "Ukrainian"}.)`}];
     }
     const memory = String(body.memory || "").replace(/[{}<>]/g, " ").slice(0, 600).trim();
     const target = TARGET[body.target] ? body.target : "nl"; // older app versions send no target → Dutch
