@@ -25,6 +25,7 @@ const daily = e => { let n = 0; for (const [k, v] of e.RATE.m) if (/^\d{4}-\d{2}
   assert(!prompt.includes("secret"), "no profile or memory data in a check request");
   assert.equal(sent.output_config.format.schema.properties.status.enum.join(), "correct,correct_with_minor_errors,needs_clarification,off_topic");
   assert(/learning material/i.test(prompt), "prompt-injection rule included");
+  assert(/ONLY in Ukrainian/.test(sent.system.map(x => x.text).join("")) && /in Ukrainian\.\)$/.test(sent.messages[0].content), "feedback language stated first in the system prompt and in the request");
   // 2. a malformed model answer is a 502 and the daily message is given back
   e = env(); r = await run(e, check, {status: "perfect"}); assert.equal(r.status, 502);
   assert.equal(daily(e), 0, "failed checks are free");
