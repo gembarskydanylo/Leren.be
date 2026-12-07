@@ -14,7 +14,7 @@
 //           ask  → {answer, examples: [{lang, text, translation}]}
 //           memo → {memory}   (updated notes about the learner; the app keeps them on the device)
 //           report → {ok}     (a learner flagged an AI answer; logged to Workers Logs for review)
-const WORKER_VERSION = "2026-12-07-check-lang-292"; // bump on every change: shows in the X-Leren-AI response header after a deploy
+const WORKER_VERSION = "2026-12-07-check-lang-guard-292"; // bump on every change: shows in the X-Leren-AI response header after a deploy
 // LerenBe 3.0: gembarskydanylo.github.io is no longer allowed: the Leren.be-test beta snapshot lives on that origin and must
 // not use the production model or quota (lerenbe.com has its own domain; the old github.io address only redirects).
 const ALLOWED_ORIGINS = ["https://lerenbe.com", "https://www.lerenbe.com", "http://localhost:8765"];
@@ -285,6 +285,36 @@ function parseJSON(t) {
   try { return JSON.parse(m ? m[0] : t); } catch { return null; }
 }
 const cut = (s, n) => String(s || "").slice(0, n);
+// Release 292 follow-up · the check verdict's language. A prompt alone is not enough: the live Worker 292 wrote feedback in
+// Dutch for a Ukrainian learner (4 of 4). The text outside quotes («…», “…”, "…") must be in the learner's UI language;
+// quoted examples stay in the target language. Otherwise the feedback becomes a fixed, localized line for the status and
+// the explanation is dropped. The status and the suggested answer (target language) are kept.
+const CHECK_SAFE = {
+  uk: {correct: "Відповідь підходить.", correct_with_minor_errors: "Відповідь підходить, але є дрібна помилка.", needs_clarification: "Це ще не відповідь на запитання. Спробуй ще раз.", off_topic: "Відповідь про інше. Подивись на запитання ще раз."},
+  en: {correct: "Your answer fits.", correct_with_minor_errors: "Your answer fits, with a small mistake.", needs_clarification: "This does not answer the question yet. Try again.", off_topic: "Your answer is about something else. Look at the question again."},
+  fr: {correct: "Ta réponse convient.", correct_with_minor_errors: "Ta réponse convient, avec une petite erreur.", needs_clarification: "Ce n’est pas encore une réponse à la question. Réessaie.", off_topic: "Ta réponse parle d’autre chose. Relis la question."},
+  ar: {correct: "إجابتك مناسبة.", correct_with_minor_errors: "إجابتك مناسبة، مع خطأ صغير.", needs_clarification: "هذه ليست إجابة عن السؤال بعد. حاول مرة أخرى.", off_topic: "إجابتك عن موضوع آخر. اقرأ السؤال مرة أخرى."}};
+// Short function words that only one of the Latin-script languages uses (shared words such as "is", "in", "de" are left out).
+const LATIN_WORDS = {
+  en: "the a an you your answer question it this that not but and of to with for are was what good correct sentence say says about other again try".split(" "),
+  fr: "le la les un une tu ta ton tes votre vous ce cette est pas mais et du des avec pour réponse question bonne phrase autre encore très bien il elle on au aux sur dit".split(" "),
+  nl: "het een je jij jouw ik niet maar en van op met voor zijn antwoord vraag goed zin over andere weer nog dat dit wat ook naar heel".split(" ")};
+const outsideQuotes = s => String(s || "").replace(/«[^»]*»|“[^”]*”|„[^“”]*[“”]|"[^"]*"/g, " ");
+function inUiLanguage(text, lang) {
+  const t = outsideQuotes(text), letters = t.match(/\p{L}/gu) || [];
+  if (letters.length < 2) return true; // empty or only a quoted example
+  const share = re => (t.match(re) || []).length / letters.length;
+  if (lang === "uk") return share(/[Ѐ-ӿ]/g) >= 0.6 && !/[ыэъё]/i.test(t);
+  if (lang === "ar") return share(/[؀-ۿݐ-ݿ]/g) >= 0.6;
+  if (share(/[A-Za-zÀ-ɏ]/g) < 0.8) return false; // en / fr must be Latin script
+  const words = t.toLowerCase().match(/[a-zÀ-ɏ’']+/g) || [], hits = k => words.filter(w => LATIN_WORDS[k].includes(w.replace(/^[a-z]+['’]/, ""))).length;
+  const own = hits(lang), other = Math.max(...Object.keys(LATIN_WORDS).filter(k => k !== lang).map(hits));
+  return own > other || (own === 0 && other === 0 && words.length <= 3);
+}
+function localizeCheck(o, lang) {
+  const L = CHECK_SAFE[lang] ? lang : "uk", f = inUiLanguage(o.feedback, L), e = inUiLanguage(o.explanation, L);
+  return {feedback: f ? o.feedback : CHECK_SAFE[L][o.status], explanation: f && e ? o.explanation : "", fixed: !f || !e};
+}
 const clipCheck = s => String(s == null ? "" : s).replace(/[{}<>«»\u0000-\u001F\u007F]/g, " ").replace(/\s+/g, " ").trim().slice(0, 200);
 // Replies in Dutch/English/French must be in Latin script: transliterate any Cyrillic the model mixes in (Данило → Danylo).
 const TRANSLIT = {а:"a",б:"b",в:"v",г:"h",ґ:"g",д:"d",е:"e",є:"ie",ж:"zh",з:"z",и:"y",і:"i",ї:"i",й:"i",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"kh",ц:"ts",ч:"ch",ш:"sh",щ:"shch",ь:"",ю:"iu",я:"ia",ы:"y",э:"e",ё:"io",ъ:"","'":"'"};
@@ -446,7 +476,9 @@ export default {
       if (mode === "check") {
         if (!o || !CHECK_STATUSES.includes(o.status)) return json({error: "format"}, 502);
         delivered = true;
-        return json({check: {status: o.status, feedback: cut(o.feedback, 300), suggestedAnswer: cut(latin(o.suggestedAnswer || ""), 300), explanation: cut(o.explanation, 300)}});
+        const loc = localizeCheck({status: o.status, feedback: cut(o.feedback, 300), explanation: cut(o.explanation, 300)}, body.lang);
+        console.log("AI_CHECK_LANG " + JSON.stringify({lang: CHECK_SAFE[body.lang] ? body.lang : "uk", target, fixed: loc.fixed})); // no learner text in the log
+        return json({check: {status: o.status, feedback: loc.feedback, suggestedAnswer: cut(latin(o.suggestedAnswer || ""), 300), explanation: loc.explanation}});
       }
       if (mode === "memo") { if (o && typeof o.memory === "string") delivered = true; return json({memory: cut(o && typeof o.memory === "string" ? o.memory : memory, 600)}); }
       if (mode === "ask") {
