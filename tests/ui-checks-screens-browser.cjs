@@ -36,6 +36,10 @@ for (const w of [360, 1280]) RUNS.push({lang: 'uk', w, theme: 'dark'});
    // and a 0-point header is wide enough to hide S-3 — the self-check caught exactly that)
    const shown = await page.evaluate(() => { addXP(12345, 'ui-checks'); updateStats(); return document.getElementById('score').textContent });
    assert.match(shown.replace(/\D/g, ''), /^12345$/, `${tag}: the header must show the 12 345 points, it shows «${shown}»`);
+   // R-7 (290): with that score the route title is shown whole — an ending «…» is not a crop the page checks report,
+   // and from 286 on the 768 px header ended «Мій навчальний ма…» from 10 points on (mobile-063 saw it at random).
+   const route = await page.evaluate(() => { const b = document.getElementById('headerRoute'), t = b && b.querySelector('strong'); return t && !b.hidden && b.getClientRects().length ? {cut: t.scrollWidth - t.clientWidth, text: t.textContent.trim()} : null });
+   if (route && route.cut > 0) bad.push(`${tag}: the header route title «${route.text}» is cut by ${route.cut} px («…»)`);
    for (const [name, go] of Object.entries(SCREENS)) {
     await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
     await page.evaluate(go); await page.waitForTimeout(350);

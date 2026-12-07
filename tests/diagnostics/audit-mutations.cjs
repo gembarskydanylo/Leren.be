@@ -52,7 +52,10 @@ const M = [
  ['topic-cards-desktop: button wider than the card', 'tests/topic-cards-desktop-browser.cjs', LAST_CSS, null, '\n.fh-topic .fh-topic-cta{min-width:340px!important}\n'],
  // C · each fix of this QA round undone → tests/ui-checks-screens-browser.cjs must fail
  ['fix undone S-2: settings links untranslated', SCR, 'app.js', 'if(s)s.textContent=f[0];if(g)g.textContent=f[1]', ''],
- ['fix undone S-3: header title cut at 768 px', SCR, 'modules/desktop-home/style.css', ';padding-inline:8px}main>header .comp-header-route strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:13px}', '}'],
+ // 290: the S-3 fix is both tablet rules (the 13 px title and the hidden «Мова» caption); either one alone keeps the title
+ // whole at 768 px, so «undone» removes both, and R-7 removes the caption rule alone (the title then ends in «…»).
+ ['fix undone S-3: header title cut at 768 px', SCR, 'modules/desktop-home/style.css', ';padding-inline:8px}main>header .comp-header-route strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:13px}}\n@media(min-width:761px) and (max-width:1000px){main>header .header-language label{display:none}}', '}}'],
+ ['fix undone R-7: «Мова» caption back in the tablet header', SCR, 'modules/desktop-home/style.css', '\n@media(min-width:761px) and (max-width:1000px){main>header .header-language label{display:none}}', ''],
  ['fix undone S-4: reviews brand link 17 px', SCR, 'reviews.css', ';display:inline-flex;align-items:center;min-height:44px}', '}'],
  ['fix undone D-1: «Увійти» white on white', SCR, 'modules/desktop-home/style.css', 'background:transparent;color:var(--lb-ink);font:800 16px', 'background:transparent;color:#fff;font:800 16px'],
  ['fix undone D-2: lesson mode tabs white on white', SCR, 'modules/desktop-home/style.css', 'border-radius:14px;color:var(--lb-muted);font-size:14px', 'border-radius:14px;color:rgba(255,255,255,.8);font-size:14px'],
