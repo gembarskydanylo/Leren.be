@@ -4998,9 +4998,10 @@ const A2_ONLY_GAMES=["kamer"];
 const A1_ONLY_GAMES=["kamer1"];
 const gameForLevel=(id,lv=curLevel)=>A1_ONLY_GAMES.includes(id)?lv!=="a21":A2_ONLY_GAMES.includes(id)?lv==="a21":(lv==="a11"||!A11_ONLY_GAMES.includes(id));
 // Spell-the-word words of the selected course: nouns with a verified picture ([word, article, plural, uk, en, fr, ar, picture]).
+// TEST-052: in «Spell the word» the picture is the only clue, so only a verified, exact picture (LerenPictureCheck «ok»).
 function wbCourseWords(lv=curLevel){
  if(lv==="a11")return null;const seen=new Set();
- return levelItems(lv).flatMap(x=>{const m=/^(de|het) ([a-zë]{3,11})$/.exec(String(x.nl||""));const pic=String(x.icon||""),verified=pic.startsWith('<img class="card-3d"')||!!(window.LerenCard3D&&LerenCard3D[pic]);if(!m||seen.has(m[2])||!verified)return [];seen.add(m[2]);return [[m[2],m[1],"",x.uk,x.en,x.fr,x.ar,x.icon]]});
+ return levelItems(lv).flatMap(x=>{const m=/^(de|het) ([a-zë]{3,11})$/.exec(String(x.nl||""));const pic=String(x.icon||""),verified=(pic.startsWith('<img class="card-3d"')||!!(window.LerenCard3D&&LerenCard3D[pic]))&&(!window.LerenPictureCheck||x.picture==="ok");if(!m||seen.has(m[2])||!verified)return [];seen.add(m[2]);return [[m[2],m[1],"",x.uk,x.en,x.fr,x.ar,x.icon]]});
 }
 const gameStart=id=>({story:storyMap,ai:aiStart,ask:askStart,dlg:dlgPick,rp:rpPick,sp:spStart,bl:blStart,mm:mmStart,dc:dcStart,md:mdStart,om:omStart,ks:ksStart,wb:wbStart,kamer:kamerStart,kamer1:kamer1Start,afval:afvalStart})[id];
 const gameArt=id=>id==="wb"?"./img/games/wb-v114.webp":id==="kamer"?"./img/games/kamer-v186.webp":id==="kamer1"?"./img/games/kamer1-v196.jpg":id==="afval"?"./img/games/afval-v295.webp":"./img/games/"+id+"-v111.webp";

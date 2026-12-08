@@ -66,6 +66,11 @@ const GROUPS = [['bw_vestiaire', 'bw_garderobe'], ['bw_wielklem', 'bw_parkeerkle
    const own = new Set(courses[l].ids); for (const id of [...BAD, ...OK]) if (id.startsWith(l + ':')) assert.ok(own.has(id), 'stale id ' + id);
   }
 
+  // «Spell the word»: the picture is the only clue → only exact (approved) pictures.
+  const wb = await p.evaluate(() => { const by = new Map(); for (const t of Object.values(DATA)) for (const i of t.items || []) by.set(i.id, i);
+   const words = wbCourseWords('a12') || [], all = [...by.values()]; return {n: words.length, notOk: words.filter(w => { const it = all.find(i => i.icon === w[7] && String(i.nl).endsWith(' ' + w[0])); return !it || it.picture !== 'ok' }).map(w => w[0])} });
+  assert.ok(wb.n > 20, 'spell-the-word keeps enough words: ' + wb.n); assert.deepEqual(wb.notOk, [], 'spell-the-word uses only approved pictures');
+
   // Listening and review: the picture of the asked word comes only with the answer.
   const flow = await p.evaluate(() => {
    const out = [];
