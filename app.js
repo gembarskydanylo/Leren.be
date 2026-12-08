@@ -4640,7 +4640,7 @@ const MYDAY=[
 
 // --- shared state & helpers ---
 let cardOwner="lesson",gState=null,gTimer=0,gRec=null;
-const GAMES=[["story","🇧🇪",true],["ai","🤖",false],["ask","❓",false],["dlg","🧩",true],["rp","🎭",true],["sp","🎤",true],["bl","⚡",false],["mm","🃏",false],["dc","✍️",false],["md","🗓️",true],["om","🎯",true],["ks","📄",true],["wb","🔤",true],["kamer","🏠",true],["kamer1","🏠",true]];
+const GAMES=[["story","🇧🇪",true],["ai","🤖",false],["ask","❓",false],["dlg","🧩",true],["rp","🎭",true],["sp","🎤",true],["bl","⚡",false],["mm","🃏",false],["dc","✍️",false],["md","🗓️",true],["om","🎯",true],["ks","📄",true],["wb","🔤",true],["kamer","🏠",true],["kamer1","🏠",true],["afval","♻️",true]];
 const gNorm=t=>String(t||"").toLowerCase().replace(/[’']/g,"'").replace(/[^a-zà-ÿ0-9' ]+/g," ").replace(/\s+/g," ").trim();
 function gStop(){clearInterval(gTimer);gTimer=0;try{gRec&&gRec.abort()}catch(e){}gRec=null}
 function gRecords(){return lsGet("leren_games",{})}
@@ -4813,6 +4813,22 @@ function kamerStart(){
  LerenKamer.start({lang:()=>uiLang,head:(t,s)=>gHead(t,s,true),bar:gBar,say:t=>say(t),icon:e=>window.LerenEmoji?LerenEmoji.make(e,"k-pic"):null,mistake:t=>logMistake(t,"kamer"),
   done:xp=>{if(xp)toast(gU().pts(xp));gameDone("kamer",xp)},home:renderGamesHome});
 }
+// --- 14. «In welke bak?»: sort Belgian waste (modules/afval). The game and its pictures load only when it is opened. ---
+const AFVAL_JS=["./modules/afval/art.js?v=295","./modules/afval/game.js?v=295"];
+const AFVAL_FAIL={uk:"Гру не вдалося завантажити. Перевір інтернет і спробуй ще раз.",en:"The game could not load. Check your connection and try again.",fr:"Le jeu n’a pas pu se charger. Vérifie ta connexion et réessaie.",ar:"تعذّر تحميل اللعبة. تحقّق من الاتصال وحاول مرة أخرى."};
+const AFVAL_TILE={uk:"Сортуй сміття, як у Бельгії: PMD, GFT, папір, скло",en:"Sort waste the Belgian way: PMD, GFT, paper, glass",fr:"Trie tes déchets à la belge : PMD, GFT, papier, verre",ar:"افرز النفايات على الطريقة البلجيكية: PMD وGFT والورق والزجاج"};
+function afvalStart(){
+ const open=()=>{
+  if(!window.LerenAfval||!window.LerenAfvalArt){toast(AFVAL_FAIL[uiLang]||AFVAL_FAIL.en);return}
+  gState={afval:1};
+  LerenAfval.start({lang:()=>uiLang,head:(t,s)=>gHead(t,s,true),bar:gBar,say:(t,o)=>{if(o&&o.auto&&!autoSpeech)return;say(t)},mistake:t=>logMistake(t,"afval"),
+   done:xp=>{if(xp)toast(gU().pts(xp));gameDone("afval",xp)},home:renderGamesHome});
+ };
+ if(window.LerenLazy)LerenLazy.gate($("card"),"afval");
+ if(window.LerenAfval&&window.LerenAfvalArt)return open();
+ if(!window.LerenLazy){open();return}
+ Promise.all(AFVAL_JS.map(src=>LerenLazy.script(src))).then(open);
+}
 const ksU=()=>KS_UI[uiLang]||KS_UI.en;
 const KS_SETS={
  top:["zijn","hebben","gaan","komen","doen","maken","eten","drinken","werken","wonen"],
@@ -4949,8 +4965,8 @@ function wbCourseWords(lv=curLevel){
  if(lv==="a11")return null;const seen=new Set();
  return levelItems(lv).flatMap(x=>{const m=/^(de|het) ([a-zë]{3,11})$/.exec(String(x.nl||""));const pic=String(x.icon||""),verified=pic.startsWith('<img class="card-3d"')||!!(window.LerenCard3D&&LerenCard3D[pic]);if(!m||seen.has(m[2])||!verified)return [];seen.add(m[2]);return [[m[2],m[1],"",x.uk,x.en,x.fr,x.ar,x.icon]]});
 }
-const gameStart=id=>({story:storyMap,ai:aiStart,ask:askStart,dlg:dlgPick,rp:rpPick,sp:spStart,bl:blStart,mm:mmStart,dc:dcStart,md:mdStart,om:omStart,ks:ksStart,wb:wbStart,kamer:kamerStart,kamer1:kamer1Start})[id];
-const gameArt=id=>id==="wb"?"./img/games/wb-v114.webp":id==="kamer"?"./img/games/kamer-v186.webp":id==="kamer1"?"./img/games/kamer1-v196.jpg":"./img/games/"+id+"-v111.webp";
+const gameStart=id=>({story:storyMap,ai:aiStart,ask:askStart,dlg:dlgPick,rp:rpPick,sp:spStart,bl:blStart,mm:mmStart,dc:dcStart,md:mdStart,om:omStart,ks:ksStart,wb:wbStart,kamer:kamerStart,kamer1:kamer1Start,afval:afvalStart})[id];
+const gameArt=id=>id==="wb"?"./img/games/wb-v114.webp":id==="kamer"?"./img/games/kamer-v186.webp":id==="kamer1"?"./img/games/kamer1-v196.jpg":id==="afval"?"./img/games/afval-v295.webp":"./img/games/"+id+"-v111.webp";
 // Games of the current level that open right now (not the AI chat: the home page has its own «Meet Lexi» block).
 function gameCards(){const g=gU();return GAMES.filter(([id,,nl])=>id!=="ai"&&gameForLevel(id)&&!(nl&&targetLang!=="nl")&&!(id==="ask"&&!AI_ENDPOINT)).map(([id])=>({id,title:g[id],text:g[id+"S"]||"",art:gameArt(id)}))}
 function renderGamesHome(){
@@ -6360,6 +6376,7 @@ function gameTitles(){
  Object.keys(G_UI).forEach(l=>{if(!window.LerenWordBuilder)return;const k=LerenWordBuilder.tr(l);G_UI[l].wb=k.title;G_UI[l].wbS=k.sub});
  Object.keys(G_UI).forEach(l=>{if(!window.LerenKamer)return;const k=LerenKamer.tr(l);G_UI[l].kamer=k.title;G_UI[l].kamerS=k.sub});
  Object.keys(G_UI).forEach(l=>{if(!window.LerenKamer)return;const k=LerenKamer.A1T?LerenKamer.A1T(l):null;if(!k)return;G_UI[l].kamer1=k.title;G_UI[l].kamer1S=k.sub});
+ Object.keys(G_UI).forEach(l=>{G_UI[l].afval="In welke bak?";G_UI[l].afvalS=AFVAL_TILE[l]||AFVAL_TILE.en});
 }
 function start(){
  gameTitles();
