@@ -656,7 +656,7 @@ bw_podium|het podium|сцена|stage|la scène|خشبة المسرح|🎭|De ac
    names.forEach((n, i) => { const u = UI[LANGS[i]]; if (u) { u.tabs[key] = n; u.subs[key] = n } });
   }
   for (const key of tabs) for (const o of DATA[key].items) if (o.pair && byId.get(o.pair)) { o.pairNl = byId.get(o.pair).nl; o.pairBe = byId.get(o.pair).be ? 1 : 0 }
-  // Pictures: the same per-topic rule as the rest of the app (3D only when every emoji of the topic has a 3D picture).
+  // Pictures: as the rest of the app — 3D for the whole topic when every emoji has one, else per card (TEST-052); wrong ones are hidden by modules/card-art/check.js.
   if (cardArt) cardArt.apply(Object.fromEntries(tabs.map(k => [k, DATA[k]])));
   curriculum.extend(chapter[0], chapter[1], tabs, label, 'wonen'); // chapter picture: the existing «Wonen» drawing (img/topics/wonen.svg)
   let at = -1; CATEGORIES.forEach((c, i) => { if (c.lvl === 'a12') at = i });
