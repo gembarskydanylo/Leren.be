@@ -477,7 +477,7 @@ bw_wapen|het wapen|зброя|weapon|l’arme|السلاح|⚠️|De politie vin
 bw_mes|het mes|ніж|knife|le couteau|السكين|🔪|Snijd het brood met een mes.|Наріж хліб ножем.|b1
 bw_boete|de boete|штраф|fine|l’amende|الغرامة|💶|Ik moet een boete van 50 euro betalen.|Мені треба заплатити штраф 50 євро.|=bw_bekeuring
 bw_bekeuring|de bekeuring|штраф (NL)|ticket (NL)|la contravention (NL)|المخالفة (هولندا)|🧾|Hij krijgt een bekeuring voor fout parkeren.|Він отримує штраф за неправильне паркування.|NL =bw_boete pl:bekeuringen
-bw_bon|de bon|штраф (квитанція)|ticket (fine)|la contravention|قسيمة المخالفة|🧾|Er hangt een bon op mijn auto.|На моїй машині квитанція штрафу.|pl:bonnen
+bw_bon|de bon|штраф (квитанція)|ticket (fine)|la contravention|قسيمة المخالفة|🧾|Er hangt een bon op mijn auto.|На моїй машині квитанція штрафу.|=bw_boete pl:bonnen
 bw_cel|de cel|камера|cell|la cellule|الزنزانة|🔒|De dief zit in de cel.|Злодій сидить у камері.|pl:cellen
 bw_alcoholtest|de alcoholtest|тест на алкоголь|breathalyser test|l’alcootest|اختبار الكحول|🍺|De agent vraagt: blaast u even voor de alcoholtest?|Поліцейський каже: подмухайте, будь ласка, для тесту на алкоголь.|pl:alcoholtests
 bw_takelwagen|de takelwagen|евакуатор|tow truck|la dépanneuse|شاحنة السحب|🚚|De takelwagen neemt de auto mee.|Евакуатор забирає машину.|pl:takelwagens

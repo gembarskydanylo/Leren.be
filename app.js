@@ -1227,6 +1227,7 @@ const activeCatObj=CATEGORIES.find(c=>c.id===currentCat)||CATEGORIES[0];
 if(tab!=="all"&&!activeCatObj.tabs.includes(tab)||!tabVisible(tab)){currentCat=CATEGORIES[0].id;tab=CATEGORIES[0].tabs[0];}
 
 let mode="quiz",deck=[],q=0,right=0,round=1,roundTotal=0,roundBase=0,locked=false,item=null;
+let autoNextTimer=0,requeued=new Set(); // TEST-052 lesson flow (lessonFlow)
 let score=loadNumber("poly_score",0),roundPoints=0,sessionIds=[],store=loadStore();
 // This browser's own id for per-device counters (modules/sync/merge.js). Never synced, never in backups.
 const DEVICE_ID=(()=>{let id=null;try{id=localStorage.getItem("leren_device_id")}catch(e){}if(!id||!/^d[a-z0-9]{4,30}$/.test(id)){id=LerenMerge.newDeviceId();try{localStorage.setItem("leren_device_id",id)}catch(e){}}return id})();
@@ -2184,7 +2185,7 @@ function newRound(){
  if(mode!=="toets"){$("card").classList.remove("test-library");$("card").removeAttribute("dir");}
  if(syncDiphthongsLesson())return;
  if(view==="lesson"&&tab==="clock"&&targetLang==="nl"){showInteractiveClock();return;}
- q=0;right=0;roundPoints=0;locked=false;sessionIds=[];
+ q=0;right=0;roundPoints=0;locked=false;sessionIds=[];requeued=new Set();clearTimeout(autoNextTimer);
  if(mode==="toets"){startToets();return;}
  if(isKl()){klNewRound();return}
  if(isVh()){vhNewRound();return}
@@ -2372,6 +2373,24 @@ function answer(ok,btn){
  nx.disabled=false;
  revealNext();
  autoSay(item.gap?item.ex_nl:shown(item));
+ lessonFlow(ok);
+}
+// TEST-052 · the learning flow of the topic lessons (quiz, listening, review), as in the learning path:
+// · a right answer: praise and the word are heard, then the next question opens by itself (setting «Далі автоматично»,
+//   on by default; not while the word still plays, the tab is hidden, Lexi is open, or the learner taps the feedback);
+// · a wrong answer: the right answer is shown and said, «Далі» waits for the learner, and the word comes back once,
+//   two questions later in the same round.
+const AUTO_NEXT_MS=1300;
+function lessonFlow(ok){
+ clearTimeout(autoNextTimer);
+ if(!ok){if(mode!=="study"&&item&&!requeued.has(item.id)){requeued.add(item.id);deck.splice(Math.max(0,deck.length-2),0,item);roundTotal++;$("prog").textContent=getUI().lessonProgress+" "+q+" / "+roundTotal}return}
+ if(!window.LerenAudio||LerenAudio.prefs.autoAdvance===false)return;
+ const asked=item,fb=$("feedback");let waited=0;
+ const stay=()=>clearTimeout(autoNextTimer);if(fb){fb.addEventListener("pointerdown",stay,{capture:true});fb.addEventListener("keydown",stay,{capture:true})}
+ const go=()=>{const nx=$("nx");if(item!==asked||!locked||!nx||!nx.isConnected||nx.disabled||document.hidden||document.querySelector(".lexi-host"))return;
+  if(LerenAudio.state.status==="playing"&&waited<4000){waited+=250;autoNextTimer=setTimeout(go,250);return}
+  nextQuestion()};
+ autoNextTimer=setTimeout(go,AUTO_NEXT_MS);
 }
 
 function renderEmpty(){
