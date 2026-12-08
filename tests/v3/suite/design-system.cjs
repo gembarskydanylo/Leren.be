@@ -3,7 +3,7 @@
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http');
 const assert = require('node:assert/strict'), {chromium} = require('playwright');
 const repo = path.resolve(__dirname, '..'), read = f => fs.readFileSync(path.join(repo, f), 'utf8');
-const versions = {tokens:2, /* TEST-050 palette A, brighter */ foundation:2, /* TEST-044 header */ home:2, /* owner test 2026-11-22: hero progress footer */ learning:294, /* TEST-051: Lexi in questions, sound settings */ /* TEST-050 control outlines */ /* LerenBe 3.0 integration: phone listening-step fix */  engagement:3, /* audit 3.0: Arabic dictionary width */ life:282, /* release 276: «Швидка фраза» link contrast in the dark theme; release 282 (D-3): LIFE badge contrast */  guides:1};
+const versions = {tokens:2, /* TEST-050 palette A, brighter */ foundation:2, /* TEST-044 header */ home:2, /* owner test 2026-11-22: hero progress footer */ learning:297, /* TEST-051: Lexi in questions, sound settings; book words: .word-note */ /* TEST-050 control outlines */ /* LerenBe 3.0 integration: phone listening-step fix */  engagement:3, /* audit 3.0: Arabic dictionary width */ life:282, /* release 276: «Швидка фраза» link contrast in the dark theme; release 282 (D-3): LIFE badge contrast */  guides:1};
 const css = name => 'design-system/' + name + '.css?v=' + versions[name];
 const html = read('app/index.html'), sw = read('app/sw.js');
 for (const name of Object.keys(versions)) {

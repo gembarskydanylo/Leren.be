@@ -55,7 +55,8 @@ async function checkMap(lang, theme) {
   await grammar.scrollIntoViewIfNeeded();
   assert.match(await grammar.evaluate(async i=>{await i.decode();return i.currentSrc}),/grammar(?:-\d+)?\.webp$/);
   await page.evaluate(()=>closeSheet('topicsSheet'));
-  for (const [level,count] of [['A1.1',12],['A1.2',16],['A2',9]]) {
+  // A1.2 has 17 chapters since book 2 (296): «🏠 Wonen en diensten» arrives with modules/book-words/data.js
+  for (const [level,count] of [['A1.1',12],['A1.2',17],['A2',9]]) {
    await page.getByRole('button',{name:level,exact:true}).and(page.locator('.fh-level')).click();
    assert.equal(await cards.count(),count);
    for (const img of await cards.locator('.fh-topic-picture img').all()) {
@@ -66,7 +67,7 @@ async function checkMap(lang, theme) {
   await cards.first().click();
   await page.locator('.fh-lesson-row').first().click();
   assert.ok(await page.locator('.fh-lesson-row').count()===0,'left the chapter for its lesson');
-  console.log('PASS '+lang+' '+theme+' · 11 widths, 37 images and chapter navigation');
+  console.log('PASS '+lang+' '+theme+' · 11 widths, 38 images and chapter navigation');
  } finally { await app.close(); }
 }
 

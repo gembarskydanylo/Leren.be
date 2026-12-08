@@ -11,6 +11,7 @@ function mutations(dump) {
  const files = {};
  let d = clone(); d.categories[0].tabs.push('no_such_lesson'); assert.ok(has(audit(d, files), 'CRITICAL', /no cards/), 'broken chapter reference is detected');
  d = clone(); d.nlCards[1].id = d.nlCards[0].id; assert.ok(has(audit(d, files), 'HIGH', /duplicate card ID/), 'duplicate card ID is detected');
+ d = clone(); const sh = d.nlCards.find(c => c.sharedRef); assert.ok(sh, 'a shared book card is in the data'); sh.sharedRef = false; assert.ok(has(audit(d, files), 'HIGH', /duplicate card ID/), 'a second card object with a shared ID is still detected');
  d = clone(); d.nlCards[0].fr = '  '; assert.ok(has(audit(d, files), 'HIGH', /empty fr text/), 'empty translation is detected');
  d = clone(); d.categories.forEach(c => c.tabs = c.tabs.filter(t => t !== d.nlCards[0].tab)); assert.ok(has(audit(d, files), 'HIGH', /not in any chapter/), 'unreachable lesson is detected');
  d = clone(); const q = d.toets.find(t => t.questions?.some(x => x.opts?.length)).questions.find(x => x.opts?.length); q.ok = 9; assert.ok(sev(audit(d, files), 'CRITICAL').length, 'answer index outside the options is detected');
@@ -20,7 +21,7 @@ function mutations(dump) {
  assert.ok(has(audit(dump, {nl: {manifest: new Set(['deadbeef']), files: new Set()}}), 'HIGH', /does not exist/), 'manifest entry without a file is detected');
  assert.equal(scriptProblem('uk', 'mother'), 'Ukrainian field has no Cyrillic text'); assert.equal(scriptProblem('uk', 'мама'), null);
  assert.equal(scriptProblem('ar', 'mother'), 'Arabic field has no Arabic text'); assert.equal(scriptProblem('en', 'мама'), 'en field contains Cyrillic/Arabic text');
- console.log('PASS: mutation check — 12 rules fire on deliberately broken data');
+ console.log('PASS: mutation check — 13 rules fire on deliberately broken data');
 }
 
 (async () => {

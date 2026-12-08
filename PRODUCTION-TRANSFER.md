@@ -39,3 +39,12 @@ UI-114 published as5d91907, successful Pages run40465124797. All5 changed live s
 
 ## UI-171 — TEST-019 first run → first lesson (transferred)
 Transferred from Leren.be-test TEST-019 on the user's approval. No migration: only the new key leren_start_known_v1. Not transferred with it: modules/home-v2 (TEST-016) — production keeps its own banner and course switch, which now carry the plain-words level names and the CEFR sentence. Rollback: revert the merge and release 227 (cache version) so phones pick it up.
+
+## Book 2 words — A1.2 «🏠 Wonen en diensten» · release candidate 296 · not transferred yet
+Owner's answers of 7 December 2026: work in Leren.be (branch `claude/book-words-winkels`, Draft PR, no merge, nothing on lerenbe.com); of the 9 sensitive words only «het wapen»; structure A1.2 «🏠 Wonen en diensten» with blocks Wonen, Afval, Gezondheid, Diensten, at most 24 cards per theme. Leren.be-test is no longer updated.
+
+What moves: `modules/book-words/data.js` (new, loaded with `defer`), `course-curriculum.js` (`extend()` for a chapter that arrives later, topic picture override), `app.js` (`bookWordsApply()` at the start of `start()`, a shared card counted once in `allItems`/`allVocab`, the BE/NL note under the meaning), `modules/design-system/learning.css` (`.word-note`), `modules/focused-home/ui.js` (chapter picture from `topicInfo().image`, `data-chapter` on the topic tile), `modules/test-library/ui.js` (A1.2 block «17–20»), `dict/src/20-boekje-2.tsv` + rebuilt `dict/nl.json` (+264 entries), `index.html`, `sw.js` (+1 offline file), `tests/book-words-browser.cjs`, version pins and test expectations (A1.2: 17 chapters, 5 test blocks); `tests/v3/tools/test-043/content-audit.cjs` accepts a card shared by two lessons when it is the same object.
+
+Progress: existing card IDs are untouched; 67 existing cards are referenced by ID (same object, same progress). New cards use fixed `bw_` IDs. The chapter test has its own ID (`course_wonendiensten_v2`). No storage migration.
+
+Before publishing: the pictures (table «слово → файл» for approval; 151 new pictures and 99 repeats inside a theme still to make one by one with the owner's «так»), book 1 (`book-words-p6-40.tsv`, not received yet: its shared words will refer to the `b1`-tagged cards), and the release number (296 is a candidate; TEST-051 = 294 and «In welke bak?» = 295 are open too; whichever is published later takes a new number; 293 stays reserved for the rollback).

@@ -31,8 +31,8 @@ assert(T.uk.fineBox.includes('€50') && T.uk.fineBox.includes('€500'), 'real 
 for (const f of ['modules/afval/game.js', 'modules/afval/art.js', 'modules/afval/style.css']) assert(!/https?:\/\//.test(read(f).replace(/betersorteren\.be/g, '')), f + ': no network');
 const html = read('index.html'), sw = read('sw.js');
 assert(!/<script[^>]+afval/.test(html), 'the game is not on the first screen');
-assert.match(html, /href="\.\/modules\/afval\/style\.css\?v=295" data-lazy="afval" disabled/);
-for (const f of ['./modules/afval/game.js?v=295', './modules/afval/art.js?v=295', './modules/afval/style.css?v=295', './img/games/afval-v295.webp']) assert(sw.includes('"' + f + '"'), 'offline: ' + f);
+assert.match(html, /href="\.\/modules\/afval\/style\.css\?v=297" data-lazy="afval" disabled/);
+for (const f of ['./modules/afval/game.js?v=297', './modules/afval/art.js?v=297', './modules/afval/style.css?v=297', './img/games/afval-v295.webp']) assert(sw.includes('"' + f + '"'), 'offline: ' + f);
 console.log('PASS: afval data — 37 items in 3 levels, uk/en/fr/ar names and explanations, 2021 blue-bag rule, Dutch sentences, offline files, not on the first screen');
 // ---- 2. the real app
 const {start} = require('./lib/local-app.cjs');

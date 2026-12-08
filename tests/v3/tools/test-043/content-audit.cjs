@@ -13,7 +13,11 @@ function dumpInPage() {
  const C = globalThis.LerenCourseData || {}, X = globalThis.LerenCourseExams || {};
  const plain = o => JSON.parse(JSON.stringify(o, (k, v) => typeof v === 'function' ? undefined : v));
  const hash = t => (typeof audioHash === 'function' ? audioHash(t) : null);
- const nlCards = Object.entries(DATA).flatMap(([tab, d]) => d.items.map(c => ({tab, ...c, icon: c.icon ? String(c.icon).slice(0, 40) : '', audio: hash(c.nl)})));
+ // Book words (296): a card that two lessons share is the same object in both (one card, two references, one progress) —
+ // marked sharedRef so it is not reported as a duplicate ID; two different cards with one ID still are.
+ const firstCard = new Map();
+ const nlCards = Object.entries(DATA).flatMap(([tab, d]) => d.items.map(c => { const sharedRef = firstCard.get(c.id) === c; if (!firstCard.has(c.id)) firstCard.set(c.id, c);
+  return {tab, ...c, icon: c.icon ? String(c.icon).slice(0, 40) : '', audio: hash(c.nl), sharedRef}; }));
  const courses = {};
  for (const [lang, c] of Object.entries(C)) courses[lang] = {
   chapters: plain(c.curriculum.chapters), advanced: plain(c.curriculum.advanced || []), chapterNames: plain(c.curriculum.chapterNames || {}),
@@ -67,7 +71,7 @@ function audit(d, files = audioFiles()) {
  const ids = new Map();
  for (const c of d.nlCards) {
   const ch = chapterOf[c.tab] || '?';
-  if (ids.has(c.id)) add('HIGH', 'nl', ch, c.tab, c.id, 'duplicate card ID (also in ' + ids.get(c.id) + ')', 'give one card a new ID; never rename the legacy one');
+  if (ids.has(c.id) && !c.sharedRef) add('HIGH', 'nl', ch, c.tab, c.id, 'duplicate card ID (also in ' + ids.get(c.id) + ')', 'give one card a new ID; never rename the legacy one');
   ids.set(c.id, c.tab);
   for (const l of ['nl', ...UI_LANGS]) {
    const v = c[l];

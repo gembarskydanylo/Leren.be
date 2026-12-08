@@ -40,7 +40,7 @@ const desktopHome = fs.readFileSync(path.join(root, 'modules/desktop-home/style.
 for (const r of ['.learning-path[data-screen="home"]{max-width:1240px}', '.learning-path[data-screen="home"] .fh-hero{scroll-margin-top:105px}']) assert(desktopHome.includes(r), 'home rule kept in the always-loaded desktop-home stylesheet: ' + r);
 const box = {localStorage: {getItem: () => null, setItem() {}}};
 vm.runInNewContext(read('modules/courses/registry.js'), box);
-const FILES = box.LerenCourses.FILES, lazyScripts = [...new Set(Object.values(FILES).flat())].concat(['./modules/afval/art.js?v=295', './modules/afval/game.js?v=295']); // «In welke bak?» (295) loads its scripts when opened
+const FILES = box.LerenCourses.FILES, lazyScripts = [...new Set(Object.values(FILES).flat())].concat(['./modules/afval/art.js?v=297', './modules/afval/game.js?v=297']); // «In welke bak?» (295) loads its scripts when opened
 assert.deepEqual(Object.keys(FILES).sort(), ['en', 'fr']);
 for (const u of lazyScripts) {
  assert(fs.existsSync(path.join(root, u.split('?')[0])), 'exists: ' + u);
