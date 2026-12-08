@@ -3,7 +3,8 @@
 // - the setting off → the learner stays on the answer until «Далі»;
 // - a tap in the feedback (🔊 again) keeps the learner there;
 // - wrong answer → no automatic move, the word comes back once two questions later, the round grows by one;
-// - progress (XP, card state) is saved for the right answer before the move.
+// - progress (XP, card state) is saved for the right answer before the move;
+// - the feedback shows Lexi «correct» / «support» (img/lexi/states).
 const assert = require('node:assert/strict');
 const {start} = require('./lib/local-app.cjs');
 
@@ -30,6 +31,7 @@ const {start} = require('./lib/local-app.cjs');
 
   // 2. a tap in the feedback keeps the learner on the answer.
   const second = await pick(true);
+  assert.equal(await p.evaluate(() => document.querySelector('#feedback .comp-lexi')?.dataset.state), 'correct', 'Lexi «correct» after a right answer');
   await p.dispatchEvent('#feedback', 'pointerdown');
   await p.waitForTimeout(2600);
   assert.equal(await p.evaluate(() => item.id), second, 'tap in the feedback: stays on the answer');
@@ -49,6 +51,7 @@ const {start} = require('./lib/local-app.cjs');
   await p.waitForTimeout(2600);
   const after = await p.evaluate(() => ({id: item.id, total: roundTotal, again: deck.filter(i => i.id === item.id).length, pos: deck.length - 1 - deck.map(i => i.id).lastIndexOf(item.id)}));
   assert.equal(after.id, wrong, 'wrong answer: waits for «Далі»');
+  assert.equal(await p.evaluate(() => document.querySelector('#feedback .comp-lexi')?.dataset.state), 'support', 'Lexi «support» after a wrong answer');
   assert.equal(after.total, s.total + 1, 'round grows by the repeated word');
   assert.equal(after.again, 1, 'the word is queued again once');
   assert.equal(after.pos, 2, 'it comes back after two other questions');
