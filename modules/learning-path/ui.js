@@ -337,8 +337,11 @@
    const figure=node('figure','lp-word-art');figure.dataset.word=w.id;
    if(w.id==='b_wakker'||w.nl==='wakker worden'){
     const img=node('img');img.src='./img/learning-path/wake-cat-v1-656.webp';img.alt='Кіт прокидається і потягується біля будильника';figure.appendChild(img);
+   }else if(!w.icon){
+    // TEST-052: no verified picture (or a wrong one was hidden): a neutral card, not a stand-in book icon.
+    figure.classList.add('lp-neutral');figure.setAttribute('aria-hidden','true');
    }else{
-    const icon=String(w.icon||'📚'),svg=icon.startsWith('<')?icon:(globalThis.LerenCardArt?.A?.[icon]||'');figure.setAttribute('aria-label',w.nl);
+    const icon=String(w.icon),svg=icon.startsWith('<')?icon:(globalThis.LerenCardArt?.A?.[icon]||'');figure.setAttribute('aria-label',w.nl);
     if(svg){figure.classList.add('lp-drawn');figure.innerHTML=svg}
     else if(globalThis.LerenEmoji){const img=globalThis.LerenEmoji.make(icon,'lp-emoji-art');img.alt=w.nl;img.removeAttribute('aria-hidden');figure.appendChild(img)}
     else figure.textContent=icon;
@@ -353,9 +356,11 @@
    const stems=v=>new Set(String(v||'').toLowerCase().split(/[^\p{L}]+/u).filter(z=>z.length>=5).map(z=>z.slice(0,5)));
    const own=[stems(value),stems(w.nl)],close=x=>[stems(x[key]||x.uk),stems(x.nl)].some((S,i)=>[...S].some(z=>own[i].has(z)));
    const learned=new Set(session?.ids||[]);
+   // TEST-052: a synonym or Belgian/Netherlands variant (de vestiaire = de garderobe) is a correct answer too: never a distractor.
+   const bare=v=>String(v||'').toLowerCase().replace(/\([^)]*\)/g,'').replace(/\s+/g,' ').trim(),same=x=>x.pair===w.id||w.pair===x.id||(w.pair&&x.pair===w.pair)||bare(x.uk)===bare(w.uk)||bare(x[lang])===bare(w[lang])&&!!bare(w[lang])||bare(x.nl)===bare(w.nl);
    const tiers=[x=>learned.has(x.id)&&shape(x[key]||x.uk)===want,x=>shape(x[key]||x.uk)===want,x=>shape(x[key]||x.uk)!=='s'||want==='s',()=>true];
-   for(const fit of tiers){for(const x of pool){if(opts.length===4)break;const text=x[key]||x.uk;if(!seen.has(text)&&x.id!==w.id&&!close(x)&&fit(x)){seen.add(text);opts.push({text,ok:false})}}if(opts.length===4)break}
-   for(const x of pool){if(opts.length===4)break;const text=x[key]||x.uk;if(!seen.has(text)&&x.id!==w.id){seen.add(text);opts.push({text,ok:false})}}
+   for(const fit of tiers){for(const x of pool){if(opts.length===4)break;const text=x[key]||x.uk;if(!seen.has(text)&&x.id!==w.id&&!same(x)&&!close(x)&&fit(x)){seen.add(text);opts.push({text,ok:false})}}if(opts.length===4)break}
+   for(const x of pool){if(opts.length===4)break;const text=x[key]||x.uk;if(!seen.has(text)&&x.id!==w.id&&!same(x)){seen.add(text);opts.push({text,ok:false})}}
    return opts.sort(()=>Math.random()-.5);
   }
   function exercises(){

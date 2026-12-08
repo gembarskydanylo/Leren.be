@@ -464,8 +464,8 @@ bw_gummistok|de gummistok|гумовий кийок|rubber baton|la matraque en 
 bw_dief|de dief|злодій|thief|le voleur|اللص|🦹|De dief heeft mijn fiets gestolen.|Злодій украв мій велосипед.|pl:dieven
 bw_boef|de boef|бандит|crook|le bandit|المجرم|🦹|De politie zoekt de boef.|Поліція шукає бандита.|pl:boeven
 bw_schurk|de schurk|негідник|villain|le scélérat|الوغد|🦹|In de film is hij de schurk.|У фільмі він негідник.|pl:schurken
-bw_zijaanzicht|het zijaanzicht|вигляд збоку, профіль|side view|la vue de profil|المنظر الجانبي|👤|De politie maakt een foto in zijaanzicht.|Поліція робить фото збоку.|pl:zijaanzichten
-bw_profiel|het profiel|профіль|profile|le profil|الجانب (البروفايل)|👤|Kijk naar links: zo zien we je profiel.|Подивися ліворуч: так ми бачимо твій профіль.|pl:profielen
+bw_zijaanzicht|het zijaanzicht|вигляд збоку, профіль|side view|la vue de profil|المنظر الجانبي|👤|De politie maakt een foto in zijaanzicht.|Поліція робить фото збоку.|=bw_profiel pl:zijaanzichten
+bw_profiel|het profiel|профіль|profile|le profil|الجانب (البروفايل)|👤|Kijk naar links: zo zien we je profiel.|Подивися ліворуч: так ми бачимо твій профіль.|=bw_zijaanzicht pl:profielen
 bw_vooraanzicht|het vooraanzicht|вигляд спереду|front view|la vue de face|المنظر الأمامي|🧑|Eerst een foto in vooraanzicht.|Спочатку фото анфас.|pl:vooraanzichten
 bw_inschrijvingskaart|de inschrijvingskaart van het voertuig|техпаспорт авто|vehicle registration card|le certificat d’immatriculation|بطاقة تسجيل المركبة|🪪|Mag ik de inschrijvingskaart van het voertuig zien?|Можна побачити техпаспорт авто?|pl:-
 `],

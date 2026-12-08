@@ -1270,11 +1270,15 @@ function questionPicture(it,context={}){
   const img=globalThis.LerenEmoji.make(ic,"question-picture");img.alt=label;img.removeAttribute("aria-hidden");return img;
  };
  const picture=source=>drawn(typeof source?.icon==="string"?source.icon:"");
+ // TEST-052: a card whose picture shows another thing (LerenPictureCheck, data/picture-audit.json) shows no picture —
+ // not the picture of a word with similar text. Better no picture than a wrong one.
+ const none=()=>{const n=el("span","question-picture-none");n.hidden=true;return n};
  const id=String(it?.id||"");
  if(id)for(const topic of Object.values(DATA)){
   const byId=(topic.items||[]).find(word=>String(word.id||"")===id);
-  if(byId){const found=picture(byId);if(found)return found}
+  if(byId){if(byId.picture==="none")return none();const found=picture(byId);if(found)return found}
  }
+ if(it?.picture==="none")return none();
  const own=picture(it);if(own)return own;
 
  // Exam questions often contain no icon field. Match their prompt and sentence
@@ -1285,9 +1289,10 @@ function questionPicture(it,context={}){
  const clean=s=>String(s||"").toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\p{L}\p{N}]+/gu," ").trim();
  const noise=new Set(["de","het","een","van","voor","naar","met","dan","dat","dit","wat","waar","wie","hoe","the","and","from","with","when","what","where","which","that","this","pour","dans","avec","quoi","comment","الذي","التي"]);
  const normalized=clean(source),sourceTokens=new Set(normalized.split(" "));
- let best=null,bestScore=0;
+ let best=null,bestScore=0;const checkedPictures=!!globalThis.LerenPictureCheck;
  for(const topic of Object.values(DATA))for(const word of topic.items||[]){
   if(!word.icon&&!word.nl)continue;
+  if(checkedPictures&&word.picture!=="ok")continue; // another word's picture only when it is verified (exact meaning)
   let score=0;
   for(const value of [word.nl,word.en,word.fr,word.uk,word.ar,word.art_nl,word.art_fr]){
    const phrase=clean(value);if(phrase.length<4)continue;
@@ -1311,7 +1316,7 @@ function questionPicture(it,context={}){
   [/(number|how many|hoeveel|cijfer|vijftien|twintig|euro|price|cost|kost|geld|числ|скільки|ціна|грош)/,"🔢"],
   [/(train|trein|station|bus|tram|ticket|reis|travel|поїзд|станці|подорож|транспорт)/,"🚆"],
   [/(shop|winkel|supermarket|supermarkt|buy|koop|kassa|brood|melk|food|магазин|куп|хліб|молок|продукт)/,"🛒"],
-  [/(bank|office|kantoor|work|werk|job|vergadering|geld|банк|офіс|робот|нарад|зарплат)/,"🏦"],
+  [/(bank|банк)/,"🏦"],[/(office|kantoor|work|werk|job|vergadering|офіс|робот|нарад|зарплат)/,"💼"],
   [/(home|house|huis|room|kamer|bedroom|slaapkamer|rent|huur|дім|житл|кімнат|оренд)/,"🏠"],
   [/(weather|weer|rain|regen|sun|zon|wind|snow|sneeuw|погод|дощ|сонц|вітер|сніг)/,"🌤️"],
   [/(doctor|dokter|health|ziek|pijn|body|lichaam|hospital|ziekenhuis|лікар|здоров|аптек|таблет|болить|лікарн)/,"🏥"],
@@ -2208,7 +2213,11 @@ function makeOptions(cur){
  // Skip distractors that would also be a correct answer (same prompt text)
  // and ones sharing a meaning part with it ("добрий / хороший" vs "добрий / привітний", "рука (кисть)" vs "рука (від плеча)")
  const parts=v=>String(v).toLowerCase().replace(/\([^)]*\)/g,"").split(/[\/,;]|\s[–-]\s/).map(z=>z.trim()).filter(Boolean);
- const cp=new Set(parts(correct)),clash=v=>parts(v).some(z=>cp.has(z)),pool=shuffle(itemsFor().filter(x=>x.id!==cur.id&&!x.gap&&g(x)!==g(cur)));
+ // TEST-052: synonyms and Belgian/Netherlands variants (de vestiaire = de garderobe, de boete = de bekeuring = de bon)
+ // are never offered as a wrong answer: they are linked (book words «=id») or mean the same once «(BE)», «(NL)» … are dropped.
+ const bare=v=>String(v||"").toLowerCase().replace(/\([^)]*\)/g,"").replace(/\s+/g," ").trim();
+ const same=(a,b)=>a.pair===b.id||b.pair===a.id||(a.pair&&a.pair===b.pair)||bare(meaningFor(a))===bare(meaningFor(b))||bare(labelFor(a))===bare(labelFor(b));
+ const cp=new Set(parts(correct)),clash=v=>parts(v).some(z=>cp.has(z)),pool=shuffle(itemsFor().filter(x=>x.id!==cur.id&&!x.gap&&g(x)!==g(cur)&&!same(x,cur)));
  for(const pass of [0,1])for(const x of pool){
   if(out.length>=3)break;
   const v=f(x);
@@ -2268,13 +2277,13 @@ function nextQuestion(){
  top.appendChild(el("small","",mode==="audio"?u.audioSub:mode==="study"?u.studySub:mode==="review"&&!item.gap?(u.reviewSub||subLabel):subLabel));
  
  if(mode==="audio"){
-  top.appendChild(questionPicture(item));
+  top.appendChild(afterAnswer(questionPicture(item)));
  }else{
   if(tab==="clock" && mode!=="study"){
    top.appendChild(renderClockFace(item.nl));
    top.appendChild(el("p","",meaningFor(item)));
   } else {
-   top.appendChild(questionPicture(item));
+   const qp=questionPicture(item);top.appendChild(mode==="review"&&!item.gap?afterAnswer(qp):qp);
    if(item.gap&&mode!=="study"){
     const [a,b]=item.gap.replace(/(.) — /g,"$1\n— ").split("___"),h=el("h2","vh-sent kt-sent");tgt(h);
     h.append(a,el("span","vh-gap active","…"),b);top.appendChild(h);
@@ -2336,8 +2345,12 @@ function renderStudyControls(card){
  };row.appendChild(again);card.appendChild(row);
 }
 
+// TEST-052: when the answers are meanings (listening, review), the word's picture would give the answer away:
+// it appears with the feedback, after the answer.
+function afterAnswer(pic){if(pic&&pic.style){pic.dataset.afterAnswer="1";pic.style.display="none"}return pic}
+function showAfterAnswer(){document.querySelectorAll("#card [data-after-answer]").forEach(x=>{x.style.display=""})}
 function answer(ok,btn){
- if(locked)return;locked=true;
+ if(locked)return;locked=true;showAfterAnswer();
  const u=getUI(),s=stateFor(item.id);s.seen++;let gain=0;skillLog(mode==="audio"?"luisteren":"lezen",ok);
  if(ok){gain=xpForCorrect(s);right++;roundPoints+=gain;addXP(gain);LerenSRS.update(s,true)}
  else LerenSRS.update(s,false);
@@ -6396,6 +6409,8 @@ function bookWordsApply(){
 function start(){
  gameTitles();
  bookWordsApply();
+ // TEST-052: per card, a picture that shows another thing is hidden (modules/card-art/check.js, deferred).
+ if(window.LerenPictureCheck)LerenPictureCheck.applyData(DATA);
  try{
   const t=localStorage.getItem("poly_theme");
   document.documentElement.dataset.theme=(t==="dark"||t==="glass")?"dark":"light"; // old "glass" was a dark look

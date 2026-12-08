@@ -67,7 +67,7 @@
   close.setAttribute('aria-label',C.close);head.append(title,close);const body=node('div','cp-body');stage.append(head,body);
   document.body.appendChild(stage);document.documentElement.classList.add('cp-open');
   globalThis.LerenLazy?.gate(stage,'course-player'); // release 283: its stylesheet loads with the player
-  const pack=globalThis.LerenCourseData?.[lang];
+  const pack=globalThis.LerenCourseData?.[lang];globalThis.LerenPictureCheck?.applyData?.(pack?.data); // TEST-052: wrong pictures hidden per card
   recLoad(lang);
   // Release 283: the lessons of English and French load when the player opens them; it waits, then opens as before.
   if(!pack&&R.FILES?.[lang]&&R.load){
@@ -147,7 +147,8 @@
     body.appendChild(button(C.back,()=>{model.state.session=null;home()}));return;
    }
    const w=model.current(),progress=node('p','cp-muted',(s.index+1)+' / '+s.ids.length);body.appendChild(progress);stage.dataset.card=w.id;stage.dataset.phase=STEPS[s.phase];
-   const art=node('div','cp-art',w.icon||'📘');art.setAttribute('aria-hidden','true');
+   // TEST-052: a card without a verified picture shows none (not a stand-in book icon).
+   const art=w.icon?node('div','cp-art',w.icon):document.createTextNode('');if(w.icon)art.setAttribute('aria-hidden','true');
    if(s.phase===0){
     const word=node('p','cp-word',target(w));word.lang=lang;word.dir='ltr';
     const say=button('🔊 '+C.sound,()=>speak(target(w),lang),'cp-btn cp-sound');
@@ -177,7 +178,7 @@
  }
  /* Today screen data for a non-Dutch course, without opening it: the next lesson, a lesson in progress, progress. */
  function status(lang,ui='uk'){
-  const R=globalThis.LerenCourses,C=COPY[ui]||COPY.uk,info=R?.COURSES?.[lang],pack=globalThis.LerenCourseData?.[lang];if(!info||!pack)return null;
+  const R=globalThis.LerenCourses,C=COPY[ui]||COPY.uk,info=R?.COURSES?.[lang],pack=globalThis.LerenCourseData?.[lang];if(!info||!pack)return null;globalThis.LerenPictureCheck?.applyData?.(pack.data);
   const core=globalThis.LerenLearningPath,course=core.catalog(pack.data,pack.curriculum,{text:pack.text}),model=core.create(course,routeStorage,{key:R.key('leren_path_v1',lang)});
   const levels=[...new Set(course.chapters.map(c=>c.level))],next=model.recommended()||levels.map(lv=>lv===model.state.course?null:model.recommended(lv)).find(Boolean)||null,s=model.state.session;
   const ch=next?course.chapters.find(c=>c.id===next.chapter):null,n=ch?ch.lessons.findIndex(l=>l.id===next.id)+1:0;

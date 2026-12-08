@@ -53,3 +53,5 @@ main[data-view=lesson] #card{background:var(--lb-surface);border:1px solid var(-
 html.lp-focus #learningPath .fl-answer .lp-word-art.lp-photo,.lp-feedback .lp-word-art.lp-photo{width:96px;height:72px;flex:0 0 96px;margin:0;border-radius:12px}
 @media (max-height:700px){html.lp-focus #learningPath .fl-task .lp-word-art.lp-photo{width:min(100%,300px)}}
 @media (max-height:480px){html.lp-focus #learningPath .fl-task .lp-word-art.lp-photo{display:none}}
+/* TEST-052: a word without a verified picture shows none (its wrong picture was hidden) */
+.lp-word-art.lp-neutral{display:none}
