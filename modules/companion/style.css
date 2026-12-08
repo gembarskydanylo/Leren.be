@@ -21,3 +21,4 @@ header .brand{display:grid;grid-template-columns:38px auto;column-gap:10px;row-g
 .comp-header-route[hidden]{display:none}
 
 .rw-scene.is-gifted .comp-cat{animation:comp-jump .65s ease both}@keyframes comp-jump{0%,100%{transform:translateY(0)}35%{transform:translateY(-18px) rotate(-5deg)}70%{transform:translateY(-4px) rotate(4deg)}}@media(prefers-reduced-motion:reduce){.rw-scene.is-gifted .comp-cat{animation:none}}
+.comp-feedback .comp-lexi{flex:none;width:70px;height:80px;object-fit:contain;filter:drop-shadow(0 6px 4px #a95b191b)}

@@ -20,7 +20,7 @@ const html = read('index.html'), sw = read('sw.js');
 // every file the worker keeps (APP_FILES grows with push() further down sw.js)
 const swc = {self: {addEventListener() {}, location: {origin: 'http://x'}}, console, URL}; vm.createContext(swc); vm.runInContext(sw + ';this.F = APP_FILES', swc); const APP = [...swc.F];
 const CACHE = (sw.match(/const CACHE_NAME = "(leren-be-v\d+)"/) || [])[1];
-const LAZY = {'course-player': 'modules/course-player/style.css', invitation: 'modules/learning-path/invitation.css', 'home-showcase': 'modules/home-showcase/style.css', 'word-builder': 'modules/word-builder/style.css', kamer: 'modules/kamer/style.css'};
+const LAZY = {'course-player': 'modules/course-player/style.css', invitation: 'modules/learning-path/invitation.css', 'home-showcase': 'modules/home-showcase/style.css', 'word-builder': 'modules/word-builder/style.css', kamer: 'modules/kamer/style.css', afval: 'modules/afval/style.css'};
 
 // ---- 1. static
 const links = [...html.matchAll(/<link\b[^>]*>/g)].map(m => m[0]).filter(t => /\brel="stylesheet"/.test(t));
@@ -40,7 +40,7 @@ const desktopHome = fs.readFileSync(path.join(root, 'modules/desktop-home/style.
 for (const r of ['.learning-path[data-screen="home"]{max-width:1240px}', '.learning-path[data-screen="home"] .fh-hero{scroll-margin-top:105px}']) assert(desktopHome.includes(r), 'home rule kept in the always-loaded desktop-home stylesheet: ' + r);
 const box = {localStorage: {getItem: () => null, setItem() {}}};
 vm.runInNewContext(read('modules/courses/registry.js'), box);
-const FILES = box.LerenCourses.FILES, lazyScripts = [...new Set(Object.values(FILES).flat())];
+const FILES = box.LerenCourses.FILES, lazyScripts = [...new Set(Object.values(FILES).flat())].concat(['./modules/afval/art.js?v=297', './modules/afval/game.js?v=297']); // «In welke bak?» (295) loads its scripts when opened
 assert.deepEqual(Object.keys(FILES).sort(), ['en', 'fr']);
 for (const u of lazyScripts) {
  assert(fs.existsSync(path.join(root, u.split('?')[0])), 'exists: ' + u);
@@ -137,13 +137,14 @@ function serve() {
    const got = log.urls.slice(u0).filter(u => lazyFiles.some(f => f.split('?')[0] === u));
    if (got.length) bad.push('first screen downloaded lazy files: ' + got.join(', '));
    const st = await page.evaluate(() => ({off: [...document.querySelectorAll('link[data-lazy]')].filter(l => l.disabled && !l.sheet).length, courses: Object.keys(globalThis.LerenCourseData || {})}));
-   if (st.off !== 5 || st.courses.length) bad.push('first screen: lazy stylesheets / courses already there: ' + JSON.stringify(st));
+   if (st.off !== 6 || st.courses.length) bad.push('first screen: lazy stylesheets / courses already there: ' + JSON.stringify(st));
    await same(page, 'home (phone)', () => 0, () => true);
    await same(page, 'course map (phone)', MAP, () => !!document.querySelector('#learningPath .fh-topic'));
    await same(page, 'games', () => { curLevel = 'a11'; setView('games'); renderGamesHome() }, () => !!document.querySelector('[data-game="kamer1"]'));
    await same(page, 'Kamer A1', () => { curLevel = 'a11'; kamer1Start() }, () => !!document.querySelector('#card .k'));
    await same(page, 'Kamer A2', () => { curLevel = 'a21'; kamerStart() }, () => !!document.querySelector('#card .k-menu'));
    await same(page, 'word builder', () => { curLevel = 'a11'; wbStart() }, () => !!document.querySelector('#card .wb'));
+   await same(page, 'In welke bak?', () => { curLevel = 'a11'; afvalStart() }, () => !!document.querySelector('#card .afv-levels'));
    await same(page, 'Dutch lesson', () => { setView('path'); learningPath.home(); document.querySelector('#learningPath .td-start').click() }, () => !document.querySelector('#learningPath .td-start'));
    await same(page, 'Dutch exam A1.2', () => { switchCourse('a12'); setView('toets'); document.querySelector('#examPick').click() }, () => !!document.querySelector('.ex-tile'));
    await same(page, 'Dutch exam writing', () => EXAM12._write(EXAM12.tasks()[0]), () => !!document.querySelector('.ex-text, .ex-model, .ex-ta'));

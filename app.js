@@ -1227,6 +1227,7 @@ const activeCatObj=CATEGORIES.find(c=>c.id===currentCat)||CATEGORIES[0];
 if(tab!=="all"&&!activeCatObj.tabs.includes(tab)||!tabVisible(tab)){currentCat=CATEGORIES[0].id;tab=CATEGORIES[0].tabs[0];}
 
 let mode="quiz",deck=[],q=0,right=0,round=1,roundTotal=0,roundBase=0,locked=false,item=null;
+let autoNextTimer=0,requeued=new Set(); // TEST-052 lesson flow (lessonFlow)
 let score=loadNumber("poly_score",0),roundPoints=0,sessionIds=[],store=loadStore();
 // This browser's own id for per-device counters (modules/sync/merge.js). Never synced, never in backups.
 const DEVICE_ID=(()=>{let id=null;try{id=localStorage.getItem("leren_device_id")}catch(e){}if(!id||!/^d[a-z0-9]{4,30}$/.test(id)){id=LerenMerge.newDeviceId();try{localStorage.setItem("leren_device_id",id)}catch(e){}}return id})();
@@ -1270,11 +1271,15 @@ function questionPicture(it,context={}){
   const img=globalThis.LerenEmoji.make(ic,"question-picture");img.alt=label;img.removeAttribute("aria-hidden");return img;
  };
  const picture=source=>drawn(typeof source?.icon==="string"?source.icon:"");
+ // TEST-052: a card whose picture shows another thing (LerenPictureCheck, data/picture-audit.json) shows no picture —
+ // not the picture of a word with similar text. Better no picture than a wrong one.
+ const none=()=>{const n=el("span","question-picture-none");n.hidden=true;return n};
  const id=String(it?.id||"");
  if(id)for(const topic of Object.values(DATA)){
   const byId=(topic.items||[]).find(word=>String(word.id||"")===id);
-  if(byId){const found=picture(byId);if(found)return found}
+  if(byId){if(byId.picture==="none")return none();const found=picture(byId);if(found)return found}
  }
+ if(it?.picture==="none")return none();
  const own=picture(it);if(own)return own;
 
  // Exam questions often contain no icon field. Match their prompt and sentence
@@ -1285,9 +1290,10 @@ function questionPicture(it,context={}){
  const clean=s=>String(s||"").toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\p{L}\p{N}]+/gu," ").trim();
  const noise=new Set(["de","het","een","van","voor","naar","met","dan","dat","dit","wat","waar","wie","hoe","the","and","from","with","when","what","where","which","that","this","pour","dans","avec","quoi","comment","الذي","التي"]);
  const normalized=clean(source),sourceTokens=new Set(normalized.split(" "));
- let best=null,bestScore=0;
+ let best=null,bestScore=0;const checkedPictures=!!globalThis.LerenPictureCheck;
  for(const topic of Object.values(DATA))for(const word of topic.items||[]){
   if(!word.icon&&!word.nl)continue;
+  if(checkedPictures&&word.picture!=="ok")continue; // another word's picture only when it is verified (exact meaning)
   let score=0;
   for(const value of [word.nl,word.en,word.fr,word.uk,word.ar,word.art_nl,word.art_fr]){
    const phrase=clean(value);if(phrase.length<4)continue;
@@ -1311,7 +1317,7 @@ function questionPicture(it,context={}){
   [/(number|how many|hoeveel|cijfer|vijftien|twintig|euro|price|cost|kost|geld|числ|скільки|ціна|грош)/,"🔢"],
   [/(train|trein|station|bus|tram|ticket|reis|travel|поїзд|станці|подорож|транспорт)/,"🚆"],
   [/(shop|winkel|supermarket|supermarkt|buy|koop|kassa|brood|melk|food|магазин|куп|хліб|молок|продукт)/,"🛒"],
-  [/(bank|office|kantoor|work|werk|job|vergadering|geld|банк|офіс|робот|нарад|зарплат)/,"🏦"],
+  [/(bank|банк)/,"🏦"],[/(office|kantoor|work|werk|job|vergadering|офіс|робот|нарад|зарплат)/,"💼"],
   [/(home|house|huis|room|kamer|bedroom|slaapkamer|rent|huur|дім|житл|кімнат|оренд)/,"🏠"],
   [/(weather|weer|rain|regen|sun|zon|wind|snow|sneeuw|погод|дощ|сонц|вітер|сніг)/,"🌤️"],
   [/(doctor|dokter|health|ziek|pijn|body|lichaam|hospital|ziekenhuis|лікар|здоров|аптек|таблет|болить|лікарн)/,"🏥"],
@@ -1396,7 +1402,8 @@ const artOf=it=>tab!=="dehet"?"":targetLang==="nl"?(it.art_nl||""):targetLang===
 const shown=it=>(artOf(it)?artOf(it)+" ":"")+labelFor(it);
 
 function stateFor(id){if(!store[id])store[id]={seen:0,correct:0,wrong:0,streak:0,due:0,known:false};if(typeof store[id].streak!=="number")store[id].streak=0;return store[id]}
-const allItems=()=>Object.values(DATA).flatMap(d=>d.items);
+// One card can sit in two topics (book words refer to existing cards): count it once.
+const allItems=()=>{const seen=new Set();return Object.values(DATA).flatMap(d=>d.items||[]).filter(x=>x&&!seen.has(x.id)&&seen.add(x.id))};
 // Words of one course (its topics); a word card belongs to the course of its topic.
 const levelItems=lv=>{const seen=new Set();return levelCats(lv).flatMap(c=>c.tabs).flatMap(t=>DATA[t]?.items||[]).filter(x=>x&&x.id&&!seen.has(x.id)&&seen.add(x.id))};
 // Words to review, most urgent first (forgotten words before words that only reached their date): modules/review/srs.js.
@@ -2011,10 +2018,10 @@ const AUDIO_DIRS={m:"audio/nl/",f:"audio/nl-f/"};
 // Versioned repairs bypass cached clips, retaining each teacher and text hash.
 const AUDIO_PRONUNCIATION_FIXES=new Set(["7dc692a9","c79493aa"]);
 function recordedAudioUrl(k,h){return AUDIO_DIRS[k]+(AUDIO_PRONUNCIATION_FIXES.has(h)?"pronunciation-v105/":"")+h+".m4a";}
-let audioSets={m:new Set(),f:new Set()},audioEl=null;
+let audioSets={m:new Set(),f:new Set()};
 function loadAudioManifest(){for(const k in AUDIO_DIRS){try{fetch(AUDIO_DIRS[k]+"manifest.json",{cache:"no-cache"}).then(r=>r.ok?r.json():[]).then(a=>{if(Array.isArray(a))audioSets[k]=new Set(a)}).catch(()=>{})}catch(e){}}}
 const REC_VOICE="__recorded",REC_VOICE_F="__recorded_f";
-const REC_RATE=.85; // recordings are made at -10%; played at 0.85 they are about 0.77 of normal speed (device voices use rate .75)
+const REC_RATE=.85; // (the audio manager's recRate) recordings are made at -10%; played at 0.85 they are about 0.77 of normal speed (device voices use rate .75)
 // v264: Lexi is the only AI teacher. The old Peter/Dafna "teacher" choice only picked the recorded voice:
 // carry it over once into the voice setting, after that the voice is chosen only in the voice settings.
 function migrateCharVoice(){if(lsGet("leren_voice_migrated",false))return;const v=lsGet("leren_rec_voice","");if(v!=="m"&&v!=="f"){const c=lsGet("leren_char","");if(c==="dafna"||c==="lotte")lsSet("leren_rec_voice","f")}lsSet("leren_voice_migrated",true)}
@@ -2022,32 +2029,24 @@ migrateCharVoice();
 function recVoice(){const v=lsGet("leren_rec_voice","");return v==="f"?"f":"m"}
 function recordedAvailable(){return targetLang==="nl"&&(audioSets.m.size>0||audioSets.f.size>0)}
 function useRecorded(){return targetLang==="nl"&&!lsGet("leren_voice_force_tts",false)}
-function playRecorded(text,button,onDone){
- const h=audioHash(text);if(!useRecorded())return false;
- const pref=recVoice(),k=audioSets[pref].has(h)?pref:audioSets[pref==="f"?"m":"f"].has(h)?(pref==="f"?"m":"f"):null;if(!k)return false;
- const token=++speechToken;
- try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}
- if(audioEl){audioEl.pause();audioEl=null}
- updateSpeechState(false);
- const a=new Audio(recordedAudioUrl(k,h));audioEl=a;a.preservesPitch=true;a.playbackRate=REC_RATE*sayRate;
- const done=()=>{if(token===speechToken){updateSpeechState(false);if(onDone)onDone()}};
- a.onplaying=()=>{if(token===speechToken)updateSpeechState(true,button)};a.onended=done;
- a.onerror=()=>{done();audioSets[k].delete(h);if(token===speechToken)sayTTS(text,button,onDone)};
- const pr=a.play();if(pr&&pr.catch)pr.catch(()=>done());
- return true;
+// TEST-051: every lesson sound goes through the shared audio manager (modules/audio-manager/audio.js): one sound at a
+// time, one reused <audio> element (iOS), «autoplay blocked» → an «enable sound» button, speeds, microphone lock.
+// app.js only says which clip a text has and which device voice to use.
+function recordedClip(text){
+ if(!useRecorded())return null;const h=audioHash(text),pref=recVoice(),alt=pref==="f"?"m":"f";
+ const k=audioSets[pref].has(h)?pref:audioSets[alt].has(h)?alt:null;return k?recordedAudioUrl(k,h):null;
 }
+function playRecorded(text,button,onDone){if(!recordedClip(text))return false;say(text,button,onDone);return true}
 let sayRate=1; // release 292: speed of one call (guided conversation: 0.7 / 0.85 / 1), 1 everywhere else
-function say(text,button,onDone,rate){
- sayRate=[0.7,0.85,1].includes(rate)?rate:1;
- try{if(playRecorded(text,button,onDone))return;
- sayTTS(text,button,onDone)}finally{sayRate=1}
+function say(text,button,onDone,rate,auto=false,kind="word"){
+ LerenAudio.play(text,{lang:targetLang,button,onDone:onDone?()=>onDone():null,rate:[0.7,0.85,1].includes(rate)?rate:1,auto,kind});
 }
-// Device speech. Chrome can hang: after a blocked call (speech before the first tap → "not-allowed") or a cancel()
-// (details: docs/APP-JS-NOTES.md)
+// Device speech for the multi-line dialogue readers (several utterances in a row). Plain words use say().
 const TTS={tok:0,keep:null};
-const ttsAllowed=()=>{const a=navigator.userActivation;return !a||a.hasBeenActive};
+const ttsAllowed=()=>LerenAudio.unlocked;
 function ttsSpeak(list,retried){
  const s=window.speechSynthesis;if(!s||!list.length||!ttsAllowed())return false;
+ if(!retried)LerenAudio.stop(); // one sound at a time, whoever started it
  const tok=++TTS.tok;
  const go=()=>{if(tok!==TTS.tok)return;let started=false;TTS.keep=list;
   list[0].addEventListener("start",()=>{started=true});
@@ -2061,35 +2060,44 @@ function ttsSpeak(list,retried){
  return true;
 }
 const TTS_FEMALE_RX=/\b(female|vrouw|ellen|claire|colette|fenna|dena|laura|lotte|saskia|nora|marijke|lize|google nederlands)\b/i,TTS_MALE_RX=/\b(male|man|xander|maarten|arnaud|frank|ruben|jasper|bart)\b/i;
-function sayTTS(text,button,onDone){
- try{
-  if(audioEl){audioEl.pause();audioEl=null}
-  if(!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window)){showSpeechNote();return}
-  const synth=window.speechSynthesis,token=++speechToken;
-  updateSpeechState(false);
-  const u=new SpeechSynthesisUtterance(String(text||""));
-  u.lang=speechLang();u.rate=.75*sayRate;u.volume=1;
-  const voices=speechVoices.length?speechVoices:(refreshSpeechVoices(),speechVoices),pre=u.lang.toLowerCase().split("-")[0];
-  const saved=lsGet("leren_voice_"+targetLang,"");
-  const byLang=voices.filter(x=>x.lang.toLowerCase().startsWith(pre)),exact=byLang.filter(x=>x.lang.toLowerCase()===u.lang.toLowerCase());
-  const wantF=targetLang==="nl"&&recVoice()==="f",gOf=x=>TTS_FEMALE_RX.test(x.name)?"f":TTS_MALE_RX.test(x.name)?"m":"";
-  const pickG=list=>list.find(x=>gOf(x)===(wantF?"f":"m"));
-  const chosen=voices.find(x=>speechVoiceKey(x)===saved);
-  const v=chosen||(targetLang==="nl"&&(pickG(exact)||pickG(byLang)))||exact[0]||byLang[0];
-  if(voices.length&&!v){showSpeechNote();return}
-  if(v){u.voice=v;u.lang=v.lang}
-  // The teacher's voice must differ even on devices with one Dutch voice: nudge the pitch unless a voice of the right gender was found.
-  if(targetLang==="nl"&&!chosen&&(!v||gOf(v)!==(wantF?"f":"m")))u.pitch=wantF?1.25:.8;
-  u.onstart=()=>{if(token===speechToken)updateSpeechState(true,button)};
-  const done=()=>{if(token===speechToken){updateSpeechState(false);if(onDone)onDone()}};
-  u.onend=done;
-  u.onerror=e=>{done();if(!["interrupted","canceled","not-allowed"].includes(e.error))showSpeechNote()};
-  ttsSpeak([u]);
- }catch(e){updateSpeechState(false);showSpeechNote()}
+// The device voice for an utterance: the saved one, else the teacher's gender for Dutch, else any voice of the language.
+// false = the device lists voices but none speaks this language (the learner gets the install help instead).
+const ttsLangOf=l=>(window.LerenCourses&&LerenCourses.VOICE&&LerenCourses.VOICE[l])||({nl:"nl-BE",en:"en-GB",fr:"fr-BE"})[l]||speechLang();
+function pickVoice(u,lang){
+ const L=lang||targetLang,voices=speechVoices.length?speechVoices:(refreshSpeechVoices(),speechVoices);u.lang=ttsLangOf(L);const pre=u.lang.toLowerCase().split("-")[0];
+ const saved=lsGet("leren_voice_"+L,"");
+ const byLang=voices.filter(x=>x.lang.toLowerCase().startsWith(pre)),exact=byLang.filter(x=>x.lang.toLowerCase()===u.lang.toLowerCase());
+ const wantF=L==="nl"&&recVoice()==="f",gOf=x=>TTS_FEMALE_RX.test(x.name)?"f":TTS_MALE_RX.test(x.name)?"m":"";
+ const pickG=list=>list.find(x=>gOf(x)===(wantF?"f":"m"));
+ const chosen=voices.find(x=>speechVoiceKey(x)===saved);
+ const v=chosen||(L==="nl"&&(pickG(exact)||pickG(byLang)))||exact[0]||byLang[0];
+ if(voices.length&&!v)return false;
+ if(v){u.voice=v;u.lang=v.lang}
+ // The teacher's voice must differ even on devices with one Dutch voice: nudge the pitch unless a voice of the right gender was found.
+ if(L==="nl"&&!chosen&&(!v||gOf(v)!==(wantF?"f":"m")))u.pitch=wantF?1.25:.8;
+ return true;
 }
+function sayTTS(text,button,onDone){say(text,button,onDone)} // kept for old callers: the manager picks clip or voice
+LerenAudio.configure({recorded:(text,lang)=>lang==="nl"?recordedClip(text):null,voice:(u,l)=>pickVoice(u,l),ttsLang:l=>ttsLangOf(l),noVoice:stuck=>showSpeechNote(stuck),
+ clipFailed:url=>{const m=/\/([0-9a-f]{8})\.m4a$/.exec(url);if(m)for(const k in audioSets)audioSets[k].delete(m[1])}});
+LerenAudio.subscribe(st=>{updateSpeechState(st.status==="playing",st.button);autoSpeech=LerenAudio.prefs.autoAudio});
 function autoSay(text){if(autoSpeech)say(text)}
-$("autoSpeechToggle").addEventListener("click",()=>{autoSpeech=!autoSpeech;lsSet("leren_auto_speech",autoSpeech);updateHeader()});
-$("voiceSettingsBtn").addEventListener("click",()=>{updateHeader();populateVoicePicker();$("voiceDialog").showModal()});
+$("autoSpeechToggle").addEventListener("click",()=>{autoSpeech=!autoSpeech;LerenAudio.set("autoAudio",autoSpeech);updateHeader()});
+// TEST-051: the lesson sound settings next to the voice (saved on the device by the audio manager, shared by every lesson).
+const AUDIO_PREFS_T={uk:{autoAudio:"Автоматична вимова",autoAdvance:"Далі автоматично після правильної відповіді",answerSounds:"Звуки правильної й неправильної відповіді",lexiVoice:"Голос Lexi в розмові",rate:"Швидкість вимови"},
+ en:{autoAudio:"Automatic pronunciation",autoAdvance:"Move on automatically after a right answer",answerSounds:"Right / wrong sounds",lexiVoice:"Lexi’s voice in conversations",rate:"Speech speed"},
+ fr:{autoAudio:"Prononciation automatique",autoAdvance:"Passer automatiquement après une bonne réponse",answerSounds:"Sons bonne / mauvaise réponse",lexiVoice:"Voix de Lexi dans les discussions",rate:"Vitesse de la voix"},
+ ar:{autoAudio:"النطق التلقائي",autoAdvance:"الانتقال تلقائيًا بعد الإجابة الصحيحة",answerSounds:"أصوات الإجابة الصحيحة والخاطئة",lexiVoice:"صوت ليكسي في المحادثات",rate:"سرعة النطق"}};
+function renderAudioPrefs(){
+ const box=$("voiceDialog")?.querySelector(".voice-dialog-content");if(!box)return;$("audioPrefs")?.remove();
+ const T=AUDIO_PREFS_T[uiLang]||AUDIO_PREFS_T.uk,p=LerenAudio.prefs,wrap=el("div","audio-prefs");wrap.id="audioPrefs";
+ for(const k of ["autoAudio","autoAdvance","answerSounds","lexiVoice"]){const lab=el("label","audio-pref"),c=document.createElement("input");c.type="checkbox";c.setAttribute("role","switch");c.checked=!!p[k];c.dataset.pref=k;
+  c.onchange=()=>{LerenAudio.set(k,c.checked);if(k==="autoAudio"){autoSpeech=c.checked;updateHeader()}};lab.append(c,el("span","",T[k]));wrap.appendChild(lab)}
+ const sp=el("div","audio-pref audio-rate");sp.appendChild(el("span","",T.rate));
+ for(const r of LerenAudio.RATES){const b=el("button","btn"+(p.rate===r?" primary":""),r+"×");b.type="button";b.setAttribute("aria-pressed",String(p.rate===r));b.onclick=()=>{LerenAudio.set("rate",r);renderAudioPrefs();say(speechSampleText())};sp.appendChild(b)}
+ wrap.appendChild(sp);box.insertBefore(wrap,box.querySelector(".row"));
+}
+$("voiceSettingsBtn").addEventListener("click",()=>{updateHeader();populateVoicePicker();renderAudioPrefs();$("voiceDialog").showModal()});
 $("voicePicker").addEventListener("change",e=>{const v=e.target.value;
  if(v===REC_VOICE||v===REC_VOICE_F){lsSet("leren_voice_force_tts",false);lsSet("leren_rec_voice",v===REC_VOICE_F?"f":"m")}else{if(recordedAvailable())lsSet("leren_voice_force_tts",true);lsSet("leren_voice_"+targetLang,v)}
  say(speechSampleText())});
@@ -2106,9 +2114,10 @@ function updateProgress(){
 // Diphthongs widget is a self-contained lesson, not a DATA quiz deck.
 window.LerenLessonWidgets={
  getLanguage:()=>uiLang,
- speak:(text,automatic=false,button,onDone,rate)=>{if(targetLang==="nl"&&(!automatic||autoSpeech))say(text,button,onDone,rate)},
+ speak:(text,automatic=false,button,onDone,rate,kind)=>{if(targetLang==="nl"&&(!automatic||autoSpeech))say(text,button,onDone,rate,automatic,kind)},
+ audio:()=>window.LerenAudio, // TEST-051: lesson screens read the shared audio state (blocked / playing / settings)
  completeDiphthongs:(kind,correct,total)=>recordDiphthongsResult(kind,correct,total),
- stop:()=>{++speechToken;++TTS.tok;if(audioEl){audioEl.pause();audioEl=null}if(window.speechSynthesis)window.speechSynthesis.cancel();updateSpeechState(false)}
+ stop:()=>{++speechToken;++TTS.tok;LerenAudio.stop();try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}updateSpeechState(false)}
 };
 // Personal-best rewards are shared with the host's daily goal and protected across reloads.
 const diphthongsSessionBest={};
@@ -2176,7 +2185,7 @@ function newRound(){
  if(mode!=="toets"){$("card").classList.remove("test-library");$("card").removeAttribute("dir");}
  if(syncDiphthongsLesson())return;
  if(view==="lesson"&&tab==="clock"&&targetLang==="nl"){showInteractiveClock();return;}
- q=0;right=0;roundPoints=0;locked=false;sessionIds=[];
+ q=0;right=0;roundPoints=0;locked=false;sessionIds=[];requeued=new Set();clearTimeout(autoNextTimer);
  if(mode==="toets"){startToets();return;}
  if(isKl()){klNewRound();return}
  if(isVh()){vhNewRound();return}
@@ -2205,7 +2214,11 @@ function makeOptions(cur){
  // Skip distractors that would also be a correct answer (same prompt text)
  // and ones sharing a meaning part with it ("добрий / хороший" vs "добрий / привітний", "рука (кисть)" vs "рука (від плеча)")
  const parts=v=>String(v).toLowerCase().replace(/\([^)]*\)/g,"").split(/[\/,;]|\s[–-]\s/).map(z=>z.trim()).filter(Boolean);
- const cp=new Set(parts(correct)),clash=v=>parts(v).some(z=>cp.has(z)),pool=shuffle(itemsFor().filter(x=>x.id!==cur.id&&!x.gap&&g(x)!==g(cur)));
+ // TEST-052: synonyms and Belgian/Netherlands variants (de vestiaire = de garderobe, de boete = de bekeuring = de bon)
+ // are never offered as a wrong answer: they are linked (book words «=id») or mean the same once «(BE)», «(NL)» … are dropped.
+ const bare=v=>String(v||"").toLowerCase().replace(/\([^)]*\)/g,"").replace(/\s+/g," ").trim();
+ const same=(a,b)=>a.pair===b.id||b.pair===a.id||(a.pair&&a.pair===b.pair)||bare(meaningFor(a))===bare(meaningFor(b))||bare(labelFor(a))===bare(labelFor(b));
+ const cp=new Set(parts(correct)),clash=v=>parts(v).some(z=>cp.has(z)),pool=shuffle(itemsFor().filter(x=>x.id!==cur.id&&!x.gap&&g(x)!==g(cur)&&!same(x,cur)));
  for(const pass of [0,1])for(const x of pool){
   if(out.length>=3)break;
   const v=f(x);
@@ -2265,13 +2278,13 @@ function nextQuestion(){
  top.appendChild(el("small","",mode==="audio"?u.audioSub:mode==="study"?u.studySub:mode==="review"&&!item.gap?(u.reviewSub||subLabel):subLabel));
  
  if(mode==="audio"){
-  top.appendChild(questionPicture(item));
+  top.appendChild(afterAnswer(questionPicture(item)));
  }else{
   if(tab==="clock" && mode!=="study"){
    top.appendChild(renderClockFace(item.nl));
    top.appendChild(el("p","",meaningFor(item)));
   } else {
-   top.appendChild(questionPicture(item));
+   const qp=questionPicture(item);top.appendChild(mode==="review"&&!item.gap?afterAnswer(qp):qp);
    if(item.gap&&mode!=="study"){
     const [a,b]=item.gap.replace(/(.) — /g,"$1\n— ").split("___"),h=el("h2","vh-sent kt-sent");tgt(h);
     h.append(a,el("span","vh-gap active","…"),b);top.appendChild(h);
@@ -2305,15 +2318,18 @@ function nextQuestion(){
  if(mode==="audio")autoSay(spoken());
 }
 
+// Book words (modules/book-words): «Belgian word · standard Dutch: …» under the meaning (Dutch course only).
+function wordNote(fb){const t=targetLang==="nl"&&window.LerenBookWords?LerenBookWords.note(item,uiLang):"";if(!t)return;const p=el("p","word-note",t);fb.appendChild(p)}
 // Study: speak the new word immediately after rendering it.
 function studyNext(){
- try{if(audioEl){audioEl.pause();audioEl=null;++speechToken;updateSpeechState(false)}const s=window.speechSynthesis;if(s&&(s.speaking||s.pending)){++speechToken;s.cancel();updateSpeechState(false)}}catch(e){}
+ try{if(LerenAudio.state.status!=="idle"){++speechToken;LerenAudio.stop()}const s=window.speechSynthesis;if(s&&(s.speaking||s.pending)){++speechToken;s.cancel();updateSpeechState(false)}}catch(e){}
  nextQuestion();
  if(autoSpeech&&mode==="study"&&document.querySelector("#card .q"))say(spoken()); // round finished
 }
 function renderStudyControls(card){
  const u=getUI(),fb=el("div","feedback");fb.id="feedback";
  fb.appendChild(el("strong","",u.meaning+": "+meaningFor(item)));
+ wordNote(fb);
  if(item["ex_"+targetLang])fb.appendChild(tgt(el("p","example",item["ex_"+targetLang])));
  if(item["ex_"+uiLang])fb.appendChild(el("p","",item["ex_"+uiLang]));
  card.appendChild(fb);
@@ -2330,8 +2346,12 @@ function renderStudyControls(card){
  };row.appendChild(again);card.appendChild(row);
 }
 
+// TEST-052: when the answers are meanings (listening, review), the word's picture would give the answer away:
+// it appears with the feedback, after the answer.
+function afterAnswer(pic){if(pic&&pic.style){pic.dataset.afterAnswer="1";pic.style.display="none"}return pic}
+function showAfterAnswer(){document.querySelectorAll("#card [data-after-answer]").forEach(x=>{x.style.display=""})}
 function answer(ok,btn){
- if(locked)return;locked=true;
+ if(locked)return;locked=true;showAfterAnswer();
  const u=getUI(),s=stateFor(item.id);s.seen++;let gain=0;skillLog(mode==="audio"?"luisteren":"lezen",ok);
  if(ok){gain=xpForCorrect(s);right++;roundPoints+=gain;addXP(gain);LerenSRS.update(s,true)}
  else LerenSRS.update(s,false);
@@ -2344,6 +2364,7 @@ function answer(ok,btn){
  fb.appendChild(el("strong","",ok?u.correct:u.incorrect));
  fb.appendChild(tgt(el("p","",shown(item))));
  fb.appendChild(el("p","",meaningFor(item)));
+ wordNote(fb);
  const exK="ex_"+targetLang,trK="ex_"+uiLang;
  if(item[exK])fb.appendChild(tgt(el("p","example",item[exK])));
  if(item[trK])fb.appendChild(el("p","",item[trK]));
@@ -2352,6 +2373,24 @@ function answer(ok,btn){
  nx.disabled=false;
  revealNext();
  autoSay(item.gap?item.ex_nl:shown(item));
+ lessonFlow(ok);
+}
+// TEST-052 · the learning flow of the topic lessons (quiz, listening, review), as in the learning path:
+// · a right answer: praise and the word are heard, then the next question opens by itself (setting «Далі автоматично»,
+//   on by default; not while the word still plays, the tab is hidden, Lexi is open, or the learner taps the feedback);
+// · a wrong answer: the right answer is shown and said, «Далі» waits for the learner, and the word comes back once,
+//   two questions later in the same round.
+const AUTO_NEXT_MS=1300;
+function lessonFlow(ok){
+ clearTimeout(autoNextTimer);
+ if(!ok){if(mode!=="study"&&item&&!requeued.has(item.id)){requeued.add(item.id);deck.splice(Math.max(0,deck.length-2),0,item);roundTotal++;$("prog").textContent=getUI().lessonProgress+" "+q+" / "+roundTotal}return}
+ if(!window.LerenAudio||LerenAudio.prefs.autoAdvance===false)return;
+ const asked=item,fb=$("feedback");let waited=0;
+ const stay=()=>clearTimeout(autoNextTimer);if(fb){fb.addEventListener("pointerdown",stay,{capture:true});fb.addEventListener("keydown",stay,{capture:true})}
+ const go=()=>{const nx=$("nx");if(item!==asked||!locked||!nx||!nx.isConnected||nx.disabled||document.hidden||document.querySelector(".lexi-host"))return;
+  if(LerenAudio.state.status==="playing"&&waited<4000){waited+=250;autoNextTimer=setTimeout(go,250);return}
+  nextQuestion()};
+ autoNextTimer=setTimeout(go,AUTO_NEXT_MS);
 }
 
 function renderEmpty(){
@@ -3582,12 +3621,12 @@ $("headerUiLangPicker").addEventListener("change",e=>changeUiLang(e.target.value
 
 // --- Mini translator / word search ---
 function allVocab(){
-  const out=[];
+  const out=[],seen=new Set();
   Object.keys(DATA).forEach(k=>{
     const block=DATA[k];
     if(block&&Array.isArray(block.items)){
       block.items.forEach(it=>{
-        if(it&&it.nl) out.push(it);
+        if(it&&it.nl&&!seen.has(it)){seen.add(it);out.push(it)}
       });
     }
   });
@@ -4207,11 +4246,14 @@ const WELCOME_UI={
  fr:{title:"Ce que tu sauras faire dans 7 jours",sub:"De courtes leçons chaque jour, avec des explications dans ta langue.",items:["👋 Saluer, te présenter et parler de ta famille","🔢 Dire les nombres, les prix et l’heure","🏥 Comprendre des phrases simples au magasin, chez le médecin et à la commune"],meta:"Gratuit · sans inscription · fonctionne hors ligne",start:"Commencer",tour:"Montre-moi comment ça marche",goal:"Combien de minutes par jour ?"},
  ar:{title:"ماذا ستتقن بعد 7 أيام",sub:"دروس قصيرة كل يوم مع شرح بلغتك.",items:["👋 التحية والتعريف بنفسك والحديث عن عائلتك","🔢 قول الأرقام والأسعار والوقت","🏥 فهم عبارات بسيطة في المتجر وعند الطبيب وفي البلدية"],meta:"مجاني · بلا تسجيل · يعمل دون إنترنت",start:"ابدأ",tour:"أرِني كيف يعمل",goal:"كم دقيقة في اليوم؟"}
 };
+const WELCOME_CITY={uk:"🏥 Зрозуміти прості фрази в магазині, у лікаря й у місті",en:"🏥 Understand simple phrases in a shop, at the doctor’s and around town",fr:"🏥 Comprendre des phrases simples au magasin, chez le médecin et en ville",ar:"🏥 فهم عبارات بسيطة في المتجر وعند الطبيب وفي المدينة"};
 const ONBOARD_SKIP={uk:'Пропустити',en:'Skip for now',fr:'Passer pour le moment',ar:'تخطي الآن'};
 function skipOnboarding(){lsSet("leren_welcome_seen",true);lsSet("leren_level_asked",true);lsSet("leren_tour_done",true)}
 function hasLearningHistory(){const path=lsGet("leren_path_v1",null);return score>0||learnedCount(curLevel)>0||streakState().n>0||minutesToday()>0||!!(path&&(path.started||path.session||path.placement||Object.keys(path.completed||{}).length))}
 function welcomeScreen(then,onTour){
- const w=WELCOME_UI[uiLang]||WELCOME_UI.uk;
+ const w0=WELCOME_UI[uiLang]||WELCOME_UI.uk;
+ // TEST-051 audit: «gemeente / commune» is the Belgian town hall of the Dutch course; the English and French courses promise the city in general.
+ const w=targetLang==="nl"?w0:{...w0,items:[w0.items[0],w0.items[1],WELCOME_CITY[uiLang]||WELCOME_CITY.uk]};
  popup((panel,close,m)=>{
   m.dataset.lock="1";panel.classList.add("welcome-panel");
   const list=el("ul","welcome-list");w.items.forEach(t=>list.appendChild(el("li","",t)));
@@ -4635,7 +4677,7 @@ const MYDAY=[
 
 // --- shared state & helpers ---
 let cardOwner="lesson",gState=null,gTimer=0,gRec=null;
-const GAMES=[["story","🇧🇪",true],["ai","🤖",false],["ask","❓",false],["dlg","🧩",true],["rp","🎭",true],["sp","🎤",true],["bl","⚡",false],["mm","🃏",false],["dc","✍️",false],["md","🗓️",true],["om","🎯",true],["ks","📄",true],["wb","🔤",true],["kamer","🏠",true],["kamer1","🏠",true]];
+const GAMES=[["story","🇧🇪",true],["ai","🤖",false],["ask","❓",false],["dlg","🧩",true],["rp","🎭",true],["sp","🎤",true],["bl","⚡",false],["mm","🃏",false],["dc","✍️",false],["md","🗓️",true],["om","🎯",true],["ks","📄",true],["wb","🔤",true],["kamer","🏠",true],["kamer1","🏠",true],["afval","♻️",true]];
 const gNorm=t=>String(t||"").toLowerCase().replace(/[’']/g,"'").replace(/[^a-zà-ÿ0-9' ]+/g," ").replace(/\s+/g," ").trim();
 function gStop(){clearInterval(gTimer);gTimer=0;try{gRec&&gRec.abort()}catch(e){}gRec=null}
 function gRecords(){return lsGet("leren_games",{})}
@@ -4659,20 +4701,23 @@ function gHead(title,sub,keep){
 }
 function gBar(p){const value=String(Math.round(Math.max(0,Math.min(1,p))*100));$("barfill").style.width=value+"%";$("barfill").parentElement.setAttribute("aria-valuenow",value)}
 function speakSeq(lines,i=0){ // dialogue with two voices
- try{const s=window.speechSynthesis;if(!s)return;if(audioEl){audioEl.pause();audioEl=null}
+ try{const s=window.speechSynthesis;if(!s)return;LerenAudio.stop();
   const voices=s.getVoices().filter(v=>v.lang.toLowerCase().startsWith("nl"));
   ttsSpeak(lines.map(([who,t])=>{const u=new SpeechSynthesisUtterance(t);u.lang="nl-BE";u.rate=.8;
    if(voices.length>1)u.voice=voices[who==="A"?0:1];else{const v=voices[0];if(v)u.voice=v;u.pitch=who==="A"?1.15:.8}
    return u}));
  }catch(e){}
 }
-function saySlow(t){try{const s=window.speechSynthesis;if(audioEl){audioEl.pause();audioEl=null}const u=new SpeechSynthesisUtterance(t);u.lang=speechLang();u.rate=.5;const pre=u.lang.slice(0,2).toLowerCase(),saved=lsGet("leren_voice_"+targetLang,""),vs=speechVoices.length?speechVoices:s.getVoices(),v=vs.find(x=>speechVoiceKey(x)===saved)||vs.find(x=>x.lang.toLowerCase().startsWith(pre));if(v){u.voice=v;u.lang=v.lang}ttsSpeak([u])}catch(e){}}
+function saySlow(t){try{const s=window.speechSynthesis;LerenAudio.stop();const u=new SpeechSynthesisUtterance(t);u.lang=speechLang();u.rate=.5;const pre=u.lang.slice(0,2).toLowerCase(),saved=lsGet("leren_voice_"+targetLang,""),vs=speechVoices.length?speechVoices:s.getVoices(),v=vs.find(x=>speechVoiceKey(x)===saved)||vs.find(x=>x.lang.toLowerCase().startsWith(pre));if(v){u.voice=v;u.lang=v.lang}ttsSpeak([u])}catch(e){}}
+// TEST-051: while the microphone listens, automatic sounds wait (no voice is recorded as the learner's answer).
+// Released when listening ends, and in any case after the longest listening time.
+let micTimer=0;function micLock(on,ms){clearTimeout(micTimer);LerenAudio.mic(on);if(on)micTimer=setTimeout(()=>LerenAudio.mic(false),ms)}
 function listenOnce(onText,onFail,lang){ // lang: recognition language, default = the studied language
  // Keeps listening through short pauses: stops ~2.5 s after the last heard word (8 s if nothing was said yet), 40 s at most,
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){onFail("unsupported");return}
  const PAUSE=2500,WAIT=8000,MAX=40000,android=/Android/i.test(navigator.userAgent),t0=Date.now();
  let parts=[],alts1=null,sess=[],sessAlts=null,timer=0,stopping=false,over=false,cur=null,heard=false,failed="";
- const deliver=()=>{if(over)return;over=true;clearTimeout(timer);gRec=null;
+ const deliver=()=>{if(over)return;over=true;clearTimeout(timer);gRec=null;micLock(false);
   const text=parts.join(" ").replace(/\s+/g," ").trim();
   if(text)onText(parts.length===1&&alts1?alts1:[text]);else onFail(failed||"no-speech")};
  const stop=()=>{if(stopping||over)return;stopping=true;clearTimeout(timer);try{cur&&cur.stop()}catch(e){}setTimeout(()=>{if(!over){if(sess.length){parts.push(...sess);sess=[]}deliver()}},1500)};
@@ -4688,8 +4733,8 @@ function listenOnce(onText,onFail,lang){ // lang: recognition language, default 
    try{run()}catch(e){deliver()}};
   r.start()};
  try{try{window.speechSynthesis.cancel()}catch(e){}
-  gRec={stop,abort(){stopping=true;over=true;clearTimeout(timer);gRec=null;try{cur&&cur.abort()}catch(e){}}};
-  arm();run();
+  gRec={stop,abort(){stopping=true;over=true;clearTimeout(timer);gRec=null;micLock(false);try{cur&&cur.abort()}catch(e){}}};
+  micLock(true,MAX+3000);arm();run();
  }catch(e){gRec=null;onFail("error")}
 }
 // Long listening for free answers (AI chat, exam speaking): keeps listening through short pauses, shows the text live,
@@ -4699,9 +4744,9 @@ function listenLong({onInterim,onDone,onFail,lang,silenceMs=2300,maxMs=40000}){
  let r,finals=[],alts=[],interim="",ended=false,silT=0,maxT=0,heard=false;
  const merge=list=>{let acc="";list.forEach(seg=>{seg=seg.trim();if(!seg)return;const a=acc.toLowerCase(),b=seg.toLowerCase();if(!acc)acc=seg;else if(b.startsWith(a))acc=seg;else if(!a.endsWith(b))acc+=" "+seg});return acc};
  const text=()=>merge([...finals,interim]);
- const finish=()=>{if(ended)return;ended=true;clearTimeout(silT);clearTimeout(maxT);gRec=null;const t=text().trim();if(t){const rest=merge(finals.slice(0,-1));onDone&&onDone([t,...alts.slice(1).map(a=>(rest?rest+" ":"")+a)].filter((x,i,arr)=>x&&arr.indexOf(x)===i))}else onFail&&onFail(heard?"no-speech":"no-speech")};
+ const finish=()=>{if(ended)return;ended=true;clearTimeout(silT);clearTimeout(maxT);gRec=null;micLock(false);const t=text().trim();if(t){const rest=merge(finals.slice(0,-1));onDone&&onDone([t,...alts.slice(1).map(a=>(rest?rest+" ":"")+a)].filter((x,i,arr)=>x&&arr.indexOf(x)===i))}else onFail&&onFail(heard?"no-speech":"no-speech")};
  const arm=()=>{clearTimeout(silT);silT=setTimeout(()=>{try{r.stop()}catch(e){finish()}},silenceMs)};
- try{try{window.speechSynthesis.cancel()}catch(e){}if(audioEl){audioEl.pause();audioEl=null}
+ try{try{window.speechSynthesis.cancel()}catch(e){}LerenAudio.stop();micLock(true,maxMs+3000);
   r=new SR();gRec=r;r.lang=lang||speechLang();r.continuous=true;r.interimResults=true;r.maxAlternatives=4;
   r.onresult=e=>{heard=true;const fin=[];interim="";for(let i=0;i<e.results.length;i++){const res=e.results[i];if(res.isFinal){fin.push(res[0].transcript);if(i===e.results.length-1||i===e.resultIndex)alts=[...res].map(a=>a.transcript)}else interim+=res[0].transcript}
    finals=fin;onInterim&&onInterim(text());arm()};
@@ -4804,6 +4849,22 @@ function kamerStart(){
  gState={kamer:1};
  LerenKamer.start({lang:()=>uiLang,head:(t,s)=>gHead(t,s,true),bar:gBar,say:t=>say(t),icon:e=>window.LerenEmoji?LerenEmoji.make(e,"k-pic"):null,mistake:t=>logMistake(t,"kamer"),
   done:xp=>{if(xp)toast(gU().pts(xp));gameDone("kamer",xp)},home:renderGamesHome});
+}
+// --- 14. «In welke bak?»: sort Belgian waste (modules/afval). The game and its pictures load only when it is opened. ---
+const AFVAL_JS=["./modules/afval/art.js?v=297","./modules/afval/game.js?v=297"];
+const AFVAL_FAIL={uk:"Гру не вдалося завантажити. Перевір інтернет і спробуй ще раз.",en:"The game could not load. Check your connection and try again.",fr:"Le jeu n’a pas pu se charger. Vérifie ta connexion et réessaie.",ar:"تعذّر تحميل اللعبة. تحقّق من الاتصال وحاول مرة أخرى."};
+const AFVAL_TILE={uk:"Сортуй сміття, як у Бельгії: PMD, GFT, папір, скло",en:"Sort waste the Belgian way: PMD, GFT, paper, glass",fr:"Trie tes déchets à la belge : PMD, GFT, papier, verre",ar:"افرز النفايات على الطريقة البلجيكية: PMD وGFT والورق والزجاج"};
+function afvalStart(){
+ const open=()=>{
+  if(!window.LerenAfval||!window.LerenAfvalArt){toast(AFVAL_FAIL[uiLang]||AFVAL_FAIL.en);return}
+  gState={afval:1};
+  LerenAfval.start({lang:()=>uiLang,head:(t,s)=>gHead(t,s,true),bar:gBar,say:(t,o)=>{if(o&&o.auto&&!autoSpeech)return;say(t)},mistake:t=>logMistake(t,"afval"),
+   done:xp=>{if(xp)toast(gU().pts(xp));gameDone("afval",xp)},home:renderGamesHome});
+ };
+ if(window.LerenLazy)LerenLazy.gate($("card"),"afval");
+ if(window.LerenAfval&&window.LerenAfvalArt)return open();
+ if(!window.LerenLazy){open();return}
+ Promise.all(AFVAL_JS.map(src=>LerenLazy.script(src))).then(open);
 }
 const ksU=()=>KS_UI[uiLang]||KS_UI.en;
 const KS_SETS={
@@ -4937,12 +4998,13 @@ const A2_ONLY_GAMES=["kamer"];
 const A1_ONLY_GAMES=["kamer1"];
 const gameForLevel=(id,lv=curLevel)=>A1_ONLY_GAMES.includes(id)?lv!=="a21":A2_ONLY_GAMES.includes(id)?lv==="a21":(lv==="a11"||!A11_ONLY_GAMES.includes(id));
 // Spell-the-word words of the selected course: nouns with a verified picture ([word, article, plural, uk, en, fr, ar, picture]).
+// TEST-052: in «Spell the word» the picture is the only clue, so only a verified, exact picture (LerenPictureCheck «ok»).
 function wbCourseWords(lv=curLevel){
  if(lv==="a11")return null;const seen=new Set();
- return levelItems(lv).flatMap(x=>{const m=/^(de|het) ([a-zë]{3,11})$/.exec(String(x.nl||""));const pic=String(x.icon||""),verified=pic.startsWith('<img class="card-3d"')||!!(window.LerenCard3D&&LerenCard3D[pic]);if(!m||seen.has(m[2])||!verified)return [];seen.add(m[2]);return [[m[2],m[1],"",x.uk,x.en,x.fr,x.ar,x.icon]]});
+ return levelItems(lv).flatMap(x=>{const m=/^(de|het) ([a-zë]{3,11})$/.exec(String(x.nl||""));const pic=String(x.icon||""),verified=(pic.startsWith('<img class="card-3d"')||!!(window.LerenCard3D&&LerenCard3D[pic]))&&(!window.LerenPictureCheck||x.picture==="ok");if(!m||seen.has(m[2])||!verified)return [];seen.add(m[2]);return [[m[2],m[1],"",x.uk,x.en,x.fr,x.ar,x.icon]]});
 }
-const gameStart=id=>({story:storyMap,ai:aiStart,ask:askStart,dlg:dlgPick,rp:rpPick,sp:spStart,bl:blStart,mm:mmStart,dc:dcStart,md:mdStart,om:omStart,ks:ksStart,wb:wbStart,kamer:kamerStart,kamer1:kamer1Start})[id];
-const gameArt=id=>id==="wb"?"./img/games/wb-v114.webp":id==="kamer"?"./img/games/kamer-v186.webp":id==="kamer1"?"./img/games/kamer1-v196.jpg":"./img/games/"+id+"-v111.webp";
+const gameStart=id=>({story:storyMap,ai:aiStart,ask:askStart,dlg:dlgPick,rp:rpPick,sp:spStart,bl:blStart,mm:mmStart,dc:dcStart,md:mdStart,om:omStart,ks:ksStart,wb:wbStart,kamer:kamerStart,kamer1:kamer1Start,afval:afvalStart})[id];
+const gameArt=id=>id==="wb"?"./img/games/wb-v114.webp":id==="kamer"?"./img/games/kamer-v186.webp":id==="kamer1"?"./img/games/kamer1-v196.jpg":id==="afval"?"./img/games/afval-v295.webp":"./img/games/"+id+"-v111.webp";
 // Games of the current level that open right now (not the AI chat: the home page has its own «Meet Lexi» block).
 function gameCards(){const g=gU();return GAMES.filter(([id,,nl])=>id!=="ai"&&gameForLevel(id)&&!(nl&&targetLang!=="nl")&&!(id==="ask"&&!AI_ENDPOINT)).map(([id])=>({id,title:g[id],text:g[id+"S"]||"",art:gameArt(id)}))}
 function renderGamesHome(){
@@ -5687,7 +5749,7 @@ async function lexiMount(scenario,ctx){
     listenOnce(alts=>{onText(alts[0]);onEnd()},err=>{if(err==="no-speech"){onEnd();return}onError({code:err==="not-allowed"||err==="service-not-allowed"?"micDenied":err})},tag);
     return()=>{try{gRec&&gRec.stop&&gRec.stop()}catch(e){}}},
    speak:(text,target,onEnd)=>{let done=false;const end=()=>{if(!done){done=true;onEnd&&onEnd()}};if(target===targetLang)say(text,null,end);else{sayIn(text,target);setTimeout(end,Math.min(12000,800+String(text).length*70))}
-    return()=>{done=true;try{window.speechSynthesis.cancel()}catch(e){}try{audioEl&&audioEl.pause()}catch(e){}}}},
+    return()=>{done=true;try{window.speechSynthesis.cancel()}catch(e){}try{LerenAudio.stop()}catch(e){}}}},
   onReply:demo?null:(out,info)=>lexiAfterReply(out,info,memo),
   onStyle:v=>lsSet("leren_ai_style",v),onAutoVoice:v=>lsSet("leren_lexi_autovoice",!!v), // TEST-033: the conversation style and auto voice are remembered on this device
   onLeave:()=>lexiClose(false)});
@@ -5895,7 +5957,7 @@ async function aiSend(text,alts){
 // ========== ASK {N}: questions about Dutch, English or French, answered in the interface language ==========
 function sayIn(text,lang){ // examples may be in another language than the one being studied
  if(lang===targetLang){say(text);return}
- try{const s=window.speechSynthesis;if(audioEl){audioEl.pause();audioEl=null}
+ try{const s=window.speechSynthesis;LerenAudio.stop();
   const u=new SpeechSynthesisUtterance(text);u.lang={nl:"nl-BE",en:"en-GB",fr:"fr-BE"}[lang]||lang;u.rate=.8;
   const pre=u.lang.slice(0,2),v=(speechVoices.length?speechVoices:s.getVoices()).find(x=>x.lang.toLowerCase().startsWith(pre));if(v){u.voice=v;u.lang=v.lang}
   ttsSpeak([u])}catch(e){}
@@ -6219,7 +6281,7 @@ function initLearningPath(){
   lessonLabel:(id,lang)=>(UI[lang]||UI.uk).tabs[id],
   setLanguage:lang=>{uiLang=lang;saveStore();updateHeader()},
   dark:()=>document.documentElement.dataset.theme==="dark",
-  speak:(text,button,onDone,rate)=>window.LerenLessonWidgets.speak(text,false,button,onDone,rate),autoSpeak:(text,button)=>window.LerenLessonWidgets.speak(text,true,button),stop:()=>window.LerenLessonWidgets.stop(),
+  speak:(text,button,onDone,rate)=>window.LerenLessonWidgets.speak(text,false,button,onDone,rate),autoSpeak:(text,button,kind)=>window.LerenLessonWidgets.speak(text,true,button,undefined,undefined,kind),audio:()=>window.LerenAudio||null,stop:()=>window.LerenLessonWidgets.stop(),
   free:()=>openFree(true),
   games:()=>setView("games"),
   gameCards:()=>gameCards(),
@@ -6352,9 +6414,23 @@ function gameTitles(){
  Object.keys(G_UI).forEach(l=>{if(!window.LerenWordBuilder)return;const k=LerenWordBuilder.tr(l);G_UI[l].wb=k.title;G_UI[l].wbS=k.sub});
  Object.keys(G_UI).forEach(l=>{if(!window.LerenKamer)return;const k=LerenKamer.tr(l);G_UI[l].kamer=k.title;G_UI[l].kamerS=k.sub});
  Object.keys(G_UI).forEach(l=>{if(!window.LerenKamer)return;const k=LerenKamer.A1T?LerenKamer.A1T(l):null;if(!k)return;G_UI[l].kamer1=k.title;G_UI[l].kamer1S=k.sub});
+ Object.keys(G_UI).forEach(l=>{G_UI[l].afval="In welke bak?";G_UI[l].afvalS=AFVAL_TILE[l]||AFVAL_TILE.en});
+}
+// Book 2 words load with `defer` (not on the first screen): their A1.2 chapter joins the topics, bank, dialogues and tests here,
+// before the topics and the learning path are drawn. A lesson saved in that chapter is reopened.
+function bookWordsApply(){
+ if(!window.LerenBookWords||!LerenBookWords.apply)return;
+ const r=LerenBookWords.apply({DATA,CATEGORIES,UI,R,curriculum:LerenCurriculum,TOETS,BANK:BUILD_BANK,SENT,DIALOGUES,cardArt:window.LerenCardArt});
+ if(!r)return;
+ let saved=null;try{saved=localStorage.getItem("poly_tab")}catch(e){}
+ // As at start-up for any saved lesson: the level follows the lesson's chapter (A1.2 is always open).
+ if(saved&&r.tabs.includes(saved)&&tabVisible(saved)&&levelUnlocked("a12")){tab=saved;currentCat=LerenBookWords.chapter[0];curLevel="a12"}
 }
 function start(){
  gameTitles();
+ bookWordsApply();
+ // TEST-052: per card, a picture that shows another thing is hidden (modules/card-art/check.js, deferred).
+ if(window.LerenPictureCheck)LerenPictureCheck.applyData(DATA);
  try{
   const t=localStorage.getItem("poly_theme");
   document.documentElement.dataset.theme=(t==="dark"||t==="glass")?"dark":"light"; // old "glass" was a dark look
@@ -6382,7 +6458,7 @@ const UPD_UI={uk:{t:"Вийшла нова версія застосунку",ve
  ar:{t:"يتوفر إصدار جديد من التطبيق",ver:"الإصدار",go:"تحديث",done:"✓ تم تحديث التطبيق إلى الإصدار "}};
 const updU=()=>UPD_UI[uiLang]||UPD_UI.uk;
 // Keep the announcement available after updating, including users who already installed v87.
-const RELEASE_VERSION="292";
+const RELEASE_VERSION="297";
 // The release whose notes RELEASE_UI describes. A small update keeps the notes of the last bigger one: whoever already
 // saw those notes is not shown them again.
 const RELEASE_NOTES_VERSION="176";
@@ -6546,7 +6622,7 @@ function tourShow(i){
   const b=el("button","btn");b.type="button";
   if(k==="pickVoice"){b.textContent=u.pickVoice;b.onclick=()=>{updateHeader();populateVoicePicker();$("voiceDialog").showModal()}}
   else if(k==="sample"){b.textContent=u.sample;b.onclick=()=>say(speechSampleText(),b)}
-  else if(k==="auto"){const lab=()=>b.textContent=autoSpeech?u.autoOff:u.autoOn;lab();b.onclick=()=>{autoSpeech=!autoSpeech;lsSet("leren_auto_speech",autoSpeech);updateHeader();lab()}}
+  else if(k==="auto"){const lab=()=>b.textContent=autoSpeech?u.autoOff:u.autoOn;lab();b.onclick=()=>{autoSpeech=!autoSpeech;LerenAudio.set("autoAudio",autoSpeech);updateHeader();lab()}}
   a.appendChild(b)});card.appendChild(a)}
  const dots=el("div","tour-dots");TOUR_STEPS.forEach((_,j)=>dots.appendChild(el("i",j===tourIdx?"on":"")));card.appendChild(dots);
  const row=el("div","tour-row");

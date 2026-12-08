@@ -39,7 +39,19 @@ main[data-view=lesson] #card{background:var(--lb-surface);border:1px solid var(-
 #card .q h2{font:900 var(--lb-word)/1.2 var(--lb-heading);letter-spacing:-.03em}#card .q>p{font-size:1.25rem;color:var(--lb-ink)}
 #card .opt{min-height:64px;padding:16px 18px;border:1.5px solid var(--lb-control);border-radius:14px;background:var(--lb-surface);color:var(--lb-ink);box-shadow:none;font-size:1rem;text-align:start}
 #card .opt.correct{background:var(--lb-success-soft);border:2px solid var(--lb-success);color:var(--lb-ink)}#card .opt.incorrect{background:var(--lb-danger-soft);border:2px solid var(--lb-danger);color:var(--lb-ink)}
-#card .opt:disabled{opacity:1}.feedback strong{font-size:1.125rem}.feedback .example{font-size:1rem;line-height:1.6}
+#card .opt:disabled{opacity:1}.feedback strong{font-size:1.125rem}.feedback .example{font-size:1rem;line-height:1.6}.feedback .word-note{margin:2px 0 0;font-size:.875rem;font-weight:700;color:var(--ink-2)}
 .cp-stage{background:var(--lb-canvas);color:var(--lb-ink)}.cp-head{border-color:var(--lb-line);background:var(--lb-surface)}.cp-body{max-width:780px;padding:24px;gap:16px}.cp-card{padding:24px;border-radius:20px}.cp-steps li{border-radius:10px;background:var(--lb-subtle)}.cp-steps li.is-active{background:var(--lb-brand-soft);color:var(--lb-brand)}.cp-opt{min-height:64px;border-radius:14px;border-color:var(--lb-line);background:var(--lb-surface);color:var(--lb-ink);box-shadow:none}
 @media(max-width:600px){.learning-path .lp-card{padding:20px 16px;min-height:calc(100dvh - 250px);border-radius:20px}.learning-path .lp-exercise.lp-check-phase{padding-bottom:calc(var(--lb-dock) + 24px)}.lp-exercise .lp-options{grid-template-columns:minmax(0,1fr)}.lp-exercise .lp-options .lp-button{min-height:56px}.lp-exercise .lp-word-art{height:120px}.lp-exercise .lp-listen-row .lp-word-art.lp-listen-pic{width:64px;height:64px}.lp-listen-head{font-size:.875rem}main[data-view=lesson] #card{padding-inline:16px}#card .opts{grid-template-columns:minmax(0,1fr)}.cp-body{padding:16px}.fh-lesson-end{font-size:.75rem}.fh-lesson-row{gap:10px;padding:14px}.fh-lesson-copy{flex:1}}
 @media(max-width:600px){.learning-path .lp-exercise h2{font-size:1.2rem}.lp-exercise .lp-listen-row{padding:12px;min-height:0}.lp-exercise .lp-options{margin-block:12px}.lp-exercise .lp-options .lp-button{min-height:52px;padding-block:12px}}
+/* TEST-051: in listening / translation questions Lexi listens instead of the word picture (no answer hint) */
+.lp-exercise .lp-listen-row .lp-lexi-pic{width:auto;height:72px;max-width:80px;object-fit:contain;flex:none}
+/* TEST-051: lesson sound settings in the voice dialog */
+.audio-prefs{display:grid;gap:8px;margin:12px 0}.audio-pref{display:flex;align-items:center;gap:10px;min-height:44px}.audio-pref input{width:22px;height:22px;accent-color:var(--lb-brand,#c0440e)}.audio-rate{flex-wrap:wrap}.audio-rate span{flex:1 1 100%}.audio-rate .btn{min-width:64px}
+/* TEST-051: catalog pictures — large on the new word, small in the answer feedback, never in a question */
+.learning-path .lp-word-art.lp-photo,html.lp-focus #learningPath .lp-word-art.lp-photo{display:block;width:min(100%,420px);height:auto;aspect-ratio:4/3;margin:0 auto 12px;padding:0;border:0;border-radius:20px;overflow:hidden;background:var(--lb-subtle)}
+.learning-path .lp-word-art.lp-photo img,html.lp-focus #learningPath .lp-word-art.lp-photo img{display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;padding:0}
+html.lp-focus #learningPath .fl-answer .lp-word-art.lp-photo,.lp-feedback .lp-word-art.lp-photo{width:96px;height:72px;flex:0 0 96px;margin:0;border-radius:12px}
+@media (max-height:700px){html.lp-focus #learningPath .fl-task .lp-word-art.lp-photo{width:min(100%,300px)}}
+@media (max-height:480px){html.lp-focus #learningPath .fl-task .lp-word-art.lp-photo{display:none}}
+/* TEST-052: a word without a verified picture shows none (its wrong picture was hidden) */
+.lp-word-art.lp-neutral{display:none}

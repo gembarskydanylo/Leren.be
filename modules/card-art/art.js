@@ -31,7 +31,7 @@ const hand=(c=SK)=>`<path d="M22 58V38l-6-9q-2-4 2-5t6 4l3 4V16q0-3 3-3t3 3v14-1
 const A={};
 root.LerenCardArt={A,K,T,face,person,head,star,ouch,clock,arrow,plate,hand,C:{SK,HR,RD,BL,YE,GR,BR,GY,DK,LB,PK,OR,INK,W,DB},
  apply(DATA){
-  // Per topic: the verified 3D pictures when every emoji in the topic has one, else the drawings — never both in one topic.
+  // Per topic: the verified 3D pictures when every emoji in the topic has one, else the drawings when all have one, else each card its own 3D picture or its emoji.
   const P=root.LerenCard3D||{},img=f=>`<img class="card-3d" src="./img/emoji/${f}.png" alt="" loading="lazy" decoding="async">`;let topics=0;
   // Cards whose picture must differ from a sibling's (knee vs leg, aunt vs mother, ...): their own picture wins.
   const VAR=root.LerenCardVariants||{};for(const d of Object.values(DATA))for(const i of (d&&d.items)||[])if(VAR[i.id])i.icon=img(VAR[i.id]);
@@ -39,6 +39,8 @@ root.LerenCardArt={A,K,T,face,person,head,star,ouch,clock,arrow,plate,hand,C:{SK
   const SC=root.LerenScenes||{};for(const d of Object.values(DATA))for(const i of (d&&d.items)||[])if(SC[i.id])i.icon=`<img class="card-3d scene-3d" src="./img/scenes/${SC[i.id]}" alt="" loading="lazy" decoding="async">`;
   for(const d of Object.values(DATA)){const items=(d&&d.items)||[];const emo=items.filter(i=>i.icon&&!String(i.icon).startsWith('<'));if(!emo.length)continue;
    if(emo.every(i=>P[i.icon])){emo.forEach(i=>{i.icon=img(P[i.icon])});topics++}
-   else if(emo.every(i=>A[i.icon])){emo.forEach(i=>{i.icon=A[i.icon]});topics++}}
+   else if(emo.every(i=>A[i.icon])){emo.forEach(i=>{i.icon=A[i.icon]});topics++}
+   // TEST-052: per card — one card without a 3D picture no longer keeps the whole topic on plain emoji.
+   else emo.forEach(i=>{if(P[i.icon])i.icon=img(P[i.icon])})}
   return topics}};
 })(typeof window!=='undefined'?window:globalThis);

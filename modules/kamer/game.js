@@ -169,7 +169,7 @@
   const chips=el('div','k-hud-chips');const prog=el('span','k-chip k-chip-prog');prog.hidden=true;const score=el('span','k-chip k-chip-score');score.hidden=true;score.setAttribute('aria-live','polite');chips.append(prog,score);
   const tools=el('div','k-hud-tools');
   const snd=iconBtn(muted()?'off':'on','k-hud-btn k-icon-btn k-sound',muted()?h.soundOff:h.soundOn,()=>{const m=!muted();try{localStorage.setItem(MUTE_KEY,m?'1':'0')}catch{}
-   if(m)try{speechSynthesis.cancel()}catch{}snd.replaceChildren(icon(m?'off':'on'));snd.setAttribute('aria-label',m?h.soundOff:h.soundOn);snd.title=m?h.soundOff:h.soundOn;snd.setAttribute('aria-pressed',String(m))});
+   if(m){try{globalThis.LerenAudio?.stop()}catch{}try{speechSynthesis.cancel()}catch{}}snd.replaceChildren(icon(m?'off':'on'));snd.setAttribute('aria-label',m?h.soundOff:h.soundOn);snd.title=m?h.soundOff:h.soundOn;snd.setAttribute('aria-pressed',String(m))});
   snd.setAttribute('aria-pressed',String(muted()));
   const canFull=!!(document.fullscreenEnabled&&root.requestFullscreen);
   const full=iconBtn('full','k-hud-btn k-icon-btn k-full',h.full,()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else root.requestFullscreen({navigationUI:'hide'}).catch(()=>{})});full.hidden=!canFull;

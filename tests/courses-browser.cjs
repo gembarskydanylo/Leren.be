@@ -56,7 +56,7 @@ const openPick=async page=>{if(!await page.locator('.hv-pick-btn').count())await
     const ok=await page.evaluate(()=>{const n=wbCourseWords().map(w=>w[0]);return n.length>=10&&[...document.querySelectorAll('.wb-slot,.wb-slots *')].length>0&&!!document.querySelector('.wb-art img, .wb-art svg')});assert(ok,'Spell-the-word shows an A1.2 word with a picture');
     // Tests open on A1.2 and old results stay saved.
     await page.evaluate(()=>setView('toets'));await page.waitForSelector('.tl-block');
-    assert.equal(await page.locator('.tl-block').count(),4,'Four A1.2 test blocks');
+    assert.equal(await page.locator('.tl-block').count(),5,'Five A1.2 test blocks (296: block 17–20 with «Wonen en diensten»)');
     const best=await page.evaluate(()=>JSON.parse(localStorage.getItem('poly_toetsbest')));assert.equal(best.course_comm_v2,9);assert.equal(best.course_travel_v2,10);
     assert.deepEqual(errors,[],'No page errors on '+name+' '+theme);
     checked.push(name+'/'+theme);await ctx.close();
