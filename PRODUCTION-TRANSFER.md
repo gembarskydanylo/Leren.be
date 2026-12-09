@@ -67,3 +67,4 @@ What moves: `modules/audio-manager/audio.js` (blob: unlock silence, duplicate gu
 Progress: no storage migration; card IDs and learning data unchanged; nothing is cleared. `leren_audio_prefs` gains `advance` (old `autoAdvance` false → `manual`, otherwise `normal`). New key `leren_lexi_mic_v1` (microphone language choice; device only). No voice is recorded or stored.
 
 Rollback: forward only — publish the content of 1235083b (297) under a NEW number (299 or the next free one), never by re-using 292–298. Backup branch: `backup/pre-test-053`.
+Published 9 December 2026 ≈ 14:30 (Europe/Brussels): PR #96 merged at the tested SHA 640b1b85 (CI success, run 48305402569) → main 87ce5103; GitHub Pages deploy success (run 48311825386); live `sw.js` = `leren-be-v298`, changed app files byte-identical to main; production smoke test with a synthetic learner passed. Worker, Firebase Rules, Firestore and DNS untouched.
