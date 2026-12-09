@@ -2019,7 +2019,11 @@ const AUDIO_DIRS={m:"audio/nl/",f:"audio/nl-f/"};
 const AUDIO_PRONUNCIATION_FIXES=new Set(["7dc692a9","c79493aa"]);
 function recordedAudioUrl(k,h){return AUDIO_DIRS[k]+(AUDIO_PRONUNCIATION_FIXES.has(h)?"pronunciation-v105/":"")+h+".m4a";}
 let audioSets={m:new Set(),f:new Set()};
-function loadAudioManifest(){for(const k in AUDIO_DIRS){try{fetch(AUDIO_DIRS[k]+"manifest.json",{cache:"no-cache"}).then(r=>r.ok?r.json():[]).then(a=>{if(Array.isArray(a))audioSets[k]=new Set(a)}).catch(()=>{})}catch(e){}}}
+// TEST-053: the list of recordings arrives a moment after the page; a word said before it would use the device voice even though
+// a recording exists. say() waits for the list (at most 1.5 s) the first time.
+let audioManifestP=null,audioManifestDone=false;
+function loadAudioManifest(){if(audioManifestP)return audioManifestP;const all=[];for(const k in AUDIO_DIRS){try{all.push(fetch(AUDIO_DIRS[k]+"manifest.json",{cache:"no-cache"}).then(r=>r.ok?r.json():[]).then(a=>{if(Array.isArray(a))audioSets[k]=new Set(a)}).catch(()=>{}))}catch(e){}}
+ audioManifestP=Promise.all(all).then(()=>{audioManifestDone=true});return audioManifestP}
 const REC_VOICE="__recorded",REC_VOICE_F="__recorded_f";
 const REC_RATE=.85; // (the audio manager's recRate) recordings are made at -10%; played at 0.85 they are about 0.77 of normal speed (device voices use rate .75)
 // v264: Lexi is the only AI teacher. The old Peter/Dafna "teacher" choice only picked the recorded voice:
@@ -2039,7 +2043,9 @@ function recordedClip(text){
 function playRecorded(text,button,onDone){if(!recordedClip(text))return false;say(text,button,onDone);return true}
 let sayRate=1; // release 292: speed of one call (guided conversation: 0.7 / 0.85 / 1), 1 everywhere else
 function say(text,button,onDone,rate,auto=false,kind="word"){
- LerenAudio.play(text,{lang:targetLang,button,onDone:onDone?()=>onDone():null,rate:[0.7,0.85,1].includes(rate)?rate:1,auto,kind});
+ const go=()=>LerenAudio.play(text,{lang:targetLang,button,onDone:onDone?()=>onDone():null,rate:[0.7,0.85,1].includes(rate)?rate:1,auto,kind});
+ if(targetLang==="nl"&&useRecorded()&&audioManifestP&&!audioManifestDone)return Promise.race([audioManifestP,new Promise(r=>setTimeout(r,1500))]).then(go);
+ return go();
 }
 // Device speech for the multi-line dialogue readers (several utterances in a row). Plain words use say().
 const TTS={tok:0,keep:null};
@@ -2081,18 +2087,33 @@ function sayTTS(text,button,onDone){say(text,button,onDone)} // kept for old cal
 LerenAudio.configure({recorded:(text,lang)=>lang==="nl"?recordedClip(text):null,voice:(u,l)=>pickVoice(u,l),ttsLang:l=>ttsLangOf(l),noVoice:stuck=>showSpeechNote(stuck),
  clipFailed:url=>{const m=/\/([0-9a-f]{8})\.m4a$/.exec(url);if(m)for(const k in audioSets)audioSets[k].delete(m[1])}});
 LerenAudio.subscribe(st=>{updateSpeechState(st.status==="playing",st.button);autoSpeech=LerenAudio.prefs.autoAudio});
-function autoSay(text){if(autoSpeech)say(text)}
+// Automatic sounds (a new card, the answer): they follow «Автоматична вимова», wait while the microphone listens and are
+// said once even when two screens ask for the same word (TEST-053).
+function autoSay(text,kind="word"){if(autoSpeech&&text)say(text,null,null,1,true,kind)}
+// TEST-053 · «Увімкнути звук» on every lesson screen (the learning path has its own): shown while the browser holds a sound
+// back until a tap; a tap on it (or anywhere) plays the waiting sound.
+const SOUND_GATE_T={uk:["🔊 Увімкнути звук","Браузер вимкнув автоматичний звук. Торкнися, щоб чути слова."],en:["🔊 Turn on sound","The browser blocked automatic sound. Tap to hear the words."],fr:["🔊 Activer le son","Le navigateur a bloqué le son automatique. Touche pour entendre les mots."],ar:["🔊 تشغيل الصوت","أوقف المتصفح الصوت التلقائي. المس لسماع الكلمات."]};
+function soundGate(st){const old=$("soundGate"),card=$("card");
+ if(!st||st.status!=="blocked"||view==="path"||document.querySelector(".lp-sound-gate,.lexi-host")||!card||!card.isConnected){old&&old.remove();return}
+ if(old)return;const [label,hint]=SOUND_GATE_T[uiLang]||SOUND_GATE_T.uk,g=el("div","sound-gate");g.id="soundGate";g.setAttribute("role","status");
+ const b=el("button","btn primary",label);b.type="button";b.onclick=()=>{LerenAudio.unlock();g.remove()};g.append(el("p","",hint),b);card.before(g)}
+LerenAudio.subscribe(soundGate);
 $("autoSpeechToggle").addEventListener("click",()=>{autoSpeech=!autoSpeech;LerenAudio.set("autoAudio",autoSpeech);updateHeader()});
 // TEST-051: the lesson sound settings next to the voice (saved on the device by the audio manager, shared by every lesson).
-const AUDIO_PREFS_T={uk:{autoAudio:"Автоматична вимова",autoAdvance:"Далі автоматично після правильної відповіді",answerSounds:"Звуки правильної й неправильної відповіді",lexiVoice:"Голос Lexi в розмові",rate:"Швидкість вимови"},
- en:{autoAudio:"Automatic pronunciation",autoAdvance:"Move on automatically after a right answer",answerSounds:"Right / wrong sounds",lexiVoice:"Lexi’s voice in conversations",rate:"Speech speed"},
- fr:{autoAudio:"Prononciation automatique",autoAdvance:"Passer automatiquement après une bonne réponse",answerSounds:"Sons bonne / mauvaise réponse",lexiVoice:"Voix de Lexi dans les discussions",rate:"Vitesse de la voix"},
- ar:{autoAudio:"النطق التلقائي",autoAdvance:"الانتقال تلقائيًا بعد الإجابة الصحيحة",answerSounds:"أصوات الإجابة الصحيحة والخاطئة",lexiVoice:"صوت ليكسي في المحادثات",rate:"سرعة النطق"}};
+const AUDIO_PREFS_T={uk:{autoAudio:"Автоматична вимова",autoAdvance:"Після правильної відповіді",speeds:{fast:"Швидко · 2 с",normal:"Нормально · 3 с",slow:"Повільно · 5 с",manual:"Вручну · кнопка «Далі»"},speedHint:"Скільки часу правильна відповідь лишається на екрані перед наступним завданням. Після помилки — завжди кнопка «Далі».",answerSounds:"Звуки правильної й неправильної відповіді",lexiVoice:"Голос Lexi в розмові",rate:"Швидкість вимови"},
+ en:{autoAudio:"Automatic pronunciation",autoAdvance:"After a right answer",speeds:{fast:"Fast · 2 s",normal:"Normal · 3 s",slow:"Slow · 5 s",manual:"Manual · «Next» button"},speedHint:"How long the right answer stays on screen before the next task. After a mistake you always tap «Next».",answerSounds:"Right / wrong sounds",lexiVoice:"Lexi’s voice in conversations",rate:"Speech speed"},
+ fr:{autoAudio:"Prononciation automatique",autoAdvance:"Après une bonne réponse",speeds:{fast:"Rapide · 2 s",normal:"Normal · 3 s",slow:"Lent · 5 s",manual:"Manuel · bouton « Suivant »"},speedHint:"Combien de temps la bonne réponse reste à l’écran avant la tâche suivante. Après une erreur, tu touches toujours « Suivant ».",answerSounds:"Sons bonne / mauvaise réponse",lexiVoice:"Voix de Lexi dans les discussions",rate:"Vitesse de la voix"},
+ ar:{autoAudio:"النطق التلقائي",autoAdvance:"بعد الإجابة الصحيحة",speeds:{fast:"سريع · 2 ث",normal:"عادي · 3 ث",slow:"بطيء · 5 ث",manual:"يدوي · زر «التالي»"},speedHint:"كم تبقى الإجابة الصحيحة على الشاشة قبل المهمة التالية. بعد الخطأ تضغط دائمًا «التالي».",answerSounds:"أصوات الإجابة الصحيحة والخاطئة",lexiVoice:"صوت ليكسي في المحادثات",rate:"سرعة النطق"}};
 function renderAudioPrefs(){
  const box=$("voiceDialog")?.querySelector(".voice-dialog-content");if(!box)return;$("audioPrefs")?.remove();
  const T=AUDIO_PREFS_T[uiLang]||AUDIO_PREFS_T.uk,p=LerenAudio.prefs,wrap=el("div","audio-prefs");wrap.id="audioPrefs";
- for(const k of ["autoAudio","autoAdvance","answerSounds","lexiVoice"]){const lab=el("label","audio-pref"),c=document.createElement("input");c.type="checkbox";c.setAttribute("role","switch");c.checked=!!p[k];c.dataset.pref=k;
+ for(const k of ["autoAudio","answerSounds","lexiVoice"]){const lab=el("label","audio-pref"),c=document.createElement("input");c.type="checkbox";c.setAttribute("role","switch");c.checked=!!p[k];c.dataset.pref=k;
   c.onchange=()=>{LerenAudio.set(k,c.checked);if(k==="autoAudio"){autoSpeech=c.checked;updateHeader()}};lab.append(c,el("span","",T[k]));wrap.appendChild(lab)}
+ // TEST-053: how long the right answer stays (Fast 2 s / Normal 3 s / Slow 5 s / Manual), one choice for every lesson.
+ const adv=el("fieldset","audio-pref audio-advance");adv.appendChild(el("legend","",T.autoAdvance));
+ for(const k of LerenAudio.SPEEDS){const lab=el("label","audio-speed"),r=document.createElement("input");r.type="radio";r.name="audioAdvance";r.value=k;r.checked=p.advance===k;r.dataset.pref="advance";
+  r.onchange=()=>{if(r.checked)LerenAudio.set("advance",k)};lab.append(r,el("span","",T.speeds[k]));adv.appendChild(lab)}
+ adv.appendChild(el("p","audio-hint",T.speedHint));wrap.appendChild(adv);
  const sp=el("div","audio-pref audio-rate");sp.appendChild(el("span","",T.rate));
  for(const r of LerenAudio.RATES){const b=el("button","btn"+(p.rate===r?" primary":""),r+"×");b.type="button";b.setAttribute("aria-pressed",String(p.rate===r));b.onclick=()=>{LerenAudio.set("rate",r);renderAudioPrefs();say(speechSampleText())};sp.appendChild(b)}
  wrap.appendChild(sp);box.insertBefore(wrap,box.querySelector(".row"));
@@ -2117,7 +2138,7 @@ window.LerenLessonWidgets={
  speak:(text,automatic=false,button,onDone,rate,kind)=>{if(targetLang==="nl"&&(!automatic||autoSpeech))say(text,button,onDone,rate,automatic,kind)},
  audio:()=>window.LerenAudio, // TEST-051: lesson screens read the shared audio state (blocked / playing / settings)
  completeDiphthongs:(kind,correct,total)=>recordDiphthongsResult(kind,correct,total),
- stop:()=>{++speechToken;++TTS.tok;LerenAudio.stop();try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}updateSpeechState(false)}
+ stop:()=>{++speechToken;++TTS.tok;LerenAudio.cancelAdvance();LerenAudio.stop();try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}updateSpeechState(false)}
 };
 // Personal-best rewards are shared with the host's daily goal and protected across reloads.
 const diphthongsSessionBest={};
@@ -2260,6 +2281,7 @@ function renderClockFace(nlText){
 function revealNext(){setTimeout(()=>{const nx=$("nx");if(!nx||nx.closest("[hidden]"))return;const dock=$("modeButtons"),limit=(dock&&getComputedStyle(dock).position==="fixed"?dock.getBoundingClientRect().top:innerHeight)-14,r=nx.getBoundingClientRect();if(r.bottom>limit)window.scrollBy({top:r.bottom-limit,behavior:"smooth"})},120)}
 function cardToTop(){const c=$("card");if(c&&c.getBoundingClientRect().top<0)c.scrollIntoView({block:"start",behavior:"smooth"})}
 function nextQuestion(){
+ if(window.LerenAudio)LerenAudio.cancelAdvance(); // TEST-053: a manual «Далі» cancels the automatic move (no double move)
  cardToTop();
  if(!deck.length){endRound();return}
  if(isKl()){klNext();return}
@@ -2300,7 +2322,7 @@ function nextQuestion(){
  if(!(item.gap&&mode!=="study"&&mode!=="audio"))top.appendChild(hear); // would give the answer away
  card.appendChild(top);
 
- if(mode==="study"){renderStudyControls(card);if(globalThis.LerenEmoji)globalThis.LerenEmoji.enhance(card);return}
+ if(mode==="study"){renderStudyControls(card);if(globalThis.LerenEmoji)globalThis.LerenEmoji.enhance(card);autoSay(spoken());return} // TEST-053: the first card is said too (it was silent until «Далі»)
 
  const opts=el("div","opts");card.appendChild(opts);
  const fb=el("div","feedback");fb.id="feedback";card.appendChild(fb);
@@ -2316,6 +2338,7 @@ function nextQuestion(){
  });
  if(globalThis.LerenEmoji)globalThis.LerenEmoji.enhance(card);
  if(mode==="audio")autoSay(spoken());
+ else if(mode==="review"&&!item.gap)autoSay(spoken()); // TEST-053: review shows the Dutch word, so saying it gives nothing away (a sentence with a gap stays silent)
 }
 
 // Book words (modules/book-words): «Belgian word · standard Dutch: …» under the meaning (Dutch course only).
@@ -2323,8 +2346,7 @@ function wordNote(fb){const t=targetLang==="nl"&&window.LerenBookWords?LerenBook
 // Study: speak the new word immediately after rendering it.
 function studyNext(){
  try{if(LerenAudio.state.status!=="idle"){++speechToken;LerenAudio.stop()}const s=window.speechSynthesis;if(s&&(s.speaking||s.pending)){++speechToken;s.cancel();updateSpeechState(false)}}catch(e){}
- nextQuestion();
- if(autoSpeech&&mode==="study"&&document.querySelector("#card .q"))say(spoken()); // round finished
+ nextQuestion(); // the next card says its word itself (nextQuestion)
 }
 function renderStudyControls(card){
  const u=getUI(),fb=el("div","feedback");fb.id="feedback";
@@ -2372,25 +2394,25 @@ function answer(ok,btn){
  const nx=$("nx");
  nx.disabled=false;
  revealNext();
- autoSay(item.gap?item.ex_nl:shown(item));
+ autoSay(item.gap?item.ex_nl:shown(item),"answer");
  lessonFlow(ok);
 }
 // TEST-052 · the learning flow of the topic lessons (quiz, listening, review), as in the learning path:
-// · a right answer: praise and the word are heard, then the next question opens by itself (setting «Далі автоматично»,
-//   on by default; not while the word still plays, the tab is hidden, Lexi is open, or the learner taps the feedback);
+// · a right answer: praise and the word are heard, then the next question opens by itself;
 // · a wrong answer: the right answer is shown and said, «Далі» waits for the learner, and the word comes back once,
 //   two questions later in the same round.
-const AUTO_NEXT_MS=1300;
+// TEST-053: the move is planned by the audio manager (LerenAudio.advance): the answer stays at least 2 / 3 / 5 s (Fast /
+// Normal / Slow, more for long sentences), never while the word is still loading or playing, with reading time after it;
+// Manual = only «Далі». A tap in the answer (🔊 again, Lexi), leaving the lesson, a newer card or a hidden tab stop it.
 function lessonFlow(ok){
- clearTimeout(autoNextTimer);
+ clearTimeout(autoNextTimer);if(window.LerenAudio)LerenAudio.cancelAdvance();
  if(!ok){if(mode!=="study"&&item&&!requeued.has(item.id)){requeued.add(item.id);deck.splice(Math.max(0,deck.length-2),0,item);roundTotal++;$("prog").textContent=getUI().lessonProgress+" "+q+" / "+roundTotal}return}
- if(!window.LerenAudio||LerenAudio.prefs.autoAdvance===false)return;
- const asked=item,fb=$("feedback");let waited=0;
- const stay=()=>clearTimeout(autoNextTimer);if(fb){fb.addEventListener("pointerdown",stay,{capture:true});fb.addEventListener("keydown",stay,{capture:true})}
- const go=()=>{const nx=$("nx");if(item!==asked||!locked||!nx||!nx.isConnected||nx.disabled||document.hidden||document.querySelector(".lexi-host"))return;
-  if(LerenAudio.state.status==="playing"&&waited<4000){waited+=250;autoNextTimer=setTimeout(go,250);return}
-  nextQuestion()};
- autoNextTimer=setTimeout(go,AUTO_NEXT_MS);
+ if(!window.LerenAudio)return;
+ const asked=item,fb=$("feedback"),nx=$("nx");
+ const plan=LerenAudio.advance({text:item.gap?item.ex_nl:shown(item),
+  valid:()=>item===asked&&locked&&!!nx&&nx.isConnected&&!nx.disabled&&!document.querySelector(".lexi-host"), // leaving the lesson: setView() cancels the plan
+  go:()=>nextQuestion()});
+ if(plan&&fb){const stay=()=>plan.cancel();fb.addEventListener("pointerdown",stay,{capture:true});fb.addEventListener("keydown",stay,{capture:true})}
 }
 
 function renderEmpty(){
@@ -4044,6 +4066,7 @@ function applyView(){
 }
 function setView(v){
  delete document.querySelector("main").dataset.ghome;const prev=view;if(v==="path"&&targetLang!=="nl")v="lesson";view=v;if(learningPath)learningPath.pauseSpeech();if(typeof gStop==="function")gStop();
+ try{LerenAudio.cancelAdvance();if(prev!==v&&LerenAudio.state.status==="blocked")LerenAudio.stop();$("soundGate")?.remove()}catch(e){} // TEST-053: no sound or move left over from the previous screen
  if(prev==="games"&&v!=="games"){if(gState&&gState.chat)aiRemember(gState);gState=null;}
  const wasGames=cardOwner==="games";{const c=$("card");if(c)c.classList.remove("ai-chat-card","lexi-b")} // TEST-033
  if(v==="path"){if(learningPath)learningPath.open();updateModeButtons()}
@@ -4712,24 +4735,27 @@ function saySlow(t){try{const s=window.speechSynthesis;LerenAudio.stop();const u
 // TEST-051: while the microphone listens, automatic sounds wait (no voice is recorded as the learner's answer).
 // Released when listening ends, and in any case after the longest listening time.
 let micTimer=0;function micLock(on,ms){clearTimeout(micTimer);LerenAudio.mic(on);if(on)micTimer=setTimeout(()=>LerenAudio.mic(false),ms)}
-function listenOnce(onText,onFail,lang){ // lang: recognition language, default = the studied language
+function listenOnce(onText,onFail,lang){ // lang: recognition language (or a list, best first), default = the studied language
  // Keeps listening through short pauses: stops ~2.5 s after the last heard word (8 s if nothing was said yet), 40 s at most,
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){onFail("unsupported");return}
  const PAUSE=2500,WAIT=8000,MAX=40000,android=/Android/i.test(navigator.userAgent),t0=Date.now();
  let parts=[],alts1=null,sess=[],sessAlts=null,timer=0,stopping=false,over=false,cur=null,heard=false,failed="";
+ const tags=(Array.isArray(lang)?lang:[lang]).filter(Boolean); // TEST-053: «language-not-supported» → the next code (nl-BE → nl-NL)
+ let runs=0; // TEST-053: at most 30 recognition sessions per listening (a browser that ends each one at once must not loop)
  const deliver=()=>{if(over)return;over=true;clearTimeout(timer);gRec=null;micLock(false);
   const text=parts.join(" ").replace(/\s+/g," ").trim();
   if(text)onText(parts.length===1&&alts1?alts1:[text]);else onFail(failed||"no-speech")};
  const stop=()=>{if(stopping||over)return;stopping=true;clearTimeout(timer);try{cur&&cur.stop()}catch(e){}setTimeout(()=>{if(!over){if(sess.length){parts.push(...sess);sess=[]}deliver()}},1500)};
  const arm=()=>{clearTimeout(timer);timer=setTimeout(stop,heard?PAUSE:WAIT)};
  const run=()=>{
-  const r=new SR();cur=r;r.lang=lang||speechLang();r.continuous=!android;r.interimResults=true;r.maxAlternatives=4;sess=[];sessAlts=null;
+  runs++;const r=new SR();cur=r;r.lang=tags[0]||speechLang();r.continuous=!android;r.interimResults=true;r.maxAlternatives=4;sess=[];sessAlts=null;
   r.onresult=e=>{const out=[];for(let i=0;i<e.results.length;i++){const t=String(e.results[i][0].transcript||"").trim();if(t)out.push(t)}
    sess=out;sessAlts=e.results.length===1?[...e.results[0]].map(a=>String(a.transcript||"").trim()).filter(Boolean):null;
    if(out.length){heard=true;arm()}};
-  r.onerror=e=>{const er=e.error||"error";if(er==="no-speech"||er==="aborted")return;failed=er;stopping=true};
+  r.onerror=e=>{const er=e.error||"error";if(er==="no-speech"||er==="aborted")return;if(er==="language-not-supported"&&tags.length>1){tags.shift();return} // onend starts again with the next code
+   failed=er;stopping=true};
   r.onend=()=>{if(over)return;if(sess.length){if(!parts.length&&sessAlts&&sessAlts.length)alts1=sessAlts;else alts1=null;parts.push(...sess);sess=[]}
-   if(stopping||failed||Date.now()-t0>MAX){deliver();return}
+   if(stopping||failed||Date.now()-t0>MAX||runs>=30){deliver();return}
    try{run()}catch(e){deliver()}};
   r.start()};
  try{try{window.speechSynthesis.cancel()}catch(e){}
@@ -5687,7 +5713,7 @@ function lexiBlocked(title){const L=lexi(),a=L?L.availability():{ok:false,code:"
  return true}
 // Opens Lexi from anywhere (UI contract): scenario free | grammar | roleplay | lesson | speaking; ctx: {topic, lesson, question, answer, scene, send}.
 // (details: docs/APP-JS-NOTES.md)
-const LEXI_V="264";
+const LEXI_V="298";
 const LEXI_SCENE={super:"shop",huisarts:"doctor",station:"transport",gemeente:"municipality",werk:"work",school:"school"}; // worker id → chat id
 const LEXI_OLD_SCENES={cafe:{uk:"Кафе",en:"Café",fr:"Café",ar:"مقهى"},apotheek:{uk:"Аптека",en:"Pharmacy",fr:"Pharmacie",ar:"صيدلية"},buren:{uk:"Сусіди",en:"Neighbours",fr:"Voisins",ar:"الجيران"}};
 const LEXI_PRIVACY={uk:"Повідомлення надсилаються до AI через сервер lerenbe.com і не зберігаються. Голос розпізнає браузер; запис не зберігається.",en:"Messages go to the AI through the lerenbe.com server and are not stored. Your browser recognises speech; no recording is kept.",fr:"Les messages passent par le serveur lerenbe.com vers l’IA et ne sont pas conservés. Le navigateur reconnaît la voix ; rien n’est enregistré.",ar:"تُرسل الرسائل إلى الذكاء الاصطناعي عبر خادم lerenbe.com ولا تُحفظ. يتعرّف المتصفح على الصوت؛ لا يُحفظ أي تسجيل."};
@@ -5715,6 +5741,12 @@ function lexiClose(fromHistory){const v=lexiView;if(!v)return;lexiView=null;
  if(v.back&&view==="games")setView(v.back);
  try{v.opener&&v.opener.isConnected&&v.opener.focus({preventScroll:true})}catch(e){}}
 addEventListener("popstate",()=>{if(lexiView)lexiClose(true)}); // Android back button / browser back closes Lexi
+// TEST-053 · speech recognition language codes, best first. A browser that refuses the first one gets the next one
+// (Chrome: nl-BE and nl-NL; Safari: one of them). The browser cannot detect the language by itself, so the learner chooses it.
+const REC_TAGS={nl:["nl-BE","nl-NL"],uk:["uk-UA"],en:["en-GB","en-US"],fr:["fr-BE","fr-FR"],ar:["ar-SA","ar-EG"]};
+function recTags(code){return (REC_TAGS[code]||[code]).slice()}
+// The microphone language Lexi remembers on this device: conversations → studied language, questions → explanation language.
+function lexiMicLang(){const v=lsGet("leren_lexi_mic_v1",null)||{};return{chat:v.chat==="explain"?"explain":"target",ask:v.ask==="target"?"target":"explain"}}
 async function lexiMount(scenario,ctx){
  const L=lexi(),demo=lexiDemo();if(!L&&!demo)return;
  const back=lexiView?lexiView.back:lexiReturn,opener=lexiView?lexiView.opener:document.activeElement,had=!!(history.state&&history.state.lexi);lexiReturn="";
@@ -5738,20 +5770,26 @@ async function lexiMount(scenario,ctx){
  lexiResume=null;
  v.chat=mod.mountLexiChat(root,{engine,demo,scope:host,
   assets:{avatar:"./img/lexi/lexi.webp",review:null},
-  initial:{ui:uiLang,target:targetLang,level,scenario,scene,...resume,theme:document.documentElement.dataset.theme==="dark"?"dark":"light",draft:!resume&&typeof ctx.send==="string"?ctx.send.slice(0,600):"",style:["talk","teacher","slow"].includes(lsGet("leren_ai_style",""))?lsGet("leren_ai_style",""):"talk",autoVoice:lsGet("leren_lexi_autovoice",true)!==false},
+  initial:{ui:uiLang,target:targetLang,level,scenario,scene,...resume,theme:document.documentElement.dataset.theme==="dark"?"dark":"light",draft:!resume&&typeof ctx.send==="string"?ctx.send.slice(0,600):"",style:["talk","teacher","slow"].includes(lsGet("leren_ai_style",""))?lsGet("leren_ai_style",""):"talk",autoVoice:lsGet("leren_lexi_autovoice",true)!==false,micLang:lexiMicLang()},
   context:{topic:ctx.topic||"",lesson:ctx.lesson||"",question:ctx.question||"",answer:ctx.answer||""},
   privacy:demo?null:LEXI_PRIVACY[uiLang]||LEXI_PRIVACY.en,
   sceneLabels:Object.fromEntries(Object.keys(LEXI_OLD_SCENES).map(k=>[k,lang(k)])),
   extra:()=>demo?{}:{learning:aiProfile(),memory:aiMemory(),help:ctx},
   report:demo?null:{label:g.report,send:m=>aiReport(m.content+(m.result&&m.result.translation?"\n("+m.result.translation+")":""),m.result&&m.result.kind==="ask"?"ask":"chat")},
   memory:demo?null:{get:aiMemory,forget:aiForget,title:g.memT,note:g.memNote,forgetLabel:g.memForget},
-  voice:{listen:({lang:l,ui,scenario:sc,onText,onEnd,onError})=>{const tag=L?L.speechTag(sc==="grammar"||sc==="lesson"?ui:l):undefined;
-    listenOnce(alts=>{onText(alts[0]);onEnd()},err=>{if(err==="no-speech"){onEnd();return}onError({code:err==="not-allowed"||err==="service-not-allowed"?"micDenied":err})},tag);
+  // TEST-053: the microphone listens in the language the learner chose next to it (studied language or explanation language),
+  // not always in the studied one: Ukrainian said into a Dutch recogniser came back empty, with no word of explanation.
+  voice:{listen:({lang:l,ui,scenario:sc,mic,onText,onEnd,onError})=>{const useUi=mic?mic==="explain":(sc==="grammar"||sc==="lesson"),code=useUi?ui:l;
+    listenOnce(alts=>{onText(alts[0]);onEnd()},err=>{if(err==="aborted"){onEnd();return}onError({code:err==="not-allowed"||err==="service-not-allowed"?"micDenied":err,lang:code})},recTags(code));
     return()=>{try{gRec&&gRec.stop&&gRec.stop()}catch(e){}}},
-   speak:(text,target,onEnd)=>{let done=false;const end=()=>{if(!done){done=true;onEnd&&onEnd()}};if(target===targetLang)say(text,null,end);else{sayIn(text,target);setTimeout(end,Math.min(12000,800+String(text).length*70))}
+   // Lexi's voice and the microphone never run together: an automatic reading waits while the microphone listens (it would hear
+   // Lexi's own voice); a tap on 🔊 stops the microphone first.
+   speak:(text,target,onEnd,o)=>{let done=false;const end=()=>{if(!done){done=true;onEnd&&onEnd()}};const auto=!!(o&&o.auto);
+    if(auto&&gRec){end();return()=>{}}if(gRec){try{gRec.abort?gRec.abort():gRec.stop()}catch(e){}}
+    Promise.resolve(target===targetLang?say(text,null,null,1,auto,"lexi"):sayIn(text,target,auto)).then(end,end);
     return()=>{done=true;try{window.speechSynthesis.cancel()}catch(e){}try{LerenAudio.stop()}catch(e){}}}},
   onReply:demo?null:(out,info)=>lexiAfterReply(out,info,memo),
-  onStyle:v=>lsSet("leren_ai_style",v),onAutoVoice:v=>lsSet("leren_lexi_autovoice",!!v), // TEST-033: the conversation style and auto voice are remembered on this device
+  onStyle:v=>lsSet("leren_ai_style",v),onAutoVoice:v=>lsSet("leren_lexi_autovoice",!!v),onMicLang:v=>lsSet("leren_lexi_mic_v1",{chat:v&&v.chat==="explain"?"explain":"target",ask:v&&v.ask==="target"?"target":"explain"}), // TEST-033: the conversation style and auto voice are remembered on this device
   onLeave:()=>lexiClose(false)});
 }
 // As the old chat: corrections → Dutch mistakes list; 5 messages = «ai» (30 XP), 3 questions = «ask» (15 XP); notes every 3rd.
@@ -5955,12 +5993,10 @@ async function aiSend(text,alts){
  }catch(e){s.busy=false;if(!aiCurrent(s))return;s.failed=true;s.errorCode=e.code||"network";s.limitText=e.code==="limit"||e.code==="slow"?aiLimitText(e):"";s.limitDaily=e.code==="limit";aiRender()}
 }
 // ========== ASK {N}: questions about Dutch, English or French, answered in the interface language ==========
-function sayIn(text,lang){ // examples may be in another language than the one being studied
- if(lang===targetLang){say(text);return}
- try{const s=window.speechSynthesis;LerenAudio.stop();
-  const u=new SpeechSynthesisUtterance(text);u.lang={nl:"nl-BE",en:"en-GB",fr:"fr-BE"}[lang]||lang;u.rate=.8;
-  const pre=u.lang.slice(0,2),v=(speechVoices.length?speechVoices:s.getVoices()).find(x=>x.lang.toLowerCase().startsWith(pre));if(v){u.voice=v;u.lang=v.lang}
-  ttsSpeak([u])}catch(e){}
+function sayIn(text,lang,auto=false){ // examples may be in another language than the one being studied
+ if(lang===targetLang)return say(text,null,null,1,auto,"lexi");
+ // TEST-053: through the audio manager too (one sound at a time, recorded clip first, the device voice of THAT language)
+ return LerenAudio.play(text,{lang,auto,kind:"lexi"});
 }
 function askStart(opts){ // TEST-032: questions open the Lexi chat; the exam writing check (focus exam11 / exam12) keeps its own screen
  if(!(opts&&opts.focus))return lexiOpen(opts&&opts.scenario==="lesson"?"lesson":"grammar",{...(opts&&opts.lexiCtx||{}),send:opts&&opts.send});
@@ -6436,7 +6472,7 @@ function start(){
   document.documentElement.dataset.theme=(t==="dark"||t==="glass")?"dark":"light"; // old "glass" was a dark look
  }catch(e){document.documentElement.dataset.theme="light"}
  const nav=$("modeButtons"),head=document.querySelector("main > header");if(nav&&head){head.after(nav);nav.setAttribute("role","navigation")}
- absorbLifeXP();rewardCheck();askPersist();goalCheck();updateHeader();buildNav();if(view!=="path")newRound();initLearningPath();applyView();loadAudioManifest();pushSync();acctInit();textGapsWatch();
+ absorbLifeXP();rewardCheck();askPersist();goalCheck();updateHeader();buildNav();loadAudioManifest();if(view!=="path")newRound();initLearningPath();applyView();pushSync();acctInit();textGapsWatch();
  // Desktop header (≥1024px): reminders bell and account. Language is also available directly in the shared header.
  if(window.LerenDesktop){const focusRow=(row,ctl)=>setTimeout(()=>{$(row)?.scrollIntoView({block:"center"});$(ctl)?.focus({preventScroll:true})},150);
   LerenDesktop.mount({language:()=>uiLang,setLanguage:l=>changeUiLang(l),user:()=>acct.user,canRemind:()=>{const r=$("remindRow");return !!r&&!r.hidden},
@@ -6458,7 +6494,7 @@ const UPD_UI={uk:{t:"Вийшла нова версія застосунку",ve
  ar:{t:"يتوفر إصدار جديد من التطبيق",ver:"الإصدار",go:"تحديث",done:"✓ تم تحديث التطبيق إلى الإصدار "}};
 const updU=()=>UPD_UI[uiLang]||UPD_UI.uk;
 // Keep the announcement available after updating, including users who already installed v87.
-const RELEASE_VERSION="297";
+const RELEASE_VERSION="298";
 // The release whose notes RELEASE_UI describes. A small update keeps the notes of the last bigger one: whoever already
 // saw those notes is not shown them again.
 const RELEASE_NOTES_VERSION="176";

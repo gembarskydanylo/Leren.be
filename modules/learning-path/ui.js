@@ -34,7 +34,7 @@
   function beginTalk(id){if(!talkOk||!model.lesson(id))return;if(conversation.state.lesson===id&&conversation.unfinished())conversation.resume();else conversation.begin(id);talkView.clear();go('talk')}
   // A started but unfinished conversation (left for another screen or closed the app) is offered on the home screen.
   const talkOpen=()=>talkOk&&!!model.lesson(conversation.state.lesson)&&conversation.unfinished(); // release 292: 5–8 turns, not 3
-  const languages=['uk','en','fr','ar'];let lang=bridge.language(),screen='home',feedback=null,mapLevel='A1.1',mapChapter=null,autoSaid=null,autoNext=null;const AUTO_NEXT_MS=1100;
+  const languages=['uk','en','fr','ar'];let lang=bridge.language(),screen='home',feedback=null,mapLevel='A1.1',mapChapter=null,autoSaid=null,autoNext=null;
   const t=k=>copy[lang][k],word=id=>course.cards.get(id),translation=w=>w[lang]||w.uk,title=ch=>(names[ch.id]||['📖',ch.nl,ch.nl,ch.nl,ch.nl])[languages.indexOf(lang)+1],icon=ch=>(names[ch.id]||['📖'])[0];
   const node=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
   const button=(label,fn,primary=false)=>{const b=node('button',primary?'lp-button lp-primary':'lp-button',label);b.type='button';b.onclick=fn;return b};
@@ -383,15 +383,20 @@
       else{const choices=node('div','lp-options');for(const o of options(w,false)){const choice=button(o.text,()=>{if(o.ok){feedback.practiceDone=true;render()}else{choice.disabled=true;choice.classList.add('lp-wrong')}});choice.lang='nl';choice.dir='ltr';choices.appendChild(choice)}practice.appendChild(choices)}fb.appendChild(practice);
      }
     }
-    // TEST-051: a short right / wrong tone once; after a mistake the right answer is said aloud by itself.
+    // TEST-051: a short right / wrong tone once; the right answer is said aloud by itself (TEST-053: after a right answer too,
+    // so the learner hears the word they just recognised).
     if(!feedback.voiced){feedback.voiced=true;bridge.audio?.()?.tone(feedback.ok);
-     if(!feedback.ok&&bridge.autoSpeak&&typeof setTimeout==='function'){const shown=feedback;setTimeout(()=>{const b=root.querySelector('.fl-answer .listen, .lp-card .fh-sound');if(feedback===shown)bridge.autoSpeak(w.nl,b,'answer')},450)}}
-    const next=button(t('nextQ'),()=>{clearTimeout(autoNext);feedback=null;render()},true);
-    // A right answer: the praise stays for a moment, then the next question opens by itself (no extra tap, no scrolling down to
-    // «Далі» on a phone). Not while Lexi's window is open or the tab is hidden: then the button stays the way on.
-    if(feedback.ok&&bridge.audio?.()?.prefs.autoAdvance!==false&&typeof setTimeout==='function'){const shown=feedback;clearTimeout(autoNext);autoNext=setTimeout(()=>{const d=root.ownerDocument;if(feedback!==shown||!next.isConnected||d?.hidden||d?.querySelector('.lexi-host'))return;feedback=null;render()},AUTO_NEXT_MS);
+     if(bridge.autoSpeak&&typeof setTimeout==='function'){const shown=feedback;setTimeout(()=>{const b=root.querySelector('.fl-answer .listen, .lp-card .fh-sound');if(feedback===shown)bridge.autoSpeak(w.nl,b,'answer')},450)}}
+    const next=button(t('nextQ'),()=>{autoNext?.cancel();autoNext=null;feedback=null;render()},true);
+    // A right answer: the answer stays, then the next question opens by itself (no extra tap, no scrolling down to «Далі» on a
+    // phone). TEST-053: planned by the audio manager — at least 2 / 3 / 5 s (Fast / Normal / Slow, more for long words),
+    // never while the word is still loading or playing, with reading time after it; Manual = only «Далі». Not while Lexi's
+    // window is open or the tab is hidden. A wrong answer always waits for «Далі».
+    const A=bridge.audio?.();
+    if(feedback.ok&&A?.advance&&typeof setTimeout==='function'){const shown=feedback;autoNext?.cancel();
+     autoNext=A.advance({text:w.nl,valid:()=>{const d=root.ownerDocument;return feedback===shown&&next.isConnected&&screen==='lesson'&&!d?.querySelector('.lexi-host')},go:()=>{autoNext=null;feedback=null;render()}});
      // The learner taps something in the answer (🔊 the word again, Lexi): they stay here, «Далі» goes on (the sound is not cut).
-     fb.addEventListener('pointerdown',()=>clearTimeout(autoNext),{capture:true});fb.addEventListener('keydown',()=>clearTimeout(autoNext),{capture:true})}
+     const stay=()=>{autoNext?.cancel();autoNext=null};fb.addEventListener('pointerdown',stay,{capture:true});fb.addEventListener('keydown',stay,{capture:true})}
     if(focusOn()){box.appendChild(fb);root.append(box,FL.actions(next));FL.toTask();next.focus({preventScroll:true});return}
     box.append(fb,next);root.appendChild(box);next.focus({preventScroll:true});
     // A mistake: the right answer and «Далі» in view without swiping the screen.
@@ -445,12 +450,13 @@
    if(s.phase>0){const head=node('p','lp-caption lp-listen-head');head.append(node('strong','',(s.index+1)+' / '+s.ids.length),' · '+t('phaseHint')[s.phase]);const row=node('div','lp-listen-row'+(listen?'':' lp-check-row')),art=node('img','lp-lexi-pic');art.src='./img/lexi/states/thinking.webp';art.alt='';art.width=186;art.height=240;art.decoding='async';art.classList.add('lp-listen-pic'); // TEST-051: no picture of the word in a question (it gave the answer away): Lexi listens / thinks
     if(listen){const play=listenButton(w.nl);play.textContent='🎧 '+t('sound');row.append(art,play);
      // TEST-051: a listening task starts with the sound (it was silent until «Почути» was tapped).
-     const heard='listen:'+(s.lesson||'review')+':'+s.index;if(autoSaid!==heard&&bridge.autoSpeak&&typeof setTimeout==='function'){autoSaid=heard;setTimeout(()=>{if(play.isConnected)bridge.autoSpeak(w.nl,play,'listen')},300)}}else row.append(art,node('p','lp-word',translation(w)));box.append(head,row)}
+     const heard='listen:'+(s.lesson||'review')+':'+s.index;if(autoSaid!==heard&&bridge.autoSpeak&&typeof setTimeout==='function'){setTimeout(()=>{if(play.isConnected&&autoSaid!==heard){autoSaid=heard;bridge.autoSpeak(w.nl,play,'listen')}},300)}}else row.append(art,node('p','lp-word',translation(w)));box.append(head,row)}
    else if(F){}else box.append(node('p','lp-caption',(s.index+1)+' / '+s.ids.length),node('p','',t('phaseHint')[s.phase]),illustration(w));
    if(s.phase===0){const text=node('p','lp-word',w.nl);text.lang='nl';text.dir='ltr';const row=node('div','fh-word-row'),say=button('🔊',()=>bridge.speak(w.nl,say));say.classList.add('listen','fh-say');say.setAttribute('aria-label',t('sound')+' · '+w.nl);row.append(text,say);
     const task=F?node('div','fl-task'):box;if(F){task.appendChild(illustration(w));box.appendChild(task)}task.append(row,node('p','lp-meaning',translation(w)));
     // Say each new word once by itself; the learner already tapped to get here, and the voice setting decides.
-    const said=(s.lesson||'review')+':'+s.index;if(autoSaid!==said&&bridge.autoSpeak&&typeof setTimeout==='function'){autoSaid=said;setTimeout(()=>{if(say.isConnected)bridge.autoSpeak(w.nl,say)},250)}
+    // TEST-053: «said» is marked when the word is really said: a second render within 250 ms used to leave the card silent.
+    const said=(s.lesson||'review')+':'+s.index;if(autoSaid!==said&&bridge.autoSpeak&&typeof setTimeout==='function'){setTimeout(()=>{if(say.isConnected&&autoSaid!==said){autoSaid=said;bridge.autoSpeak(w.nl,say)}},250)}
     if(w.ex_nl){const examples=node('details','fh-example'),heading=node('summary','',LerenFocus.tr(lang).example),example=node('p','lp-example',w.ex_nl);example.lang='nl';example.dir='ltr';examples.append(heading,example);if(w['ex_'+lang])examples.appendChild(node('p','',w['ex_'+lang]));task.appendChild(examples)}
     const actions=node('div','fh-study-actions');actions.append(button(t('remember'),()=>{model.advance(w.id,true);render()},true));
     if(F){root.append(box,FL.actions(actions));FL.toTask();return}box.appendChild(actions);

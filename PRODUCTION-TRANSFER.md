@@ -58,3 +58,12 @@ Progress: no storage migration. Card IDs unchanged. New keys: `leren_audio_prefs
 
 Rollback: forward only — publish the content of 7c3b3e23 (292) under a NEW number 298 (new Service Worker cache name), never by re-using 292 / 293 / 294–296. Backup branch: `backup/pre-test-052`.
 Published 9 December 2026 ≈ 00:20 (Europe/Brussels): PR #94 merged at the tested SHA f3989559 (CI success, run 48180362646) → main 18105f7a; GitHub Pages deploy success; live `sw.js` = `leren-be-v297`, app files byte-identical to main; production smoke test with a synthetic learner passed. Worker, Firebase Rules, Firestore and DNS untouched.
+
+## TEST-053 — release 298 (voice, audio & learning experience) · 9 December 2026
+Owner's TEST-053 brief (9 Dec): fix BUG-001 (auto speech), BUG-002 (auto-advance), BUG-003 (Lexi does not recognise Ukrainian); publication allowed after the critical checks.
+
+What moves: `modules/audio-manager/audio.js` (blob: unlock silence, duplicate guard, `advance()` planner with Fast / Normal / Slow / Manual), `app.js` (auto speech in study / review / answers, manifest wait, «enable sound» gate, lesson flow through the planner, speed setting, Lexi microphone language and errors), `modules/learning-path/ui.js`, `modules/course-player/ui.js` (planner, own voice language, setting respected, stop on close), `modules/lexi/chat.js`, `chat.css`, `copy.js` (microphone-language switch, listening state, error messages), `modules/design-system/learning.css`, `index.html`, `sw.js` (`leren-be-v298`, byte ranges for cached audio).
+
+Progress: no storage migration; card IDs and learning data unchanged; nothing is cleared. `leren_audio_prefs` gains `advance` (old `autoAdvance` false → `manual`, otherwise `normal`). New key `leren_lexi_mic_v1` (microphone language choice; device only). No voice is recorded or stored.
+
+Rollback: forward only — publish the content of 1235083b (297) under a NEW number (299 or the next free one), never by re-using 292–298. Backup branch: `backup/pre-test-053`.

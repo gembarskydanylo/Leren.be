@@ -13,14 +13,54 @@
 // · the microphone wins: while it listens, automatic sounds are refused and a playing one is stopped;
 // · the page hidden / closed, or a lesson left → stop;
 // · settings saved on the device: auto audio, auto-advance, right/wrong tones, speed, Lexi's voice.
+// TEST-053 (owner's manual test on lerenbe.com: «auto voice does not work», «the right answer shows for half a second»):
+// · state "loading" from play() until the sound really starts, so nobody mistakes a clip that is still loading for silence;
+// · the first tap anywhere on the page unlocks sound (Safari / iOS / Samsung): later sounds started by a timer still play,
+//   and a sound that waited for that tap plays then (the «enable sound» button stays as the visible way);
+// · the same automatic sound asked twice (two screens, a re-render) is said once;
+// · one shared «next question» planner for every lesson: Fast 2 s / Normal 3 s / Slow 5 s / Manual; it never moves while a
+//   sound is loading or playing, leaves reading time after it, gives long sentences more time and is cancelled by a newer
+//   card, a tap on the answer, leaving the lesson or switching to Manual.
 // No network, no AI: everything is local. Works without a DOM for the unit tests (node, mocked Audio / speechSynthesis).
 (function (root) {
   'use strict';
   const RATES = [0.7, 0.85, 1];
   const PREFS_KEY = 'leren_audio_prefs', AUTO_KEY = 'leren_auto_speech';
-  const DEFAULTS = {autoAudio: true, autoAdvance: true, answerSounds: true, rate: 1, lexiVoice: true};
-  // 0.1 s of silence: playing it inside a tap unlocks the shared element (iOS needs a real play() from the gesture).
+  const DEFAULTS = {autoAudio: true, autoAdvance: true, answerSounds: true, rate: 1, lexiVoice: true, advance: 'normal'};
+  // TEST-053: how long the right answer stays on screen before the next question (ms); 'manual' = until «Далі».
+  const ADVANCE = {fast: 2000, normal: 3000, slow: 5000, manual: 0};
+  const AFTER_SOUND = {fast: 800, normal: 1200, slow: 2000, manual: 0}; // reading time after the word / sentence was said
+  const SPEEDS = Object.keys(ADVANCE);
+  // Long answers need more reading time: +45 ms per character above 18 (≈ +1 s for a 40-character sentence), at most +4 s,
+  // scaled with the speed (fast ×0.6, slow ×1.5).
+  function advanceMs(speed, text) {
+    if (!ADVANCE[speed]) return 0;
+    const extra = Math.min(4000, Math.max(0, String(text || '').length - 18) * 45) * ({fast: 0.6, slow: 1.5}[speed] || 1);
+    return Math.round(ADVANCE[speed] + extra);
+  }
+  // Old settings had only «move on automatically: on / off»: off stays Manual, on becomes Normal (3 s).
+  function fixPrefs(p) {
+    if (!RATES.includes(p.rate)) p.rate = 1;
+    if (!SPEEDS.includes(p.advance)) p.advance = p.autoAdvance === false ? 'manual' : 'normal';
+    p.autoAdvance = p.advance !== 'manual';
+    return p;
+  }
+  // Silence: playing it inside a tap unlocks the shared element (iOS needs a real play() from the gesture).
+  // TEST-053: the site's CSP (media-src 'self' blob:) refuses data: URLs, so the old data: silence never played on lerenbe.com;
+  // the browser now gets 0.1 s of real silence (8 kHz, 8-bit WAV made here) as a blob: URL — no file, no network.
+  // The data: form stays only for the Node unit tests (no Blob / URL there).
   const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+  function silenceUrl(g) {
+    try {
+      if (g.Blob && g.URL && typeof g.URL.createObjectURL === 'function') {
+        const n = 800, b = new Uint8Array(44 + n), v = new DataView(b.buffer), w = (o, t) => { for (let i = 0; i < t.length; i++) b[o + i] = t.charCodeAt(i) };
+        w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+        v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true); b.fill(128, 44);
+        return g.URL.createObjectURL(new g.Blob([b], {type: 'audio/wav'}));
+      }
+    } catch (e) {}
+    return SILENCE;
+  }
 
   function create(opts = {}) {
     const g = opts.global || root;
@@ -37,13 +77,16 @@
       noVoice: opts.noVoice || (() => {}),       // (stuck) → tell the learner how to install / restart a voice
       clipFailed: opts.clipFailed || (() => {})  // (url) → the host forgets a missing clip
     };
-    let prefs = Object.assign({}, DEFAULTS, store.get(PREFS_KEY, {}) || {});
+    const saved = store.get(PREFS_KEY, {}) || {};
+    let prefs = fixPrefs(Object.assign({}, DEFAULTS, {advance: undefined}, saved));
     prefs.autoAudio = store.get(AUTO_KEY, prefs.autoAudio) !== false; // the old «auto voice» switch stays the source of truth
-    if (!RATES.includes(prefs.rate)) prefs.rate = 1;
     const listeners = new Set(), sources = {}; // sources[lang](text) → clip URL (the course player registers en / fr)
     const clipFor = (text, lang) => (sources[lang] && sources[lang](text)) || host.recorded(text, lang) || null;
     let state = {status: 'idle', text: '', kind: '', button: null};
-    let token = 0, el = null, unlocked = false, blocked = false, waiting = null, micBusy = false, ttsTok = 0, ctx = null;
+    let silent = null; const quiet = () => silent || (silent = silenceUrl(g));
+    let token = 0, el = null, unlocked = false, blocked = false, waiting = null, micBusy = false, ttsTok = 0, ctx = null, lastAuto = null, gestureAt = -1;
+    const now = () => (g.performance && typeof g.performance.now === 'function') ? g.performance.now() : Date.now();
+    const webkitOnly = () => { const ua = (g.navigator && g.navigator.userAgent) || ''; return /AppleWebKit/.test(ua) && !/Chrome|Chromium|CriOS|Android|Edg\//.test(ua) };
 
     const activated = () => { const a = g.navigator && g.navigator.userActivation; return !a || a.hasBeenActive || unlocked };
     function emit(next) {
@@ -103,7 +146,7 @@
       const t = ++ttsTok;
       const speak = (u, retried) => {
         let started = false;
-        u.onstart = () => { started = true; if (my === token) emit({status: 'playing', text: item.text, kind: item.kind, button: item.button}) };
+        u.onstart = () => { started = true; blocked = false; if (my === token) emit({status: 'playing', text: item.text, kind: item.kind, button: item.button}) };
         u.onend = () => { if (my === token) done('ended') };
         u.onerror = e => {
           if (my !== token) return;
@@ -145,8 +188,9 @@
        'ended' | 'stopped' | 'blocked' (waits for unlock) | 'off' (automatic sound switched off) | 'busy' (microphone) | 'failed'
        kind: word · phrase · listen · lexi · answer (automatic sounds of kind 'lexi' also follow the Lexi voice setting). */
     function start(item) {
-      const my = ++token; current = item;
+      const my = ++token; current = item; item.at = now();
       const done = how => { if (my !== token) return; emit({status: 'idle'}); finish(item, how) };
+      emit({status: 'loading', text: item.text, kind: item.kind, button: item.button});
       const url = clipFor(item.text, item.lang);
       if (url) clip(item, url, my, done); else tts(item, my, done);
     }
@@ -155,20 +199,70 @@
       if (!item.text) return Promise.resolve('failed');
       if (item.auto && (!prefs.autoAudio || (item.kind === 'lexi' && !prefs.lexiVoice))) return Promise.resolve('off');
       if (micBusy && item.auto) return Promise.resolve('busy');
+      // TEST-053: the same automatic sound asked again while it loads / plays, or right after it started, is said once —
+      // unless the learner tapped in between (the next card can be the same word: then it is said again).
+      if (item.auto && current && !current.finished && current.text === item.text && current.lang === item.lang && current.promise && gestureAt < current.at) return current.promise;
+      if (item.auto && lastAuto && lastAuto.text === item.text && lastAuto.lang === item.lang && now() - lastAuto.at < 800 && gestureAt < lastAuto.at) return Promise.resolve('duplicate');
+      if (item.auto) lastAuto = {text: item.text, lang: item.lang, at: now()};
       stop();
-      return new Promise(resolve => { item.resolve = resolve; start(item) });
+      item.promise = new Promise(resolve => { item.resolve = resolve; start(item) });
+      return item.promise;
     }
 
     // Inside a tap: start the shared element with silence, prime the device voice, then play what was waiting.
+    // TEST-053: a sound that is loading / playing is left alone (a second unlock in the same tap used to cut it).
     function unlock() {
       unlocked = true; blocked = false;
-      const a = element();
-      if (a && (!state.status || state.status !== 'playing')) { try { a.src = SILENCE; const p = a.play(); p && p.catch && p.catch(() => {}) } catch (e) {} }
-      try { const s = g.speechSynthesis, U = g.SpeechSynthesisUtterance; if (s && U && !s.speaking && !waiting) { /* a waiting sound primes the voice itself */ const u = new U(' '); u.volume = 0; s.speak(u) } } catch (e) {}
-      try { const C = g.AudioContext || g.webkitAudioContext; if (C && !ctx) ctx = new C(); ctx && ctx.state === 'suspended' && ctx.resume() } catch (e) {}
       const w = waiting; waiting = null;
-      if (w && !w.finished) start(w); else emit({status: 'idle'});
+      const busy = !!(current && !current.finished && current !== w);
+      const a = element();
+      if (a && !busy) { try { a.src = quiet(); const p = a.play(); p && p.catch && p.catch(() => {}) } catch (e) {} }
+      try { const s = g.speechSynthesis, U = g.SpeechSynthesisUtterance; if (s && U && !s.speaking && !busy && !w) { /* a waiting sound primes the voice itself */ const u = new U(' '); u.volume = 0; s.speak(u) } } catch (e) {}
+      try { const C = g.AudioContext || g.webkitAudioContext; if (C && !ctx) ctx = new C(); ctx && ctx.state === 'suspended' && ctx.resume() } catch (e) {}
+      if (w && !w.finished) start(w); else if (!busy) emit({status: 'idle'});
       return true;
+    }
+    // TEST-053: the first real tap / key anywhere unlocks sound once (Safari and iOS only let the shared element play from a
+    // timer after it was started inside a tap); a sound that waits for a tap («blocked») plays at the next tap anywhere.
+    // The device voice is primed only on Safari / iOS (Chrome's voice queue can stall after a cancelled empty phrase).
+    let primed = false;
+    function onGesture(e) {
+      if (e && e.isTrusted === false) return;
+      gestureAt = now(); // a tap means a new card may ask for the same word again: that is a new request, not a duplicate
+      // a tap on an «enable sound» button is handled by its own click (unlocking here would remove it under the finger)
+      const t = e && e.target; if (t && t.closest && t.closest('.sound-gate,.lp-sound-gate')) return;
+      if (blocked && waiting) { unlock(); return }
+      if (primed) return; primed = true; unlocked = true;
+      const a = element(), busy = !!(current && !current.finished);
+      if (a && !busy) { try { a.src = quiet(); const p = a.play(); p && p.catch && p.catch(() => {}) } catch (e2) {} }
+      if (webkitOnly() && !busy) { try { const s = g.speechSynthesis, U = g.SpeechSynthesisUtterance; if (s && U && !s.speaking) { const u = new U(' '); u.volume = 0; s.speak(u) } } catch (e2) {} }
+    }
+
+    // TEST-053 · «next question» planner shared by every lesson. advance({text, go, valid}) → plan | null (Manual).
+    // It moves (calls go once) when all of these hold: the answer was shown for the speed's time (+ more for long text);
+    // no sound is loading or playing; the reading time after the last sound has passed; the page is visible; valid() is true.
+    // A newer plan, cancelAdvance(), valid() false, or the setting switched to Manual cancel it. One plan at a time, so an
+    // old timer can never move a newer card.
+    let plan = null;
+    function cancelAdvance() { if (plan) { plan.cancelled = true; try { g.clearTimeout && g.clearTimeout(plan.timer) } catch (e) {} plan = null } }
+    function advance(o = {}) {
+      cancelAdvance();
+      if (prefs.advance === 'manual' || typeof g.setTimeout !== 'function') return null;
+      const p = {cancelled: false, t0: now(), quietAt: now(), heard: false, wasHidden: false, timer: 0, text: String(o.text || '')};
+      const tick = () => {
+        if (p.cancelled || plan !== p) return;
+        if (prefs.advance === 'manual' || (o.valid && !o.valid())) { cancelAdvance(); return }
+        // a sound that has not started after 2.5 s (a stuck device voice, a lost clip) no longer holds the lesson
+        const t = now(), st = state.status, busy = st === 'playing' || (st === 'loading' && !(current && t - current.at > 2500));
+        const hidden = !!(g.document && g.document.hidden);
+        if (busy) { p.heard = true; p.quietAt = t }
+        if (hidden) { p.wasHidden = true; p.quietAt = t }
+        const minShown = advanceMs(prefs.advance, p.text), after = p.heard || p.wasHidden ? AFTER_SOUND[prefs.advance] : 0;
+        if (!busy && !hidden && t - p.t0 >= minShown && t - p.quietAt >= after) { plan = null; try { o.go && o.go() } catch (e) {} return }
+        p.timer = g.setTimeout(tick, 150);
+      };
+      plan = p; p.timer = g.setTimeout(tick, 150);
+      return {cancel: () => { if (plan === p) cancelAdvance() }, get active() { return plan === p }};
     }
 
     // Short right / wrong tones (Web Audio, no files). Quiet, under half a second; only after a tap (unlock).
@@ -191,7 +285,11 @@
 
     function set(k, v) {
       if (!(k in DEFAULTS)) return prefs;
-      if (k === 'rate') v = RATES.includes(+v) ? +v : 1; else v = !!v;
+      if (k === 'rate') v = RATES.includes(+v) ? +v : 1;
+      else if (k === 'advance') { if (!SPEEDS.includes(v)) return Object.assign({}, prefs); prefs.autoAdvance = v !== 'manual'; if (v === 'manual') cancelAdvance() }
+      else v = !!v;
+      // the old on / off switch: off = Manual, on = Normal unless a speed was chosen
+      if (k === 'autoAdvance') { prefs.advance = v ? (prefs.advance === 'manual' ? 'normal' : prefs.advance) : 'manual'; if (!v) cancelAdvance() }
       prefs[k] = v;
       if (k === 'autoAudio') store.set(AUTO_KEY, v);
       const {autoAudio, ...rest} = prefs; store.set(PREFS_KEY, rest);
@@ -200,18 +298,21 @@
       return Object.assign({}, prefs);
     }
     // Another tab or the settings screen changed a setting.
-    function reload() { prefs = Object.assign({}, DEFAULTS, store.get(PREFS_KEY, {}) || {}); prefs.autoAudio = store.get(AUTO_KEY, true) !== false; if (!RATES.includes(prefs.rate)) prefs.rate = 1; return Object.assign({}, prefs) }
+    function reload() { prefs = fixPrefs(Object.assign({}, DEFAULTS, {advance: undefined}, store.get(PREFS_KEY, {}) || {})); prefs.autoAudio = store.get(AUTO_KEY, true) !== false; if (prefs.advance === 'manual') cancelAdvance(); return Object.assign({}, prefs) }
 
     function mic(on) { micBusy = !!on; if (micBusy) stop('mic') }
 
     if (g.document && g.addEventListener) {
       g.document.addEventListener && g.document.addEventListener('visibilitychange', () => { if (g.document.visibilityState === 'hidden') stop('hidden') });
-      g.addEventListener('pagehide', () => stop('hidden'));
+      g.addEventListener('pagehide', () => { cancelAdvance(); stop('hidden') });
+      for (const t of ['pointerdown', 'keydown', 'touchend']) g.addEventListener(t, onGesture, {capture: true, passive: true});
       g.addEventListener('storage', e => { if (e && (e.key === PREFS_KEY || e.key === AUTO_KEY)) { reload(); emit(Object.assign({}, state)) } });
     }
 
     return {
-      play, stop, unlock, tone, mic, set, reload,
+      play, stop, unlock, tone, mic, set, reload, advance, cancelAdvance,
+      advanceMs: text => advanceMs(prefs.advance, text),
+      get micBusy() { return micBusy },
       get prefs() { return Object.assign({}, prefs) },
       get state() { return Object.assign({blocked}, state) },
       get blocked() { return blocked },
@@ -219,11 +320,11 @@
       subscribe(f) { listeners.add(f); return () => listeners.delete(f) },
       source(lang, fn) { if (typeof fn === 'function') sources[lang] = fn; else delete sources[lang] },
       configure(o) { for (const k in o) if (k in host && o[k] != null) host[k] = o[k] },
-      RATES: RATES.slice()
+      RATES: RATES.slice(), SPEEDS: SPEEDS.slice(), ADVANCE: Object.assign({}, ADVANCE)
     };
   }
 
-  const api = {create, RATES, DEFAULTS};
+  const api = {create, RATES, DEFAULTS, ADVANCE, AFTER_SOUND, advanceMs};
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.LerenAudioManager = api;
   if (root.document && !root.LerenAudio) root.LerenAudio = create();

@@ -19,7 +19,7 @@ const CHANGES = /^(leren_release_seen|leren_upd_done|leren_sync_at|leren_sync_ba
 const DEVICE_ONLY = ['leren_learner_name', 'leren_today_v1'];
 (async () => {
  const C=Object.fromEntries(Object.keys(DIR).map(k=>[k,cacheOf(k)]));
- assert.equal(C[284],'leren-be-v284');assert.equal(C.now,'leren-be-v297'); // release 297 (TEST-052 integration of 294/295/296 candidates; 293 stays reserved for the rollback of 292) (291 stays reserved for the rollback of 290, docs/RELEASE-290.md)
+ assert.equal(C[284],'leren-be-v284');assert.equal(C.now,'leren-be-v298'); // release 298 (TEST-053 voice / audio fixes; before it 297 = TEST-052 integration of 294/295/296 candidates; 293 stays reserved for the rollback of 292) (291 stays reserved for the rollback of 290, docs/RELEASE-290.md)
  assert.equal(C.back,'leren-be-v291');
  let tree='279', offline=false;
  const server = http.createServer((q, r) => { if (offline) { q.socket.destroy(); return }
