@@ -6,7 +6,7 @@ const assert = require('node:assert/strict'), fs = require('node:fs'), path = re
 const src = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
 const fn = src.match(/async function rangeOf\(request, response\) \{[\s\S]*?\n\}\n/);
 assert(fn, 'sw.js has rangeOf()');
-assert.match(src, /if \(cached\) return request\.headers\.has\("range"\) \? rangeOf\(request, cached\) : cached;/, 'cached answers go through rangeOf for range requests');
+assert.match(src, /if \(cached\) return request\.headers && request\.headers\.has\("range"\) \? rangeOf\(request, cached\) : cached;/, 'cached answers go through rangeOf for range requests');
 const rangeOf = new Function(fn[0] + '; return rangeOf')();
 (async () => {
   const body = new Uint8Array(1000).map((_, i) => i % 251);
