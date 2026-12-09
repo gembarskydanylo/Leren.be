@@ -37,15 +37,19 @@
   fr:['Résultat non enregistré','Le navigateur n’a pas pu enregistrer la leçon. Aucun point n’a été compté, pour ne rien perdre. Libère de l’espace dans le navigateur et réessaie.','Réessayer'],
   ar:['لم تُحفظ النتيجة','تعذّر على المتصفح حفظ الدرس. لم تُحتسب النقاط حتى لا يضيع شيء. حرّر مساحة في المتصفح وحاول مجدداً.','حاول مجدداً']};
  const REC={};
+ const REC_P={},REC_DONE={};
  function recLoad(lang){if(REC[lang])return REC[lang];const set=REC[lang]=new Set();
-  try{fetch('audio/'+lang+'/manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(a=>{if(Array.isArray(a))a.forEach(h=>set.add(h))}).catch(()=>{})}catch{}return set}
+  try{REC_P[lang]=fetch('audio/'+lang+'/manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(a=>{if(Array.isArray(a))a.forEach(h=>set.add(h))}).catch(()=>{}).then(()=>{REC_DONE[lang]=true})}catch{REC_DONE[lang]=true}return set}
  // TEST-051: sounds go through the shared audio manager (one sound at a time, autoplay unlock, speeds, microphone lock).
  // The course player only says which recorded clips exist for English and French.
  function clip(text,lang){const h=typeof globalThis.audioHash==='function'?globalThis.audioHash(text):null;return h&&REC[lang]?.has(h)?'audio/'+lang+'/'+h+'.m4a':null}
- function speak(text,lang,auto=false){
+ // TEST-053: automatic sounds (a new card, a listening task, the answer) pass auto:true, so «Автоматична вимова» off is respected
+ // (they used to play anyway); a tap on 🔊 always plays. The first word waits up to 1.5 s for the list of recordings.
+ function speak(text,lang,auto=false,kind='word'){
   const A=globalThis.LerenAudio;recLoad(lang);
-  const url=clip(text,lang);if(url)globalThis.__cpRecorded=(globalThis.__cpRecorded||[]).concat(url.split('/').pop().slice(0,8));
-  if(A){A.source(lang,t=>clip(t,lang));A.play(text,{lang,auto,recRate:.9,ttsRate:.9});globalThis.__cpSaid=(globalThis.__cpSaid||[]).concat(text);return true}
+  if(A){A.source(lang,t=>clip(t,lang));
+   const go=()=>{const url=clip(text,lang);if(url)globalThis.__cpRecorded=(globalThis.__cpRecorded||[]).concat(url.split('/').pop().slice(0,8));globalThis.__cpSaid=(globalThis.__cpSaid||[]).concat(text);return A.play(text,{lang,auto,kind,recRate:.9,ttsRate:.9})};
+   if(!REC_DONE[lang])Promise.race([REC_P[lang],new Promise(r=>setTimeout(r,1500))]).then(go);else go();return true}
   return tts(text,lang);
  }
  function tts(text,lang){ // only without the audio manager (unit tests of the player alone)
@@ -61,9 +65,10 @@
     opts.onClose: called after ✕ (the Today screen refreshes its plan). */
  function open(lang,ui='uk',opts={}){
   const R=globalThis.LerenCourses,C=COPY[ui]||COPY.uk,info=R?.COURSES?.[lang];if(!info)return null;
+  recLoad(lang); // TEST-053: the list of English / French recordings loads with the course, before the first word is said
   document.querySelector('.cp-stage')?.remove();
   const stage=node('section','cp-stage');stage.setAttribute('role','dialog');stage.setAttribute('aria-modal','true');stage.dir=ui==='ar'?'rtl':'ltr';stage.lang=ui;stage.dataset.lang=lang;
-  const head=node('div','cp-head'),title=node('h2','cp-title',info.flag+' '+R.name(lang,ui)+' '+info.levels[0]),close=button('✕',()=>{try{globalThis.speechSynthesis?.cancel()}catch{}stage.remove();document.documentElement.classList.remove('cp-open');try{opts.onClose?.()}catch{}},'cp-close');
+  const head=node('div','cp-head'),title=node('h2','cp-title',info.flag+' '+R.name(lang,ui)+' '+info.levels[0]),close=button('✕',()=>{try{globalThis.speechSynthesis?.cancel()}catch{}try{globalThis.LerenAudio?.cancelAdvance?.();globalThis.LerenAudio?.stop()}catch{}stage.remove();document.documentElement.classList.remove('cp-open');try{opts.onClose?.()}catch{}},'cp-close');
   close.setAttribute('aria-label',C.close);head.append(title,close);const body=node('div','cp-body');stage.append(head,body);
   document.body.appendChild(stage);document.documentElement.classList.add('cp-open');
   globalThis.LerenLazy?.gate(stage,'course-player'); // release 283: its stylesheet loads with the player
@@ -156,20 +161,27 @@
     if(!voiceFor(lang)&&!REC[lang]?.size)body.appendChild(node('p','cp-novoice',C.noVoice.replace('{n}',R.name(lang,ui).toLowerCase())));
     if(s.index===0&&pack.grammar?.[l.tab]){const rule=node('div','cp-rule');rule.append(node('strong','',C.rule+': '),node('span','',pack.grammar[l.tab][ui]||pack.grammar[l.tab].uk));body.appendChild(rule)}
     body.appendChild(button(C.next+' →',()=>{model.advance(w.id,true);lesson()},'cp-btn cp-primary'));
-    setTimeout(()=>{if(say.isConnected)speak(target(w),lang)},150);return;
+    setTimeout(()=>{if(say.isConnected)speak(target(w),lang,true)},150);return;
    }
    const listen=s.phase===1;
-   if(listen){const play=button('🎧 '+C.sound,()=>speak(target(w),lang),'cp-btn cp-sound cp-big');body.append(node('p','cp-q',C.listenQ),play);setTimeout(()=>{if(play.isConnected)speak(target(w),lang)},150)}
+   if(listen){const play=button('🎧 '+C.sound,()=>speak(target(w),lang),'cp-btn cp-sound cp-big');body.append(node('p','cp-q',C.listenQ),play);if(!(feedback&&feedback.id===w.id))setTimeout(()=>{if(play.isConnected)speak(target(w),lang,true,'listen')},150)}
    else body.append(art,node('p','cp-tr cp-q',tr(w)),node('p','cp-muted',C.checkQ));
    const opts=node('div','cp-options');
    if(feedback&&feedback.id===w.id){
     for(const o of feedback.opts){const b=node('button','cp-opt'+(o.ok?' is-right':o.text===feedback.picked?' is-wrong':''),o.text);b.type='button';b.disabled=true;if(!listen)b.lang=lang;opts.appendChild(b)}
     body.appendChild(opts);const fb=node('div','cp-feedback '+(feedback.ok?'is-right':'is-wrong'));fb.setAttribute('role','status');
     fb.appendChild(node('strong','',feedback.ok?C.right:C.wrong));if(!feedback.ok){const t=node('span','',' '+target(w)+' — '+tr(w));fb.appendChild(t)}
-    body.append(fb,button(C.next+' →',()=>{const ok=feedback.ok;feedback=null;model.advance(w.id,ok);lesson()},'cp-btn cp-primary'));return;
+    const nextB=button(C.next+' →',()=>{plan?.cancel();if(!feedback)return;const ok=feedback.ok;feedback=null;model.advance(w.id,ok);lesson()},'cp-btn cp-primary');body.append(fb,nextB);
+    // TEST-053: the answer is said once (both phases), and a right answer moves on by itself with the shared planner
+    // (Fast 2 s / Normal 3 s / Slow 5 s, after the word was said; Manual = «Далі»). A wrong answer waits for «Далі».
+    if(!feedback.voiced){feedback.voiced=true;speak(target(w),lang,true,'answer')}
+    const A=globalThis.LerenAudio,shown=feedback;let plan=null;
+    if(feedback.ok&&A?.advance){plan=A.advance({text:target(w),valid:()=>feedback===shown&&nextB.isConnected&&stage.isConnected,go:()=>{feedback=null;model.advance(w.id,true);lesson()}});
+     const stay=()=>plan?.cancel();fb.addEventListener('pointerdown',stay,{capture:true});opts.addEventListener('pointerdown',stay,{capture:true})}
+    return;
    }
    const list=options(w,!listen);
-   for(const o of list){const b=button(o.text,()=>{feedback={id:w.id,ok:o.ok,picked:o.text,opts:list};if(o.ok&&!listen)speak(target(w),lang);lesson()},'cp-opt');if(!listen){b.lang=lang;b.dir='ltr'}opts.appendChild(b)}
+   for(const o of list){const b=button(o.text,()=>{feedback={id:w.id,ok:o.ok,picked:o.text,opts:list};lesson()},'cp-opt');if(!listen){b.lang=lang;b.dir='ltr'}opts.appendChild(b)}
    body.appendChild(opts);
   }
   const nx=opts.start?nextLesson():null,cur=model.state.session;

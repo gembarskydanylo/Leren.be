@@ -108,3 +108,7 @@
 }
 
 .memory{margin-top:18px;font-size:.8rem}.memory summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:800}.memory p{margin:6px 0;white-space:pre-wrap}.memory small{display:block;color:var(--muted);margin-bottom:8px}.message-report{margin-inline-start:8px}
+/* TEST-053: the microphone language (studied | explanation) next to the microphone, and the listening state */
+.mic-lang{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 8px;font-size:.8rem}.mic-lang>span{font-size:1rem}.mic-lang button{min-height:44px;padding:6px 14px;border-radius:999px;font-weight:700;background:transparent;font-size:.8rem}.mic-lang button[aria-pressed=true]{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+.ai-type .mic-lang{grid-column:1/-1}.lexi-keyboard .ai-type .mic-lang{grid-row:2;margin:0}
+.g-mic-btn.is-listening{background:var(--error-soft);border-color:var(--error);color:var(--ink)}.live-state .mic-now{font-weight:800;color:var(--ink)}
