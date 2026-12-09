@@ -1,6 +1,6 @@
 # TEST-053 · голос, звук і навчальний процес (9 грудня 2026, Europe/Brussels)
 
-Гілка `claude/test-053-voice-audio` · PR [#96](https://github.com/gembarskydanylo/Leren.be/pull/96) · реліз **298**.
+Гілка `claude/test-053-voice-audio` · PR [#96](https://github.com/gembarskydanylo/Leren.be/pull/96) (злито) · реліз **298 опубліковано** на lerenbe.com.
 Пишу лише те, що перевірено. Що перевірено тільки емуляцією — сказано прямо. Чого не зроблено — сказано прямо.
 
 ## 1. Початковий стан і точка повернення
@@ -172,8 +172,24 @@
 ## 10. Публікація
 
 * PR [#96](https://github.com/gembarskydanylo/Leren.be/pull/96), гілка `claude/test-053-voice-audio`.
-* Квитанція публікації (SHA злиття, CI, перевірка продакшну) — у `TESTING-JOURNAL.md`, розділ «TEST-053 publication receipt»
-  (записується після злиття окремим комітом, як у TEST-052).
+* CI на фінальному коміті **640b1b85**: success, run
+  [48305402569](https://github.com/gembarskydanylo/Leren.be/actions/runs/48305402569). Перевіряє тести продакшну, v3,
+  запропонований Worker (макет) і безпеку.
+* Злито саме на перевіреному SHA 640b1b85 → `main` = **87ce5103**.
+* GitHub Pages: success, run [48311825386](https://github.com/gembarskydanylo/Leren.be/actions/runs/48311825386).
+  Worker не розгортався.
+* lerenbe.com: `sw.js` = `leren-be-v298`. `sw.js`, `app.js`, `audio.js`, course-player, learning-path, Lexi `chat.js` /
+  `chat.css` / `copy.js` і `learning.css` збігаються з `main` байт у байт. `index.html` відрізняється лише захистом
+  e-mail від Cloudflare.
+* Smoke-тест продакшну (Chromium 390×844, новий синтетичний учень, без входу; запити до AI Worker і Firebase заблоковані):
+  * реліз 298, Service Worker активний (`leren-be-v298`);
+  * перша картка «Вивчення» одразу після дотику попросила запис диктора («ik begrijp het niet»);
+  * у налаштуваннях голосу є чотири швидкості, новий учень має «Нормально»;
+  * у Lexi біля мікрофона є «Nederlands | Українська»;
+  * помилок сторінки немає; звернень лише два: lerenbe.com і аналітика Cloudflare.
+  * Звук і розпізнавання — емуляція.
+* Service Worker на новому профілі активувався за 47,5 с: стільки тривало попереднє кешування через проксі цього середовища.
+  На звичайному з'єднанні має бути швидше, але я цього не вимірював.
 
 ## 11. Браузери: що справжнє, а що емуляція
 
