@@ -1,4 +1,4 @@
-// A right answer in a route lesson opens the next question by itself after a short praise (no tap on «Далі», no swiping
+// A right answer in a route lesson opens the next question by itself after the answer was shown (TEST-053: ≥ 3 s, Normal) (no tap on «Далі», no swiping
 // down to find it on a phone). A wrong answer waits for the learner, with «Далі» on screen. A quick tap on «Далі» moves
 // one question only (the timer never skips a second one), and an open Lexi window stops the automatic step.
 // Needs Playwright with Chromium; skipped otherwise. Run: node tests/auto-next-browser.cjs
@@ -21,7 +21,9 @@ const now=page=>page.evaluate(()=>({index:learningPath.model.state.session.index
   await page.locator('.td-start').click();await page.waitForSelector('#learningPath .lp-options button');
   // 1. Right answer: praise first, then the next question without any tap.
   const i0=await answer(page,true);await page.waitForSelector('#learningPath .lp-feedback.lp-correct');
-  await page.waitForFunction(()=>!document.querySelector('#learningPath .lp-feedback')&&document.querySelectorAll('#learningPath .lp-options button').length===4,null,{timeout:2500});
+  // TEST-053 (owner: «the right answer shows for half a second»): Normal keeps it at least 3 s, then moves by itself.
+  await page.waitForTimeout(2500);assert(await page.locator('#learningPath .lp-feedback.lp-correct').count(),'right answer still shown after 2.5 s');
+  await page.waitForFunction(()=>!document.querySelector('#learningPath .lp-feedback')&&document.querySelectorAll('#learningPath .lp-options button').length===4,null,{timeout:8000});
   let st=await now(page);assert.equal(st.index,i0+1,'right answer: moved to the next question by itself');
   // 2. Wrong answer: stays with the right word, «Далі» visible without swiping.
   const i1=await answer(page,false);await page.waitForSelector('#learningPath .lp-feedback.lp-wrong');await page.waitForTimeout(1800);
@@ -43,6 +45,6 @@ const now=page=>page.evaluate(()=>({index:learningPath.model.state.session.index
   await page.locator('#learningPath .lp-feedback button').first().click();await page.waitForTimeout(1800);
   st=await now(page);assert.match(st.feedback,/lp-correct/,'tap in the answer: no automatic step');assert.equal(st.index,i4+1);
   assert.deepEqual(errors,[]);await ctx.close();
-  console.log('PASS: auto next — a right answer opens the next question by itself (~1 s), a wrong one waits with «Далі» on screen (360×740), a quick tap moves one step, an open Lexi window or a tap in the answer (🔊) stops it');
+  console.log('PASS: auto next — a right answer stays ≥ 3 s (TEST-053 Normal) then opens the next question by itself, a wrong one waits with «Далі» on screen (360×740), a quick tap moves one step, an open Lexi window or a tap in the answer (🔊) stops it');
  }finally{await browser.close();server.close()}
 })().catch(e=>{console.error(e);server.close();process.exit(1)});
