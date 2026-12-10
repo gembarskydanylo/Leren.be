@@ -1,0 +1,5 @@
+perf-measure <worktree> — median of 3, Slow 4G + CPU ×4, 390×844
+initial FCP 1780 ms, LCP 7804 ms, ready 7782 ms, DCL 7779 ms, load 8840 ms; page 1484.8 KB / 91 requests until ready (Document 29.9, Script 850.5, Stylesheet 46.7, Fetch 67.6, Image 158.6, Font 331.5)
+full    17077.7 KB / 1188 requests until the offline copy is complete
+repeat  FCP 236 ms, ready 605 ms; 106.7 KB / 9 requests over the network
+offline FCP 248 ms, ready 652 ms; lesson opens: true/true/true

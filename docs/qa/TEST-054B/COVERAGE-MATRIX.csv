@@ -1,0 +1,38 @@
+case,area,status,scope,evidence
+Production 298,Реліз,PASS,"Публічне читання, Chromium, 390×844, SHA 57508f09",logs/production.log
+"Каталог NL, EN, FR",Контент,PASS,"2 613 унікальних ID по курсах, наявність тексту цільовою мовою",logs/catalog-summary.json
+"Семантика перекладів, артиклів та ілюстрацій усього каталогу",Контент,NOT TESTED,"Вибірка, без суцільної викладацької верифікації",
+402 промпти,Контент,PASS,Структура та посилання на поняття,logs/catalog-summary.json
+8 навчальних стратегій,Алгоритм,PASS,"320 спроб на моделі NL, не повна педагогічна валідація",logs/learning.log
+2/5/10 вкладок,Прогрес,PASS,"2 040 операцій і перезавантаження, Chromium",logs/data.log
+Реальне відтворення M4A,Аудіо,PASS,"Chromium, події playing/ended, локальна копія",logs/recorded-audio.log
+Мова мікрофона на пристрої,Голос,BLOCKED,"Потрібні фізичний мікрофон, Chrome/Samsung Internet/Safari",
+Реальна семантика платного Lexi,Lexi,BLOCKED,Модель у production за реальними діалогами не викликалась,
+Стан історичних документів B7,Приватність,BLOCKED,Реальні документи Firestore поза межами аудиту,
+Мутації,Тести,PASS,"9 з 9 вибраних мутацій спрацювали, Chromium",logs/mutations.log
+Soak,Пам’ять,PASS,"1 688 карток, 500 екранів, 100 відкриттів Lexi, 100 уроків. Chromium + CDP",logs/soak-route.log
+Slow 4G і CPU ×4,Продуктивність,PASS,"3 прогони, 390×844, офлайн урок 3/3",logs/perf.log
+"CLS/INP, Safari/WebKit, Firefox та фізичний Samsung",Продуктивність,NOT TESTED,Немає незалежних вимірів у звіті,
+CODEX-054B-001,PWA,FAIL,Кеш приймає HTML замість критичного JavaScript,logs/sw-shell.log
+CODEX-054B-002,Аудіо,FAIL,Відкладена вимова переживає вихід з уроку,logs/stale-audio.log
+CODEX-054B-003,Курси,FAIL,CSS курсу не відновлюється після тимчасового 503,logs/lazy-css.log
+CODEX-054B-004,Контент,FAIL,Ілюстрація зі списку прихованих повертається через сцену,logs/catalog-summary.json
+CODEX-054B-005,Алгоритм,FAIL,Позиція правильної відповіді статистично зміщена,logs/answer-position.log
+CODEX-054B-006,Приватність,FAIL,Вибір мови мікрофона потрапляє до синхронізації і резервної копії,logs/mic-local.log
+learner-name-local-browser.cjs,Приватність,PASS,Наявна регресія на 298. Для мікрофона виконуються fixtures.,logs/learner-name-local-browser.log
+sync-safety.cjs,Прогрес,NOT TESTED,Наявна регресія на 298. Для мікрофона виконуються fixtures.,
+test053-lexi-mic-browser.cjs,Голос,NOT TESTED,Наявна регресія на 298. Для мікрофона виконуються fixtures.,
+test053-auto-speech-browser.cjs,Аудіо,PASS,Наявна регресія на 298. Для мікрофона виконуються fixtures.,logs/test053-auto-speech-browser.log
+test053-auto-advance-browser.cjs,Аудіо,NOT TESTED,Наявна регресія на 298. Для мікрофона виконуються fixtures.,
+test053-sw-audio-range.cjs,PWA,NOT TESTED,Наявна регресія на 298. Для мікрофона виконуються fixtures.,
+sw-install.cjs,PWA,PASS,Наявна регресія на 298. Для мікрофона виконуються fixtures.,logs/sw-install.log
+sw-partial-offline.cjs,PWA,PASS,Наявна регресія на 298. Для мікрофона виконуються fixtures.,logs/sw-partial-offline.log
+topic-art-browser.cjs,Контент,NOT TESTED,Наявна регресія на 298. Для мікрофона виконуються fixtures.,
+progress-close-during-write.cjs,Прогрес,NOT TESTED,Наявна регресія на 298. Для мікрофона виконуються fixtures.,
+progress-same-lesson-race.cjs,Прогрес,NOT TESTED,Наявна регресія на 298. Для мікрофона виконуються fixtures.,
+264 → 298,Міграція,NOT TESTED,Локальний SW і синтетичний профіль,
+279 → 298,Міграція,NOT TESTED,Локальний SW і синтетичний профіль,
+284 → 298,Міграція,NOT TESTED,Локальний SW і синтетичний профіль,
+292 → 298,Міграція,NOT TESTED,Локальний SW і синтетичний профіль,
+297 → 298,Міграція,PASS,Локальний SW і синтетичний профіль,logs/upgrade-297.log
+298 → 298,Міграція,NOT TESTED,Локальний SW і синтетичний профіль,

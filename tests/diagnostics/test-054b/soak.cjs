@@ -15,16 +15,16 @@ const {start}=require('../../lib/local-app.cjs');
    const heap=await c.send('Runtime.getHeapUsage');
    return {...dom,heap:heap.usedSize};
   };
-  const measure=()=>p.evaluate(()=>({hosts:document.querySelectorAll('.lexi-host').length,lessons:Object.keys(learningPath.model.state.completed).length,score}));
+  const measure=()=>p.evaluate(()=>({hosts:document.querySelectorAll('.lexi-host').length,uniquePassed:Object.keys(learningPath.model.state.completed).length,score}));
   let cards=0,screens=0,lexis=0,lessons=0;
   let seed=298054;
   const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed};
   for(let n=0;n<100;n++){
-   await p.evaluate(()=>{setView('path');learningPath.start()});
+   await p.evaluate(()=>{setView('path');if(!learningPath.startFirst())throw Error('lesson did not start')});
    const root=p.locator('#learningPath');
    const primary=root.locator('.lp-primary:visible').last(), options=root.locator('.lp-options button:visible');
    for(let i=0;i<42;i++){
-    const state=await root.evaluate(r=>({result:!!r.querySelector('.lp-result'),finished:r.querySelector('[data-action=retry-lesson]')!==null,saveFailure:!!r.querySelector('.lp-save-failed'),index:learningPath.model.state.session?.index,phase:learningPath.model.state.session?.phase}));
+    const state=await root.evaluate(r=>({result:!!r.querySelector('.lp-result,.td-step-done,.td-result'),finished:r.querySelector('[data-action=retry-lesson]')!==null,saveFailure:!!r.querySelector('.lp-save-failed'),index:learningPath.model.state.session?.index,phase:learningPath.model.state.session?.phase}));
     if(state.result||state.finished){lessons++;break}
     assert(!state.saveFailure);
     const count=await options.count();
@@ -48,5 +48,6 @@ const {start}=require('../../lib/local-app.cjs');
   assert.equal(lexis,100);
   assert(cards>=1000,'observed 1,000 card transitions');
   assert.equal(lessons,100,'100 lesson results');
+  console.log('PASS: '+cards+' card transitions; '+screens+' screens; '+lexis+' Lexi cycles; '+lessons+' lesson results');
  }finally{await s.close()}
 })().catch(err=>{console.error(err);process.exitCode=1});

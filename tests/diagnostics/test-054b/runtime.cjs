@@ -34,6 +34,14 @@ const mode=process.argv[2]||'inspect';
    });
    console.log(JSON.stringify({afterNavigation:observed}));
    assert(!observed.some(x=>x.text==='de afspraak'),'a retired screen passed its clip to playback after the manifest resolved');
+  } else if(mode==='mic-local'){
+   const observed=await page.evaluate(async()=>{
+    const k='leren_lexi_mic_v1';
+    localStorage.setItem(k,JSON.stringify({chat:'explain',ask:'target'}));
+    return {snapshot:Object.hasOwn(syncSnapshot(),k),backup:JSON.stringify(await backupData()).includes(k)};
+   });
+   console.log(JSON.stringify(observed));
+   assert.deepEqual(observed,{snapshot:false,backup:false},'device-only microphone preference must be absent');
   } else if(mode==='recorded-audio'){
    // Route an actual bundled clip with its real MIME, using Chromium's media element.
    const file='audio/nl/pronunciation-v105/7dc692a9.m4a';

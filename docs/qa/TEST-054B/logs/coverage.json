@@ -1,0 +1,261 @@
+[
+  {
+    "case": "Production 298",
+    "area": "Реліз",
+    "status": "PASS",
+    "scope": "Публічне читання, Chromium, 390×844, SHA 57508f09",
+    "evidence": "logs/production.log"
+  },
+  {
+    "case": "Каталог NL, EN, FR",
+    "area": "Контент",
+    "status": "PASS",
+    "scope": "2 613 унікальних ID по курсах, наявність тексту цільовою мовою",
+    "evidence": "logs/catalog-summary.json"
+  },
+  {
+    "case": "Семантика перекладів, артиклів та ілюстрацій усього каталогу",
+    "area": "Контент",
+    "status": "NOT TESTED",
+    "scope": "Вибірка, без суцільної викладацької верифікації",
+    "evidence": ""
+  },
+  {
+    "case": "402 промпти",
+    "area": "Контент",
+    "status": "PASS",
+    "scope": "Структура та посилання на поняття",
+    "evidence": "logs/catalog-summary.json"
+  },
+  {
+    "case": "8 навчальних стратегій",
+    "area": "Алгоритм",
+    "status": "PASS",
+    "scope": "320 спроб на моделі NL, не повна педагогічна валідація",
+    "evidence": "logs/learning.log"
+  },
+  {
+    "case": "2/5/10 вкладок",
+    "area": "Прогрес",
+    "status": "PASS",
+    "scope": "2 040 операцій і перезавантаження, Chromium",
+    "evidence": "logs/data.log"
+  },
+  {
+    "case": "Реальне відтворення M4A",
+    "area": "Аудіо",
+    "status": "PASS",
+    "scope": "Chromium, події playing/ended, локальна копія",
+    "evidence": "logs/recorded-audio.log"
+  },
+  {
+    "case": "Мова мікрофона на пристрої",
+    "area": "Голос",
+    "status": "BLOCKED",
+    "scope": "Потрібні фізичний мікрофон, Chrome/Samsung Internet/Safari",
+    "evidence": ""
+  },
+  {
+    "case": "Реальна семантика платного Lexi",
+    "area": "Lexi",
+    "status": "BLOCKED",
+    "scope": "Модель у production за реальними діалогами не викликалась",
+    "evidence": ""
+  },
+  {
+    "case": "Стан історичних документів B7",
+    "area": "Приватність",
+    "status": "BLOCKED",
+    "scope": "Реальні документи Firestore поза межами аудиту",
+    "evidence": ""
+  },
+  {
+    "case": "Мутації",
+    "area": "Тести",
+    "status": "PASS",
+    "scope": "9 з 9 вибраних мутацій спрацювали, Chromium",
+    "evidence": "logs/mutations.log"
+  },
+  {
+    "case": "Soak",
+    "area": "Пам’ять",
+    "status": "PASS",
+    "scope": "1 688 карток, 500 екранів, 100 відкриттів Lexi, 100 уроків. Chromium + CDP",
+    "evidence": "logs/soak-route.log"
+  },
+  {
+    "case": "Slow 4G і CPU ×4",
+    "area": "Продуктивність",
+    "status": "PASS",
+    "scope": "3 прогони, 390×844, офлайн урок 3/3",
+    "evidence": "logs/perf.log"
+  },
+  {
+    "case": "CLS/INP, Safari/WebKit, Firefox та фізичний Samsung",
+    "area": "Продуктивність",
+    "status": "NOT TESTED",
+    "scope": "Немає незалежних вимірів у звіті",
+    "evidence": ""
+  },
+  {
+    "case": "CODEX-054B-001",
+    "area": "PWA",
+    "status": "FAIL",
+    "scope": "Кеш приймає HTML замість критичного JavaScript",
+    "evidence": "logs/sw-shell.log"
+  },
+  {
+    "case": "CODEX-054B-002",
+    "area": "Аудіо",
+    "status": "FAIL",
+    "scope": "Відкладена вимова переживає вихід з уроку",
+    "evidence": "logs/stale-audio.log"
+  },
+  {
+    "case": "CODEX-054B-003",
+    "area": "Курси",
+    "status": "FAIL",
+    "scope": "CSS курсу не відновлюється після тимчасового 503",
+    "evidence": "logs/lazy-css.log"
+  },
+  {
+    "case": "CODEX-054B-004",
+    "area": "Контент",
+    "status": "FAIL",
+    "scope": "Ілюстрація зі списку прихованих повертається через сцену",
+    "evidence": "logs/catalog-summary.json"
+  },
+  {
+    "case": "CODEX-054B-005",
+    "area": "Алгоритм",
+    "status": "FAIL",
+    "scope": "Позиція правильної відповіді статистично зміщена",
+    "evidence": "logs/answer-position.log"
+  },
+  {
+    "case": "CODEX-054B-006",
+    "area": "Приватність",
+    "status": "FAIL",
+    "scope": "Вибір мови мікрофона потрапляє до синхронізації і резервної копії",
+    "evidence": "logs/mic-local.log"
+  },
+  {
+    "case": "learner-name-local-browser.cjs",
+    "area": "Приватність",
+    "status": "PASS",
+    "scope": "Наявна регресія на 298. Для мікрофона виконуються fixtures.",
+    "evidence": "logs/learner-name-local-browser.log"
+  },
+  {
+    "case": "sync-safety.cjs",
+    "area": "Прогрес",
+    "status": "NOT TESTED",
+    "scope": "Наявна регресія на 298. Для мікрофона виконуються fixtures.",
+    "evidence": ""
+  },
+  {
+    "case": "test053-lexi-mic-browser.cjs",
+    "area": "Голос",
+    "status": "NOT TESTED",
+    "scope": "Наявна регресія на 298. Для мікрофона виконуються fixtures.",
+    "evidence": ""
+  },
+  {
+    "case": "test053-auto-speech-browser.cjs",
+    "area": "Аудіо",
+    "status": "PASS",
+    "scope": "Наявна регресія на 298. Для мікрофона виконуються fixtures.",
+    "evidence": "logs/test053-auto-speech-browser.log"
+  },
+  {
+    "case": "test053-auto-advance-browser.cjs",
+    "area": "Аудіо",
+    "status": "NOT TESTED",
+    "scope": "Наявна регресія на 298. Для мікрофона виконуються fixtures.",
+    "evidence": ""
+  },
+  {
+    "case": "test053-sw-audio-range.cjs",
+    "area": "PWA",
+    "status": "NOT TESTED",
+    "scope": "Наявна регресія на 298. Для мікрофона виконуються fixtures.",
+    "evidence": ""
+  },
+  {
+    "case": "sw-install.cjs",
+    "area": "PWA",
+    "status": "PASS",
+    "scope": "Наявна регресія на 298. Для мікрофона виконуються fixtures.",
+    "evidence": "logs/sw-install.log"
+  },
+  {
+    "case": "sw-partial-offline.cjs",
+    "area": "PWA",
+    "status": "PASS",
+    "scope": "Наявна регресія на 298. Для мікрофона виконуються fixtures.",
+    "evidence": "logs/sw-partial-offline.log"
+  },
+  {
+    "case": "topic-art-browser.cjs",
+    "area": "Контент",
+    "status": "NOT TESTED",
+    "scope": "Наявна регресія на 298. Для мікрофона виконуються fixtures.",
+    "evidence": ""
+  },
+  {
+    "case": "progress-close-during-write.cjs",
+    "area": "Прогрес",
+    "status": "NOT TESTED",
+    "scope": "Наявна регресія на 298. Для мікрофона виконуються fixtures.",
+    "evidence": ""
+  },
+  {
+    "case": "progress-same-lesson-race.cjs",
+    "area": "Прогрес",
+    "status": "NOT TESTED",
+    "scope": "Наявна регресія на 298. Для мікрофона виконуються fixtures.",
+    "evidence": ""
+  },
+  {
+    "case": "264 → 298",
+    "area": "Міграція",
+    "status": "NOT TESTED",
+    "scope": "Локальний SW і синтетичний профіль",
+    "evidence": ""
+  },
+  {
+    "case": "279 → 298",
+    "area": "Міграція",
+    "status": "NOT TESTED",
+    "scope": "Локальний SW і синтетичний профіль",
+    "evidence": ""
+  },
+  {
+    "case": "284 → 298",
+    "area": "Міграція",
+    "status": "NOT TESTED",
+    "scope": "Локальний SW і синтетичний профіль",
+    "evidence": ""
+  },
+  {
+    "case": "292 → 298",
+    "area": "Міграція",
+    "status": "NOT TESTED",
+    "scope": "Локальний SW і синтетичний профіль",
+    "evidence": ""
+  },
+  {
+    "case": "297 → 298",
+    "area": "Міграція",
+    "status": "PASS",
+    "scope": "Локальний SW і синтетичний профіль",
+    "evidence": "logs/upgrade-297.log"
+  },
+  {
+    "case": "298 → 298",
+    "area": "Міграція",
+    "status": "NOT TESTED",
+    "scope": "Локальний SW і синтетичний профіль",
+    "evidence": ""
+  }
+]
