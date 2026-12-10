@@ -1,0 +1,10 @@
+{
+ "clean": {
+  "aiProfile": "ok",
+  "chat": "Ти ik benLexi Goed zoПерекладokОзвучити⚑ Поскаржитися1Гарна відповідь"
+ },
+ "bad-mistakes": {
+  "aiProfile": "throws: lsGet(...).slice is not a function",
+  "chat": "Ти ik benНемає зв’язку з Lexi. Перевір інтернет і спробуй ще раз.Це повідомлення ще не надіслано успішно. Повтори, відре"
+ }
+}

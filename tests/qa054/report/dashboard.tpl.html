@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lerenbe QA-054</title>
+<meta name="claude:search" content="Панель результатів незалежного QA-аудиту застосунку перед публікацією: рішення про реліз, кількість дефектів за пріоритетами, покриття за функціями, курсами, браузерами, пристроями й мовами. Список дефектів із фільтрами, доказами та планом виправлень. Схоже на табло готовності релізу або звіт про тестування.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&family=Sofia+Sans+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a release board the owner reads before Google Play
+   IDEA the go / no-go scorecard of a newspaper data desk: the verdict is the headline, the numbers carry it
+   PICTURE defects drawn as one square each, grouped by priority and coloured by area of the product; coverage as stacked status bars
+   COLOUR white ground, black ink, vermilion #e8401c for P1 and FAIL, deep green for PASS, warm grey for blocked
+   TYPE Sofia Sans Condensed 800 for display, Instrument Sans for text
+   LAYOUT laptop: verdict + key figures across the top, picture below in two columns; phone: one column, verdict → figures → picture → list */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121110);--ink:light-dark(#141210,#f1ede8);--mut:light-dark(#5d5852,#aaa39b);--rule:light-dark(#e4e0db,#2c2926);--soft:light-dark(#f6f4f1,#1b1917);--red:light-dark(#e8401c,#ff6a45);--p2:light-dark(#f08c62,#c4613d);--p3:light-dark(#b9b2aa,#6b655f);--ok:light-dark(#1d6b45,#5cc08e);--warn:light-dark(#b07800,#e0aa30);--blk:light-dark(#8a847d,#7b756e)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,.num{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:30px;margin-bottom:14px}
+p{margin:.4em 0}
+a{color:inherit}
+.top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px;align-items:end}
+.verdict{display:inline-block;background:var(--red);color:#fff;font:800 20px/1 "Sofia Sans Condensed",sans-serif;padding:8px 12px;margin-bottom:14px}
+.lede{font-size:17px;max-width:62ch;color:var(--ink)}
+.meta{color:var(--mut);font-size:14px;margin-top:10px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:0;border-top:2px solid var(--ink)}
+.fig1{padding:10px 12px 8px 0;border-bottom:1px solid var(--rule)}
+.num{font-size:44px}
+.fig1 span{display:block;font-size:14px;color:var(--mut)}
+.red{color:var(--red)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;margin-top:28px}
+.blocks{display:grid;gap:14px}
+.prow{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:12px;align-items:start}
+.prow b{font:800 22px/1 "Sofia Sans Condensed",sans-serif;padding-top:3px}
+.sq{display:flex;flex-wrap:wrap;gap:5px}
+.sq i{width:26px;height:26px;display:block;cursor:pointer;border:0}
+.sq i:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin-top:12px}
+.legend span::before{content:"";display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.cbar{display:grid;grid-template-columns:7em minmax(0,1fr) 3.5em;gap:10px;align-items:center;margin-bottom:10px;font-size:14px}
+.stack{display:flex;height:22px;background:var(--soft)}
+.stack i{display:block;height:100%}
+.cbar em{font-style:normal;color:var(--mut);text-align:right;font-variant-numeric:tabular-nums}
+.k{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut)}
+.k span::before{content:"";display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.alt{background:var(--soft)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.chip{font:600 14px/1 "Instrument Sans",sans-serif;padding:10px 12px;min-height:40px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+select,input[type=search]{font:16px "Instrument Sans",sans-serif;padding:8px 10px;min-height:40px;border:1px solid var(--rule);background:var(--bg);color:var(--ink)}
+input[type=search]{flex:1 1 14em}
+.count{font-size:14px;color:var(--mut);margin-left:auto}
+.bug{border-top:1px solid var(--rule);background:var(--bg)}
+.bug summary{display:grid;grid-template-columns:7.6em 2.6em minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:12px 4px;cursor:pointer;list-style:none}
+.bug summary::-webkit-details-marker{display:none}
+.bug summary:hover{background:var(--soft)}
+.pid{font-variant-numeric:tabular-nums;color:var(--mut);font-size:14px;white-space:nowrap}
+.pp{font:800 17px/1 "Sofia Sans Condensed",sans-serif}
+.tag{font-size:13px;color:var(--mut);white-space:nowrap}
+.body{padding:0 4px 18px calc(7.6em + 2.6em + 20px);display:grid;gap:8px;font-size:15px}
+.body dl{display:grid;grid-template-columns:9em minmax(0,1fr);gap:4px 14px;margin:0}
+.body dt{color:var(--mut)}
+.body dd{margin:0;overflow-wrap:anywhere}
+.body ol{margin:0;padding-left:1.2em}
+.empty{padding:20px 0;color:var(--mut)}
+.phase{border-top:2px solid var(--ink);padding-top:10px}
+.phase h3{margin:0 0 6px;font-size:18px}
+.ids{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.ids a{font-size:13px;padding:3px 7px;border:1px solid var(--rule);text-decoration:none;white-space:nowrap}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:700}
+.st{font-weight:700;white-space:nowrap}
+.st.PASS{color:var(--ok)}.st.FAIL{color:var(--red)}.st.BLOCKED{color:var(--blk)}.st.PARTIAL,.st.FLAKY{color:var(--warn)}.st.NOT{color:var(--mut)}
+.rec{font-size:17px;max-width:70ch}
+.rec li{margin:.35em 0}
+footer{color:var(--mut);font-size:14px}
+@media(max-width:900px){.top,.grid2,.cols3{grid-template-columns:minmax(0,1fr)}.grid2{gap:28px}}
+@media(max-width:600px){.bug summary{grid-template-columns:6.6em 2.2em minmax(0,1fr)}.bug summary .tag{display:none}.body{padding-left:4px}.body dl{grid-template-columns:minmax(0,1fr)}.body dt{margin-top:6px}table{font-size:13px}th,td{padding:6px 4px}.stack-t thead{display:none}.stack-t tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack-t td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack-t td::before{content:attr(data-l);color:var(--mut)}.cbar{grid-template-columns:5.6em minmax(0,1fr) 3em}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap top">
+  <div>
+   <div class="verdict">CONDITIONAL GO</div>
+   <h1>Реліз 298 не готовий до Google Play без двох контентних виправлень і трьох P2</h1>
+   <p class="lede">Критичних збоїв (P0) немає, дані учнів зберігаються при оновленнях, офлайн і помилках. Але застосунок у частині вправ зараховує правильну відповідь як помилку (P1), а зміна мови після зміни рівня викликає JavaScript-помилку (P2). Після фази 1 плану і ручної перевірки власником на телефоні — GO.</p>
+   <p class="meta" id="meta"></p>
+  </div>
+  <div class="figs" id="figs"></div>
+ </div>
+</header>
+
+<section class="band" style="padding-top:0">
+ <div class="wrap grid2">
+  <div>
+   <h2>Дефекти за пріоритетом</h2>
+   <div class="blocks" id="squares"></div>
+   <div class="legend" id="areaLegend"></div>
+  </div>
+  <div>
+   <h2>Покриття за станом перевірок</h2>
+   <div id="covbars"></div>
+   <div class="k">
+    <span style="--c:var(--ok)">PASS</span><span style="--c:var(--red)">FAIL</span><span style="--c:var(--warn)">PARTIAL / FLAKY</span><span style="--c:var(--blk)">BLOCKED</span><span style="--c:var(--rule)">NOT TESTED</span>
+   </div>
+   <p class="meta">BLOCKED: Firefox, WebKit/Safari, Edge, Samsung Internet, фізичні пристрої, справжній мікрофон, реальний AI (немає погодженого бюджету), реальний Firestore. Емуляцію ширини екрана не видано за фізичний пристрій.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="list">
+ <div class="wrap">
+  <h2>Список дефектів</h2>
+  <div class="filters" role="group" aria-label="Фільтри">
+   <button class="chip" data-p="all" aria-pressed="true">Усі</button>
+   <button class="chip" data-p="P1" aria-pressed="false">P1</button>
+   <button class="chip" data-p="P2" aria-pressed="false">P2</button>
+   <button class="chip" data-p="P3" aria-pressed="false">P3</button>
+   <select id="fType" aria-label="Тип"><option value="">Усі типи</option></select>
+   <select id="fStatus" aria-label="Статус підтвердження"><option value="">Усі статуси</option></select>
+   <input type="search" id="fText" placeholder="Пошук: Lexi, офлайн, kt_19…" aria-label="Пошук">
+   <span class="count" id="count"></span>
+  </div>
+  <div id="bugs"></div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>План виправлень</h2>
+  <div class="cols3" id="fix"></div>
+ </div>
+</section>
+
+<section class="band alt">
+ <div class="wrap grid2">
+  <div>
+   <h2>Рекомендація щодо релізу</h2>
+   <ol class="rec">
+    <li>Виправити дані QA-054-001 і QA-054-002 (grp для kt_19 / kt_3, зв’язати синоніми через <code>=id</code>) — це зміни даних, без нової логіки.</li>
+    <li>Додати guard у <code>modules/learning-path/ui.js</code> для QA-054-003.</li>
+    <li>Доповнити privacy.html (reCAPTCHA Enterprise / App Check) до заповнення Data safety у Google Play — QA-054-025.</li>
+    <li>Не створювати документ акаунта після 404 на пристрої, що вже синхронізувався — QA-054-009.</li>
+    <li>Регресійні тести <code>tests/qa054/regression/*</code> мають пройти; повний набір тестів — без змін очікувань.</li>
+    <li>Власник проходить OWNER-MANUAL-CHECKLIST.md на фізичному Android (мікрофон, звук, установка PWA/TWA).</li>
+   </ol>
+   <p class="meta">Достатність даних: достатньо для рішення про Chromium / Android Chrome; недостатньо для Safari / iOS, Firefox, Samsung Internet, якості AI і справжнього розпізнавання голосу.</p>
+  </div>
+  <div>
+   <h2>UX-зауваження</h2>
+   <div class="scroll"><table class="stack-t"><thead><tr><th>ID</th><th>Що</th><th>Пропозиція</th></tr></thead><tbody id="ux"></tbody></table></div>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>Матриця покриття</h2>
+  <div class="filters" role="group" aria-label="Вимір покриття" id="covTabs"></div>
+  <div class="scroll"><table class="stack-t"><thead><tr><th>Що перевірено</th><th>Де</th><th>Стан</th><th>Дефекти</th><th>Доказ</th></tr></thead><tbody id="cov"></tbody></table></div>
+ </div>
+</section>
+
+<footer class="band"><div class="wrap">Згенеровано з BUG-REGISTER.json і COVERAGE-MATRIX.csv (<code>node tests/qa054/report/build.cjs</code>). Посилання на докази відкриваються з папки docs/qa/TEST-054/. Профілі синтетичні; production-код під час аудиту не змінювався.</div></footer>
+
+<script>
+{
+const DATA = /*DATA*/null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const B = DATA.bugs, P = ['P1', 'P2', 'P3'];
+const areaOf = b => b.type === 'content' ? 'Контент' : b.type === 'security' ? 'Безпека / приватність' : b.type === 'a11y' ? 'Доступність' : /Lexi/.test(b.area) ? 'Lexi' : 'Функції / UI';
+const AREAS = ['Контент', 'Функції / UI', 'Lexi', 'Безпека / приватність', 'Доступність'];
+const ACOL = {'Контент': 'var(--red)', 'Функції / UI': 'var(--ink)', 'Lexi': 'var(--p2)', 'Безпека / приватність': 'var(--blk)', 'Доступність': 'var(--warn)'};
+$('meta').textContent = `Версія ${DATA.meta.version} · SHA ${DATA.meta.sha.slice(0, 8)} · ${DATA.meta.date} · lerenbe.com + ізольована локальна копія`;
+const n = p => B.filter(b => b.p === p).length;
+const covN = s => DATA.cov.filter(c => c.status === s).length;
+$('figs').innerHTML = [[0, 'P0 критичних', ''], [n('P1'), 'P1 високих', 'red'], [n('P2'), 'P2 середніх', ''], [n('P3'), 'P3 низьких', ''], [DATA.ux.length, 'UX-зауважень', ''], [covN('PASS') + '/' + DATA.cov.length, 'перевірок PASS', ''], [covN('BLOCKED'), 'BLOCKED', ''], [covN('FAIL'), 'FAIL', 'red']]
+ .map(([v, l, c]) => `<div class="fig1"><div class="num ${c}">${esc(v)}</div><span>${esc(l)}</span></div>`).join('');
+$('squares').innerHTML = P.map(p => `<div class="prow"><b class="${p === 'P1' ? 'red' : ''}">${p} · ${n(p)}</b><div class="sq">${B.filter(b => b.p === p).map(b => `<i tabindex="0" role="link" data-id="${esc(b.id)}" title="${esc(b.id + ' · ' + b.title)}" aria-label="${esc(b.id + ': ' + b.title)}" style="background:${ACOL[areaOf(b)]}"></i>`).join('')}</div></div>`).join('');
+$('areaLegend').innerHTML = AREAS.map(a => `<span style="--c:${ACOL[a]}">${esc(a)} · ${B.filter(b => areaOf(b) === a).length}</span>`).join('');
+const DIM = {feature: 'Функції', course: 'Курси', browser: 'Браузери', device: 'Пристрої / ширини', language: 'Мови'};
+const SC = {PASS: 'var(--ok)', FAIL: 'var(--red)', PARTIAL: 'var(--warn)', FLAKY: 'var(--warn)', BLOCKED: 'var(--blk)', 'NOT TESTED': 'var(--rule)'};
+$('covbars').innerHTML = Object.entries(DIM).map(([d, label]) => { const rows = DATA.cov.filter(c => c.dim === d), t = rows.length;
+ const segs = ['PASS', 'PARTIAL', 'FLAKY', 'FAIL', 'BLOCKED', 'NOT TESTED'].map(s => [s, rows.filter(r => r.status === s).length]).filter(x => x[1]);
+ return `<div class="cbar"><span>${label}</span><div class="stack" role="img" aria-label="${esc(label + ': ' + segs.map(([s, k]) => s + ' ' + k).join(', '))}">${segs.map(([s, k]) => `<i style="width:${k / t * 100}%;background:${SC[s]}" title="${s} ${k}"></i>`).join('')}</div><em>${rows.filter(r => r.status === 'PASS').length}/${t}</em></div>` }).join('');
+const types = [...new Set(B.map(b => b.type))], stats = [...new Set(B.map(b => b.status))];
+$('fType').insertAdjacentHTML('beforeend', types.map(t => `<option>${esc(t)}</option>`).join(''));
+$('fStatus').insertAdjacentHTML('beforeend', stats.map(t => `<option>${esc(t)}</option>`).join(''));
+let fp = 'all';
+const link = e => /\.(png|webm|zip|json|md|csv|txt|log)$/.test(e.split(' ')[0]) ? `<a href="${esc(e.split(' ')[0])}">${esc(e)}</a>` : esc(e);
+function render() {
+ const t = $('fText').value.trim().toLowerCase(), ty = $('fType').value, st = $('fStatus').value;
+ const list = B.filter(b => (fp === 'all' || b.p === fp) && (!ty || b.type === ty) && (!st || b.status === st) && (!t || JSON.stringify(b).toLowerCase().includes(t)));
+ $('count').textContent = `${list.length} з ${B.length}`;
+ $('bugs').innerHTML = list.length ? list.map(b => `<details class="bug" id="${esc(b.id)}"><summary><span class="pid">${esc(b.id)}</span><span class="pp ${b.p === 'P1' ? 'red' : ''}">${esc(b.p)}</span><span>${esc(b.title)}</span><span class="tag">${esc(b.type)} · ${esc(b.status)}</span></summary><div class="body"><dl>
+  <dt>Область</dt><dd>${esc(b.area)} · ${esc(b.screen)} · ${esc(b.lang)} · ${esc(b.browser)}</dd>
+  <dt>Кроки</dt><dd><ol>${b.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol></dd>
+  <dt>Очікувано</dt><dd>${esc(b.expected)}</dd><dt>Фактично</dt><dd>${esc(b.actual)}</dd><dt>Частота</dt><dd>${esc(b.freq)}</dd>
+  <dt>Докази</dt><dd>${b.ev.length ? b.ev.map(link).join(' · ') : '—'}</dd><dt>Виправлення</dt><dd>${esc(b.fix)}</dd><dt>Регресійний тест</dt><dd>${esc(b.test)}</dd></dl></div></details>`).join('') : '<p class="empty">Нічого не знайдено. Змініть фільтри.</p>';
+}
+document.querySelectorAll('.chip[data-p]').forEach(c => c.addEventListener('click', () => { fp = c.dataset.p; document.querySelectorAll('.chip[data-p]').forEach(x => x.setAttribute('aria-pressed', String(x === c))); render() }));
+['fType', 'fStatus', 'fText'].forEach(id => $(id).addEventListener('input', render));
+const open = id => { fp = 'all'; $('fType').value = ''; $('fStatus').value = ''; $('fText').value = ''; document.querySelectorAll('.chip[data-p]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.p === 'all'))); render(); const d = $(id); if (d) { d.open = true; d.scrollIntoView({behavior: 'smooth', block: 'start'}) } };
+$('squares').addEventListener('click', e => { const i = e.target.closest('i[data-id]'); if (i) open(i.dataset.id) });
+$('squares').addEventListener('keydown', e => { const i = e.target.closest('i[data-id]'); if (i && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(i.dataset.id) } });
+render();
+$('fix').innerHTML = DATA.fix.map(f => `<div class="phase"><h3>${esc(f.phase)}</h3><div class="ids">${f.items.map(id => `<a href="#${esc(id)}" data-go="${esc(id)}">${esc(id)}</a>`).join('')}</div><p>${esc(f.note)}</p></div>`).join('');
+$('fix').addEventListener('click', e => { const a = e.target.closest('a[data-go]'); if (a) { e.preventDefault(); open(a.dataset.go) } });
+$('ux').innerHTML = DATA.ux.map(u => `<tr><td data-l="ID">${esc(u.id)}</td><td data-l="Що">${esc(u.title)}</td><td data-l="Пропозиція">${esc(u.suggestion)}</td></tr>`).join('');
+let cd = 'feature';
+function cov() { $('cov').innerHTML = DATA.cov.filter(c => c.dim === cd).map(c => `<tr><td data-l="Що">${esc(c.item)}</td><td data-l="Де">${esc(c.where)}</td><td data-l="Стан"><span class="st ${esc(c.status.split(' ')[0])}">${esc(c.status)}</span></td><td data-l="Дефекти">${c.bugs ? c.bugs.split(' ').map(id => `<a href="#${esc(id)}" data-go="${esc(id)}">${esc(id)}</a>`).join(' ') : '—'}</td><td data-l="Доказ">${c.ev ? link(c.ev) : '—'}</td></tr>`).join('') }
+$('covTabs').innerHTML = Object.entries(DIM).map(([d, l]) => `<button class="chip" data-d="${d}" aria-pressed="${d === cd}">${l}</button>`).join('');
+$('covTabs').addEventListener('click', e => { const b = e.target.closest('button[data-d]'); if (!b) return; cd = b.dataset.d; $('covTabs').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); cov() });
+$('cov').addEventListener('click', e => { const a = e.target.closest('a[data-go]'); if (a) { e.preventDefault(); open(a.dataset.go) } });
+cov();
+}
+</script>
+</body>
+</html>

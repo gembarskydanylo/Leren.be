@@ -1,0 +1,11 @@
+{
+ "violationsDuringNormalUse": [],
+ "injectedInline": {
+  "x": 0,
+  "v": [
+   "script-src-attr inline :1",
+   "script-src-attr inline :1",
+   "script-src-elem inline :1"
+  ]
+ }
+}

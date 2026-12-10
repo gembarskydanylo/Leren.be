@@ -1,0 +1,111 @@
+{
+ "v3-huge-xp": {
+  "restore": {
+   "res": {
+    "ok": true,
+    "changed": 2
+   },
+   "xp": "{\"v\":2,\"base\":999999999999,\"g\":{},\"d\":{}}",
+   "score": "999999999999",
+   "protoPolluted": false
+  },
+  "afterReload": {
+   "score": "999999999999",
+   "hdr": " 0 999999999999 балів ",
+   "protoPolluted": false
+  },
+  "pageErrors": []
+ },
+ "v4-selfsigned-xp": {
+  "restore": {
+   "res": {
+    "ok": true,
+    "changed": 2
+   },
+   "xp": "{\"v\":2,\"base\":5000000000000000,\"g\":{},\"d\":{}}",
+   "score": "5000000000000000",
+   "protoPolluted": false
+  },
+  "afterReload": {
+   "score": "5000000000000000",
+   "hdr": " 0 5000000000000000 балів ",
+   "protoPolluted": false
+  },
+  "pageErrors": []
+ },
+ "v2-score-1e308": {
+  "restore": {
+   "res": {
+    "ok": false,
+    "error": "value:poly_score"
+   },
+   "xp": "{\"v\":2,\"base\":0,\"g\":{},\"d\":{}}",
+   "score": "0",
+   "protoPolluted": false
+  },
+  "afterReload": {
+   "score": "0",
+   "hdr": " 0 0 балів ",
+   "protoPolluted": false
+  },
+  "pageErrors": []
+ },
+ "proto-keys": {
+  "restore": {
+   "res": {
+    "ok": true,
+    "changed": 2
+   },
+   "xp": "{\"v\":2,\"base\":0,\"g\":{},\"d\":{}}",
+   "score": "0",
+   "protoPolluted": false
+  },
+  "afterReload": {
+   "score": "0",
+   "hdr": " 0 0 балів ",
+   "protoPolluted": false,
+   "path": "{\"__proto__\":{\"polluted\":true},\"completed\":{\"__proto__\":5},\"mistakes\":[],\"entries\":{\"__proto__\":{\"polluted\":true}}}",
+   "prog": "{\"__proto__\":{\"seen\":1,\"polluted\":true},\"hond\":{\"seen\":1,\"__proto__\":{\"polluted\":true}}}",
+   "xp": "{\"v\":2,\"base\":0,\"g\":{},\"d\":{}}"
+  },
+  "pageErrors": []
+ },
+ "type-confusion": {
+  "restore": {
+   "res": {
+    "ok": true,
+    "changed": 5
+   },
+   "xp": "{\"v\":2,\"base\":0,\"g\":{},\"d\":{}}",
+   "score": "0",
+   "protoPolluted": false
+  },
+  "afterReload": {
+   "score": "0",
+   "hdr": " 0 0 балів ",
+   "protoPolluted": false,
+   "week": "\"string-not-object\"",
+   "profile": "[1,2,3]",
+   "mist": "{\"nl\":5}"
+  },
+  "pageErrors": []
+ },
+ "many-keys": {
+  "restore": {
+   "res": {
+    "ok": true,
+    "changed": 4000
+   },
+   "xp": "{\"v\":2,\"base\":0,\"g\":{},\"d\":{}}",
+   "score": "0",
+   "protoPolluted": false
+  },
+  "afterReload": {
+   "score": "0",
+   "hdr": " 0 0 балів ",
+   "protoPolluted": false,
+   "junk": 4000
+  },
+  "pageErrors": []
+ }
+}

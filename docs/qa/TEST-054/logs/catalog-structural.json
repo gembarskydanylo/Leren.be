@@ -1,0 +1,677 @@
+{
+ "counts": {
+  "same-nl-diff-uk": 47,
+  "gap-mismatch": 1,
+  "same-uk-in-tab": 17
+ },
+ "examples": {
+  "same-nl-diff-uk": [
+   [
+    "koken",
+    [
+     "graag",
+     "готувати"
+    ],
+    [
+     "verbs",
+     "готувати (їжу)"
+    ]
+   ],
+   [
+    "spreken",
+    [
+     "verbs",
+     "говорити / розмовляти"
+    ],
+    [
+     "uitnodigen",
+     "зустрічаємося (spreken af)"
+    ]
+   ],
+   [
+    "keer",
+    [
+     "kaartjes",
+     "рази"
+    ],
+    [
+     "uitnodigen",
+     "раз"
+    ]
+   ],
+   [
+    "de was doen",
+    [
+     "graag",
+     "прати білизну"
+    ],
+    [
+     "ex8",
+     "прати"
+    ]
+   ],
+   [
+    "de keelontsteking",
+    [
+     "kaartjes",
+     "запалення горла"
+    ],
+    [
+     "ex10",
+     "ангіна, запалення горла"
+    ]
+   ],
+   [
+    "wat scheelt er?",
+    [
+     "doctor",
+     "Що з вами? Що болить?"
+    ],
+    [
+     "klachten",
+     "Що з тобою? Що болить?"
+    ]
+   ],
+   [
+    "de tas",
+    [
+     "cvo",
+     "сумка (шкільна)"
+    ],
+    [
+     "clothes",
+     "сумка"
+    ]
+   ],
+   [
+    "het station",
+    [
+     "transport",
+     "вокзал"
+    ],
+    [
+     "city",
+     "вокзал / станція"
+    ]
+   ],
+   [
+    "de bank",
+    [
+     "city",
+     "банк (установа)"
+    ],
+    [
+     "werk",
+     "банк"
+    ]
+   ],
+   [
+    "zes",
+    [
+     "numbers",
+     "6 · шість"
+    ],
+    [
+     "klanken",
+     "шість"
+    ]
+   ],
+   [
+    "acht",
+    [
+     "numbers",
+     "8 · вісім"
+    ],
+    [
+     "klanken",
+     "вісім"
+    ]
+   ],
+   [
+    "graag",
+    [
+     "graag",
+     "охоче (люблю)"
+    ],
+    [
+     "klanken",
+     "охоче"
+    ]
+   ],
+   [
+    "twee",
+    [
+     "numbers",
+     "2 · два"
+    ],
+    [
+     "klanken",
+     "два"
+    ]
+   ],
+   [
+    "bellen",
+    [
+     "verbs",
+     "телефонувати"
+    ],
+    [
+     "klanken",
+     "дзвонити"
+    ]
+   ],
+   [
+    "liggen",
+    [
+     "verbs",
+     "лежати / знаходитися"
+    ],
+    [
+     "klanken",
+     "лежати"
+    ]
+   ],
+   [
+    "wonen",
+    [
+     "verbs",
+     "жити / мешкати"
+    ],
+    [
+     "klanken",
+     "жити"
+    ]
+   ],
+   [
+    "zeven",
+    [
+     "numbers",
+     "7 · сім"
+    ],
+    [
+     "klanken",
+     "сім"
+    ]
+   ],
+   [
+    "spreken",
+    [
+     "verbs",
+     "говорити / розмовляти"
+    ],
+    [
+     "klanken",
+     "розмовляти"
+    ]
+   ],
+   [
+    "lopen",
+    [
+     "graag",
+     "бігати"
+    ],
+    [
+     "klanken",
+     "ходити"
+    ]
+   ],
+   [
+    "leren",
+    [
+     "verbs",
+     "вчити / вчитися"
+    ],
+    [
+     "klanken",
+     "вчити(ся)"
+    ]
+   ],
+   [
+    "maken",
+    [
+     "verbs",
+     "виготовляти / робити (щось)"
+    ],
+    [
+     "klanken",
+     "робити"
+    ]
+   ],
+   [
+    "spreken",
+    [
+     "verbs",
+     "говорити / розмовляти"
+    ],
+    [
+     "klanken",
+     "розмовляти"
+    ]
+   ],
+   [
+    "wonen",
+    [
+     "verbs",
+     "жити / мешкати"
+    ],
+    [
+     "klanken",
+     "жити"
+    ]
+   ],
+   [
+    "lopen",
+    [
+     "graag",
+     "бігати"
+    ],
+    [
+     "klanken",
+     "ходити"
+    ]
+   ],
+   [
+    "leren",
+    [
+     "verbs",
+     "вчити / вчитися"
+    ],
+    [
+     "klanken",
+     "вчити(ся)"
+    ]
+   ],
+   [
+    "maken",
+    [
+     "verbs",
+     "виготовляти / робити (щось)"
+    ],
+    [
+     "klanken",
+     "робити"
+    ]
+   ],
+   [
+    "halen",
+    [
+     "verbs",
+     "забирати / діставати"
+    ],
+    [
+     "klanken",
+     "забирати"
+    ]
+   ],
+   [
+    "liggen",
+    [
+     "verbs",
+     "лежати / знаходитися"
+    ],
+    [
+     "klanken",
+     "лежати"
+    ]
+   ],
+   [
+    "bellen",
+    [
+     "verbs",
+     "телефонувати"
+    ],
+    [
+     "klanken",
+     "дзвонити"
+    ]
+   ],
+   [
+    "koken",
+    [
+     "graag",
+     "готувати"
+    ],
+    [
+     "routine",
+     "готувати їжу"
+    ]
+   ],
+   [
+    "morgenvroeg",
+    [
+     "ex9",
+     "завтра рано-вранці"
+    ],
+    [
+     "afspraak",
+     "завтра вранці"
+    ]
+   ],
+   [
+    "het huwelijk",
+    [
+     "ex9",
+     "весілля, шлюб"
+    ],
+    [
+     "afspraak",
+     "весілля"
+    ]
+   ],
+   [
+    "gisteren",
+    [
+     "time",
+     "вчора"
+    ],
+    [
+     "verleden",
+     "учора"
+    ]
+   ],
+   [
+    "kunt u dat herhalen?",
+    [
+     "phrases",
+     "чи можете повторити?"
+    ],
+    [
+     "telefoon",
+     "Можете повторити?"
+    ]
+   ],
+   [
+    "zijn",
+    [
+     "verbs",
+     "бути"
+    ],
+    [
+     "bezit",
+     "його"
+    ]
+   ],
+   [
+    "jullie",
+    [
+     "pronouns",
+     "ви (до кількох людей)"
+    ],
+    [
+     "bezit",
+     "ваш (множина)"
+    ]
+   ],
+   [
+    "u",
+    [
+     "pronouns",
+     "Ви (ввічливо)"
+    ],
+    [
+     "objpron",
+     "вас, вам (ввічливо)"
+    ]
+   ],
+   [
+    "de meterstand",
+    [
+     "woning",
+     "показник лічильника"
+    ],
+    [
+     "a2huur",
+     "показання лічильника"
+    ]
+   ],
+   [
+    "het loket",
+    [
+     "gemeente",
+     "віконце / каса"
+    ],
+    [
+     "a2loket",
+     "віконце обслуговування"
+    ]
+   ],
+   [
+    "de aanvraag",
+    [
+     "gemeente",
+     "заява / запит"
+    ],
+    [
+     "a2brief",
+     "заява"
+    ]
+   ],
+   [
+    "het formulier",
+    [
+     "gemeente",
+     "бланк / формуляр"
+    ],
+    [
+     "a2brief",
+     "форма, анкета"
+    ]
+   ],
+   [
+    "het rapport",
+    [
+     "schoolwoorden",
+     "табель з оцінками"
+    ],
+    [
+     "a2regels",
+     "табель"
+    ]
+   ],
+   [
+    "de cursist",
+    [
+     "cvo",
+     "слухач курсів / учень"
+    ],
+    [
+     "a2volwassen",
+     "слухач курсу"
+    ]
+   ],
+   [
+    "de klacht",
+    [
+     "klachten",
+     "скарга, симптом"
+    ],
+    [
+     "a2klacht",
+     "скарга"
+    ]
+   ],
+   [
+    "vervangen",
+    [
+     "a2ziek",
+     "замінити (когось)"
+    ],
+    [
+     "a2klacht",
+     "замінити"
+    ]
+   ],
+   [
+    "de trein is sneller dan de bus.",
+    [
+     "comparison",
+     "Поїзд швидший за автобус."
+    ],
+    [
+     "a2superlatief",
+     "Потяг швидший за автобус."
+    ]
+   ],
+   [
+    "de vereniging",
+    [
+     "clubs",
+     "товариство, об’єднання"
+    ],
+    [
+     "a2vrijwilliger",
+     "об’єднання, асоціація"
+    ]
+   ]
+  ],
+  "gap-mismatch": [
+   [
+    "kaartjes",
+    "kt_25",
+    "— Waarom kom je niet naar de les? — ___ ik geen tijd heb.",
+    "omdat"
+   ]
+  ],
+  "same-uk-in-tab": [
+   [
+    "bwwonen1",
+    "туалет",
+    [
+     "de wc",
+     "het toilet"
+    ]
+   ],
+   [
+    "bwwonen1",
+    "вітальня",
+    [
+     "de huiskamer",
+     "de woonkamer",
+     "de zitkamer"
+    ]
+   ],
+   [
+    "bwwonen2",
+    "телевізор",
+    [
+     "de televisie",
+     "de tv",
+     "het televisietoestel"
+    ]
+   ],
+   [
+    "bwpoetsen",
+    "мити посуд",
+    [
+     "afwassen",
+     "de vaat doen"
+    ]
+   ],
+   [
+    "bwafval1",
+    "безлад",
+    [
+     "de rommel",
+     "de troep"
+    ]
+   ],
+   [
+    "bwafval2",
+    "забруднення",
+    [
+     "de verontreiniging",
+     "de vervuiling"
+    ]
+   ],
+   [
+    "bwsort2",
+    "контейнер для скла",
+    [
+     "de glasbak",
+     "de glascontainer"
+    ]
+   ],
+   [
+    "bwsort3",
+    "побутове сміття",
+    [
+     "het huisafval",
+     "het huisvuil"
+    ]
+   ],
+   [
+    "bwlichaam1",
+    "мозок",
+    [
+     "de hersenen",
+     "de hersens"
+    ]
+   ],
+   [
+    "bwdokter1",
+    "зала очікування",
+    [
+     "de wachtkamer",
+     "de wachtzaal"
+    ]
+   ],
+   [
+    "bwdokter2",
+    "блювати",
+    [
+     "braken",
+     "overgeven"
+    ]
+   ],
+   [
+    "bwdokter3",
+    "гуля",
+    [
+     "de buil",
+     "de bult"
+    ]
+   ],
+   [
+    "bwzh1",
+    "укол",
+    [
+     "de prik",
+     "het spuitje"
+    ]
+   ],
+   [
+    "bwzh2",
+    "швидка",
+    [
+     "de ambulance",
+     "de ziekenauto"
+    ]
+   ],
+   [
+    "bwpolitie2",
+    "поліцейський",
+    [
+     "de agent",
+     "de politieagent",
+     "de politieman"
+    ]
+   ],
+   [
+    "bwpolitie3",
+    "блокатор колеса",
+    [
+     "de parkeerklem",
+     "de wielklem"
+    ]
+   ],
+   [
+    "bwschouwburg",
+    "театр",
+    [
+     "de schouwburg",
+     "het theater"
+    ]
+   ]
+  ]
+ }
+}
