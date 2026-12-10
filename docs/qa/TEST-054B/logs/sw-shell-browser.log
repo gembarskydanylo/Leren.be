@@ -1,0 +1,6 @@
+{"outcome":"activated","oldKeys":["leren-be-v297-qa-fixture"],"keys":["leren-be-v298"],"offlineBoot":false}
+candidate must reject the wrong critical script response
++ actual - expected
+
++ 'activated'
+- 'redundant'
