@@ -407,3 +407,4 @@
   - UX-054-08: meta / Open Graph / Twitter / JSON-LD description names A1.1 – A2 and the English / French beta courses; `seo.cjs` expectation changed from the old text (which was the defect).
 - New regression tests (commit 2): `qa055b-path-browser` (003, 010, 013, 023: 4 FAIL on 298), `qa055b-lexi-browser` (020, 021, 022: 3 FAIL on 298; mock AI and controlled SpeechRecognition — not real AI or a real microphone), `qa055b-privacy` (025, UX-054-08: FAIL on 298).
 - Version: no change (RELEASE_VERSION, `?v=`, cache name are package R). Changed shipped files keep `?v=298`, so the release that ships them must bump the versions as usual.
+- Commit 3: `ai-worker-limits` expectation 502 → `network` changed to `server` (that expectation was QA-054-021 itself); a 404 still gives `network`. Report and Codex handoff in `docs/qa/TEST-055B/`. Known expected FAIL: `asset-versions` (changed files keep a published `?v=`; versions are package R, not this branch).
