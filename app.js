@@ -1705,7 +1705,7 @@ function renderLevelNav(){
 // The selected course (A1.1 / A1.2) is shared by lessons, games, tests, the learning path and the AI tutor.
 function switchCourse(id){
  const L=levelById(id);if(!L||!levelUnlocked(id))return false;if(curLevel===id)return true;
- curLevel=id;const c=levelCats()[0];currentCat=c.id;tab=c.tabs.find(tabVisible)||"all";if(mode==="toets")mode=lessonMode;saveStore();
+ LerenAudio.stop();curLevel=id;const c=levelCats()[0];currentCat=c.id;tab=c.tabs.find(tabVisible)||"all";if(mode==="toets")mode=lessonMode;saveStore();
  if(typeof learningPath!=="undefined"&&learningPath&&view!=="path")learningPath.refresh();return true;
 }
 function showLevelLocked(L){
@@ -1963,6 +1963,7 @@ function bindNavSlider(navId,sliderId,labelKey){
 }
 
 function afterLangChange(){
+ LerenAudio.stop();
  if(view==="path"&&targetLang!=="nl")view="lesson";
  if(mode==="build"&&targetLang!=="nl")mode="quiz";
  if(lessonMode==="build"&&targetLang!=="nl")lessonMode="quiz";
@@ -2041,9 +2042,11 @@ function recordedClip(text){
  const k=audioSets[pref].has(h)?pref:audioSets[alt].has(h)?alt:null;return k?recordedAudioUrl(k,h):null;
 }
 function playRecorded(text,button,onDone){if(!recordedClip(text))return false;say(text,button,onDone);return true}
+let sayRequest=0;
 let sayRate=1; // release 292: speed of one call (guided conversation: 0.7 / 0.85 / 1), 1 everywhere else
 function say(text,button,onDone,rate,auto=false,kind="word"){
- const go=()=>LerenAudio.play(text,{lang:targetLang,button,onDone:onDone?()=>onDone():null,rate:[0.7,0.85,1].includes(rate)?rate:1,auto,kind});
+ const request=++sayRequest, generation=LerenAudio.generation, lang=targetLang;
+ const go=()=>request!==sayRequest||generation!==LerenAudio.generation||lang!==targetLang?"stopped":LerenAudio.play(text,{lang:targetLang,button,onDone:onDone?()=>onDone():null,rate:[0.7,0.85,1].includes(rate)?rate:1,auto,kind});
  if(targetLang==="nl"&&useRecorded()&&audioManifestP&&!audioManifestDone)return Promise.race([audioManifestP,new Promise(r=>setTimeout(r,1500))]).then(go);
  return go();
 }
@@ -2281,6 +2284,7 @@ function renderClockFace(nlText){
 function revealNext(){setTimeout(()=>{const nx=$("nx");if(!nx||nx.closest("[hidden]"))return;const dock=$("modeButtons"),limit=(dock&&getComputedStyle(dock).position==="fixed"?dock.getBoundingClientRect().top:innerHeight)-14,r=nx.getBoundingClientRect();if(r.bottom>limit)window.scrollBy({top:r.bottom-limit,behavior:"smooth"})},120)}
 function cardToTop(){const c=$("card");if(c&&c.getBoundingClientRect().top<0)c.scrollIntoView({block:"start",behavior:"smooth"})}
 function nextQuestion(){
+ ++sayRequest;LerenAudio.stop();
  if(window.LerenAudio)LerenAudio.cancelAdvance(); // TEST-053: a manual «Далі» cancels the automatic move (no double move)
  cardToTop();
  if(!deck.length){endRound();return}
@@ -2345,6 +2349,7 @@ function nextQuestion(){
 function wordNote(fb){const t=targetLang==="nl"&&window.LerenBookWords?LerenBookWords.note(item,uiLang):"";if(!t)return;const p=el("p","word-note",t);fb.appendChild(p)}
 // Study: speak the new word immediately after rendering it.
 function studyNext(){
+ ++sayRequest;
  try{if(LerenAudio.state.status!=="idle"){++speechToken;LerenAudio.stop()}const s=window.speechSynthesis;if(s&&(s.speaking||s.pending)){++speechToken;s.cancel();updateSpeechState(false)}}catch(e){}
  nextQuestion(); // the next card says its word itself (nextQuestion)
 }
@@ -4066,7 +4071,7 @@ function applyView(){
 }
 function setView(v){
  delete document.querySelector("main").dataset.ghome;const prev=view;if(v==="path"&&targetLang!=="nl")v="lesson";view=v;if(learningPath)learningPath.pauseSpeech();if(typeof gStop==="function")gStop();
- try{LerenAudio.cancelAdvance();if(prev!==v&&LerenAudio.state.status==="blocked")LerenAudio.stop();$("soundGate")?.remove()}catch(e){} // TEST-053: no sound or move left over from the previous screen
+ try{LerenAudio.cancelAdvance();if(prev!==v){++sayRequest;++TTS.tok;LerenAudio.stop()};$("soundGate")?.remove()}catch(e){} // TEST-053: no sound or move left over from the previous screen
  if(prev==="games"&&v!=="games"){if(gState&&gState.chat)aiRemember(gState);gState=null;}
  const wasGames=cardOwner==="games";{const c=$("card");if(c)c.classList.remove("ai-chat-card","lexi-b")} // TEST-033
  if(v==="path"){if(learningPath)learningPath.open();updateModeButtons()}
@@ -6110,7 +6115,7 @@ function syncLine(){const u=acctU(),st=syncStatus(),at=Number(lsGet("leren_sync_
 // Per-device keys never leave the device. The AI memory stays on this device only (see privacy.html).
 const SYNC_SKIP=new Set(["leren_banner_last","leren_device_id","leren_epoch_v1","leren_sync_uid","leren_backup_at","leren_persist_asked","leren_ai_endpoint","leren_ai_device","leren_push","leren_rate","leren_twa","leren_voice_force_tts","leren_sync_at","leren_acct","leren_acct_email",
  "leren_sync_base","leren_sync_backup","leren_ai_memory","leren_ai_memrev","leren_del_pending","leren_del_after_link","leren_path_talk_v1",
- "leren_learner_name","leren_today_v1"]); // TEST-050: the learner's name stays on this device (not in the account, not in backups)
+ "leren_lexi_mic_v1","leren_learner_name","leren_today_v1"]); // TEST-050: the learner's name stays on this device (not in the account, not in backups)
 const syncable=k=>/^(poly_|leren_)/.test(k)&&!SYNC_SKIP.has(k)&&!k.startsWith("leren_voice_"); // voices and push are per device
 function syncSnapshot(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(syncable(k))o[k]=localStorage.getItem(k)}return o}
 // Three-way merge (base = last agreed copy): an unchanged side takes the other's change; both changed → objects per field,
@@ -6218,7 +6223,11 @@ async function syncPullNow(tries=0){
  if(syncPaused()||tries>3)return;
  let r;try{r=await fsUserDoc("GET")}catch(e){syncFail(navigator.onLine===false?"offline":"network");return}
  let cloud={},cloudKeys=0;
- if(r.status===404)acct.rev="";
+ if(r.status===404){
+  // A device which already synced this account must never recreate its missing document.
+  if(lsGet("leren_sync_uid","")===acct.user.uid){syncFail("denied");return}
+  acct.rev="";
+ }
  else{if(!r.ok){syncFail(r.status===401||r.status===403?"denied":r.status===429?"busy":"server");return}const d=await r.json();acct.rev=d.updateTime||"";
   try{const o=JSON.parse(d.fields.blob.stringValue);if(syncObj(o)){cloudKeys=Object.keys(o).length;Object.entries(o).forEach(([k,v])=>{if(syncable(k)&&typeof v==="string")cloud[k]=v})}}catch(e){}}
  // Another account's progress on this device is not merged into this account without asking (shared devices).
@@ -6494,7 +6503,7 @@ const UPD_UI={uk:{t:"Вийшла нова версія застосунку",ve
  ar:{t:"يتوفر إصدار جديد من التطبيق",ver:"الإصدار",go:"تحديث",done:"✓ تم تحديث التطبيق إلى الإصدار "}};
 const updU=()=>UPD_UI[uiLang]||UPD_UI.uk;
 // Keep the announcement available after updating, including users who already installed v87.
-const RELEASE_VERSION="298";
+const RELEASE_VERSION="299";
 // The release whose notes RELEASE_UI describes. A small update keeps the notes of the last bigger one: whoever already
 // saw those notes is not shown them again.
 const RELEASE_NOTES_VERSION="176";

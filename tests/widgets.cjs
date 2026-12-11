@@ -28,7 +28,9 @@ function clock(){
  console.log('PASS: actual clock pointer rollover both directions, shared/automatic speech, French UI, quiz mode, timer cancellation');
 }
 async function cache(){
- const listeners={},cacheFiles=[],removed=[];const context=vm.createContext({self:{addEventListener:(k,f)=>listeners[k]=f,skipWaiting:async()=>{},clients:{claim:async()=>{}}},caches:{open:async()=>({addAll:async files=>cacheFiles.push(...files),add:async file=>cacheFiles.push(file),match:async file=>cacheFiles.includes(file)?{}:undefined}),keys:async()=>['leren-be-v79',read('sw.js').match(/const CACHE_NAME = "([^"]+)"/)[1],'other-app'],delete:async k=>removed.push(k)}});
+ const listeners={},cacheFiles=[],removed=[];
+ const fetch=async file=>new Response(read(file.split('?')[0]==='./'?'index.html':file.split('?')[0]),{headers:{'Content-Type':file.includes('.css')?'text/css':/\.m?js(?:\?|$)/.test(file)?'text/javascript':file.endsWith('.webmanifest')?'application/manifest+json':'text/html'}});
+ const context=vm.createContext({fetch,self:{addEventListener:(k,f)=>listeners[k]=f,skipWaiting:async()=>{},clients:{claim:async()=>{}}},caches:{open:async()=>({put:async file=>cacheFiles.push(file),addAll:async files=>cacheFiles.push(...files),add:async file=>cacheFiles.push(file),match:async file=>cacheFiles.includes(file)?{}:undefined}),keys:async()=>['leren-be-v79',read('sw.js').match(/const CACHE_NAME = "([^"]+)"/)[1],'other-app'],delete:async k=>removed.push(k)}});
  vm.runInContext(read('sw.js'),context);let promise;
  listeners.install({waitUntil:p=>promise=p});await promise;
  listeners.activate({waitUntil:p=>promise=p});await promise;

@@ -293,7 +293,7 @@
       prefs[k] = v;
       if (k === 'autoAudio') store.set(AUTO_KEY, v);
       const {autoAudio, ...rest} = prefs; store.set(PREFS_KEY, rest);
-      if (k === 'autoAudio' && !v && state.status === 'blocked') stop();
+      if (k === 'autoAudio' && !v) stop();
       emit(Object.assign({}, state));
       return Object.assign({}, prefs);
     }
@@ -312,6 +312,7 @@
     return {
       play, stop, unlock, tone, mic, set, reload, advance, cancelAdvance,
       advanceMs: text => advanceMs(prefs.advance, text),
+      get generation() { return token },
       get micBusy() { return micBusy },
       get prefs() { return Object.assign({}, prefs) },
       get state() { return Object.assign({blocked}, state) },
