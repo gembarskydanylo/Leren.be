@@ -1262,7 +1262,11 @@ function questionPicture(it,context={}){
  // TEST-055B (QA-054-019): the picture of a gap sentence must not read out the answer to a screen reader.
  const gapLabel={uk:"Ілюстрація до речення",en:"Illustration for the sentence",fr:"Illustration de la phrase",ar:"رسم توضيحي للجملة"};
  const label=it?.gap?(gapLabel[uiLang]||gapLabel.en):String(it?.nl||it?.sentence||it?.q?.uk||it?.q?.en||"Ілюстрація до питання");
- const sceneFile=globalThis.LerenScenes?.[String(it?.id||"")];
+ // TEST-055B: the hiding rule (LerenPictureCheck «incorrect» → picture "none") comes BEFORE the scene picture. On 298 the scene was
+ // looked up first, so course_kt_31 «mond» and k1_pen «pen» still showed the scene the picture audit had marked as wrong.
+ const hiddenId=String(it?.id||"");
+ if(it?.picture==="none"||(hiddenId&&globalThis.LerenPictureCheck?.status?.(hiddenId)==="incorrect")){const n=el("span","question-picture-none");n.hidden=true;return n}
+ const sceneFile=globalThis.LerenScenes?.[hiddenId];
  if(sceneFile){const box=el("div","question-picture scene-3d");box.setAttribute("role","img");box.setAttribute("aria-label",label);const img=el("img");img.src=`./img/scenes/${sceneFile}`;img.alt=label;box.appendChild(img);return box}
  // Our own drawing first (the card's SVG, or the drawing for this emoji), then the bundled emoji pack.
  const drawn=ic=>{
