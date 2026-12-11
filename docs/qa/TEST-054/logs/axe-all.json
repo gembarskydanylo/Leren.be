@@ -1,0 +1,257 @@
+[
+ {
+  "lang": "uk",
+  "theme": "light",
+  "screen": "today",
+  "violations": []
+ },
+ {
+  "lang": "uk",
+  "theme": "light",
+  "screen": "learn-map",
+  "violations": []
+ },
+ {
+  "lang": "uk",
+  "theme": "light",
+  "screen": "lp-lesson",
+  "violations": []
+ },
+ {
+  "lang": "uk",
+  "theme": "light",
+  "screen": "lesson-quiz",
+  "violations": [
+   {
+    "id": "aria-progressbar-name",
+    "impact": "serious",
+    "help": "ARIA progressbar nodes must have an accessible name",
+    "n": 1,
+    "nodes": [
+     {
+      "t": ".bar",
+      "s": "  aria-label attribute does not exist or is empty"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "lang": "uk",
+  "theme": "light",
+  "screen": "toets",
+  "violations": []
+ },
+ {
+  "lang": "uk",
+  "theme": "light",
+  "screen": "dict",
+  "violations": []
+ },
+ {
+  "lang": "uk",
+  "theme": "light",
+  "screen": "progress",
+  "violations": []
+ },
+ {
+  "lang": "uk",
+  "theme": "light",
+  "screen": "games",
+  "violations": []
+ },
+ {
+  "lang": "uk",
+  "theme": "light",
+  "screen": "more",
+  "violations": []
+ },
+ {
+  "lang": "uk",
+  "theme": "light",
+  "screen": "settings",
+  "violations": []
+ },
+ {
+  "lang": "uk",
+  "theme": "light",
+  "screen": "lexi",
+  "violations": []
+ },
+ {
+  "lang": "uk",
+  "theme": "light",
+  "screen": "course-en",
+  "violations": []
+ },
+ {
+  "lang": "uk",
+  "theme": "dark",
+  "screen": "today",
+  "violations": []
+ },
+ {
+  "lang": "uk",
+  "theme": "dark",
+  "screen": "learn-map",
+  "violations": []
+ },
+ {
+  "lang": "uk",
+  "theme": "dark",
+  "screen": "lp-lesson",
+  "violations": []
+ },
+ {
+  "lang": "uk",
+  "theme": "dark",
+  "screen": "lesson-quiz",
+  "violations": [
+   {
+    "id": "aria-progressbar-name",
+    "impact": "serious",
+    "help": "ARIA progressbar nodes must have an accessible name",
+    "n": 1,
+    "nodes": [
+     {
+      "t": ".bar",
+      "s": "  aria-label attribute does not exist or is empty"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "lang": "uk",
+  "theme": "dark",
+  "screen": "toets",
+  "violations": []
+ },
+ {
+  "lang": "uk",
+  "theme": "dark",
+  "screen": "dict",
+  "violations": []
+ },
+ {
+  "lang": "uk",
+  "theme": "dark",
+  "screen": "progress",
+  "violations": []
+ },
+ {
+  "lang": "uk",
+  "theme": "dark",
+  "screen": "games",
+  "violations": []
+ },
+ {
+  "lang": "uk",
+  "theme": "dark",
+  "screen": "more",
+  "violations": []
+ },
+ {
+  "lang": "uk",
+  "theme": "dark",
+  "screen": "settings",
+  "violations": []
+ },
+ {
+  "lang": "uk",
+  "theme": "dark",
+  "screen": "lexi",
+  "violations": []
+ },
+ {
+  "lang": "uk",
+  "theme": "dark",
+  "screen": "course-en",
+  "violations": []
+ },
+ {
+  "lang": "ar",
+  "theme": "light",
+  "screen": "today",
+  "violations": []
+ },
+ {
+  "lang": "ar",
+  "theme": "light",
+  "screen": "learn-map",
+  "violations": []
+ },
+ {
+  "lang": "ar",
+  "theme": "light",
+  "screen": "lp-lesson",
+  "violations": []
+ },
+ {
+  "lang": "ar",
+  "theme": "light",
+  "screen": "lesson-quiz",
+  "violations": [
+   {
+    "id": "aria-progressbar-name",
+    "impact": "serious",
+    "help": "ARIA progressbar nodes must have an accessible name",
+    "n": 1,
+    "nodes": [
+     {
+      "t": ".bar",
+      "s": "  aria-label attribute does not exist or is empty"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "lang": "ar",
+  "theme": "light",
+  "screen": "toets",
+  "violations": []
+ },
+ {
+  "lang": "ar",
+  "theme": "light",
+  "screen": "dict",
+  "violations": []
+ },
+ {
+  "lang": "ar",
+  "theme": "light",
+  "screen": "progress",
+  "violations": []
+ },
+ {
+  "lang": "ar",
+  "theme": "light",
+  "screen": "games",
+  "violations": []
+ },
+ {
+  "lang": "ar",
+  "theme": "light",
+  "screen": "more",
+  "violations": []
+ },
+ {
+  "lang": "ar",
+  "theme": "light",
+  "screen": "settings",
+  "violations": []
+ },
+ {
+  "lang": "ar",
+  "theme": "light",
+  "screen": "lexi",
+  "violations": []
+ },
+ {
+  "lang": "ar",
+  "theme": "light",
+  "screen": "course-en",
+  "violations": []
+ }
+]

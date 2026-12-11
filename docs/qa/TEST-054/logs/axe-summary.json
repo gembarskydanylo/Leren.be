@@ -1,0 +1,18 @@
+{
+ "aria-progressbar-name": {
+  "impact": "serious",
+  "help": "ARIA progressbar nodes must have an accessible name",
+  "screens": [
+   "uk/light/lesson-quiz",
+   "uk/dark/lesson-quiz",
+   "ar/light/lesson-quiz"
+  ],
+  "nodes": 3,
+  "sample": [
+   {
+    "t": ".bar",
+    "s": "  aria-label attribute does not exist or is empty"
+   }
+  ]
+ }
+}

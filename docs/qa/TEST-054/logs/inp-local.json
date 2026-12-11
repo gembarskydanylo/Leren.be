@@ -1,0 +1,30 @@
+{
+ "interactions": 87,
+ "p50": 56,
+ "p75": 88,
+ "p98": 224,
+ "max": 224,
+ "cpuSlowdown": 4,
+ "worst": [
+  {
+   "name": "pointerdown",
+   "d": 224
+  },
+  {
+   "name": "pointerup",
+   "d": 224
+  },
+  {
+   "name": "click",
+   "d": 224
+  },
+  {
+   "name": "pointerdown",
+   "d": 152
+  },
+  {
+   "name": "pointerup",
+   "d": 152
+  }
+ ]
+}

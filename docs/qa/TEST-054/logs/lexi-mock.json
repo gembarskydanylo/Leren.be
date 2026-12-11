@@ -1,0 +1,74 @@
+[
+ {
+  "id": "LX-01",
+  "title": "Lexi opens (free conversation) with input, starters, mic and send",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "id": "LX-02",
+  "title": "all five modes are offered",
+  "status": "PASS",
+  "detail": "[\"Вільна розмова\",\"Говоріння\",\"Життєва ситуація\",\"Граматика\",\"Допомога в уроці\"]"
+ },
+ {
+  "id": "LX-03",
+  "title": "every example phrase reaches the Worker unchanged (free conversation)",
+  "status": "FAIL",
+  "detail": "[\"Hallo, hoe gaat het?\",\"Ik ben moe.\",\"Ik ben moe.\",\"Ik heb morgen les.\",\"Ik ga met de auto naar school.\",\"Ik begrijp het niet.\",\"Ik begrijp het niet.\",\"Я не зрозумів твоє запитання.\",\"Повтори, будь ласка, повільніше.\",\"Як сказати нідерландською, що я сьогодні працював?\",\"Як сказати нідерландською, що я сьогодні працював?\",\"Поясни різницю між hebben та zijn.\",\"Я тільки почав вивчати нідерландську.\",\"Давай ще одне запитання.\",\"Давай ще одне запитання.\",\"Не переходь до іншої теми.\"]"
+ },
+ {
+  "id": "LX-04",
+  "title": "history is sent: each request carries the earlier turns (context memory, client side)",
+  "status": "PASS",
+  "detail": "[1,3,4,5,7,9,10,11,12,12,12,12,12,12,12,12]"
+ },
+ {
+  "id": "LX-05",
+  "title": "explanation language uk and level a11 are sent with every request",
+  "status": "FAIL",
+  "detail": "[{\"mode\":\"chat\",\"scenario\":\"free\",\"level\":\"a11\",\"lang\":\"uk\",\"target\":\"nl\",\"style\":\"talk\",\"msgs\":1,\"last\":\"Hallo, hoe gaat het?\"},{\"mode\":\"chat\",\"scenario\":\"free\",\"level\":\"a11\",\"lang\":\"uk\",\"target\":\"nl\",\"style\":\"talk\",\"msgs\":3,\"last\":\"Ik ben moe.\"}]"
+ },
+ {
+  "id": "LX-06",
+  "title": "each mode sends its own scenario to the Worker",
+  "status": "PASS",
+  "detail": "{\"Вільна розмова\":[\"chat/free/talk\",\"memo/undefined\"],\"Говоріння\":[\"chat/speaking/slow\",\"memo/undefined\"],\"Життєва ситуація\":[\"chat/roleplay/teacher\",\"memo/undefined\"],\"Граматика\":[\"ask/grammar\"],\"Допомога в уроці\":[\"ask/lesson\"]}"
+ },
+ {
+  "id": "LX-07",
+  "title": "replies are shown in every mode (no endless «thinking»)",
+  "status": "PASS",
+  "detail": "{\"Вільна розмова\":[\"дповідь 16: це добре.Озвучити⚑ Поскаржитися23Гарна відповідь\"],\"Говоріння\":[\"ідповідь 22: це добре.Озвучити⚑ Поскаржитися9Гарна відповідь\"],\"Життєва ситуація\":[\"ідповідь 29: це добре.Озвучити⚑ Поскаржитися9Гарна відповідь\"],\"Граматика\":[\" ласка, повільніше.Lexi Пояснення 35.Озвучити⚑ Поскаржитися9\"],\"Допомога в уроці\":[\" ласка, повільніше.Lexi Пояснення 40.Озвучити⚑ Поскаржитися9\"]}"
+ },
+ {
+  "id": "LX-08",
+  "title": "a Ukrainian question is not marked as a wrong Dutch answer by the app itself (mock never corrects)",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "id": "LX-09",
+  "title": "conversation after reload (kept or deliberately new — recorded)",
+  "status": "PASS",
+  "detail": "kept=false"
+ },
+ {
+  "id": "LX-10",
+  "title": "mic without permission/device: a clear message, no crash (EMULATED environment, not a real microphone test)",
+  "status": "FAIL",
+  "detail": ""
+ },
+ {
+  "id": "LX-Q",
+  "title": "AI answer quality (answers the question, remembers context, level, invents no grammar, corrects correctly, no endless repeat, emotion fits)",
+  "status": "BLOCKED",
+  "detail": "no approved AI budget — real Worker not called"
+ },
+ {
+  "id": "LX-99",
+  "title": "no JavaScript errors in the Lexi audit",
+  "status": "PASS",
+  "detail": "[]"
+ }
+]

@@ -1,0 +1,387 @@
+{
+ "minutes": 35,
+ "cards": 522,
+ "screens": 264,
+ "lessons": 33,
+ "errors": [
+  "PAGEERROR Cannot read properties of undefined (reading 'update')"
+ ],
+ "first": {
+  "t": 1796944694507,
+  "heapMB": 11.64,
+  "nodes": 2861,
+  "listeners": 227,
+  "docs": 2,
+  "cards": 42,
+  "screens": 8,
+  "lessons": 1
+ },
+ "last": {
+  "t": 1796946726445,
+  "heapMB": 12.46,
+  "nodes": 2877,
+  "listeners": 221,
+  "docs": 2,
+  "cards": 522,
+  "screens": 264,
+  "lessons": 33
+ },
+ "growth": {
+  "heapMB": 0.82,
+  "nodes": 16,
+  "listeners": -6
+ },
+ "samples": [
+  {
+   "t": 1796944625309,
+   "heapMB": 6.34,
+   "nodes": 1608,
+   "listeners": 152,
+   "docs": 2
+  },
+  {
+   "t": 1796944694507,
+   "heapMB": 11.64,
+   "nodes": 2861,
+   "listeners": 227,
+   "docs": 2,
+   "cards": 42,
+   "screens": 8,
+   "lessons": 1
+  },
+  {
+   "t": 1796944758379,
+   "heapMB": 11.78,
+   "nodes": 2862,
+   "listeners": 227,
+   "docs": 2,
+   "cards": 57,
+   "screens": 16,
+   "lessons": 2
+  },
+  {
+   "t": 1796944821910,
+   "heapMB": 11.79,
+   "nodes": 2880,
+   "listeners": 227,
+   "docs": 2,
+   "cards": 72,
+   "screens": 24,
+   "lessons": 3
+  },
+  {
+   "t": 1796944885831,
+   "heapMB": 11.84,
+   "nodes": 2904,
+   "listeners": 229,
+   "docs": 2,
+   "cards": 87,
+   "screens": 32,
+   "lessons": 4
+  },
+  {
+   "t": 1796944949379,
+   "heapMB": 11.91,
+   "nodes": 2841,
+   "listeners": 221,
+   "docs": 2,
+   "cards": 102,
+   "screens": 40,
+   "lessons": 5
+  },
+  {
+   "t": 1796945013300,
+   "heapMB": 12.01,
+   "nodes": 3292,
+   "listeners": 261,
+   "docs": 2,
+   "cards": 117,
+   "screens": 48,
+   "lessons": 6
+  },
+  {
+   "t": 1796945077166,
+   "heapMB": 12.03,
+   "nodes": 2801,
+   "listeners": 221,
+   "docs": 2,
+   "cards": 132,
+   "screens": 56,
+   "lessons": 7
+  },
+  {
+   "t": 1796945141044,
+   "heapMB": 12.11,
+   "nodes": 2900,
+   "listeners": 229,
+   "docs": 2,
+   "cards": 147,
+   "screens": 64,
+   "lessons": 8
+  },
+  {
+   "t": 1796945204923,
+   "heapMB": 12.13,
+   "nodes": 2901,
+   "listeners": 229,
+   "docs": 2,
+   "cards": 162,
+   "screens": 72,
+   "lessons": 9
+  },
+  {
+   "t": 1796945268861,
+   "heapMB": 12.14,
+   "nodes": 2906,
+   "listeners": 229,
+   "docs": 2,
+   "cards": 177,
+   "screens": 80,
+   "lessons": 10
+  },
+  {
+   "t": 1796945332779,
+   "heapMB": 12.14,
+   "nodes": 2916,
+   "listeners": 229,
+   "docs": 2,
+   "cards": 192,
+   "screens": 88,
+   "lessons": 11
+  },
+  {
+   "t": 1796945396686,
+   "heapMB": 12.17,
+   "nodes": 2853,
+   "listeners": 221,
+   "docs": 2,
+   "cards": 207,
+   "screens": 96,
+   "lessons": 12
+  },
+  {
+   "t": 1796945460621,
+   "heapMB": 12.19,
+   "nodes": 3304,
+   "listeners": 261,
+   "docs": 2,
+   "cards": 222,
+   "screens": 104,
+   "lessons": 13
+  },
+  {
+   "t": 1796945524506,
+   "heapMB": 12.2,
+   "nodes": 2813,
+   "listeners": 221,
+   "docs": 2,
+   "cards": 237,
+   "screens": 112,
+   "lessons": 14
+  },
+  {
+   "t": 1796945588397,
+   "heapMB": 12.24,
+   "nodes": 2912,
+   "listeners": 229,
+   "docs": 2,
+   "cards": 252,
+   "screens": 120,
+   "lessons": 15
+  },
+  {
+   "t": 1796945652288,
+   "heapMB": 12.24,
+   "nodes": 2913,
+   "listeners": 229,
+   "docs": 2,
+   "cards": 267,
+   "screens": 128,
+   "lessons": 16
+  },
+  {
+   "t": 1796945715599,
+   "heapMB": 12.26,
+   "nodes": 2914,
+   "listeners": 229,
+   "docs": 2,
+   "cards": 282,
+   "screens": 136,
+   "lessons": 17
+  },
+  {
+   "t": 1796945779508,
+   "heapMB": 12.28,
+   "nodes": 2924,
+   "listeners": 229,
+   "docs": 2,
+   "cards": 297,
+   "screens": 144,
+   "lessons": 18
+  },
+  {
+   "t": 1796945842819,
+   "heapMB": 12.26,
+   "nodes": 2861,
+   "listeners": 221,
+   "docs": 2,
+   "cards": 312,
+   "screens": 152,
+   "lessons": 19
+  },
+  {
+   "t": 1796945906165,
+   "heapMB": 12.28,
+   "nodes": 3312,
+   "listeners": 261,
+   "docs": 2,
+   "cards": 327,
+   "screens": 160,
+   "lessons": 20
+  },
+  {
+   "t": 1796945970053,
+   "heapMB": 12.33,
+   "nodes": 2821,
+   "listeners": 221,
+   "docs": 2,
+   "cards": 342,
+   "screens": 168,
+   "lessons": 21
+  },
+  {
+   "t": 1796946033935,
+   "heapMB": 12.36,
+   "nodes": 2920,
+   "listeners": 229,
+   "docs": 2,
+   "cards": 357,
+   "screens": 176,
+   "lessons": 22
+  },
+  {
+   "t": 1796946097252,
+   "heapMB": 12.37,
+   "nodes": 2921,
+   "listeners": 229,
+   "docs": 2,
+   "cards": 372,
+   "screens": 184,
+   "lessons": 23
+  },
+  {
+   "t": 1796946160547,
+   "heapMB": 12.4,
+   "nodes": 2922,
+   "listeners": 229,
+   "docs": 2,
+   "cards": 387,
+   "screens": 192,
+   "lessons": 24
+  },
+  {
+   "t": 1796946224446,
+   "heapMB": 12.4,
+   "nodes": 2932,
+   "listeners": 229,
+   "docs": 2,
+   "cards": 402,
+   "screens": 200,
+   "lessons": 25
+  },
+  {
+   "t": 1796946287767,
+   "heapMB": 12.4,
+   "nodes": 2869,
+   "listeners": 221,
+   "docs": 2,
+   "cards": 417,
+   "screens": 208,
+   "lessons": 26
+  },
+  {
+   "t": 1796946349362,
+   "heapMB": 12.42,
+   "nodes": 3320,
+   "listeners": 261,
+   "docs": 2,
+   "cards": 432,
+   "screens": 216,
+   "lessons": 27
+  },
+  {
+   "t": 1796946413259,
+   "heapMB": 12.41,
+   "nodes": 2829,
+   "listeners": 221,
+   "docs": 2,
+   "cards": 447,
+   "screens": 224,
+   "lessons": 28
+  },
+  {
+   "t": 1796946475237,
+   "heapMB": 12.43,
+   "nodes": 2928,
+   "listeners": 229,
+   "docs": 2,
+   "cards": 462,
+   "screens": 232,
+   "lessons": 29
+  },
+  {
+   "t": 1796946539159,
+   "heapMB": 12.43,
+   "nodes": 2929,
+   "listeners": 229,
+   "docs": 2,
+   "cards": 477,
+   "screens": 240,
+   "lessons": 30
+  },
+  {
+   "t": 1796946601105,
+   "heapMB": 12.43,
+   "nodes": 2930,
+   "listeners": 229,
+   "docs": 2,
+   "cards": 492,
+   "screens": 248,
+   "lessons": 31
+  },
+  {
+   "t": 1796946665036,
+   "heapMB": 12.45,
+   "nodes": 2940,
+   "listeners": 229,
+   "docs": 2,
+   "cards": 507,
+   "screens": 256,
+   "lessons": 32
+  },
+  {
+   "t": 1796946726418,
+   "heapMB": 12.46,
+   "nodes": 2877,
+   "listeners": 221,
+   "docs": 2,
+   "cards": 522,
+   "screens": 264,
+   "lessons": 33
+  },
+  {
+   "t": 1796946726445,
+   "heapMB": 12.46,
+   "nodes": 2877,
+   "listeners": 221,
+   "docs": 2,
+   "cards": 522,
+   "screens": 264,
+   "lessons": 33
+  }
+ ],
+ "harness_errors": [
+  "PAGEERROR Cannot read properties of undefined (reading 'update')"
+ ],
+ "harness_note": "Test-harness artefact, not an app defect: Playwright serviceWorkers:block makes navigator.serviceWorker.register() resolve to undefined; app.js:6545 calls reg.update() every 30 min (error at ~minute 30). Real browsers resolve a registration or reject."
+}

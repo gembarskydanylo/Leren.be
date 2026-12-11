@@ -1,0 +1,57 @@
+PASS a2-progress.cjs 1s
+PASS ai-on-regression.cjs 65s
+PASS app-engine.cjs 0s
+PASS content-043.cjs 2s
+PASS design-system.cjs 278s
+PASS engine-stress-043.cjs 15s
+PASS firebase-isolation.cjs 1s
+PASS firebase-resilience.cjs 2s
+PASS home-art-failure.cjs 1s
+PASS home-v2.cjs 19s
+PASS language-switch.cjs 11s
+PASS layout-overflow-audit.cjs 29s
+PASS learning-map-edges.cjs 6s
+PASS learning-map-seo.cjs 7s
+PASS lesson-help-042.cjs 10s
+PASS lexi-ai-038.cjs 0s
+PASS lexi-app.cjs 2s
+PASS lexi-engine.cjs 0s
+PASS lexi-explain-041.cjs 0s
+PASS lexi-help-context.cjs 12s
+PASS lexi-memory-063.cjs 16s
+PASS lexi-release-063.cjs 15s
+PASS lexi-reliability-043.cjs 9s
+PASS lexi-scenarios-264.cjs 76s
+PASS lexi-worker.cjs 0s
+PASS life-i18n.cjs 2s
+PASS life-quality.cjs 34s
+PASS life-visuals.cjs 7s
+PASS memory-043.cjs 53s
+PASS mobile-043.cjs 105s
+PASS mobile-063.cjs 93s
+SKIP mobile-matrix-264.cjs 0s
+PASS mobile-ux-037.cjs 30s
+PASS perf-budget.cjs 0s
+PASS script-preload.cjs 0s
+PASS simple-home.cjs 27s
+PASS sync-merge-app.cjs 0s
+PASS translate-action-042.cjs 0s
+PASS ui-contracts.cjs 4s
+PASS ui-fixes-263.cjs 7s
+PASS unified-teacher-264.cjs 26s
+PASS ux-functional-audit.cjs 35s
+NOT RUN appcheck-verify.cjs — App Check prototype of Leren.be-test (tools/appcheck-verify.mjs); not part of this integration (App Check enforcement stays off)
+NOT RUN beta-daily.cjs — checks the beta snapshot daily marker of Leren.be-test
+NOT RUN lexi-features-033.cjs — tests the design-lab source of the Lexi UI (Codex lab, only in Leren.be-test)
+NOT RUN lexi-integration.cjs — starts with tools/lexi-ui-port.cjs --check against design-lab (only in Leren.be-test); the app side of Lexi is covered by lexi-app, lexi-reliability-043, lesson-help-042, lexi-ai-038
+NOT RUN lexi-keyboard-033.cjs — tests the design-lab source of the Lexi UI (Codex lab, only in Leren.be-test)
+NOT RUN lexi-mobile-033.cjs — tests the design-lab source of the Lexi UI (Codex lab, only in Leren.be-test)
+NOT RUN lexi-test-worker.cjs — checks the separate test Worker config of Leren.be-test (tools/lexi-test-worker.toml, lexi-test-server.cjs)
+NOT RUN personal-coach.cjs — tests the Leren.be-test root beta snapshot (modules/personal-coach, inline script), which is neither the 3.0 app nor production
+NOT RUN rewards.cjs — pins the older rewards copy of the Leren.be-test root beta snapshot (8 badges, inline script); production modules/rewards/core.js is byte-identical to the 3.0 app one (9 badges, incl. the first-exam badge)
+NOT RUN sw-manifests.cjs — compares with origin/main:app/sw.js of Leren.be-test; production chain is tests/v3/upgrade-prod.cjs
+NOT RUN sw-release-chain.cjs — walks the git refs of Leren.be-test (app/sw.js); production chain 226 → 263 is tests/v3/upgrade-prod.cjs
+NOT RUN sw-upgrade.cjs — archives older Leren.be-test refs (app/ + life/); production upgrade is tests/v3/upgrade-prod.cjs
+NOT RUN test-isolation.cjs — checks the Leren.be-test beta snapshot isolation (closed CSP, noindex); production is not isolated by design
+
+LerenBe 3.0 suite: 41 pass, 0 fail, 1 skip, 13 not run (listed above)

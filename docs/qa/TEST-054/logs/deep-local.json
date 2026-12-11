@@ -1,0 +1,356 @@
+[
+ {
+  "id": "C-01",
+  "title": "answers given wrong in the last part are kept for review",
+  "status": "PASS",
+  "detail": "{\"mistakes\":5,\"log\":[\"WRONG goedenavond\",\"WRONG waar\",\"WRONG waarom\",\"WRONG pardon\",\"WRONG hallo\",\"end:intro\"]}"
+ },
+ {
+  "id": "C-02",
+  "title": "lesson summary does not claim a perfect score after 5 wrong answers",
+  "status": "PASS",
+  "detail": "Вивчи · 1 з 5 ★ 0 A1.1 · ЗНАЙОМСТВО Фрази та привітання · Частина 1/5 Сьогодні 5 нових слів. Спершу вивчимо, потім послухаємо і перевіримо себе. hallo — привіт goedemorgen — доброго ранку goedemiddag — добрий день goedenavond — добрий вечір goedenacht — на доб"
+ },
+ {
+  "id": "C-03",
+  "title": "XP never negative after many mistakes",
+  "status": "PASS",
+  "detail": "xp=0"
+ },
+ {
+  "id": "C-04",
+  "title": "mistakes survive a reload",
+  "status": "PASS",
+  "detail": "{\"before\":5,\"after\":5}"
+ },
+ {
+  "id": "C-05",
+  "title": "Today offers the mistakes for review (Повтор / помилки)",
+  "status": "PASS",
+  "detail": "Привіт! Сьогодні: Знайомство Заняття на сьогодні ≈ 6 хв Продовжимо з того самого місця. 1 Урок · Фрази та привітання · Частина 1/5 ≈ 6 хв Продовжити заняття · крок 1 з 1 Обрати урок самостійно 0 днів серія 0/10 хв мета дня 0% курс A1.1 Я Lexi — твій AI-викладач. Поясню помилку й поговорю з тобою нід"
+ },
+ {
+  "id": "C-06",
+  "title": "a review session of the mistakes can be started",
+  "status": "PASS",
+  "detail": "true"
+ },
+ {
+  "id": "C-99",
+  "title": "no JavaScript errors in profile C",
+  "status": "PASS",
+  "detail": "[]"
+ },
+ {
+  "id": "ODD-01",
+  "title": "dictionary search survives odd input (empty, spaces, HTML, emoji, 600 chars, accents)",
+  "status": "PASS",
+  "detail": "{\"errors\":[],\"dialogs\":0,\"n\":9}"
+ },
+ {
+  "id": "ODD-02",
+  "title": "dictionary search ignores case («HUIS» finds huis)",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "id": "ODD-03",
+  "title": "dictionary search ignores surrounding spaces",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "id": "ODD-04",
+  "title": "Lexi: HTML typed by the learner is shown as text, not run",
+  "status": "PASS",
+  "detail": "{\"html\":false,\"dialogs\":0}"
+ },
+ {
+  "id": "ODD-05",
+  "title": "Lexi: empty message cannot be sent",
+  "status": "PASS",
+  "detail": "send disabled=true"
+ },
+ {
+  "id": "ODD-99",
+  "title": "no JavaScript errors with odd input",
+  "status": "PASS",
+  "detail": "[]"
+ },
+ {
+  "id": "D-01",
+  "title": "two tabs: lessons finished in either tab add up (XP and completed list agree)",
+  "status": "PASS",
+  "detail": "{\"x0\":0,\"t1\":{\"xp\":50,\"done\":[\"comm:phrases:0\",\"comm:phrases:5\"],\"mistakes\":0,\"screen\":\"guided\",\"session\":{\"lesson\":\"comm:phrases:0\",\"phase\":2,\"index\":5}},\"t2\":{\"xp\":50,\"done\":[\"comm:phrases:0\",\"comm:phrases:5\"],\"mistakes\":0,\"screen\":\"guided\",\"session\":{\"lesson\":\"comm:phrases:5\",\"phase\":2,\"index\":5}},\"lsXp\":50,\"l2\":[\"next\",\"end:guided\"]}"
+ },
+ {
+  "id": "D-02",
+  "title": "tab 1 header shows the XP earned in tab 2 without reload",
+  "status": "PASS",
+  "detail": "{\"hdr\":\"50 балів\",\"lsXp\":50}"
+ },
+ {
+  "id": "D-03",
+  "title": "60 fast screen switches + 25 fast Today taps: page still alive",
+  "status": "PASS",
+  "detail": "[]"
+ },
+ {
+  "id": "D-99",
+  "title": "no JavaScript errors in profile D",
+  "status": "PASS",
+  "detail": "[]"
+ },
+ {
+  "id": "TAP-01",
+  "title": "5 fast taps on the right answer count once (no skipped questions)",
+  "status": "PASS",
+  "detail": "index=1"
+ },
+ {
+  "id": "TAP-99",
+  "title": "no JavaScript errors with fast taps",
+  "status": "PASS",
+  "detail": "[]"
+ },
+ {
+  "id": "MID-01",
+  "title": "theme change in the middle of a lesson keeps the lesson and the place",
+  "status": "PASS",
+  "detail": "{\"before\":{\"lesson\":\"comm:phrases:0\",\"phase\":1,\"index\":1},\"after\":{\"lesson\":\"comm:phrases:0\",\"phase\":1,\"index\":1},\"screen\":\"lesson\"}"
+ },
+ {
+  "id": "MID-02",
+  "title": "UI language change in the middle of a lesson keeps the place",
+  "status": "PASS",
+  "detail": "{\"before\":{\"lesson\":\"comm:phrases:0\",\"phase\":1,\"index\":1},\"after\":{\"lesson\":\"comm:phrases:0\",\"phase\":1,\"index\":1},\"screen\":\"lesson\",\"txt\":\"Listen · 2 of 5\\n\\n★ 0\\n\\nAlmost! The answer is “hallo”. This word will come back in your review.\\n\\nRemember this answer:\\n\\nhallo\\n\\nhello\\n\\nListen\\nTry it once more\\nAsk Lexi\\nNext question\"}"
+ },
+ {
+  "id": "MID-03",
+  "title": "after switching to English mid-lesson no Ukrainian interface words remain (translations of cards excepted)",
+  "status": "PASS",
+  "detail": "[]"
+ },
+ {
+  "id": "MID-04",
+  "title": "browser Back during a lesson does not throw",
+  "status": "PASS",
+  "detail": "[]"
+ },
+ {
+  "id": "E-01",
+  "title": "offline: the app opens again from the Service Worker cache",
+  "status": "PASS",
+  "detail": "{\"sw\":true,\"ctrl\":true,\"ok\":true}"
+ },
+ {
+  "id": "E-02",
+  "title": "offline: a whole lesson can be done",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "id": "E-03",
+  "title": "offline: no broken pictures on screen",
+  "status": "FAIL",
+  "detail": "[\"http://localhost:33015/img/emoji/fx-1f3c5.png\"]"
+ },
+ {
+  "id": "E-04",
+  "title": "offline: Lexi says plainly that it needs the internet",
+  "status": "PASS",
+  "detail": "Розмова з Lexi · AI ← Ігри Ти офлайн"
+ },
+ {
+  "id": "E-99",
+  "title": "no JavaScript errors offline",
+  "status": "PASS",
+  "detail": "[]"
+ },
+ {
+  "id": "NET-01",
+  "title": "slow network (+400 ms on every script and style): app usable",
+  "status": "PASS",
+  "detail": "{\"ms\":3924,\"errors\":[]}"
+ },
+ {
+  "id": "NET-02",
+  "title": "missing picture files: no broken-image icons, lesson still works",
+  "status": "FAIL",
+  "detail": "{\"broken\":[\"ttp://localhost:33015/img/lexi/lexi.webp\",\"3015/img/catalog/greeting.hello-720.webp\"],\"e2\":[]}"
+ },
+ {
+  "id": "NET-03",
+  "title": "audio files failing (HTTP 500): lesson can still be finished",
+  "status": "PASS",
+  "detail": "{\"log\":[\"next\",\"end:guided\"],\"e3\":[]}"
+ },
+ {
+  "id": "AI-403",
+  "title": "Lexi with AI answer «403»: clear message, can type again, no crash",
+  "status": "FAIL",
+  "detail": "{\"st\":{\"status\":\"Lexi зараз недоступний.\",\"last\":\"Ти Hoe gaat het met jou?Lexi зараз недоступний.Це повідомлення ще не надіслано успішно. Повтори, відредагуй або скасуй його.РедагуватиСкасувати\",\"busy\":false},\"again\":true,\"errors\":[]}"
+ },
+ {
+  "id": "AI-429-slow",
+  "title": "Lexi with AI answer «429-slow»: clear message, can type again, no crash",
+  "status": "PASS",
+  "detail": "{\"st\":{\"status\":\"Забагато повідомлень за хвилину. Зачекай трохи.\",\"last\":\"Ти Hoe gaat het met jou?Забагато повідомлень за хвилину. Зачекай трохи.Повторити через 58 sЦе повідомлення ще не надіслано успішно. Повтори, відредагуй або скасуй його.Спробувати ще разРедагуватиСкасувати\",\"busy\":false},\"again\":true,\"errors\":[]}"
+ },
+ {
+  "id": "AI-429-daily",
+  "title": "Lexi with AI answer «429-daily»: clear message, can type again, no crash",
+  "status": "PASS",
+  "detail": "{\"st\":{\"status\":\"Ліміт розмов з Lexi на сьогодні вичерпано.\",\"last\":\"Ти Hoe gaat het met jou?Ліміт розмов з Lexi на сьогодні вичерпано.Це повідомлення ще не надіслано успішно. Повтори, відредагуй або скасуй його.РедагуватиСкасувати\",\"busy\":false},\"again\":true,\"errors\":[]}"
+ },
+ {
+  "id": "AI-429-unknown",
+  "title": "Lexi with AI answer «429-unknown»: clear message, can type again, no crash",
+  "status": "PASS",
+  "detail": "{\"st\":{\"status\":\"Ліміт розмов з Lexi на сьогодні вичерпано.\",\"last\":\"Ти Hoe gaat het met jou?Ліміт розмов з Lexi на сьогодні вичерпано.Це повідомлення ще не надіслано успішно. Повтори, відредагуй або скасуй його.РедагуватиСкасувати\",\"busy\":false},\"again\":true,\"errors\":[]}"
+ },
+ {
+  "id": "AI-500",
+  "title": "Lexi with AI answer «500»: clear message, can type again, no crash",
+  "status": "PASS",
+  "detail": "{\"st\":{\"status\":\"Немає зв’язку з Lexi. Перевір інтернет і спробуй ще раз.\",\"last\":\"Ти Hoe gaat het met jou?Немає зв’язку з Lexi. Перевір інтернет і спробуй ще раз.Це повідомлення ще не надіслано успішно. Повтори, відредагуй або скасуй його.Спробувати ще разРедагуватиСкасувати\",\"busy\":false},\"again\":true,\"errors\":[]}"
+ },
+ {
+  "id": "AI-badjson",
+  "title": "Lexi with AI answer «badjson»: clear message, can type again, no crash",
+  "status": "PASS",
+  "detail": "{\"st\":{\"status\":\"Lexi відповів незрозуміло. Спробуй ще раз.\",\"last\":\"Ти Hoe gaat het met jou?Lexi відповів незрозуміло. Спробуй ще раз.Це повідомлення ще не надіслано успішно. Повтори, відредагуй або скасуй його.Спробувати ще разРедагуватиСкасувати\",\"busy\":false},\"again\":true,\"errors\":[]}"
+ },
+ {
+  "id": "AI-empty",
+  "title": "Lexi with AI answer «empty»: clear message, can type again, no crash",
+  "status": "PASS",
+  "detail": "{\"st\":{\"status\":\"Lexi відповів незрозуміло. Спробуй ще раз.\",\"last\":\"Ти Hoe gaat het met jou?Lexi відповів незрозуміло. Спробуй ще раз.Це повідомлення ще не надіслано успішно. Повтори, відредагуй або скасуй його.Спробувати ще разРедагуватиСкасувати\",\"busy\":false},\"again\":true,\"errors\":[]}"
+ },
+ {
+  "id": "AI-timeout",
+  "title": "Lexi with AI answer «timeout»: clear message, can type again, no crash",
+  "status": "PASS",
+  "detail": "{\"st\":{\"status\":\"Lexi не встиг відповісти. Спробуй ще раз.\",\"last\":\"Ти Hoe gaat het met jou?Lexi не встиг відповісти. Спробуй ще раз.Це повідомлення ще не надіслано успішно. Повтори, відредагуй або скасуй його.Спробувати ще разРедагуватиСкасувати\",\"busy\":false},\"again\":true,\"errors\":[]}"
+ },
+ {
+  "id": "STO-01",
+  "title": "corrupt saved values (11 keys): app opens, no NaN/undefined on screen",
+  "status": "PASS",
+  "detail": "{\"st\":{\"xp\":null,\"ui\":\"uk\",\"len\":494},\"errors\":[]}"
+ },
+ {
+  "id": "STO-02",
+  "title": "corrupt saved values: a lesson can still be done",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "id": "STO-03",
+  "title": "storage full (every save throws QuotaExceededError): lesson either finishes or says plainly «Результат не збережено» with a retry",
+  "status": "PASS",
+  "detail": "{\"lessonOk\":false,\"said\":true,\"log\":[\"primary\",\"primary\"],\"e2\":[]}"
+ },
+ {
+  "id": "STO-04",
+  "title": "storage full: the learner is told progress cannot be saved",
+  "status": "PASS",
+  "detail": " Прогрес збережеться лише на відкритій сторінці"
+ },
+ {
+  "id": "STO-05",
+  "title": "storage blocked entirely (SecurityError, e.g. strict privacy mode): app still shows content",
+  "status": "PASS",
+  "detail": "{\"len\":831,\"e3\":[]}"
+ },
+ {
+  "id": "TIME-Kiritimati",
+  "title": "time zone Pacific/Kiritimati: «today» is the local calendar day, no errors",
+  "status": "PASS",
+  "detail": "{\"d\":{\"day\":\"2026-12-11\",\"local\":\"2026-12-11\"},\"errors\":[]}"
+ },
+ {
+  "id": "TIME-Adak",
+  "title": "time zone America/Adak: «today» is the local calendar day, no errors",
+  "status": "PASS",
+  "detail": "{\"d\":{\"day\":\"2026-12-10\",\"local\":\"2026-12-10\"},\"errors\":[]}"
+ },
+ {
+  "id": "TIME-Kolkata",
+  "title": "time zone Asia/Kolkata: «today» is the local calendar day, no errors",
+  "status": "PASS",
+  "detail": "{\"d\":{\"day\":\"2026-12-11\",\"local\":\"2026-12-11\"},\"errors\":[]}"
+ },
+ {
+  "id": "TIME-Brussels",
+  "title": "time zone Europe/Brussels: «today» is the local calendar day, no errors",
+  "status": "PASS",
+  "detail": "{\"d\":{\"day\":\"2026-12-10\",\"local\":\"2026-12-10\"},\"errors\":[]}"
+ },
+ {
+  "id": "TIME-S1",
+  "title": "streak {\"n\":5,\"last\":\"2026-12-09\",\"best\":7} → shows 5",
+  "status": "PASS",
+  "detail": "{\"v\":{\"n\":5,\"best\":7,\"last\":\"2026-12-09\",\"today\":false},\"txt\":\"5 дн\"}"
+ },
+ {
+  "id": "TIME-S2",
+  "title": "streak {\"n\":5,\"last\":\"2026-12-07\",\"best\":7} → shows 0",
+  "status": "PASS",
+  "detail": "{\"v\":{\"n\":0,\"best\":7,\"last\":\"2026-12-07\",\"today\":false},\"txt\":\"0 дн\"}"
+ },
+ {
+  "id": "TIME-S3",
+  "title": "streak {\"n\":4,\"last\":\"2099-01-01\",\"best\":4} → shows a sane value (date in the future = clock moved back)",
+  "status": "PASS",
+  "detail": "{\"v\":{\"n\":0,\"best\":4,\"last\":\"2099-01-01\",\"today\":false},\"txt\":\"0 дн\"}"
+ },
+ {
+  "id": "TIME-MID",
+  "title": "crossing midnight with the app open: «today» changes to the new day",
+  "status": "PASS",
+  "detail": "{\"d1\":\"2026-12-10\",\"d2\":\"2026-12-11\"}"
+ },
+ {
+  "id": "SET-01",
+  "title": "Автоозвучення on → cards speak by themselves; off → silent (survives reload)",
+  "status": "PASS",
+  "detail": "{\"on\":5,\"off\":0,\"auto\":\"false\",\"label\":[\"Автоозвучення\\nслово звучить са\",\"Темна тема\",\"\"]}"
+ },
+ {
+  "id": "SET-02",
+  "title": "daily goal 20 min shown on Today",
+  "status": "PASS",
+  "detail": "shown 20"
+ },
+ {
+  "id": "SET-99",
+  "title": "no JavaScript errors in settings checks",
+  "status": "PASS",
+  "detail": "[]"
+ },
+ {
+  "id": "ADV-fast",
+  "title": "auto-advance «fast» (sound off): measured gap matches the setting",
+  "status": "PASS",
+  "detail": "{\"times\":[2165,2175,2242]}"
+ },
+ {
+  "id": "ADV-normal",
+  "title": "auto-advance «normal» (sound off): measured gap matches the setting",
+  "status": "PASS",
+  "detail": "{\"times\":[3104,3113,3142]}"
+ },
+ {
+  "id": "ADV-slow",
+  "title": "auto-advance «slow» (sound off): measured gap matches the setting",
+  "status": "PASS",
+  "detail": "{\"times\":[5200,5212,5199]}"
+ },
+ {
+  "id": "ADV-manual",
+  "title": "auto-advance «manual» (sound off): measured gap matches the setting",
+  "status": "PASS",
+  "detail": "{\"times\":[null]}"
+ }
+]

@@ -1,0 +1,142 @@
+{
+ "nonJson": {
+  "log": "Ти Ik ben moeLexi відповів незрозуміло. Спробуй ще раз.Це повідомлення ще не надіслано успішно. Повтори, відредагуй або скасуй його.Спробувати ще разРедагуватиСкасувати",
+  "logLen": 168,
+  "status": "Lexi відповів незрозуміло. Спробуй ще раз.",
+  "pwn": null,
+  "polluted": false,
+  "sendDisabled": true,
+  "ms": 1522,
+  "pageErrors": []
+ },
+ "htmlPage": {
+  "log": "Ти Ik ben moeLexi відповів незрозуміло. Спробуй ще раз.Це повідомлення ще не надіслано успішно. Повтори, відредагуй або скасуй його.Спробувати ще разРедагуватиСкасувати",
+  "logLen": 168,
+  "status": "Lexi відповів незрозуміло. Спробуй ще раз.",
+  "pwn": null,
+  "polluted": false,
+  "sendDisabled": true,
+  "ms": 1526,
+  "pageErrors": []
+ },
+ "array": {
+  "log": "Ти Ik ben moeLexi відповів незрозуміло. Спробуй ще раз.Це повідомлення ще не надіслано успішно. Повтори, відредагуй або скасуй його.Спробувати ще разРедагуватиСкасувати",
+  "logLen": 168,
+  "status": "Lexi відповів незрозуміло. Спробуй ще раз.",
+  "pwn": null,
+  "polluted": false,
+  "sendDisabled": true,
+  "ms": 1524,
+  "pageErrors": []
+ },
+ "nullBody": {
+  "log": "Ти Ik ben moeLexi відповів незрозуміло. Спробуй ще раз.Це повідомлення ще не надіслано успішно. Повтори, відредагуй або скасуй його.Спробувати ще разРедагуватиСкасувати",
+  "logLen": 168,
+  "status": "Lexi відповів незрозуміло. Спробуй ще раз.",
+  "pwn": null,
+  "polluted": false,
+  "sendDisabled": true,
+  "ms": 1527,
+  "pageErrors": []
+ },
+ "emptyObj": {
+  "log": "Ти Ik ben moeLexi відповів незрозуміло. Спробуй ще раз.Це повідомлення ще не надіслано успішно. Повтори, відредагуй або скасуй його.Спробувати ще разРедагуватиСкасувати",
+  "logLen": 168,
+  "status": "Lexi відповів незрозуміло. Спробуй ще раз.",
+  "pwn": null,
+  "polluted": false,
+  "sendDisabled": true,
+  "ms": 1533,
+  "pageErrors": []
+ },
+ "wrongTypes": {
+  "log": "Ти Ik ben moeLexi відповів незрозуміло. Спробуй ще раз.Це повідомлення ще не надіслано успішно. Повтори, відредагуй або скасуй його.Спробувати ще разРедагуватиСкасувати",
+  "logLen": 168,
+  "status": "Lexi відповів незрозуміло. Спробуй ще раз.",
+  "pwn": null,
+  "polluted": false,
+  "sendDisabled": true,
+  "ms": 1528,
+  "pageErrors": []
+ },
+ "replyNumberNlString": {
+  "log": "Ти Ik ben moeLexi відповів незрозуміло. Спробуй ще раз.Це повідомлення ще не надіслано успішно. Повтори, відредагуй або скасуй його.Спробувати ще разРедагуватиСкасувати",
+  "logLen": 168,
+  "status": "Lexi відповів незрозуміло. Спробуй ще раз.",
+  "pwn": null,
+  "polluted": false,
+  "sendDisabled": true,
+  "ms": 1520,
+  "pageErrors": []
+ },
+ "correctionWeird": {
+  "log": "Ти Ik ben moeLexi HalloОзвучити⚑ Поскаржитися1Гарна відповідь",
+  "logLen": 61,
+  "status": "Гарна відповідь",
+  "pwn": null,
+  "polluted": false,
+  "sendDisabled": true,
+  "ms": 1538,
+  "pageErrors": []
+ },
+ "huge": {
+  "log": "Ти Ik ben moeLexi AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+  "logLen": 1264,
+  "status": "Гарна відповідь",
+  "pwn": null,
+  "polluted": false,
+  "sendDisabled": true,
+  "ms": 4020,
+  "pageErrors": []
+ },
+ "err500html": {
+  "log": "Ти Ik ben moeНемає зв’язку з Lexi. Перевір інтернет і спробуй ще раз.Це повідомлення ще не надіслано успішно. Повтори, відредагуй або скасуй його.Спробувати ще разРедагуватиСкасувати",
+  "logLen": 182,
+  "status": "Немає зв’язку з Lexi. Перевір інтернет і спробуй ще раз.",
+  "pwn": null,
+  "polluted": false,
+  "sendDisabled": true,
+  "ms": 1528,
+  "pageErrors": []
+ },
+ "err429": {
+  "log": "Ти Ik ben moeЛіміт розмов з Lexi на сьогодні вичерпано.Це повідомлення ще не надіслано успішно. Повтори, відредагуй або скасуй його.РедагуватиСкасувати",
+  "logLen": 151,
+  "status": "Ліміт розмов з Lexi на сьогодні вичерпано.",
+  "pwn": null,
+  "polluted": false,
+  "sendDisabled": true,
+  "ms": 1524,
+  "pageErrors": []
+ },
+ "err429future": {
+  "log": "Ти Ik ben moeЗабагато повідомлень за хвилину. Зачекай трохи.Повторити через 999999999999 sЦе повідомлення ще не надіслано успішно. Повтори, відредагуй або скасуй його.Спробувати ще разРедагуватиСкасувати",
+  "logLen": 203,
+  "status": "Забагато повідомлень за хвилину. Зачекай трохи.",
+  "pwn": null,
+  "polluted": false,
+  "sendDisabled": true,
+  "ms": 1518,
+  "pageErrors": []
+ },
+ "protoKeys": {
+  "log": "Ти Ik ben moeLexi HalloОзвучити⚑ Поскаржитися1Гарна відповідь",
+  "logLen": 61,
+  "status": "Гарна відповідь",
+  "pwn": null,
+  "polluted": false,
+  "sendDisabled": true,
+  "ms": 1525,
+  "pageErrors": []
+ },
+ "scriptInReply": {
+  "log": "Ти Ik ben moeLexi <script>window.__pwn=1</script><img src=x onerror=\"window.__pwn=2\">Переклад<svg onload=window.__pwn=3>Озвучити⚑ Поскаржитися1Гарна відповідь",
+  "logLen": 158,
+  "status": "Гарна відповідь",
+  "pwn": null,
+  "polluted": false,
+  "sendDisabled": true,
+  "ms": 1525,
+  "pageErrors": []
+ }
+}
