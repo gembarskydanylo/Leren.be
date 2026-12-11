@@ -13,6 +13,7 @@ async function simulate(fail,{evict=null}={}){
  let waiting=0,claimed=0,installed=false;
  const old=['leren-be-v167','unrelated-cache',CACHE];
  const cache={
+  async put(file,response){assert.equal(response.status,200);await this.add(file)},
   async addAll(){throw Error('install must check every shell file itself (cache.add per file)')},
   async add(file){
    if(typeof fail==='string'&&fail.startsWith('shell:')&&file===fail.slice(6))throw Error('HTTP 503');
@@ -25,7 +26,7 @@ async function simulate(fail,{evict=null}={}){
  };
  const caches={open:async name=>{opened.push(name);return cache},keys:async()=>old,delete:async key=>{deleted.push(key);return true}};
  const self={addEventListener:(type,fn)=>handlers[type]=fn,skipWaiting:async()=>{waiting++},clients:{claim:async()=>{claimed++}},location:{origin:'http://x',hostname:'x'}};
- const ctx=vm.createContext({self,caches,Promise,URL,Response,console,setTimeout});
+ const ctx=vm.createContext({self,caches,Promise,URL,Response,console,setTimeout,fetch:async(file,opts)=>{assert.match(opts.integrity,/^sha256-/);const type=file.includes(".css")?"text/css":/\.m?js(?:\?|$)/.test(file)?"text/javascript":file.endsWith(".webmanifest")?"application/manifest+json":"text/html";return new Response("fixture",{headers:{"Content-Type":type}})}});
  vm.runInContext(source,ctx,{timeout:2000});
  let install;handlers.install({waitUntil:p=>install=p});
  let error=null;try{await install}catch(e){error=e}
@@ -48,7 +49,7 @@ async function simulate(fail,{evict=null}={}){
 (async()=>{
  // The shell: every script and stylesheet the release has, the pages and the manifest; media is not in it.
  assert(SHELL.length>=100,'shell lists the scripts and stylesheets ('+SHELL.length+')');
- for(const f of ['./','./index.html','./manifest.webmanifest','./app.js?v=298','./modules/learning-path/core.js?v=290','./modules/guided/core.js?v=281','./modules/focus-lesson/style.css?v=1'])assert(SHELL.includes(f),'in the shell: '+f);
+ for(const f of ['./','./index.html','./manifest.webmanifest','./app.js?v=299','./modules/learning-path/core.js?v=290','./modules/guided/core.js?v=281','./modules/focus-lesson/style.css?v=1'])assert(SHELL.includes(f),'in the shell: '+f);
  assert(!SHELL.some(f=>/\.(png|webp|jpg|m4a|json|woff2?)(\?|$)/.test(f)),'no media in the shell');
  const html=fs.readFileSync('index.html','utf8');
  for(const [,f] of html.matchAll(/<(?:script src|link rel="stylesheet" href)="(\.\/[^"]+)"/g))assert(SHELL.includes(f),'first-screen file in the shell: '+f);
