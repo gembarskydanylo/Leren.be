@@ -1,0 +1,11 @@
+tests/sw-install.cjs	0
+tests/sw-partial-offline.cjs	0
+tests/test053-auto-speech-browser.cjs	0
+tests/test053-auto-advance-browser.cjs	0
+tests/test053-lexi-mic-browser.cjs	0
+tests/test053-sw-audio-range.cjs	0
+tests/learner-name-local-browser.cjs	0
+tests/topic-art-browser.cjs	0
+tests/sync-safety.cjs	0
+tests/progress-close-during-write.cjs	0
+tests/progress-same-lesson-race.cjs	0

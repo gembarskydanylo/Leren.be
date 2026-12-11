@@ -1,0 +1,10 @@
+PASS free chat nl uk
+PASS speaking chat nl uk
+PASS roleplay chat nl uk
+PASS grammar ask nl uk
+PASS lesson ask nl uk
+PASS HTTP 403 unavailable
+PASS HTTP 429 slow
+PASS HTTP 500 network
+PASS HTTP 200 format
+PASS mocked timeout

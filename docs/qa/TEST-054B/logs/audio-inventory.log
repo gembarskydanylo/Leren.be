@@ -1,0 +1,38 @@
+[
+  {
+    "lang": "nl",
+    "clips": 6513,
+    "duplicate": 0,
+    "missing": [],
+    "invalid": [],
+    "words": 1959,
+    "coverage": 1694
+  },
+  {
+    "lang": "nl-f",
+    "clips": 6508,
+    "duplicate": 0,
+    "missing": [],
+    "invalid": [],
+    "words": 1959,
+    "coverage": 1694
+  },
+  {
+    "lang": "en",
+    "clips": 376,
+    "duplicate": 0,
+    "missing": [],
+    "invalid": [],
+    "words": 360,
+    "coverage": 360
+  },
+  {
+    "lang": "fr",
+    "clips": 180,
+    "duplicate": 0,
+    "missing": [],
+    "invalid": [],
+    "words": 180,
+    "coverage": 180
+  }
+]
