@@ -103,7 +103,7 @@ const TNAME = {nl: /Dutch as spoken in Belgium/, fr: /French as spoken in Belgiu
  origin = 'https://evil.example'; await expectCode('unavailable', chat1, false); origin = 'http://localhost:8765';
  envX = {DAILY_LIMIT: '1', RATE: kv()}; await chat1(); await expectCode('limit', chat1, false); envX = {}; // second message of the day over a limit of 1
  envX = {PER_IP: {limit: async () => ({success: false})}}; await expectCode('slow', chat1, true); envX = {};
- model = async () => ({ok: false, status: 500, json: async () => ({error: {type: 'api_error'}})}); await expectCode('network', chat1, true); // upstream outage: «try again»
+ model = async () => ({ok: false, status: 500, json: async () => ({error: {type: 'api_error'}})}); await expectCode('server', chat1, true); // upstream outage: «try again later», not «no internet» (QA-054-021, TEST-055B)
  console.log('PASS: C — worker timeout → timeout (retry), bad JSON / empty reply → format (retry), refusal, AI_OFF → off, foreign origin → unavailable, daily → limit, per-minute → slow (retry); none of them says «no internet» except a real network failure');
 
  // ---- D · length limits and empty input: refused before any request, with a state for the UI
