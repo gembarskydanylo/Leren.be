@@ -200,7 +200,9 @@ const types = [...new Set(B.map(b => b.type))], stats = [...new Set(B.map(b => b
 $('fType').insertAdjacentHTML('beforeend', types.map(t => `<option>${esc(t)}</option>`).join(''));
 $('fStatus').insertAdjacentHTML('beforeend', stats.map(t => `<option>${esc(t)}</option>`).join(''));
 let fp = 'all';
-const link = e => /\.(png|webm|zip|json|md|csv|txt|log)$/.test(e.split(' ')[0]) ? `<a href="${esc(e.split(' ')[0])}">${esc(e)}</a>` : esc(e);
+// Evidence opens on GitHub (the QA branch), so the page also works on its own, outside the repository folder.
+const EVIDENCE = 'https://github.com/gembarskydanylo/Leren.be/blob/qa/test-054-full-product-audit/docs/qa/TEST-054/';
+const link = e => { const f = e.split(' ')[0]; if (!/\.(png|webm|zip|json|md|csv|txt|log|html)$/.test(f) || /^[a-z]+:/i.test(f)) return esc(e); let u = ''; try { u = new URL(f, EVIDENCE).href } catch (x) { return esc(e) } return `<a href="${esc(u)}">${esc(e)}</a>` };
 function render() {
  const t = $('fText').value.trim().toLowerCase(), ty = $('fType').value, st = $('fStatus').value;
  const list = B.filter(b => (fp === 'all' || b.p === fp) && (!ty || b.type === ty) && (!st || b.status === st) && (!t || JSON.stringify(b).toLowerCase().includes(t)));
