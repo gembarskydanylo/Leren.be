@@ -27,7 +27,7 @@
    test:'Короткий тест · 12 питань · ≈ 3 хв',basics:'Без тесту — почати з основ',self:'Оберу рівень сам',selfS:'Відкрию карту курсу й оберу тему',
    timeQ:'Скільки часу на день?',paceQ:'Темп',pace:{calm:['Спокійний','менше нового, більше повторень'],balanced:['Збалансований','урок, повторення й практика'],intensive:['Інтенсивний','більше уроків за заняття']},
    go:'Почати перше заняття',
-   stepDone:(k,n)=>'Крок '+k+' з '+n+' готово!',score:'Правильних відповідей',xp:n=>'+'+n+' '+pts(n,'uk'),nextIs:l=>'Далі: '+l,auto:s=>'Продовжуємо через '+s+' с',pause:'Пауза',stop:'Завершити на сьогодні',topicDone:t=>'Тему «'+t+'» пройдено!',
+   stepDone:(k,n)=>'Крок '+k+' з '+n+' готово!',score:'Правильно в перевірці',xp:n=>'+'+n+' '+pts(n,'uk'),nextIs:l=>'Далі: '+l,auto:s=>'Продовжуємо через '+s+' с',pause:'Пауза',stop:'Завершити на сьогодні',topicDone:t=>'Тему «'+t+'» пройдено!',
    resultT:'Заняття завершено!',resultLexi:n=>cap((n?n+', ':'')+'чудова робота! Усе збережено, навіть без інтернету.'),minutes:(m,g)=>m<1?'менше хвилини · мета '+g+' хв':m+' з '+g+' хв сьогодні',goalMet:'Мету дня виконано ✓',
    badges:'Нові досягнення',nextT:'Наступний крок',cont:'Продовжити навчання',home:'На головну',
    nav:{today:'Сьогодні',learn:'Навчання',lexi:'Lexi',games:'Ігри',more:'Ще'},
@@ -53,7 +53,7 @@
    test:'Short check · 12 questions · ≈ 3 min',basics:'No check — start with the basics',self:'I’ll choose my level',selfS:'I’ll open the course map and pick a topic',
    timeQ:'How much time per day?',paceQ:'Pace',pace:{calm:['Calm','less new material, more review'],balanced:['Balanced','a lesson, review and practice'],intensive:['Intensive','more lessons per session']},
    go:'Start my first session',
-   stepDone:(k,n)=>'Step '+k+' of '+n+' done!',score:'Correct answers',xp:n=>'+'+n+' '+pts(n,'en'),nextIs:l=>'Next: '+l,auto:s=>'Continuing in '+s+' s',pause:'Pause',stop:'Stop for today',topicDone:t=>'Topic “'+t+'” complete!',
+   stepDone:(k,n)=>'Step '+k+' of '+n+' done!',score:'Correct in the final check',xp:n=>'+'+n+' '+pts(n,'en'),nextIs:l=>'Next: '+l,auto:s=>'Continuing in '+s+' s',pause:'Pause',stop:'Stop for today',topicDone:t=>'Topic “'+t+'” complete!',
    resultT:'Session complete!',resultLexi:n=>cap((n?n+', ':'')+'great work! Everything is saved, even offline.'),minutes:(m,g)=>m<1?'under a minute · goal '+g+' min':m+' of '+g+' min today',goalMet:'Daily goal reached ✓',
    badges:'New achievements',nextT:'Next step',cont:'Continue learning',home:'Back to Today',
    nav:{today:'Today',learn:'Learn',lexi:'Lexi',games:'Games',more:'More'},
@@ -79,7 +79,7 @@
    test:'Court test · 12 questions · ≈ 3 min',basics:'Sans test — commencer par les bases',self:'Je choisis mon niveau',selfS:'J’ouvre la carte du cours et je choisis',
    timeQ:'Combien de temps par jour ?',paceQ:'Rythme',pace:{calm:['Calme','moins de nouveau, plus de révision'],balanced:['Équilibré','leçon, révision et pratique'],intensive:['Intensif','plus de leçons par séance']},
    go:'Commencer ma première séance',
-   stepDone:(k,n)=>'Étape '+k+' sur '+n+' terminée !',score:'Bonnes réponses',xp:n=>'+'+n+' '+pts(n,'fr'),nextIs:l=>'Ensuite : '+l,auto:s=>'On continue dans '+s+' s',pause:'Pause',stop:'Arrêter pour aujourd’hui',topicDone:t=>'Thème « '+t+' » terminé !',
+   stepDone:(k,n)=>'Étape '+k+' sur '+n+' terminée !',score:'Bonnes réponses au contrôle',xp:n=>'+'+n+' '+pts(n,'fr'),nextIs:l=>'Ensuite : '+l,auto:s=>'On continue dans '+s+' s',pause:'Pause',stop:'Arrêter pour aujourd’hui',topicDone:t=>'Thème « '+t+' » terminé !',
    resultT:'Séance terminée !',resultLexi:n=>cap((n?n+', ':'')+'super travail ! Tout est enregistré, même hors ligne.'),minutes:(m,g)=>m<1?'moins d’une minute · objectif '+g+' min':m+' sur '+g+' min aujourd’hui',goalMet:'Objectif du jour atteint ✓',
    badges:'Nouveaux succès',nextT:'Étape suivante',cont:'Continuer à apprendre',home:'Retour à Aujourd’hui',
    nav:{today:'Aujourd’hui',learn:'Apprendre',lexi:'Lexi',games:'Jeux',more:'Plus'},
@@ -105,7 +105,7 @@
    test:'اختبار قصير · 12 سؤالاً · ≈ 3 د',basics:'دون اختبار — ابدأ بالأساسيات',self:'سأختار مستواي',selfS:'سأفتح خريطة الدورة وأختار موضوعًا',
    timeQ:'كم من الوقت يومياً؟',paceQ:'الوتيرة',pace:{calm:['هادئة','جديد أقل ومراجعة أكثر'],balanced:['متوازنة','درس ومراجعة وتدريب'],intensive:['مكثفة','دروس أكثر في الجلسة']},
    go:'ابدأ أول درس',
-   stepDone:(k,n)=>'اكتملت الخطوة '+k+' من '+n+'!',score:'الإجابات الصحيحة',xp:n=>'+'+n+' '+pts(n,'ar'),nextIs:l=>'التالي: '+l,auto:s=>'نكمل بعد '+s+' ث',pause:'إيقاف مؤقت',stop:'أنهِ لليوم',topicDone:t=>'اكتمل موضوع «'+t+'»!',
+   stepDone:(k,n)=>'اكتملت الخطوة '+k+' من '+n+'!',score:'الإجابات الصحيحة في التحقق',xp:n=>'+'+n+' '+pts(n,'ar'),nextIs:l=>'التالي: '+l,auto:s=>'نكمل بعد '+s+' ث',pause:'إيقاف مؤقت',stop:'أنهِ لليوم',topicDone:t=>'اكتمل موضوع «'+t+'»!',
    resultT:'اكتمل الدرس!',resultLexi:n=>(n?n+'، ':'')+'عمل رائع! كل شيء محفوظ، حتى دون إنترنت.',minutes:(m,g)=>m<1?'أقل من دقيقة · الهدف '+g+' د':m+' من '+g+' د اليوم',goalMet:'تحقق هدف اليوم ✓',
    badges:'إنجازات جديدة',nextT:'الخطوة التالية',cont:'تابع التعلّم',home:'العودة إلى اليوم',
    nav:{today:'اليوم',learn:'التعلّم',lexi:'Lexi',games:'الألعاب',more:'المزيد'},
@@ -182,6 +182,7 @@
   const t=tr(vm.lang),box=styled(node('section','td-card td-step-done'));box.lang=vm.lang;box.dir=dirOf(vm.lang);box.setAttribute('role','status');
   box.append(node('h2','',t.stepDone(vm.index,vm.total)));
   if(vm.topic)box.append(node('p','td-topic-done',t.topicDone(vm.topic)));
+  // TEST-055B (QA-054-013): the score is the final check of each lesson (its pass mark), so the label says so; mistakes in «Listen» are not in it.
   if(vm.all>0){const p=node('p','td-score');p.append(node('span','',t.score+': '),node('strong','',vm.correct+' / '+vm.all));box.append(p)}
   if(vm.gain>0)box.append(node('p','td-xp',t.xp(vm.gain)));
   const next=btn(vm.nextLabel?t.nextIs(vm.nextLabel):t.cont,vm.onNext,'td-btn td-primary');next.dataset.action='next';box.append(next);
@@ -219,7 +220,7 @@
   const finish=skipped=>{if(!d.open&&!d.isConnected)return;try{d.close()}catch{d.remove()}opts.onDone({...st,skipped})};
   function chips(list,isOn,toggle,role='group',label=''){const g=node('div','td-chips');g.setAttribute('role',role);if(label)g.setAttribute('aria-label',label);list.forEach(([id,text,sub])=>{const b=btn('',()=>{toggle(id);draw()},'td-chip'+(isOn(id)?' is-on':''));b.dataset.value=id;b.append(node('strong','',text));if(sub)b.append(node('small','',sub));b.setAttribute('aria-pressed',String(isOn(id)));g.appendChild(b)});return g}
   function draw(){
-   const t=tr(lang);d.lang=lang;d.dir=dirOf(lang);d.replaceChildren();d.dataset.step=String(step);courses=listOf(); // course names follow a language change on step 1
+   const t=tr(lang);d.lang=lang;d.dir=dirOf(lang);d.replaceChildren();d.dataset.step=String(step);courses=listOf();if(!courses.some(c=>c[0]===st.course))st.course=courses[0][0]; // course names follow a language change on step 1 (TEST-055B: a course hidden by the new language is unselected)
    const box=node('div','td-onb-body');box.append(node('p','td-onb-step',t.step(step)));
    const nav=node('div','td-onb-nav'),next=(label,fn)=>{const b=btn(label,fn,'td-btn td-primary');b.dataset.action='next';return b},skip=label=>{const b=btn(label||t.skip,()=>finish(true),'td-link');b.dataset.action='skip';return b};
    if(step>1){const b=btn(t.back,()=>{step--;draw()},'td-link td-back');b.dataset.action='back';box.prepend(b)}

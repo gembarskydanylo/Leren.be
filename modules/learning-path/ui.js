@@ -311,7 +311,8 @@
   const writeTasks=chId=>bridge.writeTasks?bridge.writeTasks(chId,lang):[];
   function writeBlock(chId){const tasks=writeTasks(chId);if(!tasks.length)return;const w=WRITE_T[lang]||WRITE_T.uk,box=node('section','fh-write');box.append(node('h3','',w[0]),node('p','lp-caption',w[1]));
    for(const task of tasks){const b=button((task.best>=100?'✓ ':'')+task.title+(task.best!=null?' · ★ '+task.best+'%':''),()=>bridge.openWrite(task.id,chId));b.classList.add('fh-write-task');b.dataset.write=task.id;box.appendChild(b)}root.appendChild(box)}
-  function intro(){const s=model.state.session,l=model.lesson(s.lesson),ch=chapter(l),box=node('div','lp-card');
+  // TEST-055B (QA-054-003): after a level change the session can be gone (or belong to another course) while the intro is open.
+  function intro(){const s=model.state.session,l=s&&s.lesson&&model.lesson(s.lesson);if(!l){screen='home';hero();return}const ch=chapter(l),box=node('div','lp-card');
    if(focusOn()){const L=FL.tr(lang);box.append(node('span','lp-eyebrow',ch.level+' · '+title(ch)),node('h2','',lessonTitle(l)),FL.lexi(L.plan(l.ids.length)));
     const list=node('ul','lp-preview-list fl-chips');l.ids.forEach(id=>{const w=word(id),li=node('li','',w.nl+' — '+translation(w));list.appendChild(li)});box.appendChild(list);root.append(box,FL.actions(button(t('begin'),()=>go('lesson'),true)));return}
    box.append(node('span','lp-eyebrow',ch.level+' · '+title(ch)),node('h2','',lessonTitle(l)),node('p','',t('goalText')));
@@ -328,10 +329,13 @@
     // swap the drawings already on screen in place: a full render would stop the word that is being said
     for(const f of root.querySelectorAll('figure.lp-word-art[data-word]')){const w=word(f.dataset.word),ph=w&&photo(w);if(ph){ph.className=f.className.replace(/\blp-drawn\b/,'')+' lp-photo';ph.removeAttribute('aria-label');f.replaceWith(ph)}}
    }).catch(()=>{picsAsked=false})}
-  function photo(w){const x=pics&&pics.get(w.id);if(!x)return null;
+  // TEST-055B (QA-054-010): a catalog picture that does not load (missing file, offline without cache) is replaced by the word's drawing,
+  // never shown as a broken image; that picture is not tried again in this session.
+  const picFailed=new Set();
+  function photo(w){const x=pics&&pics.get(w.id);if(!x||picFailed.has(x.id))return null;
    const figure=node('figure','lp-word-art lp-photo'),pic=node('picture'),base='./img/catalog/'+x.id+'-';
    for(const [type,ext] of [['image/avif','avif'],['image/webp','webp']]){const src=node('source');src.type=type;src.srcset=base+'360.'+ext+' 360w, '+base+'720.'+ext+' 720w';src.sizes='(min-width:700px) 420px, 92vw';pic.appendChild(src)}
-   const img=node('img');img.src=base+'720.webp';img.alt=(x.alt&&(x.alt[lang]||x.alt.uk))||w.nl;img.width=720;img.height=540;img.decoding='async';pic.appendChild(img);figure.appendChild(pic);return figure}
+   const img=node('img');img.src=base+'720.webp';img.alt=(x.alt&&(x.alt[lang]||x.alt.uk))||w.nl;img.width=720;img.height=540;img.decoding='async';img.addEventListener('error',()=>{picFailed.add(x.id);if(figure.isConnected)figure.replaceWith(illustration(w))},{once:true});pic.appendChild(img);figure.appendChild(pic);return figure}
   function illustration(w){
    const ph=photo(w);if(ph)return ph;
    const figure=node('figure','lp-word-art');figure.dataset.word=w.id;
