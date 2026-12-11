@@ -93,8 +93,8 @@ footer{color:var(--mut);font-size:14px}
  <div class="wrap top">
   <div>
    <div class="verdict">CONDITIONAL GO</div>
-   <h1>Реліз 298 не готовий до Google Play без двох контентних виправлень і трьох P2</h1>
-   <p class="lede">Критичних збоїв (P0) немає, дані учнів зберігаються при оновленнях, офлайн і помилках. Але застосунок у частині вправ зараховує правильну відповідь як помилку (P1), а зміна мови після зміни рівня викликає JavaScript-помилку (P2). Після фази 1 плану і ручної перевірки власником на телефоні — GO.</p>
+   <h1>Реліз 298 не готовий до Google Play без трьох виправлень P1</h1>
+   <p class="lede">Критичних збоїв (P0) немає, прогрес учнів зберігається під час оновлень, офлайн і помилок мережі. Блокують реліз три P1. Два з них контентні: частина вправ зараховує правильну відповідь як помилку. Третій стосується приватності: після видалення акаунта інший пристрій, що вже синхронізувався, може відтворити хмарні дані. Серед P2 — JavaScript-помилка під час зміни мови і повільне перше відкриття на мобільному (LCP ≈ 9 с у Lighthouse Mobile). GO можливий після хвилі 1 плану TEST-055 і ручної перевірки власником на телефоні.</p>
    <p class="meta" id="meta"></p>
   </div>
   <div class="figs" id="figs"></div>
@@ -151,7 +151,8 @@ footer{color:var(--mut);font-size:14px}
     <li>Виправити дані QA-054-001 і QA-054-002 (grp для kt_19 / kt_3, зв’язати синоніми через <code>=id</code>) — це зміни даних, без нової логіки.</li>
     <li>Додати guard у <code>modules/learning-path/ui.js</code> для QA-054-003.</li>
     <li>Доповнити privacy.html (reCAPTCHA Enterprise / App Check) до заповнення Data safety у Google Play — QA-054-025.</li>
-    <li>Не створювати документ акаунта після 404 на пристрої, що вже синхронізувався — QA-054-009.</li>
+    <li>P1 QA-054-009: не створювати документ акаунта знову після 404 на пристрої, що вже синхронізувався, і закрити це на рівні Rules або Cloud Function. Подробиці — у ACCOUNT-DELETION-DEEP-CHECK.md.</li>
+    <li>Зменшити вагу першого екрана на мобільному (WOFF2, менше defer-скриптів, кешування app.js) — QA-054-031. Бюджети не послаблювати.</li>
     <li>Регресійні тести <code>tests/qa054/regression/*</code> мають пройти; повний набір тестів — без змін очікувань.</li>
     <li>Власник проходить OWNER-MANUAL-CHECKLIST.md на фізичному Android (мікрофон, звук, установка PWA/TWA).</li>
    </ol>
@@ -180,7 +181,7 @@ const DATA = /*DATA*/null;
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const B = DATA.bugs, P = ['P1', 'P2', 'P3'];
-const areaOf = b => b.type === 'content' ? 'Контент' : b.type === 'security' ? 'Безпека / приватність' : b.type === 'a11y' ? 'Доступність' : /Lexi/.test(b.area) ? 'Lexi' : 'Функції / UI';
+const areaOf = b => (b.type === 'content' || /контент/i.test(b.area)) ? 'Контент' : b.type === 'security' ? 'Безпека / приватність' : b.type === 'a11y' ? 'Доступність' : /Lexi/.test(b.area) ? 'Lexi' : 'Функції / UI';
 const AREAS = ['Контент', 'Функції / UI', 'Lexi', 'Безпека / приватність', 'Доступність'];
 const ACOL = {'Контент': 'var(--red)', 'Функції / UI': 'var(--ink)', 'Lexi': 'var(--p2)', 'Безпека / приватність': 'var(--blk)', 'Доступність': 'var(--warn)'};
 $('meta').textContent = `Версія ${DATA.meta.version} · SHA ${DATA.meta.sha.slice(0, 8)} · ${DATA.meta.date} · lerenbe.com + ізольована локальна копія`;

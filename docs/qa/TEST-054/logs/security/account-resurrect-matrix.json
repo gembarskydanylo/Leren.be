@@ -1,0 +1,137 @@
+[
+ {
+  "id": "R1",
+  "title": "B synced before the deletion, then changed one value (new word) — token still valid",
+  "firestore": [
+   "PATCH ?currentDocument.updateTime=2026-12-10T09%3A00%3A00Z",
+   "GET ",
+   "PATCH ?currentDocument.exists=false"
+  ],
+  "docRecreated": true,
+  "recreatedKeys": [
+   "leren_mywords"
+  ],
+  "recreated": {
+   "leren_mywords": "[{\"nl\":\"de hond\",\"uk\":\"собака\",\"note\":\"мій пес Барсік\"},{\"nl\":\"de kat\",\"uk\":\"кіт"
+  },
+  "deviceB": {
+   "changedOrRemoved": [
+    "leren_ai_consent18",
+    "leren_goal_min",
+    "leren_mistakes",
+    "leren_path_v1",
+    "leren_profile_v1",
+    "poly_score"
+   ],
+   "reloaded": true,
+   "backupKept": true,
+   "status": null
+  }
+ },
+ {
+  "id": "R2",
+  "title": "B never finished a sync (no merge base) and holds full progress — token still valid",
+  "firestore": [
+   "GET ",
+   "PATCH ?currentDocument.exists=false"
+  ],
+  "docRecreated": true,
+  "recreatedKeys": [
+   "leren_achievements_v1",
+   "leren_ai_consent18",
+   "leren_goal_min",
+   "leren_mistakes",
+   "leren_mywords",
+   "leren_path_v1",
+   "leren_profile_v1",
+   "leren_release_seen",
+   "leren_xp_v2",
+   "poly_score"
+  ],
+  "recreated": {
+   "leren_mywords": "[{\"nl\":\"de hond\",\"uk\":\"собака\",\"note\":\"мій пес Барсік\"}]",
+   "leren_release_seen": "\"298\"",
+   "leren_path_v1": "{\"version\":1,\"started\":true,\"completed\":{\"comm:phrases:0\":4},\"course\":\"A1.1\"}",
+   "leren_achievements_v1": "{\"version\":1,\"earned\":{}}",
+   "leren_xp_v2": "{\"v\":2,\"base\":420,\"g\":{},\"d\":{}}",
+   "leren_ai_consent18": "true",
+   "leren_profile_v1": "{\"v\":1,\"goals\":[\"belgium\",\"work\"],\"pace\":\"balanced\"}",
+   "poly_score": "420",
+   "leren_goal_min": "15",
+   "leren_mistakes": "[\"phr_3\",\"kt_19\"]"
+  },
+  "deviceB": {
+   "changedOrRemoved": [
+    "leren_achievements_v1",
+    "leren_xp_v2"
+   ],
+   "reloaded": true,
+   "backupKept": true,
+   "status": null
+  }
+ },
+ {
+  "id": "R3",
+  "title": "B synced and changed nothing since — token still valid",
+  "firestore": [],
+  "docRecreated": false,
+  "recreatedKeys": [],
+  "recreated": null,
+  "deviceB": {
+   "changedOrRemoved": [],
+   "reloaded": false,
+   "backupKept": false,
+   "status": "synced"
+  }
+ },
+ {
+  "id": "R4",
+  "title": "B comes back after the ID token expired (> 1 h): Firestore answers 401",
+  "firestore": [
+   "PATCH ?currentDocument.updateTime=2026-12-10T09%3A00%3A00Z"
+  ],
+  "docRecreated": false,
+  "recreatedKeys": [],
+  "recreated": null,
+  "deviceB": {
+   "changedOrRemoved": [],
+   "reloaded": false,
+   "backupKept": false,
+   "status": "error"
+  }
+ },
+ {
+  "id": "R5",
+  "title": "B changed XP only (lesson finished after the deletion) — token still valid",
+  "firestore": [
+   "PATCH ?currentDocument.updateTime=2026-12-10T09%3A00%3A00Z",
+   "GET ",
+   "PATCH ?currentDocument.exists=false"
+  ],
+  "docRecreated": true,
+  "recreatedKeys": [
+   "leren_xp_v2",
+   "poly_score"
+  ],
+  "recreated": {
+   "poly_score": "460",
+   "leren_xp_v2": "{\"v\":2,\"base\":460,\"g\":{},\"d\":{}}"
+  },
+  "deviceB": {
+   "changedOrRemoved": [
+    "leren_achievements_v1",
+    "leren_ai_consent18",
+    "leren_goal_min",
+    "leren_mistakes",
+    "leren_mywords",
+    "leren_path_v1",
+    "leren_profile_v1",
+    "leren_release_seen",
+    "leren_xp_v2"
+   ],
+   "reloaded": true,
+   "backupKept": true,
+   "status": null
+  }
+ }
+]

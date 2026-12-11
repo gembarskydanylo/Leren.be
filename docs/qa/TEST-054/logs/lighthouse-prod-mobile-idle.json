@@ -1,0 +1,374 @@
+{
+ "note": "Rerun 2026-12-11 on an idle machine (load avg 0.2), Lighthouse 12.2.1, Chrome for Testing 158, simulated mobile throttling (150 ms RTT, 1.6 Mbps, CPU x4). Production https://lerenbe.com release 298.",
+ "runs": [
+  {
+   "run": 1,
+   "fetchTime": "2026-12-11T10:58:51.872Z",
+   "benchmarkIndex": 1742.5,
+   "performance": 0.55,
+   "accessibility": 1,
+   "best-practices": 0.96,
+   "seo": 1,
+   "FCP": "2.4 s",
+   "LCP": "8.9 s",
+   "TBT": "580 ms",
+   "CLS": "0.001",
+   "SI": "4.4 s",
+   "weight": "Total size was 1,607 KiB",
+   "resources": [
+    {
+     "type": "total",
+     "n": 101,
+     "kb": 1607
+    },
+    {
+     "type": "script",
+     "n": 65,
+     "kb": 946
+    },
+    {
+     "type": "font",
+     "n": 2,
+     "kb": 334
+    },
+    {
+     "type": "image",
+     "n": 9,
+     "kb": 164
+    },
+    {
+     "type": "other",
+     "n": 8,
+     "kb": 77
+    },
+    {
+     "type": "stylesheet",
+     "n": 16,
+     "kb": 52
+    },
+    {
+     "type": "document",
+     "n": 1,
+     "kb": 34
+    },
+    {
+     "type": "media",
+     "n": 0,
+     "kb": 0
+    },
+    {
+     "type": "third-party",
+     "n": 1,
+     "kb": 0
+    }
+   ],
+   "top": [
+    {
+     "url": "/app.js?v=298",
+     "kb": 285
+    },
+    {
+     "url": "/fonts/unbounded.woff",
+     "kb": 250
+    },
+    {
+     "url": "/course-curriculum.js?v=297",
+     "kb": 123
+    },
+    {
+     "url": "/fonts/nunito.woff",
+     "kb": 84
+    },
+    {
+     "url": "/icon-192.png",
+     "kb": 57
+    },
+    {
+     "url": "/img/lexi/lexi.webp",
+     "kb": 48
+    },
+    {
+     "url": "/modules/book-words/data.js?v=297",
+     "kb": 41
+    },
+    {
+     "url": "/",
+     "kb": 34
+    },
+    {
+     "url": "/audio/nl/manifest.json",
+     "kb": 33
+    },
+    {
+     "url": "/audio/nl-f/manifest.json",
+     "kb": 32
+    }
+   ],
+   "bootup": [
+    {
+     "url": "Unattributable",
+     "ms": 1294
+    },
+    {
+     "url": "/app.js?v=298",
+     "ms": 954
+    },
+    {
+     "url": "/",
+     "ms": 773
+    },
+    {
+     "url": "/modules/emoji/renderer.js?v=177",
+     "ms": 97
+    }
+   ],
+   "unusedJS": "Potential savings of 88 KiB"
+  },
+  {
+   "run": 2,
+   "fetchTime": "2026-12-11T10:59:07.049Z",
+   "benchmarkIndex": 1561,
+   "performance": 0.62,
+   "accessibility": 1,
+   "best-practices": 0.96,
+   "seo": 1,
+   "FCP": "2.4 s",
+   "LCP": "9.2 s",
+   "TBT": "390 ms",
+   "CLS": "0.001",
+   "SI": "3.3 s",
+   "weight": "Total size was 1,607 KiB",
+   "resources": [
+    {
+     "type": "total",
+     "n": 101,
+     "kb": 1607
+    },
+    {
+     "type": "script",
+     "n": 65,
+     "kb": 947
+    },
+    {
+     "type": "font",
+     "n": 2,
+     "kb": 333
+    },
+    {
+     "type": "image",
+     "n": 9,
+     "kb": 163
+    },
+    {
+     "type": "other",
+     "n": 8,
+     "kb": 77
+    },
+    {
+     "type": "stylesheet",
+     "n": 16,
+     "kb": 52
+    },
+    {
+     "type": "document",
+     "n": 1,
+     "kb": 34
+    },
+    {
+     "type": "media",
+     "n": 0,
+     "kb": 0
+    },
+    {
+     "type": "third-party",
+     "n": 1,
+     "kb": 0
+    }
+   ],
+   "top": [
+    {
+     "url": "/app.js?v=298",
+     "kb": 285
+    },
+    {
+     "url": "/fonts/unbounded.woff",
+     "kb": 249
+    },
+    {
+     "url": "/course-curriculum.js?v=297",
+     "kb": 123
+    },
+    {
+     "url": "/fonts/nunito.woff",
+     "kb": 84
+    },
+    {
+     "url": "/icon-192.png",
+     "kb": 56
+    },
+    {
+     "url": "/img/lexi/lexi.webp",
+     "kb": 47
+    },
+    {
+     "url": "/modules/book-words/data.js?v=297",
+     "kb": 40
+    },
+    {
+     "url": "/",
+     "kb": 34
+    },
+    {
+     "url": "/audio/nl-f/manifest.json",
+     "kb": 33
+    },
+    {
+     "url": "/audio/nl/manifest.json",
+     "kb": 32
+    }
+   ],
+   "bootup": [
+    {
+     "url": "/app.js?v=298",
+     "ms": 711
+    },
+    {
+     "url": "Unattributable",
+     "ms": 700
+    },
+    {
+     "url": "/",
+     "ms": 346
+    },
+    {
+     "url": "/modules/emoji/renderer.js?v=177",
+     "ms": 103
+    }
+   ],
+   "unusedJS": "Potential savings of 88 KiB"
+  },
+  {
+   "run": 3,
+   "fetchTime": "2026-12-11T10:59:21.406Z",
+   "benchmarkIndex": 1620,
+   "performance": 0.63,
+   "accessibility": 1,
+   "best-practices": 0.96,
+   "seo": 1,
+   "FCP": "2.4 s",
+   "LCP": "9.1 s",
+   "TBT": "360 ms",
+   "CLS": "0.001",
+   "SI": "3.1 s",
+   "weight": "Total size was 1,607 KiB",
+   "resources": [
+    {
+     "type": "total",
+     "n": 101,
+     "kb": 1607
+    },
+    {
+     "type": "script",
+     "n": 65,
+     "kb": 945
+    },
+    {
+     "type": "font",
+     "n": 2,
+     "kb": 333
+    },
+    {
+     "type": "image",
+     "n": 9,
+     "kb": 163
+    },
+    {
+     "type": "other",
+     "n": 8,
+     "kb": 77
+    },
+    {
+     "type": "stylesheet",
+     "n": 16,
+     "kb": 54
+    },
+    {
+     "type": "document",
+     "n": 1,
+     "kb": 34
+    },
+    {
+     "type": "media",
+     "n": 0,
+     "kb": 0
+    },
+    {
+     "type": "third-party",
+     "n": 1,
+     "kb": 0
+    }
+   ],
+   "top": [
+    {
+     "url": "/app.js?v=298",
+     "kb": 285
+    },
+    {
+     "url": "/fonts/unbounded.woff",
+     "kb": 250
+    },
+    {
+     "url": "/course-curriculum.js?v=297",
+     "kb": 123
+    },
+    {
+     "url": "/fonts/nunito.woff",
+     "kb": 83
+    },
+    {
+     "url": "/icon-192.png",
+     "kb": 56
+    },
+    {
+     "url": "/img/lexi/lexi.webp",
+     "kb": 48
+    },
+    {
+     "url": "/modules/book-words/data.js?v=297",
+     "kb": 40
+    },
+    {
+     "url": "/",
+     "kb": 34
+    },
+    {
+     "url": "/audio/nl-f/manifest.json",
+     "kb": 33
+    },
+    {
+     "url": "/audio/nl/manifest.json",
+     "kb": 32
+    }
+   ],
+   "bootup": [
+    {
+     "url": "/app.js?v=298",
+     "ms": 718
+    },
+    {
+     "url": "Unattributable",
+     "ms": 638
+    },
+    {
+     "url": "/",
+     "ms": 331
+    },
+    {
+     "url": "/modules/emoji/renderer.js?v=177",
+     "ms": 83
+    }
+   ],
+   "unusedJS": "Potential savings of 88 KiB"
+  }
+ ]
+}

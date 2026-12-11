@@ -35,4 +35,17 @@ async function playLesson(p, {wrong = () => false, max = 80, stopAt} = {}) {
   }
   return log;
 }
-module.exports = {root, SEED, serve, context, open, recorder, playLesson};
+// Starts the next learning-path step like a person: «Продовжити навчання» on the summary, otherwise Today's main button.
+// A lesson-conversation step (screen 'talk') is walked through with «Пропустити» and «До наступного уроку».
+async function skipTalk(p) { for (let i = 0; i < 15; i++) { if (await p.evaluate(() => learningPath.screen) !== 'talk') return true;
+  const sk = p.locator('#learningPath button', {hasText: /^Пропустити$/}).first(); if (await sk.count()) { await sk.click().catch(() => {}); await p.waitForTimeout(400); continue }
+  const pr = p.locator('#learningPath button.lp-primary').last(); if (await pr.count()) { await pr.click().catch(() => {}); await p.waitForTimeout(400); continue } return false } return false }
+async function nextLesson(p) { const seen = [];
+  for (let k = 0; k < 4; k++) { let b = p.getByRole('button', {name: /^Продовжити навчання$/}).first();
+    if (!await b.count()) { await p.evaluate(() => openToday()); await p.waitForTimeout(400); b = p.getByRole('button', {name: /Почати навчання|Ще одне заняття|Продовжити/}).first() }
+    if (!await b.count()) { seen.push('no-button'); return {ok: false, seen} } seen.push(await b.innerText()); await b.click(); await p.waitForTimeout(800);
+    const scr = await p.evaluate(() => learningPath.screen); if (scr === 'lesson') return {ok: true, seen};
+    if (scr === 'intro') { const s = p.locator('#learningPath button.lp-primary').last(); if (await s.count()) { await s.click(); await p.waitForTimeout(800) } if (await p.evaluate(() => learningPath.screen) === 'lesson') return {ok: true, seen} }
+    if (scr === 'talk') { seen.push('talk'); await skipTalk(p) } }
+  return {ok: false, seen} }
+module.exports = {root, SEED, serve, context, open, recorder, playLesson, skipTalk, nextLesson};

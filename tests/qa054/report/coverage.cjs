@@ -4,7 +4,7 @@ module.exports = [
  // ---- features
  ['feature', 'Онбординг (5 кроків), чистий профіль', 'production', 'PASS', '', 'screenshots/A-prod-first-open.png'],
  ['feature', 'Перший урок: помилка → правильна відповідь, +XP, досягнення, повернення', 'production', 'PASS', 'QA-054-013', 'screenshots/A-prod-lesson-end.png'],
- ['feature', 'Профіль B: кілька уроків, продовження після закриття, XP, налаштування після перезавантаження', 'локально', 'PARTIAL', 'QA-054-005', 'logs/profile-b.json (B-02..05, 07, 08, 10, 11 PASS; B-09 = QA-054-005; B-01/06/13 NOT TESTED: скрипт не проходить крок розмови з Lexi)'],
+ ['feature', 'Профіль B: кілька уроків, продовження після закриття, XP, налаштування після перезавантаження', 'локально', 'PASS', 'QA-054-005', 'logs/profile-b.json (13 PASS: 3 уроки + крок розмови Lexi, продовження, налаштування, повтор уроку з карти, дві вкладки; B-09 = QA-054-005)'],
  ['feature', 'Профіль C: багато помилок → урок не зараховано, «Повторити мої помилки», помилки після перезавантаження', 'локально', 'PASS', '', 'screenshots/PASS-C-all-wrong-result.png'],
  ['feature', 'Профіль D: дві вкладки, 60 швидких переходів, 5 дотиків по відповіді', 'локально', 'PASS', '', 'logs/deep-local.json'],
  ['feature', 'Зміна теми / мови посеред уроку, «Назад» у браузері', 'локально', 'PASS', '', 'logs/deep-local.json'],
@@ -35,11 +35,15 @@ module.exports = [
  ['feature', 'Імпорт / експорт / резервна копія', 'існуючі тести', 'PASS', 'QA-054-026', 'logs/existing-suite-status.txt'],
  ['feature', 'Синхронізація акаунта з реальним Firestore', '—', 'BLOCKED', 'QA-054-009', 'SECURITY-PRIVACY-AUDIT.md'],
  ['feature', 'Існуючі тести tests/*.cjs (142)', 'локально', 'PASS', '', 'logs/existing-suite-status.txt'],
- ['feature', 'course-progress-panel-browser під навантаженням', 'локально', 'FLAKY', '', 'logs/existing-suite-status.txt'],
+ ['feature', 'course-progress-panel-browser під навантаженням: причина — тест не засіває leren_welcome_seen і змагається з таймером онбордингу 600 мс (app.js:6704); засіяний варіант 12/12 PASS', 'локально', 'FLAKY', '', 'logs/flaky-course-progress-panel.md'],
  ['feature', 'Набір LerenBe 3.0 (tests/v3, 41 тест) + бюджет 729 / 760 KB', 'локально', 'PASS', '', 'logs/v3-suite.log'],
  ['feature', 'Доступність axe-core (12 екранів × 3)', 'локально', 'PASS', 'QA-054-018', 'logs/axe-summary.json'],
  ['feature', 'SEO: robots, sitemap (9 URL), canonical, OG, 404, 103 внутрішні посилання', 'production', 'PASS', '', 'PERFORMANCE-AUDIT.md'],
- ['feature', 'Lighthouse production (mobile / desktop)', 'production', 'PARTIAL', '', 'logs/lighthouse-prod-mobile.json'],
+ ['feature', 'Lighthouse production mobile, 3 прогони на вільній машині: Perf 55–63, LCP ≈ 9 с, TBT 360–580 мс, CLS 0,001; desktop Perf 89', 'production', 'FAIL', 'QA-054-031', 'logs/lighthouse-prod-mobile-idle.json'],
+ ['feature', 'LCP: елемент і причина (холодний 9,6 с — абзац Lexi після DOMContentLoaded; повторний із SW 1,4 с)', 'production', 'FAIL', 'QA-054-031', 'logs/lcp-production.json'],
+ ['feature', 'INP (лабораторно, CPU ×4): p50 56 мс, p98 224 мс, 87 взаємодій', 'локально', 'PARTIAL', '', 'logs/inp-local.json'],
+ ['feature', 'Видалення акаунта: поглиблена ізольована матриця R1–R5 (що відновлюється, за яких умов)', 'локально (мок Firestore)', 'FAIL', 'QA-054-009', 'ACCOUNT-DELETION-DEEP-CHECK.md'],
+ ['feature', 'Обхід умов відкриття A1.2 / закритих рівнів', 'локально + код', 'PASS', 'QA-054-004', 'BUG-REGISTER.md (QA-054-004)'],
  ['feature', 'Безпека та приватність (огляд коду + ізольоване середовище)', 'локально', 'PASS', 'QA-054-009 QA-054-024 QA-054-025', 'SECURITY-PRIVACY-AUDIT.md'],
  ['feature', 'Заблоковані рівні / платний доступ', '—', 'NOT TESTED', '', ''],
  // ---- courses
@@ -59,7 +63,7 @@ module.exports = [
  // ---- devices / widths (all emulated viewports)
  ...[320, 360, 375, 390, 412, 430, 768, 1024, 1280, 1440, 1920, 2560].map(w => ['device', w + ' px (вікно браузера)', 'емуляція', w === 320 ? 'FAIL' : 'PASS', w === 320 ? 'QA-054-012' : '', '']),
  ['device', 'Фізичний Android / iPhone / планшет', '—', 'BLOCKED', '', 'OWNER-MANUAL-CHECKLIST.md'],
- ['device', 'Альбомна орієнтація', '—', 'NOT TESTED', '', ''],
+ ['device', 'Альбомна орієнтація: 844×390 (uk, ar × світла/темна), 915×412, 1024×768 — 210 перевірок екранів, 0 переповнень, 0 помилок', 'емуляція', 'PASS', 'UX-054-09', 'logs/landscape/'],
  // ---- languages
  ['language', 'Українська', 'production + локально', 'PASS', '', ''],
  ['language', 'English', 'production + локально', 'PASS', 'QA-054-016 QA-054-023', ''],

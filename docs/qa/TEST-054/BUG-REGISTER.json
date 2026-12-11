@@ -1,349 +1,983 @@
 {
  "meta": {
   "test": "TEST-054",
-  "date": "2026-12-10",
+  "date": "2026-12-10 – 2026-12-11",
   "timezone": "Europe/Brussels",
   "version": "298",
   "sha": "57508f09347760bdde2b4bcabef1817db3d52dc7",
   "production": "https://lerenbe.com (RELEASE_VERSION 298, sw leren-be-v298)",
-  "statuses": "CONFIRMED = відтворено особисто; CODE = підтверджено читанням коду (без запуску на production); PLAUSIBLE = знахідка агента, перевірено частково"
+  "statuses": "CONFIRMED = відтворено особисто; CODE = підтверджено читанням коду (без запуску на production); PLAUSIBLE = знахідка агента, перевірено частково",
+  "updated": "2026-12-11"
  },
  "bugs": [
   {
-   "id": "QA-054-001", "priority": "P1", "type": "bug", "area": "Оцінювання / контент", "status": "CONFIRMED",
+   "id": "QA-054-001",
+   "priority": "P1",
+   "type": "bug",
+   "area": "Оцінювання / контент",
+   "status": "CONFIRMED",
    "title": "Gap-картки: правильна відповідь пропонується як «неправильний» варіант (kt_19 «tijdens», kt_3 «longen»)",
-   "environment": "локальна копія main 57508f09 = production 298; Chromium 1243 (Playwright 1.63), 390×844", "browser": "Chromium", "screen": "Урок → Тест (gap)", "language": "uk",
+   "environment": "локальна копія main 57508f09 = production 298; Chromium 1243 (Playwright 1.63), 390×844",
+   "browser": "Chromium",
+   "screen": "Урок → Тест (gap)",
+   "language": "uk",
    "preconditions": "Новий синтетичний учень, курс NL A1.1, вкладка «kaartjes».",
-   "steps": ["Відкрити урок з карткою kt_19 «Moet ik dit medicijn voor of ___ de maaltijd nemen?» (правильна відповідь «na»).", "Обрати «tijdens».", "Те саме для kt_3 «Sigaretten zijn slecht voor de ___» (gezondheid) з варіантом «longen»."],
+   "steps": [
+    "Відкрити урок з карткою kt_19 «Moet ik dit medicijn voor of ___ de maaltijd nemen?» (правильна відповідь «na»).",
+    "Обрати «tijdens».",
+    "Те саме для kt_3 «Sigaretten zijn slecht voor de ___» (gezondheid) з варіантом «longen»."
+   ],
    "expected": "Серед хибних варіантів немає слів, які теж граматично й змістовно правильні; або такі відповіді зараховуються.",
    "actual": "«tijdens» (під час їжі) завжди є серед варіантів і позначається неправильним; «longen» потрапляє у варіанти kt_3 і теж вважається помилкою.",
    "frequency": "kt_19: 300 з 300 генерацій варіантів; kt_3: 112 з 300 (makeOptions() застосунку)",
-   "evidence": ["screenshots/QA-054-001-kt19-question.png", "screenshots/QA-054-001-kt19-tijdens-graded-wrong.png"],
-   "logs": ["logs/content-findings.json"], "trace": "",
+   "evidence": [
+    "screenshots/QA-054-001-kt19-question.png",
+    "screenshots/QA-054-001-kt19-tijdens-graded-wrong.png"
+   ],
+   "logs": [
+    "logs/content-findings.json"
+   ],
+   "trace": "",
    "cause": "Ручні групи дистракторів (grp) для gap-карток включають семантично допустимі відповіді: kt_19 grp ['tijdens','met','zonder']; kt_3 бере слова з групи частин тіла (lijf).",
    "fix": "Переглянути grp для kt_19 (замінити «tijdens» на, напр., «door»/«om»), kt_3 — власний grp без частин тіла; додати перевірку даних: gap з ex_nl + кожен дистрактор не повинен утворювати речення зі списку прийнятних варіантів (список допустимих відповідей на картці).",
    "regression_test": "tests/qa054/regression/qa054-distractors-browser.cjs (FAIL на 298)"
   },
   {
-   "id": "QA-054-002", "priority": "P1", "type": "bug", "area": "Оцінювання / контент", "status": "CONFIRMED",
+   "id": "QA-054-002",
+   "priority": "P1",
+   "type": "bug",
+   "area": "Оцінювання / контент",
+   "status": "CONFIRMED",
    "title": "Синоніми з однаковим перекладом стоять як дистрактори і зараховуються як помилка (balie/loket, afval/vuilnis, bovenbeen/heup, speeksel/spuug, ongeval/ongeluk, appartement/flat)",
-   "environment": "локальна копія 298; Chromium; 390×844", "browser": "Chromium", "screen": "Урок → Тест (uk → nl)", "language": "uk",
+   "environment": "локальна копія 298; Chromium; 390×844",
+   "browser": "Chromium",
+   "screen": "Урок → Тест (uk → nl)",
+   "language": "uk",
    "preconditions": "Курс NL A1.2 / Книга 2, вкладки bwgemeente1, bwafval1, bwlichaam3.",
-   "steps": ["Отримати питання «віконце / каса» (bw_balie).", "Обрати «het loket».", "Аналогічно «сміття» → «het vuilnis» для bw_afval тощо."],
+   "steps": [
+    "Отримати питання «віконце / каса» (bw_balie).",
+    "Обрати «het loket».",
+    "Аналогічно «сміття» → «het vuilnis» для bw_afval тощо."
+   ],
    "expected": "Якщо два слова мають той самий переклад у цій вправі, друге не показується як хибний варіант (або зараховується).",
    "actual": "Синонім показано як варіант, а вибір позначено як неправильний.",
    "frequency": "bw_balie→het loket 79/300; bw_afval→het vuilnis 50/300; bw_vuilnis→het afval 38/300; bw_bovenbeen↔de heup 43–44/300; bw_speeksel↔spuug 44–46/300 (makeOptions())",
-   "evidence": ["screenshots/QA-054-002-loket-balie-question.png", "screenshots/QA-054-002-balie-graded-wrong.png"],
-   "logs": ["logs/content-findings.json"], "trace": "",
+   "evidence": [
+    "screenshots/QA-054-002-loket-balie-question.png",
+    "screenshots/QA-054-002-balie-graded-wrong.png"
+   ],
+   "logs": [
+    "logs/content-findings.json"
+   ],
+   "trace": "",
    "cause": "same() у makeOptions (app.js) відкидає лише ідентичні «голі» значення або пари, зв’язані через =id; перекриття перекладів не враховується; clash() порівнює підписи варіантів, а не значення запитання.",
    "fix": "Зв’язати синоніми через =id у modules/book-words/data.js (без зміни коду) або уточнити переклади (стегно → «верхня частина ноги»/«стегно (суглоб)»); додати автоматичну перевірку даних на однаковий uk у межах вкладки.",
    "regression_test": "tests/qa054/regression/qa054-distractors-browser.cjs (FAIL на 298)"
   },
   {
-   "id": "QA-054-003", "priority": "P2", "type": "bug", "area": "Навчальний шлях / мова інтерфейсу", "status": "CONFIRMED",
+   "id": "QA-054-003",
+   "priority": "P2",
+   "type": "bug",
+   "area": "Навчальний шлях / мова інтерфейсу",
+   "status": "CONFIRMED",
    "title": "TypeError «Cannot read properties of null (reading 'lesson')» під час зміни мови інтерфейсу після зміни рівня на екрані вступу до уроку",
-   "environment": "локально 298; Chromium; знайдено monkey-тестом (сіди 47 і 98), відтворено детерміновано", "browser": "Chromium", "screen": "Навчання → тема → урок (вступ) → Тести → A2 → мова", "language": "uk → fr / en",
+   "environment": "локально 298; Chromium; знайдено monkey-тестом (сіди 47 і 98), відтворено детерміновано",
+   "browser": "Chromium",
+   "screen": "Навчання → тема → урок (вступ) → Тести → A2 → мова",
+   "language": "uk → fr / en",
    "preconditions": "Новий учень A1.1.",
-   "steps": ["Навчання → «Котра година?» → «Частина 1» (відкривається вступ уроку).", "Нижнє меню → Тести → вкладка рівня «A2».", "Змінити мову інтерфейсу на Français (або English)."],
+   "steps": [
+    "Навчання → «Котра година?» → «Частина 1» (відкривається вступ уроку).",
+    "Нижнє меню → Тести → вкладка рівня «A2».",
+    "Змінити мову інтерфейсу на Français (або English)."
+   ],
    "expected": "Мова змінюється повністю, без помилок.",
    "actual": "Uncaught TypeError у intro() (modules/learning-path/ui.js:314) ← render ← refresh ← updateHeader ← afterLangChange. buildNav() і newRound() не виконуються: меню й поточна картка лишаються старою мовою до наступного переходу.",
    "frequency": "100% за цими кроками (3/3 запуски); monkey: 2 сіди зі 100",
-   "evidence": ["screenshots/QA-054-003-after-language-change.png", "videos/QA-054-003-lp-intro-null.webm"],
-   "logs": ["logs/monkey-100-seeds.json"], "trace": "traces/QA-054-003-lp-intro-null.zip",
+   "evidence": [
+    "screenshots/QA-054-003-after-language-change.png",
+    "videos/QA-054-003-lp-intro-null.webm"
+   ],
+   "logs": [
+    "logs/monkey-100-seeds.json"
+   ],
+   "trace": "traces/QA-054-003-lp-intro-null.zip",
    "cause": "Зміна рівня (syncCourse → model.setCourse) робить state.session = parked[level] || null, а screen лишається 'intro'; intro() звертається до s.lesson без перевірки.",
    "fix": "У render(): якщо screen ∈ {intro, lesson} і session === null → screen = 'home'; у intro() — guard на null.",
    "regression_test": "tests/qa054/regression/qa054-lp-intro-null-browser.cjs (FAIL на 298)"
   },
   {
-   "id": "QA-054-004", "priority": "P2", "type": "bug", "area": "Навігація / маршрут навчання", "status": "CONFIRMED",
+   "id": "QA-054-004",
+   "priority": "P2",
+   "type": "bug",
+   "area": "Навігація / маршрут навчання",
+   "status": "CONFIRMED",
    "title": "Перегляд рівня (вкладки A1.2 / A2 у карті курсу та в «Тестах») мовчки змінює маршрут учня",
-   "environment": "локально 298; Chromium; 390×844", "browser": "Chromium", "screen": "Навчання → Обрати урок самостійно → A1.2; Тести → A2", "language": "uk",
+   "environment": "локально 298; Chromium; 390×844",
+   "browser": "Chromium",
+   "screen": "Навчання → Обрати урок самостійно → A1.2; Тести → A2",
+   "language": "uk",
    "preconditions": "Новий учень з нуля (A1.1, 0 уроків).",
-   "steps": ["Сьогодні → «Обрати урок самостійно».", "Натиснути вкладку «A1.2», щоб лише подивитися.", "Повернутися на «Сьогодні»."],
+   "steps": [
+    "Сьогодні → «Обрати урок самостійно».",
+    "Натиснути вкладку «A1.2», щоб лише подивитися.",
+    "Повернутися на «Сьогодні»."
+   ],
    "expected": "Перегляд іншого рівня не змінює курс; або застосунок питає «Перейти на A1.2?»",
    "actual": "Курс у шапці стає «Вивчаю основи», «Сьогодні» пропонує «Perfectum (минулий час) · Частина 1/3 · курс A1.2»; зберігається в leren_path_v1.course. Те саме з вкладкою A2 у «Тестах» → «Contract en salaris». Повернення на A1.1 відновлює маршрут (paused session зберігається), прогрес не втрачено.",
    "frequency": "100%",
-   "evidence": ["screenshots/QA-054-004-map-a12-tab.png", "screenshots/QA-054-004-today-after-a12-tab.png"],
-   "logs": [], "trace": "",
+   "evidence": [
+    "screenshots/QA-054-004-map-a12-tab.png",
+    "screenshots/QA-054-004-today-after-a12-tab.png"
+   ],
+   "logs": [],
+   "trace": "",
    "cause": "Кнопки рівнів викликають pickCourse() → bridge.setLevel() (modules/learning-path/ui.js:55, 302); вкладка в «Тестах» змінює глобальний curLevel, а syncCourse() переносить його в маршрут.",
    "fix": "Розділити «переглядаю рівень» і «змінюю свій курс»: вкладки лише фільтрують карту; зміна курсу — окремою кнопкою з підтвердженням.",
-   "regression_test": "немає автоматичного (UX-рішення власника); сценарій у TEST-CASES.md TC-NAV-04"
+   "regression_test": "немає автоматичного (UX-рішення власника); сценарій у TEST-CASES.md TC-NAV-04",
+   "note_unlock": "Перевірено «обхід умов відкриття A1.2»: обходу немає. A1.1, A1.2 і A2 відкриті за задумом (app.js:1434: «independent courses, no lock»; карта: «Кожен урок доступний»), а закриті рівні (soon) не відкриваються — switchCourse перевіряє levelUnlocked (app.js:1707). Дефект саме в тому, що перегляд вкладки мовчки змінює маршрут без підтвердження і без пропозиції тесту рівня."
   },
   {
-   "id": "QA-054-005", "priority": "P2", "type": "bug", "area": "Налаштування / курси", "status": "CONFIRMED",
+   "id": "QA-054-005",
+   "priority": "P2",
+   "type": "bug",
+   "area": "Налаштування / курси",
+   "status": "CONFIRMED",
    "title": "Налаштування «Мова, яку вчу → English» відкриває не курс EN, а нідерландські теми з англійськими відповідями",
-   "environment": "production lerenbe.com 298, Chromium, 390×844 (чистий профіль, без входу); також локально", "browser": "Chromium", "screen": "Налаштування → Мова, яку вчу", "language": "uk",
+   "environment": "production lerenbe.com 298, Chromium, 390×844 (чистий профіль, без входу); також локально",
+   "browser": "Chromium",
+   "screen": "Налаштування → Мова, яку вчу",
+   "language": "uk",
    "preconditions": "Учень NL A1.1 після знайомства.",
-   "steps": ["Налаштування → «Мова, яку вчу» → EN.", "Закрити налаштування."],
+   "steps": [
+    "Налаштування → «Мова, яку вчу» → EN.",
+    "Закрити налаштування."
+   ],
    "expected": "Відкривається курс English (той самий, що й з онбордингу), заголовок/описи відповідають англійській.",
    "actual": "poly_target=en, але leren_learn_lang лишається nl: зникає «Сьогодні»/маршрут, відкривається класичний урок «Знайомство › Питання» з англійськими варіантами («який / яка → which»), шапка «нідерландська для українців». Онбординг натомість веде в окремий EN-курс (LerenCoursePlayer). Два різні «англійські» продукти.",
    "frequency": "100% (production і локально), зберігається після перезавантаження",
-   "evidence": ["screenshots/QA-054-005-settings-target-en.png", "screenshots/QA-054-005-prod-after-target-en.png"],
-   "logs": [], "trace": "",
+   "evidence": [
+    "screenshots/QA-054-005-settings-target-en.png",
+    "screenshots/QA-054-005-prod-after-target-en.png"
+   ],
+   "logs": [],
+   "trace": "",
    "cause": "changeTargetLang() (app.js:1977) змінює лише targetLang старого режиму; реєстр курсів (modules/courses/registry.js, leren_learn_lang) не синхронізується.",
    "fix": "Вибір EN/FR у налаштуваннях має перемикати реєстр курсів (LerenCourses) так само, як онбординг; або прибрати EN/FR з цього списку.",
    "regression_test": "сценарій TC-SET-07 у TEST-CASES.md (автотест — після рішення власника, який із двох режимів лишається)"
   },
   {
-   "id": "QA-054-006", "priority": "P2", "type": "content", "area": "Контент NL (граматика)", "status": "CONFIRMED",
+   "id": "QA-054-006",
+   "priority": "P2",
+   "type": "content",
+   "area": "Контент NL (граматика)",
+   "status": "CONFIRMED",
    "title": "Прикметники без -e в іменних групах із артиклем (het zoet beleg, het hartig beleg, het wit brood, Книга 2: gemaaid gras, bruin/groen/kleurloos glas, giftig afval)",
-   "environment": "дані каталогу 298 (app.js, course-curriculum.js, modules/book-words/data.js)", "browser": "—", "screen": "Урок / Тест / Словник", "language": "nl",
+   "environment": "дані каталогу 298 (app.js, course-curriculum.js, modules/book-words/data.js)",
+   "browser": "—",
+   "screen": "Урок / Тест / Словник",
+   "language": "nl",
    "preconditions": "—",
-   "steps": ["Відкрити картки course_ex11_14/15/29 і bw_gemaaidgras, bw_bruinglas, bw_groenglas, bw_kleurloosglas, bw_giftigafval."],
+   "steps": [
+    "Відкрити картки course_ex11_14/15/29 і bw_gemaaidgras, bw_bruinglas, bw_groenglas, bw_kleurloosglas, bw_giftigafval."
+   ],
    "expected": "het zoete beleg, het hartige beleg, het witte brood, het gemaaide gras, het bruine/groene/kleurloze glas, het giftige afval.",
    "actual": "Форми без -e подаються як правильні відповіді (A1.1 і Книга 2).",
    "frequency": "8 карток",
-   "evidence": ["logs/content-findings.json"], "logs": [], "trace": "",
+   "evidence": [
+    "logs/content-findings.json"
+   ],
+   "logs": [],
+   "trace": "",
    "cause": "Помилка в даних.",
    "fix": "Виправити nl та перегенерувати аудіо (audio/nl/texts.tsv).",
    "regression_test": "рекомендовано: перевірка даних «het/de + прикметник без -e + іменник» (список винятків)"
   },
   {
-   "id": "QA-054-007", "priority": "P2", "type": "content", "area": "Контент NL (порядок слів, значення)", "status": "CONFIRMED",
+   "id": "QA-054-007",
+   "priority": "P2",
+   "type": "content",
+   "area": "Контент NL (порядок слів, значення)",
+   "status": "CONFIRMED",
    "title": "Неправильний порядок слів і значення: vx_51 «Kunnen we afspreken morgen?»; «de bank» як фінансовий банк в уроці про меблі; «Ik snij»",
-   "environment": "дані каталогу 298", "browser": "—", "screen": "Урок", "language": "nl",
+   "environment": "дані каталогу 298",
+   "browser": "—",
+   "screen": "Урок",
+   "language": "nl",
    "preconditions": "—",
-   "steps": ["vx_51 (A1.1).", "bwwonen2: картка cit_10 у темі меблів.", "course_ex11_2."],
+   "steps": [
+    "vx_51 (A1.1).",
+    "bwwonen2: картка cit_10 у темі меблів.",
+    "course_ex11_2."
+   ],
    "expected": "«Kunnen we morgen afspreken?»; у темі меблів — de bank = диван (окрема картка); «Ik snijd».",
    "actual": "Інфінітив перед обставиною часу; у темі меблів «банк (установа)» з прикладом про години роботи банку; «Ik snij» (P3).",
    "frequency": "3 картки",
-   "evidence": ["logs/content-findings.json"], "logs": [], "trace": "",
+   "evidence": [
+    "logs/content-findings.json"
+   ],
+   "logs": [],
+   "trace": "",
    "cause": "Помилки в даних; повторне використання id cit_10 в іншій темі.",
    "fix": "Виправити дані, додати окрему картку «de bank (sofa)».",
    "regression_test": "—"
   },
   {
-   "id": "QA-054-008", "priority": "P2", "type": "content", "area": "Контент uk (переклади)", "status": "CONFIRMED",
+   "id": "QA-054-008",
+   "priority": "P2",
+   "type": "content",
+   "area": "Контент uk (переклади)",
+   "status": "CONFIRMED",
    "title": "Неточні українські переклади: «визнати диплом», «радіє» для zich verheugen op, «електронна пошта» для e-mail-повідомлення",
-   "environment": "дані каталогу 298", "browser": "—", "screen": "Урок / Словник", "language": "uk",
+   "environment": "дані каталогу 298",
+   "browser": "—",
+   "screen": "Урок / Словник",
+   "language": "uk",
    "preconditions": "—",
-   "steps": ["course_a2volwassen_7, course_a2zich_7, wk_6, fr:email."],
+   "steps": [
+    "course_a2volwassen_7, course_a2zich_7, wk_6, fr:email."
+   ],
    "expected": "«підтвердити (нострифікувати) диплом»; «з нетерпінням чекає на»; «електронний лист» / «електронна адреса».",
    "actual": "Переклади змінюють зміст.",
    "frequency": "4 картки (+14 перекладів P3 у LANGUAGE-CONTENT-AUDIT.md)",
-   "evidence": ["logs/content-findings.json"], "logs": [], "trace": "",
-   "cause": "Помилки в даних.", "fix": "Виправити uk-поля.", "regression_test": "—"
+   "evidence": [
+    "logs/content-findings.json"
+   ],
+   "logs": [],
+   "trace": "",
+   "cause": "Помилки в даних.",
+   "fix": "Виправити uk-поля.",
+   "regression_test": "—"
   },
   {
-   "id": "QA-054-009", "priority": "P2", "type": "security", "area": "Синхронізація / приватність", "status": "CODE",
-   "title": "Видалений акаунт «воскресає»: інший пристрій, де користувач ще ввійшов, на 404 створює документ заново",
-   "environment": "огляд коду app.js 6217–6245 (Firestore не читався і не змінювався)", "browser": "—", "screen": "Акаунт / синхронізація", "language": "—",
+   "id": "QA-054-009",
+   "priority": "P1",
+   "type": "security",
+   "area": "Синхронізація / приватність",
+   "status": "CONFIRMED",
+   "title": "Видалений акаунт «воскресає»: інший пристрій, де користувач ще ввійшов, на 404 створює users/{uid} заново (до всього навчального профілю, зокрема вільного тексту «Моїх слів»)",
+   "environment": "огляд коду app.js 6217–6245 (Firestore не читався і не змінювався)",
+   "browser": "—",
+   "screen": "Акаунт / синхронізація",
+   "language": "—",
    "preconditions": "Два пристрої з тим самим акаунтом; на одному — «Видалити акаунт».",
-   "steps": ["Пристрій A видаляє акаунт.", "Пристрій B (ще ввійшов) запускає syncPullNow."],
+   "steps": [
+    "Пристрій A видаляє акаунт.",
+    "Пристрій B (ще ввійшов) запускає syncPullNow."
+   ],
    "expected": "B бачить, що документ видалено, і виходить / питає.",
-   "actual": "На 404 syncPullNow ставить rev=\"\" і syncWrite створює users/{uid} знову з локальними даними.",
-   "frequency": "детерміновано за кодом; на реальному Firestore не відтворювалось (заборонено брифом)",
-   "evidence": ["logs/security-findings.json"], "logs": [], "trace": "",
-   "cause": "Відсутність розрізнення «документа ще не було» і «документ видалили».",
+   "actual": "Ізольована матриця (resurrect-matrix.cjs): R1 — пристрій B синхронізувався й додав слово → документ створено знову з leren_mywords (разом із нотатками користувача), інші синхронізовані дані на B стерто; R2 — B без бази злиття → у хмару повертається майже весь профіль навчання (XP, уроки, помилки, слова, цілі, згода 18+); R5 — лише XP. R3 (без змін) і R4 (токен сплив, 401) — документ не створюється. Ім’я учня й нотатки Lexi не потрапляють у хмару ніколи. Документ-сирота після спливу токена недоступний ні учню, ні застосунку.",
+   "frequency": "Детерміновано за умов: ≥ 2 пристрої з входом, вікно чинного ID-токена (≤ ≈60 хв) після видалення, локальна зміна або відсутня база злиття на іншому пристрої",
+   "evidence": [
+    "ACCOUNT-DELETION-DEEP-CHECK.md",
+    "logs/security/account-resurrect-matrix.json",
+    "logs/security/account-resurrect-result.json"
+   ],
+   "logs": [],
+   "trace": "",
+   "cause": "syncPullNow(): GET 404 → acct.rev=\"\" → тристороннє злиття з порожньою хмарою → примусовий PATCH ?currentDocument.exists=false (app.js:6219–6245). Немає розрізнення «ще не створено» / «видалено», немає маркера видалення; Rules дозволяють create власнику з чинним токеном.",
    "fix": "Якщо пристрій уже синхронізувався (acct.rev або leren_sync_base) і отримав 404 — не створювати документ; примусово оновити токен і вийти з повідомленням.",
-   "regression_test": "рекомендовано: тест на емуляторі Firestore (tests/firestore-*-emulator)"
+   "regression_test": "tests/qa054/security/resurrect-matrix.cjs (на 298: docRecreated=true у R1, R2, R5)",
+   "priority_note": "P2 → P1 (TEST-054, 11.12): порушує опубліковану гарантію privacy.html «акаунт і всі дані в хмарі видаляються одразу» та вимоги Google Play щодо видалення акаунта; учень не може сам прибрати документ-сироту."
   },
   {
-   "id": "QA-054-010", "priority": "P3", "type": "bug", "area": "Картинки / офлайн", "status": "CONFIRMED",
+   "id": "QA-054-010",
+   "priority": "P3",
+   "type": "bug",
+   "area": "Картинки / офлайн",
+   "status": "CONFIRMED",
    "title": "Відсутня картинка уроку показується як «зламане зображення» з alt-текстом (немає заміни)",
-   "environment": "локально 298; Chromium; картинки /img/ віддають 404 (імітація)", "browser": "Chromium", "screen": "Урок (Вивчи)", "language": "uk",
+   "environment": "локально 298; Chromium; картинки /img/ віддають 404 (імітація)",
+   "browser": "Chromium",
+   "screen": "Урок (Вивчи)",
+   "language": "uk",
    "preconditions": "Картинка не завантажилась (офлайн без кешу, 404, обрив).",
-   "steps": ["Почати урок, коли /img/catalog/*.webp недоступні."],
+   "steps": [
+    "Почати урок, коли /img/catalog/*.webp недоступні."
+   ],
    "expected": "Акуратна заміна (емодзі/ілюстрація/приховане зображення).",
    "actual": "Іконка зламаної картинки + alt у великій рамці; аватар Lexi теж зламаний.",
    "frequency": "100% при недоступній картинці",
-   "evidence": ["screenshots/QA-054-010-missing-picture.png"], "logs": ["logs/deep-local.json"], "trace": "",
+   "evidence": [
+    "screenshots/QA-054-010-missing-picture.png"
+   ],
+   "logs": [
+    "logs/deep-local.json"
+   ],
+   "trace": "",
    "cause": "photo() у modules/learning-path/ui.js:332–334 не має onerror.",
    "fix": "img.onerror → прибрати figure і показати illustration() без фото.",
    "regression_test": "tests/qa054/regression/qa054-ui-browser.cjs (QA-054-010, FAIL на 298)"
   },
   {
-   "id": "QA-054-011", "priority": "P3", "type": "bug", "area": "PWA / офлайн", "status": "CONFIRMED",
+   "id": "QA-054-011",
+   "priority": "P3",
+   "type": "bug",
+   "area": "PWA / офлайн",
+   "status": "CONFIRMED",
    "title": "Офлайн: емодзі медалі досягнення (img/emoji/fx-1f3c5.png) не в кеші Service Worker — зламана картинка після уроку",
-   "environment": "локально 298; Chromium; SW увімкнено; ctx.setOffline(true)", "browser": "Chromium", "screen": "Підсумок уроку", "language": "uk",
+   "environment": "локально 298; Chromium; SW увімкнено; ctx.setOffline(true)",
+   "browser": "Chromium",
+   "screen": "Підсумок уроку",
+   "language": "uk",
    "preconditions": "Застосунок відкривався онлайн, далі офлайн.",
-   "steps": ["Онлайн відкрити застосунок (SW активний).", "Офлайн перезавантажити, пройти урок."],
+   "steps": [
+    "Онлайн відкрити застосунок (SW активний).",
+    "Офлайн перезавантажити, пройти урок."
+   ],
    "expected": "Усі картинки підсумку доступні офлайн.",
    "actual": "fx-1f3c5.png не завантажується.",
    "frequency": "100%",
-   "evidence": ["logs/deep-local.json (E-03)"], "logs": [], "trace": "",
+   "evidence": [
+    "logs/deep-local.json (E-03)"
+   ],
+   "logs": [],
+   "trace": "",
    "cause": "sw.js попередньо кешує kb-*, card-*, group-NN, але не fx-*.",
    "fix": "Додати fx-*.png, що використовуються в нагородах, до APP_FILES.",
    "regression_test": "tests/qa054/deep-local.cjs E-03"
   },
   {
-   "id": "QA-054-012", "priority": "P3", "type": "bug", "area": "Візуал / адаптивність", "status": "CONFIRMED",
+   "id": "QA-054-012",
+   "priority": "P3",
+   "type": "bug",
+   "area": "Візуал / адаптивність",
+   "status": "CONFIRMED",
    "title": "320 px: назва «Lerenbe.com» у шапці обрізається до «Lerenbe.cc» (без трикрапки)",
-   "environment": "локально 298; Chromium; 320×720; учень з 240 XP", "browser": "Chromium", "screen": "Шапка на всіх екранах", "language": "uk",
+   "environment": "локально 298; Chromium; 320×720; учень з 240 XP",
+   "browser": "Chromium",
+   "screen": "Шапка на всіх екранах",
+   "language": "uk",
    "preconditions": "Ширина 320 px, XP ≥ 100.",
-   "steps": ["Відкрити застосунок на 320 px."],
+   "steps": [
+    "Відкрити застосунок на 320 px."
+   ],
    "expected": "Назва видна повністю або акуратно скорочена.",
    "actual": "Текст виходить за межі .brand (overflow:hidden) — «Lerenbe.cc».",
    "frequency": "100% на 320 px з 3-значним XP",
-   "evidence": ["screenshots/QA-054-012-header-320-360-375.png"], "logs": [], "trace": "",
+   "evidence": [
+    "screenshots/QA-054-012-header-320-360-375.png"
+   ],
+   "logs": [],
+   "trace": "",
    "cause": "Фіксовані ширини елементів шапки; h1 вужчий за текст.",
    "fix": "На ≤340 px показувати лише логотип або зменшити шрифт / text-overflow: ellipsis.",
    "regression_test": "tests/qa054/regression/qa054-ui-browser.cjs (QA-054-012, FAIL на 298)"
   },
   {
-   "id": "QA-054-013", "priority": "P3", "type": "bug", "area": "Підсумок уроку", "status": "CONFIRMED",
+   "id": "QA-054-013",
+   "priority": "P3",
+   "type": "bug",
+   "area": "Підсумок уроку",
+   "status": "CONFIRMED",
    "title": "Підсумок уроку «Правильних відповідей 5 / 5» після помилок у частині «Почуй»",
-   "environment": "production 298 і локально; Chromium", "browser": "Chromium", "screen": "Підсумок уроку", "language": "uk",
+   "environment": "production 298 і локально; Chromium",
+   "browser": "Chromium",
+   "screen": "Підсумок уроку",
+   "language": "uk",
    "preconditions": "—",
-   "steps": ["Пройти урок, помилитися в 2-й частині, 3-тю пройти без помилок."],
+   "steps": [
+    "Пройти урок, помилитися в 2-й частині, 3-тю пройти без помилок."
+   ],
    "expected": "Чесний підсумок (усі відповіді уроку або підпис «в останній частині»).",
    "actual": "5 / 5 — рахується лише остання частина.",
    "frequency": "100%",
-   "evidence": ["screenshots/A-prod-lesson-end.png"], "logs": [], "trace": "",
-   "cause": "Підсумок бере answers лише фази 2.", "fix": "Рахувати всі фази або змінити підпис.", "regression_test": "—"
+   "evidence": [
+    "screenshots/A-prod-lesson-end.png"
+   ],
+   "logs": [],
+   "trace": "",
+   "cause": "Підсумок бере answers лише фази 2.",
+   "fix": "Рахувати всі фази або змінити підпис.",
+   "regression_test": "—"
   },
   {
-   "id": "QA-054-014", "priority": "P3", "type": "bug", "area": "Профіль", "status": "CONFIRMED",
+   "id": "QA-054-014",
+   "priority": "P3",
+   "type": "bug",
+   "area": "Профіль",
+   "status": "CONFIRMED",
    "title": "Ім’я з кутовими дужками спотворюється: «Оля <i>QA</i>» → «Оля iQA/i»",
-   "environment": "production 298; Chromium", "browser": "Chromium", "screen": "Знайомство → ім’я", "language": "uk",
-   "preconditions": "—", "steps": ["Ввести ім’я «Оля <i>QA</i>»."],
+   "environment": "production 298; Chromium",
+   "browser": "Chromium",
+   "screen": "Знайомство → ім’я",
+   "language": "uk",
+   "preconditions": "—",
+   "steps": [
+    "Ввести ім’я «Оля <i>QA</i>»."
+   ],
    "expected": "Ім’я показано як текст або символи < > просто прибрано разом із тегом.",
    "actual": "Показано «Оля iQA/i». XSS немає (текст безпечний).",
-   "frequency": "100%", "evidence": [], "logs": [], "trace": "",
-   "cause": "Санітайзер видаляє лише символи < і >.", "fix": "Показувати як textContent без фільтра або видаляти теги цілком.", "regression_test": "—"
+   "frequency": "100%",
+   "evidence": [],
+   "logs": [],
+   "trace": "",
+   "cause": "Санітайзер видаляє лише символи < і >.",
+   "fix": "Показувати як textContent без фільтра або видаляти теги цілком.",
+   "regression_test": "—"
   },
   {
-   "id": "QA-054-015", "priority": "P3", "type": "bug", "area": "RTL / арабська", "status": "CONFIRMED",
+   "id": "QA-054-015",
+   "priority": "P3",
+   "type": "bug",
+   "area": "RTL / арабська",
+   "status": "CONFIRMED",
    "title": "Арабський інтерфейс + курс EN: англійські слова в лапках у правилах стоять у неправильному порядку",
-   "environment": "production 298; Chromium; uiLang=ar", "browser": "Chromium", "screen": "Курс EN → правило", "language": "ar",
-   "preconditions": "—", "steps": ["Інтерфейс العربية, курс English, перша тема."],
+   "environment": "production 298; Chromium; uiLang=ar",
+   "browser": "Chromium",
+   "screen": "Курс EN → правило",
+   "language": "ar",
+   "preconditions": "—",
+   "steps": [
+    "Інтерфейс العربية, курс English, перша тема."
+   ],
    "expected": "Вбудований латинський текст ізольований (bdi / dir=auto).",
-   "actual": "Лапки й слова переставлені.", "frequency": "100%",
-   "evidence": ["screenshots/QA-054-015-ar-en-course-quotes.png"], "logs": ["logs/profile-F-languages.json"], "trace": "",
-   "cause": "Текст правил вставлено без ізоляції напрямку.", "fix": "Обгортати nl/en фрагменти в <bdi> або span dir=ltr.", "regression_test": "—"
+   "actual": "Лапки й слова переставлені.",
+   "frequency": "100%",
+   "evidence": [
+    "screenshots/QA-054-015-ar-en-course-quotes.png"
+   ],
+   "logs": [
+    "logs/profile-F-languages.json"
+   ],
+   "trace": "",
+   "cause": "Текст правил вставлено без ізоляції напрямку.",
+   "fix": "Обгортати nl/en фрагменти в <bdi> або span dir=ltr.",
+   "regression_test": "—"
   },
   {
-   "id": "QA-054-016", "priority": "P3", "type": "bug", "area": "i18n / доступність", "status": "CONFIRMED",
+   "id": "QA-054-016",
+   "priority": "P3",
+   "type": "bug",
+   "area": "i18n / доступність",
+   "status": "CONFIRMED",
    "title": "Прихований h1 «— нідерландська для українців у Бельгії» і aria-label «Lerenbe.com — на головну» лишаються українськими в en/fr/ar",
-   "environment": "production 298; Chromium", "browser": "Chromium", "screen": "Шапка", "language": "en/fr/ar",
-   "preconditions": "—", "steps": ["Змінити мову інтерфейсу на English, прочитати шапку скрінрідером."],
-   "expected": "Текст для скрінрідера мовою інтерфейсу.", "actual": "Українською (lang=uk).", "frequency": "100%",
-   "evidence": ["logs/profile-F-languages.json"], "logs": [], "trace": "",
-   "cause": "Рядки не перекладаються в renderShellText().", "fix": "Додати переклади.", "regression_test": "—"
+   "environment": "production 298; Chromium",
+   "browser": "Chromium",
+   "screen": "Шапка",
+   "language": "en/fr/ar",
+   "preconditions": "—",
+   "steps": [
+    "Змінити мову інтерфейсу на English, прочитати шапку скрінрідером."
+   ],
+   "expected": "Текст для скрінрідера мовою інтерфейсу.",
+   "actual": "Українською (lang=uk).",
+   "frequency": "100%",
+   "evidence": [
+    "logs/profile-F-languages.json"
+   ],
+   "logs": [],
+   "trace": "",
+   "cause": "Рядки не перекладаються в renderShellText().",
+   "fix": "Додати переклади.",
+   "regression_test": "—"
   },
   {
-   "id": "QA-054-017", "priority": "P3", "type": "bug", "area": "Годинник", "status": "CONFIRMED",
+   "id": "QA-054-017",
+   "priority": "P3",
+   "type": "bug",
+   "area": "Годинник",
+   "status": "CONFIRMED",
    "title": "Годинник: шрифт із засічками (Times), не як у решті застосунку; підпис у шапці дублюється",
-   "environment": "локально 298; Chromium", "browser": "Chromium", "screen": "Ще → Годинник", "language": "uk",
-   "preconditions": "—", "steps": ["Відкрити «Годинник»."], "expected": "Шрифт застосунку, один заголовок.", "actual": "Serif-шрифт, повторений підпис.", "frequency": "100%",
-   "evidence": [], "logs": [], "trace": "", "cause": "Елемент годинника не успадковує font-family.", "fix": "Задати font-family.", "regression_test": "—"
+   "environment": "локально 298; Chromium",
+   "browser": "Chromium",
+   "screen": "Ще → Годинник",
+   "language": "uk",
+   "preconditions": "—",
+   "steps": [
+    "Відкрити «Годинник»."
+   ],
+   "expected": "Шрифт застосунку, один заголовок.",
+   "actual": "Serif-шрифт, повторений підпис.",
+   "frequency": "100%",
+   "evidence": [],
+   "logs": [],
+   "trace": "",
+   "cause": "Елемент годинника не успадковує font-family.",
+   "fix": "Задати font-family.",
+   "regression_test": "—"
   },
   {
-   "id": "QA-054-018", "priority": "P3", "type": "a11y", "area": "Доступність", "status": "CONFIRMED",
+   "id": "QA-054-018",
+   "priority": "P3",
+   "type": "a11y",
+   "area": "Доступність",
+   "status": "CONFIRMED",
    "title": "axe-core (serious): прогрес-бар класичного уроку (.bar, role=progressbar) без доступної назви",
-   "environment": "локально 298; Chromium; axe-core 4.10.2; uk/ar, світла/темна", "browser": "Chromium", "screen": "Урок → Тест", "language": "uk/ar",
-   "preconditions": "—", "steps": ["Урок → Тест; запустити axe."], "expected": "aria-label «Прогрес уроку».", "actual": "Немає назви.", "frequency": "3/3 комбінації",
-   "evidence": ["logs/axe-summary.json"], "logs": [], "trace": "", "cause": "—", "fix": "Додати aria-label / aria-labelledby.",
+   "environment": "локально 298; Chromium; axe-core 4.10.2; uk/ar, світла/темна",
+   "browser": "Chromium",
+   "screen": "Урок → Тест",
+   "language": "uk/ar",
+   "preconditions": "—",
+   "steps": [
+    "Урок → Тест; запустити axe."
+   ],
+   "expected": "aria-label «Прогрес уроку».",
+   "actual": "Немає назви.",
+   "frequency": "3/3 комбінації",
+   "evidence": [
+    "logs/axe-summary.json"
+   ],
+   "logs": [],
+   "trace": "",
+   "cause": "—",
+   "fix": "Додати aria-label / aria-labelledby.",
    "regression_test": "tests/qa054/regression/qa054-ui-browser.cjs (QA-054-018, FAIL на 298)"
   },
   {
-   "id": "QA-054-019", "priority": "P3", "type": "a11y", "area": "Доступність / оцінювання", "status": "PLAUSIBLE",
+   "id": "QA-054-019",
+   "priority": "P3",
+   "type": "a11y",
+   "area": "Доступність / оцінювання",
+   "status": "PLAUSIBLE",
    "title": "Gap-картки: aria-label картинки = it.nl, тобто скрінрідер зачитує відповідь",
-   "environment": "огляд коду (агент контенту), не перевірено скрінрідером", "browser": "—", "screen": "Урок → gap", "language": "uk",
-   "preconditions": "—", "steps": ["Відкрити gap-картку зі скрінрідером."], "expected": "Нейтральний опис картинки.", "actual": "Озвучується правильне слово.", "frequency": "—",
-   "evidence": ["logs/content-findings.json"], "logs": [], "trace": "", "cause": "aria-label береться з nl.", "fix": "Для gap — aria-hidden або опис без відповіді.", "regression_test": "—"
+   "environment": "огляд коду (агент контенту), не перевірено скрінрідером",
+   "browser": "—",
+   "screen": "Урок → gap",
+   "language": "uk",
+   "preconditions": "—",
+   "steps": [
+    "Відкрити gap-картку зі скрінрідером."
+   ],
+   "expected": "Нейтральний опис картинки.",
+   "actual": "Озвучується правильне слово.",
+   "frequency": "—",
+   "evidence": [
+    "logs/content-findings.json"
+   ],
+   "logs": [],
+   "trace": "",
+   "cause": "aria-label береться з nl.",
+   "fix": "Для gap — aria-hidden або опис без відповіді.",
+   "regression_test": "—"
   },
   {
-   "id": "QA-054-020", "priority": "P3", "type": "bug", "area": "Lexi", "status": "CONFIRMED",
+   "id": "QA-054-020",
+   "priority": "P3",
+   "type": "bug",
+   "area": "Lexi",
+   "status": "CONFIRMED",
    "title": "Lexi пише «Гарна відповідь» на будь-яке повідомлення без виправлення — навіть на українське запитання про мову",
-   "environment": "локально 298; Chromium; AI = mock (Worker не викликався)", "browser": "Chromium", "screen": "Lexi → Вільна розмова", "language": "uk",
+   "environment": "локально 298; Chromium; AI = mock (Worker не викликався)",
+   "browser": "Chromium",
+   "screen": "Lexi → Вільна розмова",
+   "language": "uk",
    "preconditions": "Відповідь Worker має correction: null (у т. ч. asks_about_language: true).",
-   "steps": ["Lexi → написати «Як сказати нідерландською, що я сьогодні працював?»."],
+   "steps": [
+    "Lexi → написати «Як сказати нідерландською, що я сьогодні працював?»."
+   ],
    "expected": "Для запитань / не-нідерландського тексту — без оцінки «гарна відповідь».",
    "actual": "Під відповіддю й у шапці — «Гарна відповідь ✓».",
    "frequency": "100% з mock; з реальним AI — BLOCKED (немає бюджету)",
-   "evidence": ["screenshots/QA-054-020-lexi-good-answer-after-uk-question.png"], "logs": ["logs/lexi-requests.json"], "trace": "",
+   "evidence": [
+    "screenshots/QA-054-020-lexi-good-answer-after-uk-question.png"
+   ],
+   "logs": [
+    "logs/lexi-requests.json"
+   ],
+   "trace": "",
    "cause": "modules/lexi/engine.js:142 verdict = lastUser ? (fix ? 'incorrect' : 'correct') : null — не враховує asks_about_language / reply_type.",
    "fix": "verdict = null, якщо asks_about_language або reply_type ∈ {question, translation, explanation}.",
    "regression_test": "tests/qa054/regression/qa054-ui-browser.cjs (QA-054-020, FAIL на 298)"
   },
   {
-   "id": "QA-054-021", "priority": "P3", "type": "ux", "area": "Lexi", "status": "CONFIRMED",
+   "id": "QA-054-021",
+   "priority": "P3",
+   "type": "ux",
+   "area": "Lexi",
+   "status": "CONFIRMED",
    "title": "Lexi на помилку сервера (HTTP 500) пише «Перевір інтернет»",
-   "environment": "локально 298; mock 500", "browser": "Chromium", "screen": "Lexi", "language": "uk",
-   "preconditions": "Worker повертає 500.", "steps": ["Надіслати повідомлення."], "expected": "«Lexi тимчасово недоступний, спробуй пізніше».", "actual": "«Немає зв’язку з Lexi. Перевір інтернет і спробуй ще раз.» — учень шукає проблему в себе.", "frequency": "100%",
-   "evidence": ["screenshots/QA-054-021-lexi-500-says-check-internet.png"], "logs": ["logs/deep-local-AI-rerun.json"], "trace": "",
-   "cause": "modules/ai-coach/core.js:16: усі не-429 → code 'network'.", "fix": "Окремий код 'server' для 5xx.", "regression_test": "tests/qa054/deep-local.cjs AI-500 (перевіряє лише зрозумілість)"
+   "environment": "локально 298; mock 500",
+   "browser": "Chromium",
+   "screen": "Lexi",
+   "language": "uk",
+   "preconditions": "Worker повертає 500.",
+   "steps": [
+    "Надіслати повідомлення."
+   ],
+   "expected": "«Lexi тимчасово недоступний, спробуй пізніше».",
+   "actual": "«Немає зв’язку з Lexi. Перевір інтернет і спробуй ще раз.» — учень шукає проблему в себе.",
+   "frequency": "100%",
+   "evidence": [
+    "screenshots/QA-054-021-lexi-500-says-check-internet.png"
+   ],
+   "logs": [
+    "logs/deep-local-AI-rerun.json"
+   ],
+   "trace": "",
+   "cause": "modules/ai-coach/core.js:16: усі не-429 → code 'network'.",
+   "fix": "Окремий код 'server' для 5xx.",
+   "regression_test": "tests/qa054/deep-local.cjs AI-500 (перевіряє лише зрозумілість)"
   },
   {
-   "id": "QA-054-022", "priority": "P3", "type": "bug", "area": "Lexi / мікрофон", "status": "CONFIRMED",
+   "id": "QA-054-022",
+   "priority": "P3",
+   "type": "bug",
+   "area": "Lexi / мікрофон",
+   "status": "CONFIRMED",
    "title": "Мікрофон без мовлення: у шапці Lexi статус «Відповідь готова», хоча відповіді не було",
-   "environment": "локально 298; headless Chromium (ЕМУЛЯЦІЯ, не справжній мікрофон)", "browser": "Chromium", "screen": "Lexi → мікрофон", "language": "uk",
-   "preconditions": "Мікрофон нічого не чує.", "steps": ["Натиснути мікрофон, мовчати 12 с."], "expected": "Статус «Готовий слухати» / без статусу.", "actual": "Повідомлення «Я нічого не почув…» правильне, але статус «Відповідь готова».", "frequency": "2/2",
-   "evidence": ["screenshots/QA-054-022-mic-no-speech-status.png"], "logs": [], "trace": "", "cause": "Стан після 'no-speech' = success.", "fix": "Повертати 'idle'.", "regression_test": "—"
+   "environment": "локально 298; headless Chromium (ЕМУЛЯЦІЯ, не справжній мікрофон)",
+   "browser": "Chromium",
+   "screen": "Lexi → мікрофон",
+   "language": "uk",
+   "preconditions": "Мікрофон нічого не чує.",
+   "steps": [
+    "Натиснути мікрофон, мовчати 12 с."
+   ],
+   "expected": "Статус «Готовий слухати» / без статусу.",
+   "actual": "Повідомлення «Я нічого не почув…» правильне, але статус «Відповідь готова».",
+   "frequency": "2/2",
+   "evidence": [
+    "screenshots/QA-054-022-mic-no-speech-status.png"
+   ],
+   "logs": [],
+   "trace": "",
+   "cause": "Стан після 'no-speech' = success.",
+   "fix": "Повертати 'idle'.",
+   "regression_test": "—"
   },
   {
-   "id": "QA-054-023", "priority": "P3", "type": "bug", "area": "Курси EN/FR / мова", "status": "CONFIRMED",
+   "id": "QA-054-023",
+   "priority": "P3",
+   "type": "bug",
+   "area": "Курси EN/FR / мова",
+   "status": "CONFIRMED",
    "title": "Інтерфейс English + курс English (і FR + FR): переклад показано українською («Привіт! / Вітаю!»); онбординг дозволяє цю комбінацію, а налаштування — ні",
-   "environment": "production 298 і локально; Chromium", "browser": "Chromium", "screen": "Курс EN", "language": "en/fr",
-   "preconditions": "—", "steps": ["Онбординг: мова English, курс English."], "expected": "Узгоджена поведінка: або заборона, або переклад мовою підтримки.", "actual": "Українські переклади в англомовному інтерфейсі.", "frequency": "100%",
-   "evidence": ["screenshots/QA-054-023-en-ui-en-course-uk-translation.png"], "logs": ["logs/profile-F-languages.json"], "trace": "", "cause": "Fallback на uk; changeUiLang/changeTargetLang забороняють збіг, онбординг — ні.", "fix": "Узгодити правило в онбордингу.", "regression_test": "—"
+   "environment": "production 298 і локально; Chromium",
+   "browser": "Chromium",
+   "screen": "Курс EN",
+   "language": "en/fr",
+   "preconditions": "—",
+   "steps": [
+    "Онбординг: мова English, курс English."
+   ],
+   "expected": "Узгоджена поведінка: або заборона, або переклад мовою підтримки.",
+   "actual": "Українські переклади в англомовному інтерфейсі.",
+   "frequency": "100%",
+   "evidence": [
+    "screenshots/QA-054-023-en-ui-en-course-uk-translation.png"
+   ],
+   "logs": [
+    "logs/profile-F-languages.json"
+   ],
+   "trace": "",
+   "cause": "Fallback на uk; changeUiLang/changeTargetLang забороняють збіг, онбординг — ні.",
+   "fix": "Узгодити правило в онбордингу.",
+   "regression_test": "—"
   },
   {
-   "id": "QA-054-024", "priority": "P2", "type": "security", "area": "AI Worker / квоти", "status": "CODE",
+   "id": "QA-054-024",
+   "priority": "P2",
+   "type": "security",
+   "area": "AI Worker / квоти",
+   "status": "CODE",
    "title": "AI Worker повертає денну квоту при відмові, обрізаній або порожній відповіді — шлях для обходу ліміту",
-   "environment": "огляд коду tools/ai-worker.js 452/460/464/518 (production Worker не змінювався і не атакувався)", "browser": "—", "screen": "—", "language": "—",
-   "preconditions": "—", "steps": ["Надсилати запити, що провокують refusal/порожню відповідь."], "expected": "Оплачений виклик моделі рахується в квоті.", "actual": "Квота повертається, витрати моделі — ні.", "frequency": "за кодом",
-   "evidence": ["logs/security-findings.json"], "logs": [], "trace": "", "cause": "refund() у гілках помилок.", "fix": "Повертати лише при помилці до виклику моделі.", "regression_test": "рекомендовано в tests/ai-worker-limits.cjs"
+   "environment": "огляд коду tools/ai-worker.js 452/460/464/518 (production Worker не змінювався і не атакувався)",
+   "browser": "—",
+   "screen": "—",
+   "language": "—",
+   "preconditions": "—",
+   "steps": [
+    "Надсилати запити, що провокують refusal/порожню відповідь."
+   ],
+   "expected": "Оплачений виклик моделі рахується в квоті.",
+   "actual": "Квота повертається, витрати моделі — ні.",
+   "frequency": "за кодом",
+   "evidence": [
+    "logs/security-findings.json"
+   ],
+   "logs": [],
+   "trace": "",
+   "cause": "refund() у гілках помилок.",
+   "fix": "Повертати лише при помилці до виклику моделі.",
+   "regression_test": "рекомендовано в tests/ai-worker-limits.cjs"
   },
   {
-   "id": "QA-054-025", "priority": "P2", "type": "security", "area": "Приватність", "status": "CODE",
+   "id": "QA-054-025",
+   "priority": "P2",
+   "type": "security",
+   "area": "Приватність",
+   "status": "CODE",
    "title": "privacy.html не згадує Google reCAPTCHA Enterprise / App Check, які завантажує reviews.js",
-   "environment": "огляд коду reviews.js:8, privacy.html", "browser": "—", "screen": "Політика конфіденційності", "language": "uk",
-   "preconditions": "—", "steps": ["Порівняти privacy.html і reviews.js."], "expected": "Усі сторонні обробники перелічено.", "actual": "reCAPTCHA Enterprise не згадано.", "frequency": "—",
-   "evidence": ["logs/security-findings.json"], "logs": [], "trace": "", "cause": "—", "fix": "Додати розділ у privacy.html (перед Google Play — Data safety).", "regression_test": "—"
+   "environment": "огляд коду reviews.js:8, privacy.html",
+   "browser": "—",
+   "screen": "Політика конфіденційності",
+   "language": "uk",
+   "preconditions": "—",
+   "steps": [
+    "Порівняти privacy.html і reviews.js."
+   ],
+   "expected": "Усі сторонні обробники перелічено.",
+   "actual": "reCAPTCHA Enterprise не згадано.",
+   "frequency": "—",
+   "evidence": [
+    "logs/security-findings.json"
+   ],
+   "logs": [],
+   "trace": "",
+   "cause": "—",
+   "fix": "Додати розділ у privacy.html (перед Google Play — Data safety).",
+   "regression_test": "—"
   },
   {
-   "id": "QA-054-026", "priority": "P3", "type": "security", "area": "Імпорт / синхронізація", "status": "CODE",
+   "id": "QA-054-026",
+   "priority": "P3",
+   "type": "security",
+   "area": "Імпорт / синхронізація",
+   "status": "CODE",
    "title": "Імпорт і синхронізація приймають абсурдний XP (999999999999, «Infinity» у шапці)",
-   "environment": "огляд коду + ізольований браузер (агент безпеки)", "browser": "Chromium", "screen": "Прогрес → Імпорт", "language": "uk",
-   "preconditions": "—", "steps": ["Імпортувати резервну копію з poly_score 999999999999."], "expected": "Обмеження / відхилення.", "actual": "Приймається.", "frequency": "100%",
-   "evidence": ["logs/security-findings.json"], "logs": [], "trace": "", "cause": "Немає верхньої межі.", "fix": "Межа, напр. 10^7.", "regression_test": "—"
+   "environment": "огляд коду + ізольований браузер (агент безпеки)",
+   "browser": "Chromium",
+   "screen": "Прогрес → Імпорт",
+   "language": "uk",
+   "preconditions": "—",
+   "steps": [
+    "Імпортувати резервну копію з poly_score 999999999999."
+   ],
+   "expected": "Обмеження / відхилення.",
+   "actual": "Приймається.",
+   "frequency": "100%",
+   "evidence": [
+    "logs/security-findings.json"
+   ],
+   "logs": [],
+   "trace": "",
+   "cause": "Немає верхньої межі.",
+   "fix": "Межа, напр. 10^7.",
+   "regression_test": "—"
   },
   {
-   "id": "QA-054-027", "priority": "P3", "type": "bug", "area": "Lexi / зіпсовані дані", "status": "PLAUSIBLE",
+   "id": "QA-054-027",
+   "priority": "P3",
+   "type": "bug",
+   "area": "Lexi / зіпсовані дані",
+   "status": "PLAUSIBLE",
    "title": "Неправильний тип leren_mistakes ламає Lexi з оманливим «немає зв’язку»",
-   "environment": "агент безпеки, ізольований браузер", "browser": "Chromium", "screen": "Lexi", "language": "uk",
-   "preconditions": "leren_mistakes = об’єкт замість масиву.", "steps": ["Відкрити Lexi, надіслати повідомлення."], "expected": "Lexi працює (некоректні дані ігноруються).", "actual": "Повідомлення про відсутність зв’язку.", "frequency": "—",
-   "evidence": ["logs/security-findings.json"], "logs": [], "trace": "", "cause": "Виняток при побудові контексту трактується як мережевий.", "fix": "Валідувати / обгорнути.", "regression_test": "—"
+   "environment": "агент безпеки, ізольований браузер",
+   "browser": "Chromium",
+   "screen": "Lexi",
+   "language": "uk",
+   "preconditions": "leren_mistakes = об’єкт замість масиву.",
+   "steps": [
+    "Відкрити Lexi, надіслати повідомлення."
+   ],
+   "expected": "Lexi працює (некоректні дані ігноруються).",
+   "actual": "Повідомлення про відсутність зв’язку.",
+   "frequency": "—",
+   "evidence": [
+    "logs/security-findings.json"
+   ],
+   "logs": [],
+   "trace": "",
+   "cause": "Виняток при побудові контексту трактується як мережевий.",
+   "fix": "Валідувати / обгорнути.",
+   "regression_test": "—"
   },
   {
-   "id": "QA-054-028", "priority": "P3", "type": "security", "area": "Синхронізація", "status": "PLAUSIBLE",
+   "id": "QA-054-028",
+   "priority": "P3",
+   "type": "security",
+   "area": "Синхронізація",
+   "status": "PLAUSIBLE",
    "title": "4000 сміттєвих ключів → хмарна копія > 900 KB → синхронізація мовчки зупиняється",
-   "environment": "агент безпеки, ізольований браузер", "browser": "Chromium", "screen": "Акаунт", "language": "—",
-   "preconditions": "—", "steps": ["Заповнити localStorage leren_* ключами."], "expected": "Невідомі ключі не синхронізуються або є повідомлення.", "actual": "Синхронізація зупиняється.", "frequency": "—",
-   "evidence": ["logs/security-findings.json"], "logs": [], "trace": "", "cause": "Синхронізуються всі ключі за префіксом.", "fix": "Білий список ключів.", "regression_test": "—"
+   "environment": "агент безпеки, ізольований браузер",
+   "browser": "Chromium",
+   "screen": "Акаунт",
+   "language": "—",
+   "preconditions": "—",
+   "steps": [
+    "Заповнити localStorage leren_* ключами."
+   ],
+   "expected": "Невідомі ключі не синхронізуються або є повідомлення.",
+   "actual": "Синхронізація зупиняється.",
+   "frequency": "—",
+   "evidence": [
+    "logs/security-findings.json"
+   ],
+   "logs": [],
+   "trace": "",
+   "cause": "Синхронізуються всі ключі за префіксом.",
+   "fix": "Білий список ключів.",
+   "regression_test": "—"
   },
   {
-   "id": "QA-054-029", "priority": "P3", "type": "security", "area": "Заголовки / CSP", "status": "CONFIRMED",
+   "id": "QA-054-029",
+   "priority": "P3",
+   "type": "security",
+   "area": "Заголовки / CSP",
+   "status": "CONFIRMED",
    "title": "HSTS лише 1 доба; CSP широкий (googleapis wildcard, style 'unsafe-inline')",
-   "environment": "production заголовки (curl -I)", "browser": "—", "screen": "—", "language": "—",
-   "preconditions": "—", "steps": ["curl -I https://lerenbe.com/"], "expected": "HSTS ≥ 6 міс.; вужчий connect-src.", "actual": "max-age=86400; *.googleapis.com.", "frequency": "—",
-   "evidence": ["logs/security-findings.json"], "logs": [], "trace": "", "cause": "Конфігурація Cloudflare/meta.", "fix": "Рішення власника (DNS/конфіг у TEST-054 не змінювались).", "regression_test": "—"
+   "environment": "production заголовки (curl -I)",
+   "browser": "—",
+   "screen": "—",
+   "language": "—",
+   "preconditions": "—",
+   "steps": [
+    "curl -I https://lerenbe.com/"
+   ],
+   "expected": "HSTS ≥ 6 міс.; вужчий connect-src.",
+   "actual": "max-age=86400; *.googleapis.com.",
+   "frequency": "—",
+   "evidence": [
+    "logs/security-findings.json"
+   ],
+   "logs": [],
+   "trace": "",
+   "cause": "Конфігурація Cloudflare/meta.",
+   "fix": "Рішення власника (DNS/конфіг у TEST-054 не змінювались).",
+   "regression_test": "—"
   },
   {
-   "id": "QA-054-030", "priority": "P3", "type": "security", "area": "Приватність", "status": "CODE",
+   "id": "QA-054-030",
+   "priority": "P3",
+   "type": "security",
+   "area": "Приватність",
+   "status": "CODE",
    "title": "Вихід з акаунта лишає дані учня на пристрої",
-   "environment": "огляд коду", "browser": "—", "screen": "Акаунт → Вийти", "language": "—",
-   "preconditions": "Спільний пристрій.", "steps": ["Вийти з акаунта."], "expected": "Пропозиція очистити локальні дані.", "actual": "Дані лишаються.", "frequency": "—",
-   "evidence": ["logs/security-findings.json"], "logs": [], "trace": "", "cause": "—", "fix": "Діалог «Залишити / Видалити дані на цьому пристрої».", "regression_test": "—"
+   "environment": "огляд коду",
+   "browser": "—",
+   "screen": "Акаунт → Вийти",
+   "language": "—",
+   "preconditions": "Спільний пристрій.",
+   "steps": [
+    "Вийти з акаунта."
+   ],
+   "expected": "Пропозиція очистити локальні дані.",
+   "actual": "Дані лишаються.",
+   "frequency": "—",
+   "evidence": [
+    "logs/security-findings.json"
+   ],
+   "logs": [],
+   "trace": "",
+   "cause": "—",
+   "fix": "Діалог «Залишити / Видалити дані на цьому пристрої».",
+   "regression_test": "—"
+  },
+  {
+   "id": "QA-054-031",
+   "priority": "P2",
+   "type": "performance",
+   "area": "Продуктивність / перше відкриття",
+   "status": "CONFIRMED",
+   "title": "Mobile: LCP першого відкриття ≈ 9 с — головний вміст першого екрана малює JavaScript лише після DOMContentLoaded",
+   "environment": "production 298; Lighthouse 12.2.1 mobile (3 прогони на вільній машині) + Playwright з тротлінгом CDP",
+   "browser": "Chrome for Testing 158 / Chromium 1243",
+   "screen": "Перше відкриття (новий учень)",
+   "language": "uk",
+   "preconditions": "Порожній кеш, без Service Worker (перший візит / перший запуск TWA).",
+   "steps": [
+    "Lighthouse mobile на https://lerenbe.com/ (150 мс RTT, 1,6 Мбіт/с, CPU ×4).",
+    "Або: Playwright 412×823 з тими самими умовами, PerformanceObserver largest-contentful-paint."
+   ],
+   "expected": "LCP ≤ 2,5–4 с (Core Web Vitals «good» / прийнятно).",
+   "actual": "Performance 55–63; LCP 8,9–9,2 с; LCP-елемент — абзац «Я Lexi — твій AI-викладач…», з’являється о 9,6 с одразу після DOMContentLoaded (9,5 с). Повторний візит із кешу SW: LCP 1,4 с. Вага першого відкриття 1,6 MB (скрипти 945 KB, шрифти WOFF 333 KB).",
+   "frequency": "100 % холодних відкриттів у лабораторних умовах",
+   "evidence": [
+    "PERFORMANCE-AUDIT.md",
+    "logs/lighthouse-prod-mobile-idle.json",
+    "logs/lighthouse-prod-mobile-idle-3.html",
+    "logs/lcp-production.json"
+   ],
+   "logs": [
+    "logs/lighthouse-prod-mobile-idle.json"
+   ],
+   "trace": "",
+   "cause": "Клієнтський рендер першого екрана після ≈44 defer-скриптів (665 KB gzip; app.js 820 KB сирого коду, 35 % не використовується на першому екрані), course-curriculum.js 123 KB, шрифти WOFF без стиснення.",
+   "fix": "Статичний HTML першого екрана в index.html; WOFF2 + підмножина; відкладене завантаження course-curriculum, book-words, аудіо-маніфестів; поступове розбиття app.js. Бюджет 760 KB не послаблювати.",
+   "regression_test": "Lighthouse CI / tests/qa054 lcp-замір (мета: LCP mobile ≤ 4 с)"
   }
  ],
  "ux": [
-  {"id": "UX-054-01", "priority": "UX", "title": "Після першого уроку «На сьогодні заняття виконано… можна відпочити», а мета дня 2/10 хв і серія 0 (серія рахується лише після мети в хвилинах)", "evidence": "screenshots/A-prod-UX-01-home-after-first-lesson.png", "suggestion": "Пояснити: «Урок дня готово. До мети ще 8 хв — і серія почнеться»."},
-  {"id": "UX-054-02", "priority": "UX", "title": "Банер «Прогрес збережеться лише на відкритій сторінці» при переповненому сховищі, але урок не зараховується («Результат не збережено»)", "evidence": "screenshots/PASS-storage-full-message.png", "suggestion": "Узгодити текст банера з поведінкою."},
-  {"id": "UX-054-03", "priority": "UX", "title": "Після помилки Lexi поле вводу заблоковане, доки не натиснути «Редагувати» або «Скасувати»", "evidence": "screenshots/PASS-lexi-timeout.png", "suggestion": "Дозволити одразу писати нове повідомлення (невдале — скасовувати автоматично)."},
-  {"id": "UX-054-04", "priority": "UX / педагогіка", "title": "Помилка в частині «Почуй» стирається з повторення, якщо в частині «Перевір» те саме слово відповіли правильно — у «Повторити помилки» нічого не потрапляє", "evidence": "logs/profile-b.json", "suggestion": "Тримати слово в повторенні щонайменше до наступного дня (інтервальне повторення)."},
-  {"id": "UX-054-05", "priority": "UX / вартість", "title": "Lexi надсилає додатковий запит «memo» (підсумок пам’яті) приблизно після кожного 3-го повідомлення — +30 % викликів AI", "evidence": "logs/lexi-requests.json", "suggestion": "Перевірити, чи memo рахується в денній квоті й чи потрібен так часто."},
-  {"id": "UX-054-06", "priority": "UX", "title": "Підпис «мета дня» з малої літери серед інших з великої", "evidence": "screenshots/A-prod-lesson-end.png", "suggestion": "«Мета дня»."},
-  {"id": "UX-054-07", "priority": "UX", "title": "Словник на 320–430 px: категорії «Прикметники / Вирази» за краєм екрана (горизонтальний скрол без явної підказки, крім обрізаної кнопки)", "evidence": "logs (vis matrix)", "suggestion": "Тінь/градієнт на краю або перенесення рядків."},
-  {"id": "UX-054-08", "priority": "UX", "title": "Опис сайту (meta description, og) згадує лише A1.1 і A1.2, хоча є A2 і курси EN/FR", "evidence": "PERFORMANCE-AUDIT.md / SEO", "suggestion": "Оновити опис."}
+  {
+   "id": "UX-054-01",
+   "priority": "UX",
+   "title": "Після першого уроку «На сьогодні заняття виконано… можна відпочити», а мета дня 2/10 хв і серія 0 (серія рахується лише після мети в хвилинах)",
+   "evidence": "screenshots/A-prod-UX-01-home-after-first-lesson.png",
+   "suggestion": "Пояснити: «Урок дня готово. До мети ще 8 хв — і серія почнеться»."
+  },
+  {
+   "id": "UX-054-02",
+   "priority": "UX",
+   "title": "Банер «Прогрес збережеться лише на відкритій сторінці» при переповненому сховищі, але урок не зараховується («Результат не збережено»)",
+   "evidence": "screenshots/PASS-storage-full-message.png",
+   "suggestion": "Узгодити текст банера з поведінкою."
+  },
+  {
+   "id": "UX-054-03",
+   "priority": "UX",
+   "title": "Після помилки Lexi поле вводу заблоковане, доки не натиснути «Редагувати» або «Скасувати»",
+   "evidence": "screenshots/PASS-lexi-timeout.png",
+   "suggestion": "Дозволити одразу писати нове повідомлення (невдале — скасовувати автоматично)."
+  },
+  {
+   "id": "UX-054-04",
+   "priority": "UX / педагогіка",
+   "title": "Помилка в частині «Почуй» стирається з повторення, якщо в частині «Перевір» те саме слово відповіли правильно — у «Повторити помилки» нічого не потрапляє",
+   "evidence": "logs/profile-b.json",
+   "suggestion": "Тримати слово в повторенні щонайменше до наступного дня (інтервальне повторення)."
+  },
+  {
+   "id": "UX-054-05",
+   "priority": "UX / вартість",
+   "title": "Lexi надсилає додатковий запит «memo» (підсумок пам’яті) приблизно після кожного 3-го повідомлення — +30 % викликів AI",
+   "evidence": "logs/lexi-requests.json",
+   "suggestion": "Перевірити, чи memo рахується в денній квоті й чи потрібен так часто."
+  },
+  {
+   "id": "UX-054-06",
+   "priority": "UX",
+   "title": "Підпис «мета дня» з малої літери серед інших з великої",
+   "evidence": "screenshots/A-prod-lesson-end.png",
+   "suggestion": "«Мета дня»."
+  },
+  {
+   "id": "UX-054-07",
+   "priority": "UX",
+   "title": "Словник на 320–430 px: категорії «Прикметники / Вирази» за краєм екрана (горизонтальний скрол без явної підказки, крім обрізаної кнопки)",
+   "evidence": "logs (vis matrix)",
+   "suggestion": "Тінь/градієнт на краю або перенесення рядків."
+  },
+  {
+   "id": "UX-054-08",
+   "priority": "UX",
+   "title": "Опис сайту (meta description, og) згадує лише A1.1 і A1.2, хоча є A2 і курси EN/FR",
+   "evidence": "PERFORMANCE-AUDIT.md / SEO",
+   "suggestion": "Оновити опис."
+  },
+  {
+   "id": "UX-054-09",
+   "priority": "UX",
+   "title": "Телефон в альбомній орієнтації (844×390): у класичному квізі перший варіант відповіді на 581 px — перший екран займають шапка, вкладки і плаваюче меню; в уроці навчального шляху «Запитай Lexi» частково під нижньою панеллю",
+   "evidence": "screenshots/UX-054-09-landscape-844x390-quiz-first-view.png",
+   "suggestion": "Компактна шапка й приховування вкладок у landscape (max-height: 480px); прокрутка до картки після newRound."
+  }
  ],
  "enhancements": [
-  {"id": "ENH-054-01", "title": "Шрифти у форматі .woff (Unbounded 248 KB + Nunito 84 KB) — WOFF2 зекономить ≈ 30 %", "area": "Продуктивність"},
-  {"id": "ENH-054-02", "title": "Lighthouse mobile (production): LCP 9,1 с / TBT 1170 мс під навантаженням машини — повторити на чистій машині і на фізичному Android", "area": "Продуктивність"},
-  {"id": "ENH-054-03", "title": "Прибрати час кешу 4 год → довший для версійованих файлів (?v=) — 91 ресурс", "area": "Продуктивність"},
-  {"id": "ENH-054-04", "title": "Worker: retry_after без верхньої межі; перевірка лише Origin; старі клієнти не блокуються за версією; App Check fail-open (enforcement лишається вимкненим за рішенням власника)", "area": "Безпека"},
-  {"id": "ENH-054-05", "title": "Cloudflare Email Obfuscation ламає mailto офлайн (кешована сторінка без скрипта декодування)", "area": "PWA"}
+  {
+   "id": "ENH-054-01",
+   "title": "Шрифти у форматі .woff (Unbounded 248 KB + Nunito 84 KB) — WOFF2 зекономить ≈ 30 %",
+   "area": "Продуктивність"
+  },
+  {
+   "id": "ENH-054-02",
+   "title": "Lighthouse mobile повторено на вільній машині (11.12): Performance 55–63, LCP ≈ 9 с — оформлено як QA-054-031; потрібне польове значення з фізичного Android",
+   "area": "Продуктивність"
+  },
+  {
+   "id": "ENH-054-03",
+   "title": "Прибрати час кешу 4 год → довший для версійованих файлів (?v=) — 91 ресурс",
+   "area": "Продуктивність"
+  },
+  {
+   "id": "ENH-054-04",
+   "title": "Worker: retry_after без верхньої межі; перевірка лише Origin; старі клієнти не блокуються за версією; App Check fail-open (enforcement лишається вимкненим за рішенням власника)",
+   "area": "Безпека"
+  },
+  {
+   "id": "ENH-054-05",
+   "title": "Cloudflare Email Obfuscation ламає mailto офлайн (кешована сторінка без скрипта декодування)",
+   "area": "PWA"
+  }
  ]
 }

@@ -1,0 +1,6 @@
+{
+ "note": "Playwright Chromium, production https://lerenbe.com (read-only page loads), 412x823 mobile, CDP throttling 150 ms latency / 1.6 Mbps / CPU x4, Cloudflare beacon aborted. LCP candidates from PerformanceObserver.",
+ "cold": {"fcp_ms": 2396, "domContentLoaded_ms": 9537, "load_ms": 10682, "lcp": [{"t": 2396, "tag": "H1", "id": "appTitle", "text": "Lerenbe.com — нідерландська для українців у Бельгії (visually hidden part)"}, {"t": 9568, "tag": "P", "size": 16065, "text": "Я Lexi — твій AI-викладач. Поясню помилку й поговорю…"}]},
+ "warm_service_worker": {"fcp_ms": 912, "domContentLoaded_ms": 1372, "load_ms": 1700, "lcp_ms": 1400, "lcp_text": "Я Lexi — твій AI-викладач…", "sw_controlled": true},
+ "transfer": {"app.js": {"raw_bytes": 820506, "gzip_bytes": 290906, "cache_control": "max-age=14400"}, "fonts/unbounded.woff": {"bytes": 254180, "compressed": false}, "fonts/nunito.woff": {"bytes": 84836}}
+}

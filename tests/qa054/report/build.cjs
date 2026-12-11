@@ -6,11 +6,16 @@ const D = path.resolve(__dirname, '../../../docs/qa/TEST-054');
 const reg = JSON.parse(fs.readFileSync(path.join(D, 'BUG-REGISTER.json'), 'utf8'));
 const cov = require('./coverage.cjs').map(r => r.slice());
 let soak = null; try { soak = JSON.parse(fs.readFileSync(path.join(D, 'logs/soak.json'), 'utf8')) } catch (e) {}
-for (const r of cov) if (r[3] === 'SOAK') { r[3] = soak ? (soak.errors.length ? 'FAIL' : 'PASS') : 'NOT TESTED'; if (soak) r[1] += ` — ${soak.minutes} хв, ${soak.cards} карток, ${soak.screens} екранів, heap ${soak.first.heapMB}→${soak.last.heapMB} MB, слухачі ${soak.first.listeners}→${soak.last.listeners}` }
+for (const r of cov) if (r[3] === 'SOAK') { r[3] = soak ? ((soak.errors || []).filter(e => !(soak.harness_errors || []).includes(e)).length ? 'FAIL' : 'PASS') : 'NOT TESTED'; if (soak) r[1] += ` — ${soak.minutes} хв, ${soak.cards} карток, ${soak.screens} екранів, heap ${soak.first.heapMB}→${soak.last.heapMB} MB, слухачі ${soak.first.listeners}→${soak.last.listeners}` }
 const FIX = [
- {phase: 'Фаза 1 — до публікації в Google Play (блокери)', items: ['QA-054-001', 'QA-054-002', 'QA-054-003', 'QA-054-025', 'QA-054-009'], note: 'Дані (grp, =id-зв’язки синонімів), guard у learning-path, розділ у privacy.html, захист від «воскресіння» акаунта. Регресійні тести tests/qa054/regression/* мають стати зеленими.'},
- {phase: 'Фаза 2 — разом із фазою 1, якщо є час, або наступний реліз', items: ['QA-054-004', 'QA-054-005', 'QA-054-006', 'QA-054-007', 'QA-054-008', 'QA-054-024'], note: 'UX-рішення власника щодо вкладок рівнів і «Мова, яку вчу»; контентні виправлення + перегенерація аудіо; квота Worker.'},
- {phase: 'Фаза 3 — полірування', items: reg.bugs.filter(b => b.priority === 'P3').map(b => b.id), note: 'Візуал 320 px, картинки без заміни, офлайн-емодзі, доступність, Lexi-статуси, i18n, безпека P3.'},
+ {phase: 'Хвиля 1 · A. Контент і дистрактори — Claude Code', items: ['QA-054-001', 'QA-054-002'], note: 'Дані карток, makeOptions / same() / gap-варіанти, book-words/data.js. Тест: qa054-distractors-browser. Далі в хвилі 2: 006, 007, 008, 019 + знахідки контенту.'},
+ {phase: 'Хвиля 1 · B. Акаунт і синхронізація — Codex', items: ['QA-054-009'], note: 'Не створювати users/{uid} на 404 після відомої бази; вихід з акаунта на іншому пристрої. Rules / Cloud Function — окремо з погодженням власника. Далі: 026, 027, 028, 030.'},
+ {phase: 'Хвиля 1 · C. Навчальний шлях і мови — Claude Code', items: ['QA-054-003'], note: 'Guard у learning-path render()/intro(). Хвиля 2 після рішення власника: 004, 005, 023; також 010, 013.'},
+ {phase: 'Хвиля 1 · G. Приватність — Claude Code', items: ['QA-054-025'], note: 'privacy.html: reCAPTCHA / App Check, .json, голос Chrome → Google. Data safety у Play Console — власник.'},
+ {phase: 'Хвиля 2 · E. Продуктивність першого відкриття — Codex', items: ['QA-054-031'], note: 'Статичний перший екран, WOFF2, ліниві course-curriculum / book-words / аудіо-маніфести. Бюджет 760 KB не послаблювати.'},
+ {phase: 'Хвиля 2 · A/C/D — Claude Code', items: ['QA-054-004', 'QA-054-005', 'QA-054-006', 'QA-054-007', 'QA-054-008', 'QA-054-020', 'QA-054-021', 'QA-054-022'], note: 'Контент + перегенерація аудіо; рівні й «Мова, яку вчу» (рішення власника); Lexi-статуси й оцінка.'},
+ {phase: 'Інфраструктура (окремий дозвіл) · G-infra — Codex', items: ['QA-054-024', 'QA-054-029'], note: 'Worker: повернення квоти; Cloudflare: HSTS, CSP, кеш ?v=. Production Worker без дозволу не змінювати.'},
+ {phase: 'Хвиля 3 · F. UI, доступність, i18n — Codex', items: ['QA-054-011', 'QA-054-012', 'QA-054-014', 'QA-054-015', 'QA-054-016', 'QA-054-017', 'QA-054-018', 'QA-054-019', 'QA-054-023', 'QA-054-026', 'QA-054-027', 'QA-054-028', 'QA-054-030'], note: 'Полірування. Версії й sw.js змінює лише пакет R «Реліз». Повний план: TEST-055-PLAN.md.'},
 ];
 // ---------- BUG-REGISTER.md
 const esc = s => String(s == null ? '' : s).replace(/\|/g, '\\|').replace(/\n/g, ' ');
@@ -26,7 +31,7 @@ for (const b of reg.bugs) {
   `- **Передумови:** ${b.preconditions}\n- **Кроки:**\n${b.steps.map((s, i) => `  ${i + 1}. ${s}`).join('\n')}\n` +
   `- **Очікувано:** ${b.expected}\n- **Фактично:** ${b.actual}\n- **Частота:** ${b.frequency}\n` +
   `- **Докази:** ${[...b.evidence, ...b.logs].map(e => '`' + e + '`').join(', ') || '—'}${b.trace ? ' · трасування `' + b.trace + '`' : ''}\n` +
-  `- **Ймовірна причина:** ${b.cause}\n- **Як виправити:** ${b.fix}\n- **Регресійний тест:** ${b.regression_test}\n\n`;
+  `- **Ймовірна причина:** ${b.cause}\n${b.priority_note ? '- **Пріоритет:** ' + b.priority_note + '\n' : ''}${b.note_unlock ? '- **Примітка:** ' + b.note_unlock + '\n' : ''}- **Як виправити:** ${b.fix}\n- **Регресійний тест:** ${b.regression_test}\n\n`;
 }
 md += `## UX-зауваження (не дефекти)\n\n| ID | Тип | Що | Пропозиція | Доказ |\n|---|---|---|---|---|\n` + reg.ux.map(u => `| ${u.id} | ${u.priority} | ${esc(u.title)} | ${esc(u.suggestion)} | ${esc(u.evidence)} |`).join('\n') + '\n\n';
 md += `## Покращення\n\n| ID | Область | Що |\n|---|---|---|\n` + reg.enhancements.map(u => `| ${u.id} | ${u.area} | ${esc(u.title)} |`).join('\n') + '\n';

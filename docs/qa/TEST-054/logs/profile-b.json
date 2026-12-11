@@ -2,40 +2,38 @@
  {
   "id": "B-01",
   "title": "three lessons finished → 3 completed, XP grows each time",
-  "status": "NOT TESTED",
-  "detail": "0/0 → 20/1 → 40/2 → 40/2",
-  "note": "Harness limitation: on lesson 3 the home button «Продовжити» resumed the Lexi talk step (screen talk), which the scripted player does not drive. Lessons 1–2 credited +20 XP each. Not an app defect."
+  "status": "PASS",
+  "detail": "{\"xp\":\"0/0 → 20/1 → 40/2 → 60/3\",\"starts\":[\"Почати навчання\",\"Продовжити навчання\",\"Продовжити заняття · крок 3 з 3 > talk > Продовжити навчання\"]}"
  },
  {
   "id": "B-02",
   "title": "a mistake in the last part of a lesson is kept for review",
   "status": "PASS",
-  "detail": "mistakes=2"
+  "detail": "mistakes=3"
  },
  {
   "id": "B-03",
   "title": "unfinished lesson kept after closing the page (same lesson, same place)",
   "status": "PASS",
-  "detail": "{\"mid\":{\"lesson\":\"comm:phrases:5\",\"phase\":2,\"index\":5},\"back\":{\"lesson\":\"comm:phrases:5\",\"phase\":2,\"index\":5}}"
+  "detail": "{\"mid\":{\"lesson\":null,\"phase\":2,\"index\":3},\"back\":{\"lesson\":null,\"phase\":2,\"index\":3}}"
  },
  {
   "id": "B-04",
   "title": "XP unchanged by closing / reopening",
   "status": "PASS",
-  "detail": "40 → 40"
+  "detail": "60 → 60"
  },
  {
   "id": "B-05",
   "title": "home offers to continue the lesson",
   "status": "PASS",
-  "detail": "Привіт! Сьогодні: Знайомство Заняття на сьогодні ≈ 2 хв Продовжимо з того самого місця. ✓ Урок · Фрази та привітання · Частина 1/5 ≈ 6 хв ✓ Урок · Фрази та привітання · Частина 2/5 ≈ 6 хв 3 Практика ·"
+  "detail": "Привіт! Сьогодні: Знайомство Заняття на сьогодні ≈ 8 хв Продовжимо з того самого місця. ✓ Урок · Фрази та привітання · Частина 1/5 ≈ 6 хв ✓ Урок · Фрази та привітання · Частина 2/5 ≈ 6 хв ✓ Практика ·"
  },
  {
   "id": "B-06",
   "title": "the resumed lesson can be finished",
-  "status": "NOT TESTED",
-  "detail": "{\"done\":2,\"log\":[\"end:talk\"]}",
-  "note": "Harness limitation: on lesson 3 the home button «Продовжити» resumed the Lexi talk step (screen talk), which the scripted player does not drive. Lessons 1–2 credited +20 XP each. Not an app defect."
+  "status": "PASS",
+  "detail": "{\"done\":4,\"log\":[\"next\",\"ok tot morgen\",\"next\",\"end:guided\"]}"
  },
  {
   "id": "B-07",
@@ -53,7 +51,7 @@
   "id": "B-09",
   "title": "choosing English in Settings switches the course to English (course registry follows the picker)",
   "status": "FAIL",
-  "detail": "{\"opts\":[\"nl:🇧🇪 BE\",\"en:🇬🇧 EN\",\"fr:🇫🇷 FR\"],\"enState\":{\"target\":\"en\",\"course\":\"nl\",\"ui\":\"uk\",\"view\":\"lesson\",\"text\":\"Lerenbe.com — нідерландська для українців у Бельгії UK 🇺🇦 Українська 🇬🇧 English 🇫🇷 Français 🇸🇦 العربية 0 40 Урок Ігри Тести Словник Прогрес Вчити Тест Слухати Повтор Знайомство › Питання ▾ Питання 1 / 10 Що означає це запитальне слово? котра година Ще раз what which what time how much / how \"}}",
+  "detail": "{\"opts\":[\"nl:🇧🇪 BE\",\"en:🇬🇧 EN\",\"fr:🇫🇷 FR\"],\"enState\":{\"target\":\"en\",\"course\":\"nl\",\"ui\":\"uk\",\"view\":\"lesson\",\"text\":\"Lerenbe.com — нідерландська для українців у Бельгії UK 🇺🇦 Українська 🇬🇧 English 🇫🇷 Français 🇸🇦 العربية 0 85 Урок Ігри Тести Словник Прогрес Вчити Тест Слухати Повтор Знайомство › Питання ▾ Питання 1 / 10 Що означає це запитальне слово? як Ще раз how how much / how many who when Далі Запитай \"}}",
   "note": "Reproduces QA-054-005"
  },
  {
@@ -66,20 +64,19 @@
   "id": "B-11",
   "title": "Dutch progress unchanged after visiting English (completed lessons, mistakes)",
   "status": "PASS",
-  "detail": "{\"before\":{\"xp\":40,\"done\":[\"comm:phrases:0\",\"comm:phrases:5\"],\"mistakes\":2,\"session\":{\"lesson\":\"comm:phrases:5\",\"phase\":2,\"index\":5}},\"after\":{\"xp\":40,\"done\":[\"comm:phrases:0\",\"comm:phrases:5\"],\"mistakes\":2,\"session\":{\"lesson\":\"comm:phrases:5\",\"phase\":2,\"index\":5}}}"
+  "detail": "{\"before\":{\"xp\":85,\"done\":[\"comm:phrases:0\",\"comm:phrases:5\",\"comm:phrases:10\",\"comm:phrases:15\"],\"mistakes\":0,\"session\":{\"lesson\":\"comm:phrases:15\",\"phase\":2,\"index\":5}},\"after\":{\"xp\":85,\"done\":[\"comm:phrases:0\",\"comm:phrases:5\",\"comm:phrases:10\",\"comm:phrases:15\"],\"mistakes\":0,\"session\":{\"lesson\":\"comm:phrases:15\",\"phase\":2,\"index\":5}}}"
  },
  {
   "id": "B-12",
-  "title": "replaying an earlier lesson",
-  "status": "BLOCKED",
-  "detail": "no learningPath.startLesson — replay checked by hand in the map"
+  "title": "replaying an earlier lesson works, completed count stays, XP grows a little",
+  "status": "PASS",
+  "detail": "{\"x0\":85,\"x1\":90,\"done\":4}"
  },
  {
   "id": "B-13",
   "title": "two tabs: both tabs agree on XP afterwards and XP grew",
-  "status": "NOT TESTED",
-  "detail": "{\"x0\":40,\"x1\":40,\"x2\":40}",
-  "note": "Harness limitation: on lesson 3 the home button «Продовжити» resumed the Lexi talk step (screen talk), which the scripted player does not drive. Lessons 1–2 credited +20 XP each. Not an app defect."
+  "status": "PASS",
+  "detail": "{\"x0\":90,\"x1\":115,\"x2\":115,\"twoStarts\":[\"Продовжити заняття · крок 8 з 8 > talk > Продовжити навчання\",\"Продовжити заняття · крок 9 з 10\"]}"
  },
  {
   "id": "B-99",
