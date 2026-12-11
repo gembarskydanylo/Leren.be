@@ -80,9 +80,9 @@ function size(file){const b=fs.readFileSync(file);
    // interface language (the app's own picker in the header): «Сьогодні» follows it
    await page.locator('#uiLangPicker').selectOption('en',{force:true});await page.waitForFunction(()=>/Start learning|Continue/.test(document.querySelector('.td-home .td-start')?.textContent||''));
    await page.locator('#uiLangPicker').selectOption('uk',{force:true});await page.waitForFunction(()=>/Почати навчання|Продовжити/.test(document.querySelector('.td-home .td-start')?.textContent||''));
-   // Dutch level («Навчання» → «Я вчу»)
-   await page.evaluate(()=>openLearn());await page.click('.hv-pick-btn');await page.click('.hv-level[data-level="A1.2"]');await page.waitForSelector('.hv-level.is-active[data-level="A1.2"]',{state:'attached'});
-   await page.click('.hv-pick-btn');await page.click('.hv-level[data-level="A1.1"]');await page.waitForSelector('.hv-level.is-active[data-level="A1.1"]',{state:'attached'});
+   // Dutch level («Навчання» → «Я вчу»); TEST-055B (QA-054-004): the change of the main level is confirmed («Так, змінити»)
+   await page.evaluate(()=>openLearn());await page.click('.hv-pick-btn');await page.click('.hv-level[data-level="A1.2"]');await page.locator('[data-confirm-level] button').first().click();await page.waitForSelector('.hv-level.is-active[data-level="A1.2"]',{state:'attached'});
+   await page.click('.hv-pick-btn');await page.click('.hv-level[data-level="A1.1"]');await page.locator('[data-confirm-level] button').first().click();await page.waitForSelector('.hv-level.is-active[data-level="A1.1"]',{state:'attached'});
    // English course player with recorded audio
    await page.click('.hv-pick-btn');await page.click('.hv-course[data-course="en"] button');await page.waitForSelector('.cp-stage');await page.waitForTimeout(500);
    if(!await page.locator('.cp-word').count()){await page.click('.cp-stage .cp-primary');await page.waitForSelector('.cp-word')}await page.locator('.cp-sound').first().click();await page.waitForTimeout(300);

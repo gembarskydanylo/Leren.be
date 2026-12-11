@@ -51,8 +51,29 @@
   const chapter=l=>course.chapters.find(c=>c.id===l.chapter);
   function go(next){talkView.cancel();if(screen==='talk'&&next!=='talk')conversation?.pause();bridge.stop();feedback=null;screen=next;render();root.ownerDocument?.defaultView?.scrollTo({top:0,behavior:'instant'});const heading=root.querySelector?.('h2');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}}
   // The selected course is shared with the rest of the app (free practice, games, tests, AI tutor).
-  function syncCourse(){const host=bridge.level?.();if(host&&host!==model.course&&model.levels.includes(host))model.setCourse(host)}
+  // TEST-055B (QA-054-004): the level tabs of the classic lessons and tests (bridge.level) are for viewing; they no longer move the
+  // learner's route (on 298 a look at the A2 tab made «Today» offer A2 lessons). The route changes only with askMain() → setMain().
+  // pickCourse() opens a level to practise a lesson there: the main level stays, «Today» returns to it.
   function pickCourse(level){if(level===model.course)return true;if(bridge.setLevel&&bridge.setLevel(level)===false)return false;model.setCourse(level);mapLevel=level;return true}
+  // Changing the main level is a separate, confirmed step (owner decision, TEST-055B round 2).
+  let pendingMain=null,beforeConfirm='home';
+  function askMain(level){if(!model.levels.includes(level))return;if(level===model.main){if(level!==model.course)pickCourse(level);render();return}pendingMain=level;beforeConfirm=screen==='confirmLevel'?beforeConfirm:screen;go('confirmLevel')}
+  function confirmMain(){const level=pendingMain;pendingMain=null;if(level&&(!bridge.setLevel||bridge.setLevel(level)!==false))model.setMain(level);mapLevel=model.main;go(['map','home'].includes(beforeConfirm)?beforeConfirm:'home')}
+  function confirmLevel(){const C=LEVEL_T[lang]||LEVEL_T.uk,box=node('div','lp-card lp-level-confirm');box.dataset.confirmLevel=pendingMain||'';
+   if(!pendingMain){screen='home';hero();return}
+   box.append(node('h2','',C.ask(pendingMain)),node('p','',C.askText(pendingMain,model.main)));
+   const row=node('div','lp-actions');row.append(button(C.yes,()=>confirmMain(),true),button(C.no,()=>{pendingMain=null;go(beforeConfirm==='confirmLevel'?'home':beforeConfirm)}));box.appendChild(row);root.appendChild(box)}
+  const LEVEL_T={
+   uk:{view:(l,m)=>'Ти переглядаєш '+l+'. Основний рівень — '+m+': «Сьогодні» пропонує його уроки. Уроки '+l+' можна проходити для практики — прогрес кожного рівня зберігається окремо.',make:l=>'Зробити '+l+' основним рівнем',ask:l=>'Змінити основний рівень на '+l+'?',askText:(l,m)=>'«Сьогодні» почне пропонувати уроки '+l+'. Прогрес '+m+' не зникне — до нього можна повернутися будь-коли.',yes:'Так, змінити',no:'Скасувати',practice:'Практика'},
+   en:{view:(l,m)=>'You are viewing '+l+'. Your main level is '+m+': Today keeps offering its lessons. You can do '+l+' lessons for practice — each level keeps its own progress.',make:l=>'Make '+l+' my main level',ask:l=>'Change your main level to '+l+'?',askText:(l,m)=>'Today will offer '+l+' lessons. Your '+m+' progress stays — you can come back any time.',yes:'Yes, change',no:'Cancel',practice:'Practice'},
+   fr:{view:(l,m)=>'Tu regardes '+l+'. Ton niveau principal est '+m+' : « Aujourd’hui » continue de proposer ses leçons. Tu peux faire des leçons '+l+' pour t’entraîner — chaque niveau garde sa progression.',make:l=>'Faire de '+l+' mon niveau principal',ask:l=>'Changer ton niveau principal pour '+l+' ?',askText:(l,m)=>'« Aujourd’hui » proposera des leçons '+l+'. Ta progression '+m+' reste — tu peux y revenir à tout moment.',yes:'Oui, changer',no:'Annuler',practice:'Entraînement'},
+   ar:{view:(l,m)=>'أنت تتصفح '+l+'. مستواك الأساسي '+m+': يواصل «اليوم» اقتراح دروسه. يمكنك أداء دروس '+l+' للتدريب — لكل مستوى تقدّمه الخاص.',make:l=>'اجعل '+l+' مستواي الأساسي',ask:l=>'تغيير مستواك الأساسي إلى '+l+'؟',askText:(l,m)=>'سيقترح «اليوم» دروس '+l+'. يبقى تقدّمك في '+m+' — يمكنك العودة في أي وقت.',yes:'نعم، غيّر',no:'إلغاء',practice:'تدريب'}};
+  // «Today» and the home always show the main route: a level opened for practice is put back (its paused lesson is kept).
+  function backToMain(){if(model.course!==model.main)model.setCourse(model.main);
+   // The host level (classic lessons, games, tests) follows the main route when the learner SEES «Today» — not on a redraw in the
+   // background while they look at another level's tests. After this render: switchCourse may redraw this view.
+   if(bridge.level?.()===model.main||!root.isConnected||root.offsetParent===null)return;
+   setTimeout(()=>{if(model.course===model.main&&root.offsetParent!==null&&bridge.level?.()!==model.main)bridge.setLevel?.(model.main)},0)}
   function begin(l,direct=false){if(chapter(l).level!==model.course&&!pickCourse(chapter(l).level))return;const s=model.state.session;if(s?.kind==='lesson'&&s.lesson===l.id&&(s.phase<2||s.index<s.ids.length)){go('lesson');return}model.begin(l.id);go(direct?'lesson':'intro')} // direct: the home's main button opens the lesson itself (TEST-019)
   // ---- TEST-050 «Фокус»: on these screens the header, the dock and the footer are hidden (modules/focus-lesson).
   const FL=globalThis.LerenFocusLesson,FOCUS_SCREENS=new Set(['lesson','intro','talk','placement','guided']);
@@ -212,7 +233,7 @@
    TD.result(root,{lang,name:G.name(store).name,correct:sum.correct,all:sum.total,gain:sum.gain,min:stats.min||0,goal:stats.goal||10,badges:names,nextLabel:nxt?lessonTitle(nxt):'',onMore:()=>guidedStart(),onHome:()=>go('home')});
   }
   // TEST-022 language + level choice («Я вчу …»); in the guided mode it lives at the top of the «Learn» tab.
-  function levelChoices(){return [['A1.1','a11'],['A1.2','a12'],['A2','a21']].map(([level])=>({level,active:level===model.course,soon:!model.levels.includes(level),...(model.levels.includes(level)?model.courseStats(level):{done:0,total:0}),pick:()=>{if(pickCourse(level))render()}}))}
+  function levelChoices(){return [['A1.1','a11'],['A1.2','a12'],['A2','a21']].map(([level])=>({level,active:level===model.main,soon:!model.levels.includes(level),...(model.levels.includes(level)?model.courseStats(level):{done:0,total:0}),pick:()=>askMain(level)}))}
   function learnHub(){
    if(globalThis.LerenHomeV2?.picker)root.appendChild(LerenHomeV2.picker({lang,levels:levelChoices()}));
    const L=TD.tr(lang).learn,row=node('div','td-learn-row');
@@ -225,9 +246,10 @@
   function topicTile(ch){const stats=model.stats(ch.id);return LerenFocus.topic({chapter:ch,title:title(ch),lang,...stats,done:stats.done,total:stats.total,current:model.recommended()?.chapter===ch.id,onOpen:()=>openMap(ch.id)})}
   function courseSwitch(detail){
    const items=[['A1.1','a11'],['A1.2','a12'],['A2','a21']].map(([level,key])=>({level,key,soon:!model.levels.includes(level),...(model.levels.includes(level)?model.courseStats(level):{done:0,total:0})}));
-   root.appendChild(LerenFocus.courses({lang,active:model.course,items,detail,onPick(level){if(pickCourse(level))render()}}));
+   root.appendChild(LerenFocus.courses({lang,active:model.main,items,detail,onPick(level){askMain(level)}}));
   }
   function hero(){
+   backToMain();
    if(guidedOn()){todayHome();return}
    const session=model.state.session,paused=session?.kind==='lesson'&&(session.phase<2||session.index<session.ids.length)&&chapter(model.lesson(session.lesson)).level===model.course?model.lesson(session.lesson):null,next=paused||model.recommended(),placing=!!model.state.placement,stats=model.stats(),started=placing||!!paused||stats.done>0||model.state.started&&model.course===model.levels[0],f=LerenFocus.tr(lang),ch=next&&chapter(next);
    const beginNext=()=>{if(placing){go('placement');return}if(warm&&model.beginWarmup(due)){go('lesson');return}if(next){if(!model.state.started)model.start();begin(next,true)}};
@@ -299,7 +321,8 @@
   function courseMap(){
    if(guidedOn()&&!mapChapter)learnHub();
    const f=LerenFocus.tr(lang),head=node('div','fh-map-heading');head.append(node('p','fh-eyebrow',f.course+' '+((mapChapter?course.chapters.find(c=>c.id===mapChapter)?.level:mapLevel)==='A2'?'A2.1':'A1')),node('h2','',mapChapter?title(course.chapters.find(c=>c.id===mapChapter)):f.map),node('p','lp-caption',f.mapHint));root.appendChild(head);
-   if(!mapChapter){const levels=node('div','fh-levels');levels.setAttribute('aria-label',f.levelHint);for(const level of model.levels){const b=LerenFocus.button(level,()=>{if(pickCourse(level))render()},'fh-level');b.setAttribute('aria-pressed',String(mapLevel===level));levels.appendChild(b)}root.appendChild(levels);const grid=node('div','fh-topic-grid');for(const ch of course.chapters.filter(c=>c.level===mapLevel))grid.appendChild(topicTile(ch));root.appendChild(grid);root.appendChild(LerenFocus.button(f.newPlace,()=>{model.place();go('placement')}));return}
+   if(!mapChapter){const levels=node('div','fh-levels');levels.setAttribute('aria-label',f.levelHint);for(const level of model.levels){const b=LerenFocus.button(level,()=>{mapLevel=level;render()},'fh-level');b.setAttribute('aria-pressed',String(mapLevel===level));b.dataset.level=level;levels.appendChild(b)}root.appendChild(levels);
+    if(mapLevel!==model.main){const C=LEVEL_T[lang]||LEVEL_T.uk,note=node('div','lp-level-note');note.dataset.viewLevel=mapLevel;note.append(node('p','lp-caption',C.view(mapLevel,model.main)));const mk=button(C.make(mapLevel),()=>askMain(mapLevel));mk.dataset.makeMain=mapLevel;note.appendChild(mk);root.appendChild(note)}const grid=node('div','fh-topic-grid');for(const ch of course.chapters.filter(c=>c.level===mapLevel))grid.appendChild(topicTile(ch));root.appendChild(grid);root.appendChild(LerenFocus.button(f.newPlace,()=>{model.place();go('placement')}));return}
    const ch=course.chapters.find(c=>c.id===mapChapter),st=model.stats(ch.id),summary=node('div','fh-chapter-summary');summary.append(LerenFocus.meter(st.done,st.total,title(ch)),node('span','lp-caption',st.done+' / '+st.total+' '+f.lessons));root.appendChild(summary);
    const list=node('ol','fh-lesson-list');for(const l of ch.lessons){const done=Object.hasOwn(model.state.completed,l.id),active=model.recommended()?.id===l.id,state=done?'done':active?'current':'ahead',li=node('li','is-'+state),b=button('',()=>begin(l));b.className='fh-lesson-row';const label=node('span','fh-lesson-copy');label.append(node('strong','',lessonTitle(l)),node('small','',done&&!model.mastered(l.id)?t('review'):f[state]));b.append(node('span','fh-lesson-marker',done?'✓':String(ch.lessons.indexOf(l)+1)),label,node('span','fh-lesson-end',done?'✓':active?'→':f.time));if(active)b.setAttribute('aria-current','step');li.appendChild(b);list.appendChild(li)}root.appendChild(list);
    if(talkOk&&st.done){const last=[...ch.lessons].reverse().find(l=>Object.hasOwn(model.state.completed,l.id));if(last&&talkReady(last.id))root.appendChild(button('💬 '+talkText('talk'),()=>beginTalk(last.id)))}
@@ -313,9 +336,10 @@
    for(const task of tasks){const b=button((task.best>=100?'✓ ':'')+task.title+(task.best!=null?' · ★ '+task.best+'%':''),()=>bridge.openWrite(task.id,chId));b.classList.add('fh-write-task');b.dataset.write=task.id;box.appendChild(b)}root.appendChild(box)}
   // TEST-055B (QA-054-003): after a level change the session can be gone (or belong to another course) while the intro is open.
   function intro(){const s=model.state.session,l=s&&s.lesson&&model.lesson(s.lesson);if(!l){screen='home';hero();return}const ch=chapter(l),box=node('div','lp-card');
-   if(focusOn()){const L=FL.tr(lang);box.append(node('span','lp-eyebrow',ch.level+' · '+title(ch)),node('h2','',lessonTitle(l)),FL.lexi(L.plan(l.ids.length)));
+   const pr=ch.level!==model.main?(LEVEL_T[lang]||LEVEL_T.uk).practice+' · ':'';if(pr)box.dataset.practice=ch.level;
+   if(focusOn()){const L=FL.tr(lang);box.append(node('span','lp-eyebrow',pr+ch.level+' · '+title(ch)),node('h2','',lessonTitle(l)),FL.lexi(L.plan(l.ids.length)));
     const list=node('ul','lp-preview-list fl-chips');l.ids.forEach(id=>{const w=word(id),li=node('li','',w.nl+' — '+translation(w));list.appendChild(li)});box.appendChild(list);root.append(box,FL.actions(button(t('begin'),()=>go('lesson'),true)));return}
-   box.append(node('span','lp-eyebrow',ch.level+' · '+title(ch)),node('h2','',lessonTitle(l)),node('p','',t('goalText')));
+   box.append(node('span','lp-eyebrow',pr+ch.level+' · '+title(ch)),node('h2','',lessonTitle(l)),node('p','',t('goalText')));
    const list=node('ul','lp-preview-list');l.ids.forEach(id=>{const w=word(id);list.appendChild(node('li','',w.nl+' — '+translation(w)))});box.append(list,node('p','lp-caption',t('minutes')),button(t('begin'),()=>go('lesson'),true));root.appendChild(box);note()}
   function listenButton(text){const b=button('▶ '+t('sound'),()=>bridge.speak(text,b));b.classList.add('listen','fh-sound');b.setAttribute('aria-label',t('sound')+' · '+text);return b}
   // TEST-051: pictures from the image catalog (data/image-catalog.json, one entry per meaning, shared by every course).
@@ -494,7 +518,7 @@
   function soundGate(st){const old=root.querySelector('.lp-sound-gate');if(!st||!st.blocked||screen!=='lesson'){old?.remove();return}if(old)return;
    const g=node('div','lp-sound-gate'),[label,hint]=GATE[lang]||GATE.uk,b=button(label,()=>{bridge.audio?.()?.unlock();g.remove()},true);g.setAttribute('role','status');g.append(node('p','',hint),b);root.prepend(g)}
   bridge.audio?.()?.subscribe?.(soundGate);
-  function render(){talkView.cancel();bridge.stop();lang=languages.includes(lang)?lang:'uk';syncCourse();if(screen!=='map'||!mapChapter)mapLevel=model.course;shell();if(screen==='home')hero();else if(screen==='guided'){screen='home';shell();hero()}else if(screen==='intro')intro();else if(screen==='placement')placement();else if(screen==='map')courseMap();else if(screen==='talk'&&talkOk){if(focusOn()&&conversation.state.stage==='question'&&!conversation.state.hint)root.appendChild(FL.lexi(conversation.state.index===0?FL.tr(lang).talkIntro:FL.tr(lang).talkNext));talkView.render(root,lang);if(focusOn())FL.toTask()}else exercises();globalThis.LerenEmoji?.enhance(root)}
+  function render(){talkView.cancel();bridge.stop();lang=languages.includes(lang)?lang:'uk';if(screen!=='map')mapLevel=model.main;shell();if(screen==='home')hero();else if(screen==='confirmLevel')confirmLevel();else if(screen==='guided'){screen='home';shell();hero()}else if(screen==='intro')intro();else if(screen==='placement')placement();else if(screen==='map')courseMap();else if(screen==='talk'&&talkOk){if(focusOn()&&conversation.state.stage==='question'&&!conversation.state.hint)root.appendChild(FL.lexi(conversation.state.index===0?FL.tr(lang).talkIntro:FL.tr(lang).talkNext));talkView.render(root,lang);if(focusOn())FL.toTask()}else exercises();globalThis.LerenEmoji?.enhance(root)}
   // TEST-019: first run → the real first lesson (no detour through the home screen), or the optional starting check.
   function startFirst(){if(!pickCourse('A1.1'))return false;if(!model.state.started)model.start();const l=model.recommended();if(!l)return false;model.begin(l.id);go('lesson');return true}
   function startPlacement(){if(!pickCourse('A1.1'))return false;model.place();go('placement');return true}
