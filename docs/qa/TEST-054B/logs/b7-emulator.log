@@ -1,0 +1,1 @@
+PASS: B7 tool in the Firestore emulator — 6 guards refuse before any request; inventory 29 copies over pages (name 10, today plan 2, value text not counted, 1 unreadable), no name or uid in the output; dry run writes nothing; apply removes only the two keys (11 copies), keeps updated/v and a device's write between read and write; afterwards 0

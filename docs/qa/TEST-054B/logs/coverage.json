@@ -102,7 +102,7 @@
     "area": "PWA",
     "status": "FAIL",
     "scope": "Кеш приймає HTML замість критичного JavaScript",
-    "evidence": "logs/sw-shell.log"
+    "evidence": "logs/sw-shell-browser.log"
   },
   {
     "case": "CODEX-054B-002",
@@ -149,16 +149,16 @@
   {
     "case": "sync-safety.cjs",
     "area": "Прогрес",
-    "status": "NOT TESTED",
+    "status": "PASS",
     "scope": "Наявна регресія на 298. Для мікрофона виконуються fixtures.",
-    "evidence": ""
+    "evidence": "logs/sync-safety.log"
   },
   {
     "case": "test053-lexi-mic-browser.cjs",
     "area": "Голос",
-    "status": "NOT TESTED",
+    "status": "PASS",
     "scope": "Наявна регресія на 298. Для мікрофона виконуються fixtures.",
-    "evidence": ""
+    "evidence": "logs/test053-lexi-mic-browser.log"
   },
   {
     "case": "test053-auto-speech-browser.cjs",
@@ -170,16 +170,16 @@
   {
     "case": "test053-auto-advance-browser.cjs",
     "area": "Аудіо",
-    "status": "NOT TESTED",
+    "status": "PASS",
     "scope": "Наявна регресія на 298. Для мікрофона виконуються fixtures.",
-    "evidence": ""
+    "evidence": "logs/test053-auto-advance-browser.log"
   },
   {
     "case": "test053-sw-audio-range.cjs",
     "area": "PWA",
-    "status": "NOT TESTED",
+    "status": "PASS",
     "scope": "Наявна регресія на 298. Для мікрофона виконуються fixtures.",
-    "evidence": ""
+    "evidence": "logs/test053-sw-audio-range.log"
   },
   {
     "case": "sw-install.cjs",
@@ -198,51 +198,114 @@
   {
     "case": "topic-art-browser.cjs",
     "area": "Контент",
-    "status": "NOT TESTED",
+    "status": "PASS",
     "scope": "Наявна регресія на 298. Для мікрофона виконуються fixtures.",
-    "evidence": ""
+    "evidence": "logs/topic-art-browser.log"
   },
   {
     "case": "progress-close-during-write.cjs",
     "area": "Прогрес",
-    "status": "NOT TESTED",
+    "status": "PASS",
     "scope": "Наявна регресія на 298. Для мікрофона виконуються fixtures.",
-    "evidence": ""
+    "evidence": "logs/progress-close-during-write.log"
   },
   {
     "case": "progress-same-lesson-race.cjs",
     "area": "Прогрес",
-    "status": "NOT TESTED",
+    "status": "PASS",
     "scope": "Наявна регресія на 298. Для мікрофона виконуються fixtures.",
-    "evidence": ""
+    "evidence": "logs/progress-same-lesson-race.log"
+  },
+  {
+    "case": "Основний набір",
+    "area": "Тести",
+    "status": "PASS",
+    "scope": "142/142 успішних завершень процесу",
+    "evidence": "logs/root.tsv"
+  },
+  {
+    "case": "Набір v3",
+    "area": "Тести",
+    "status": "PASS",
+    "scope": "41 PASS, 1 opt-in SKIP, 13 сценаріїв тестової збірки поза production",
+    "evidence": "logs/v3.log"
+  },
+  {
+    "case": "Мобільна матриця",
+    "area": "UI",
+    "status": "PASS",
+    "scope": "312 станів: 6 розмірів, 4 мови, 2 теми, збільшений текст",
+    "evidence": "logs/mobile-matrix.log"
+  },
+  {
+    "case": "Lexi · 5 режимів і помилки",
+    "area": "Lexi",
+    "status": "PASS",
+    "scope": "Синтетичні відповіді, HTTP 403/429/500 і тайм-аут",
+    "evidence": "logs/lexi-fixtures.log"
+  },
+  {
+    "case": "Lexi memory · 2 окремі прогони",
+    "area": "Пам’ять",
+    "status": "PASS",
+    "scope": "80 циклів із mock-діалогами, CDP; +0 слухачів",
+    "evidence": "logs/repeat-memory-1.log"
+  },
+  {
+    "case": "Заголовки записів M4A",
+    "area": "Аудіо",
+    "status": "PASS",
+    "scope": "Файли чотирьох маніфестів і заголовки ftyp",
+    "evidence": "logs/audio-inventory.log"
+  },
+  {
+    "case": "Запуск і оновлення тієї самої збірки",
+    "area": "PWA",
+    "status": "PASS",
+    "scope": "Статичний no-op; 298 ідентична production, міграція не потрібна",
+    "evidence": "logs/upgrade-3-0.cjs.log"
+  },
+  {
+    "case": "Аварійний відкат 298 → 278 → 298",
+    "area": "PWA",
+    "status": "PASS",
+    "scope": "Реальний локальний SW; журнали прогресу й приватність підтверджено",
+    "evidence": "logs/rollback-279-278.cjs.log"
+  },
+  {
+    "case": "Перерване оновлення 297 → 298",
+    "area": "PWA",
+    "status": "PASS",
+    "scope": "Реальний локальний SW; розрив на різних етапах підготовки",
+    "evidence": "logs/interrupted-297.log"
   },
   {
     "case": "264 → 298",
     "area": "Міграція",
-    "status": "NOT TESTED",
+    "status": "PASS",
     "scope": "Локальний SW і синтетичний профіль",
-    "evidence": ""
+    "evidence": "logs/upgrade-264.log"
   },
   {
     "case": "279 → 298",
     "area": "Міграція",
-    "status": "NOT TESTED",
-    "scope": "Локальний SW і синтетичний профіль",
-    "evidence": ""
+    "status": "PASS",
+    "scope": "Локальний SW і синтетичний профіль; у старих підписах виводу «292», цільовий кеш тесту реально 298",
+    "evidence": "logs/upgrade-279.log"
   },
   {
     "case": "284 → 298",
     "area": "Міграція",
-    "status": "NOT TESTED",
-    "scope": "Локальний SW і синтетичний профіль",
-    "evidence": ""
+    "status": "PASS",
+    "scope": "Локальний SW і синтетичний профіль; у старих підписах виводу «292», цільовий кеш тесту реально 298",
+    "evidence": "logs/upgrade-284.log"
   },
   {
     "case": "292 → 298",
     "area": "Міграція",
-    "status": "NOT TESTED",
+    "status": "PASS",
     "scope": "Локальний SW і синтетичний профіль",
-    "evidence": ""
+    "evidence": "logs/upgrade-292.log"
   },
   {
     "case": "297 → 298",
@@ -250,12 +313,5 @@
     "status": "PASS",
     "scope": "Локальний SW і синтетичний профіль",
     "evidence": "logs/upgrade-297.log"
-  },
-  {
-    "case": "298 → 298",
-    "area": "Міграція",
-    "status": "NOT TESTED",
-    "scope": "Локальний SW і синтетичний профіль",
-    "evidence": ""
   }
 ]

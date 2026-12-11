@@ -1,0 +1,1 @@
+PASS: closed renderer before and after the ledger write; exactly the committed gain survived

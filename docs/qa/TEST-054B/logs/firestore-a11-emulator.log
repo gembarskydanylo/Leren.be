@@ -1,0 +1,8 @@
+PASS: A-11 in the Firestore emulator —
+  S1 gap reproduced (264 wrote the name, current rules allow it)
+  S2 proposed rules refuse 264 + name (403, «denied»), account copy unchanged
+  S3 264 without the name keeps syncing (pull + push)
+  S4 this release syncs progress both ways, name stays local
+  S5 old account copy with the name is rewritten clean by this release (current and proposed rules)
+  S6 client scrub: name removed on return to screen (1 read, no reload, no local change); 264 then merged the removal (its own copy of the name removed)
+  S7 rule units: 850 KB allowed (400 ms in the emulator), 6 refusals, no false positive in a value, today plan allowed, delete allowed

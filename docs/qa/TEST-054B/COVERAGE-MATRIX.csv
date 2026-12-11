@@ -13,26 +13,34 @@ Production 298,Реліз,PASS,"Публічне читання, Chromium, 390×
 Soak,Пам’ять,PASS,"1 688 карток, 500 екранів, 100 відкриттів Lexi, 100 уроків. Chromium + CDP",logs/soak-route.log
 Slow 4G і CPU ×4,Продуктивність,PASS,"3 прогони, 390×844, офлайн урок 3/3",logs/perf.log
 "CLS/INP, Safari/WebKit, Firefox та фізичний Samsung",Продуктивність,NOT TESTED,Немає незалежних вимірів у звіті,
-CODEX-054B-001,PWA,FAIL,Кеш приймає HTML замість критичного JavaScript,logs/sw-shell.log
+CODEX-054B-001,PWA,FAIL,Кеш приймає HTML замість критичного JavaScript,logs/sw-shell-browser.log
 CODEX-054B-002,Аудіо,FAIL,Відкладена вимова переживає вихід з уроку,logs/stale-audio.log
 CODEX-054B-003,Курси,FAIL,CSS курсу не відновлюється після тимчасового 503,logs/lazy-css.log
 CODEX-054B-004,Контент,FAIL,Ілюстрація зі списку прихованих повертається через сцену,logs/catalog-summary.json
 CODEX-054B-005,Алгоритм,FAIL,Позиція правильної відповіді статистично зміщена,logs/answer-position.log
 CODEX-054B-006,Приватність,FAIL,Вибір мови мікрофона потрапляє до синхронізації і резервної копії,logs/mic-local.log
 learner-name-local-browser.cjs,Приватність,PASS,Наявна регресія на 298. Для мікрофона виконуються fixtures.,logs/learner-name-local-browser.log
-sync-safety.cjs,Прогрес,NOT TESTED,Наявна регресія на 298. Для мікрофона виконуються fixtures.,
-test053-lexi-mic-browser.cjs,Голос,NOT TESTED,Наявна регресія на 298. Для мікрофона виконуються fixtures.,
+sync-safety.cjs,Прогрес,PASS,Наявна регресія на 298. Для мікрофона виконуються fixtures.,logs/sync-safety.log
+test053-lexi-mic-browser.cjs,Голос,PASS,Наявна регресія на 298. Для мікрофона виконуються fixtures.,logs/test053-lexi-mic-browser.log
 test053-auto-speech-browser.cjs,Аудіо,PASS,Наявна регресія на 298. Для мікрофона виконуються fixtures.,logs/test053-auto-speech-browser.log
-test053-auto-advance-browser.cjs,Аудіо,NOT TESTED,Наявна регресія на 298. Для мікрофона виконуються fixtures.,
-test053-sw-audio-range.cjs,PWA,NOT TESTED,Наявна регресія на 298. Для мікрофона виконуються fixtures.,
+test053-auto-advance-browser.cjs,Аудіо,PASS,Наявна регресія на 298. Для мікрофона виконуються fixtures.,logs/test053-auto-advance-browser.log
+test053-sw-audio-range.cjs,PWA,PASS,Наявна регресія на 298. Для мікрофона виконуються fixtures.,logs/test053-sw-audio-range.log
 sw-install.cjs,PWA,PASS,Наявна регресія на 298. Для мікрофона виконуються fixtures.,logs/sw-install.log
 sw-partial-offline.cjs,PWA,PASS,Наявна регресія на 298. Для мікрофона виконуються fixtures.,logs/sw-partial-offline.log
-topic-art-browser.cjs,Контент,NOT TESTED,Наявна регресія на 298. Для мікрофона виконуються fixtures.,
-progress-close-during-write.cjs,Прогрес,NOT TESTED,Наявна регресія на 298. Для мікрофона виконуються fixtures.,
-progress-same-lesson-race.cjs,Прогрес,NOT TESTED,Наявна регресія на 298. Для мікрофона виконуються fixtures.,
-264 → 298,Міграція,NOT TESTED,Локальний SW і синтетичний профіль,
-279 → 298,Міграція,NOT TESTED,Локальний SW і синтетичний профіль,
-284 → 298,Міграція,NOT TESTED,Локальний SW і синтетичний профіль,
-292 → 298,Міграція,NOT TESTED,Локальний SW і синтетичний профіль,
+topic-art-browser.cjs,Контент,PASS,Наявна регресія на 298. Для мікрофона виконуються fixtures.,logs/topic-art-browser.log
+progress-close-during-write.cjs,Прогрес,PASS,Наявна регресія на 298. Для мікрофона виконуються fixtures.,logs/progress-close-during-write.log
+progress-same-lesson-race.cjs,Прогрес,PASS,Наявна регресія на 298. Для мікрофона виконуються fixtures.,logs/progress-same-lesson-race.log
+Основний набір,Тести,PASS,142/142 успішних завершень процесу,logs/root.tsv
+Набір v3,Тести,PASS,"41 PASS, 1 opt-in SKIP, 13 сценаріїв тестової збірки поза production",logs/v3.log
+Мобільна матриця,UI,PASS,"312 станів: 6 розмірів, 4 мови, 2 теми, збільшений текст",logs/mobile-matrix.log
+Lexi · 5 режимів і помилки,Lexi,PASS,"Синтетичні відповіді, HTTP 403/429/500 і тайм-аут",logs/lexi-fixtures.log
+Lexi memory · 2 окремі прогони,Пам’ять,PASS,"80 циклів із mock-діалогами, CDP; +0 слухачів",logs/repeat-memory-1.log
+Заголовки записів M4A,Аудіо,PASS,Файли чотирьох маніфестів і заголовки ftyp,logs/audio-inventory.log
+Запуск і оновлення тієї самої збірки,PWA,PASS,"Статичний no-op; 298 ідентична production, міграція не потрібна",logs/upgrade-3-0.cjs.log
+Аварійний відкат 298 → 278 → 298,PWA,PASS,Реальний локальний SW; журнали прогресу й приватність підтверджено,logs/rollback-279-278.cjs.log
+Перерване оновлення 297 → 298,PWA,PASS,Реальний локальний SW; розрив на різних етапах підготовки,logs/interrupted-297.log
+264 → 298,Міграція,PASS,Локальний SW і синтетичний профіль,logs/upgrade-264.log
+279 → 298,Міграція,PASS,"Локальний SW і синтетичний профіль; у старих підписах виводу «292», цільовий кеш тесту реально 298",logs/upgrade-279.log
+284 → 298,Міграція,PASS,"Локальний SW і синтетичний профіль; у старих підписах виводу «292», цільовий кеш тесту реально 298",logs/upgrade-284.log
+292 → 298,Міграція,PASS,Локальний SW і синтетичний профіль,logs/upgrade-292.log
 297 → 298,Міграція,PASS,Локальний SW і синтетичний профіль,logs/upgrade-297.log
-298 → 298,Міграція,NOT TESTED,Локальний SW і синтетичний профіль,
