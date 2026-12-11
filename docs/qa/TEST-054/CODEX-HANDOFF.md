@@ -16,7 +16,7 @@
 | Файл | Що в ньому |
 |---|---|
 | EXECUTIVE-SUMMARY.md | Вердикт CONDITIONAL GO, цифри, достатність даних |
-| BUG-REGISTER.md / .json | 31 дефект (P1 3, P2 9, P3 19), 9 UX, 5 ENH. JSON — джерело істини |
+| BUG-REGISTER.md / .json | 32 дефекти (P1 3, P2 10, P3 19), 9 UX, 5 ENH. JSON — джерело істини |
 | TEST-CASES.md, COVERAGE-MATRIX.csv | Сценарії й статуси PASS / FAIL / BLOCKED / PARTIAL / FLAKY |
 | ACCOUNT-DELETION-DEEP-CHECK.md | QA-054-009: матриця R1–R5, механізм, наслідки для GDPR і Google Play, рекомендації |
 | PERFORMANCE-AUDIT.md | QA-054-031: Lighthouse на ненавантаженій машині, причина LCP, склад ваги, INP, soak |
@@ -39,6 +39,7 @@
 | QA-054-004 | P2 | C | Перегляд вкладки A1.2 / A2 мовчки змінює `leren_path_v1.course`. Обходу умов розблокування A1.2 **немає**: A1.1 / A1.2 / A2 відкриті задумано (`levelUnlocked`, `app.js:1434`) | TEST-CASES.md TC-NAV-04 |
 | QA-054-005 | P2 | C | Налаштування → «Мова, яку вчу → English» відкриває старі NL-теми з англійськими відповідями, а не курс EN з онбордингу | `node tests/qa054/profile-b-browser.cjs out` → B-09 FAIL |
 | QA-054-031 | P2 | E | Перше відкриття на мобільному: Lighthouse Mobile 0,55 / 0,62 / 0,63, LCP 8,9–9,2 с, 1607 KB. Перший екран малюється JS після ≈44 defer-скриптів (665 KB gzip), шрифти WOFF (`unbounded.woff` 254 KB). Тепле відкриття з SW — LCP ≈ 1,4 с | PERFORMANCE-AUDIT.md; `logs/lighthouse-prod-mobile-idle.json`, `logs/lcp-production.json` |
+| QA-054-032 | P2 | C | Навчальний шлях: правильна відповідь першою або останньою в 67 % питань (`sort(()=>Math.random()-.5)`, `modules/learning-path/ui.js:364`, `invitation.js:80`). Знайдено в TEST-057A; виправлення там (Фішер — Єйтс + стабільний порядок) чекає рецензії | χ² у `tests/smart-engine.cjs` (TEST-057A) |
 | QA-054-024 | P2 | G-infra | Worker повертає денну квоту після відповіді моделі, за яку вже заплачено (`tools/ai-worker.js:452/460/464/518`) | Лише огляд коду. Production Worker не викликали |
 | QA-054-025 | P2 | G | privacy.html не згадує reCAPTCHA Enterprise / App Check з `reviews.js:8` | Огляд коду + GET privacy.html |
 | QA-054-006/007/008 | P2 | A | Граматика (прикметник без -e), порядок слів, неточні переклади | LANGUAGE-CONTENT-AUDIT.md |
