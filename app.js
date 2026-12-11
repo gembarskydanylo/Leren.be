@@ -299,7 +299,7 @@ const DATA={
  kaartjes:KT([
   ["kt_1","Ik heb 2 ___ om te ademen.","longen","lungs","poumons","легені","الرئتان","longen","lijf","У мене 2 легені, щоб дихати."],
   ["kt_2","Ik heb 2 ___ om te kijken.","ogen","eyes","yeux","очі","العينان","ogen","lijf","У мене 2 ока, щоб дивитися."],
-  ["kt_3","Sigaretten zijn niet gezond: ze zijn slecht voor de ___.","gezondheid","health","santé","здоров’я","الصحة","sigaret","lijf","Сигарети шкідливі: вони погані для здоров’я."],
+  ["kt_3","Sigaretten zijn niet gezond: ze zijn slecht voor de ___.","gezondheid","health","santé","здоров’я","الصحة","sigaret",["ziekte","dokter","apotheek"],"Сигарети шкідливі: вони погані для здоров’я."],
   ["kt_4","Ik heb pijn aan mijn ___.","hand","hand","main","кисть руки","اليد","hand","lijf","У мене болить кисть руки."],
   ["kt_5","Ik heb pijn ___ mijn knie.","aan","(pain) in / at","à (mal au …)","прийменник: pijn aan","في (ألم في …)","knie",["op","met","van"],"У мене болить коліно."],
   ["kt_6","Hij heeft pijn aan zijn ___.","neus","nose","nez","ніс","الأنف","neus","lijf","У нього болить ніс."],
@@ -315,7 +315,7 @@ const DATA={
   ["kt_16","Ik hoest en ik nies = Ik ben ___.","verkouden","have a cold","enrhumé","застуджений","مصاب بالزكام","verkouden","pijn","Я кашляю і чхаю = я застудився."],
   ["kt_17","Ik ben te ___.","moe","tired","fatigué","втомлений","متعب","moe","pijn","Я занадто втомлений."],
   ["kt_18","Een infectie van de keel = ___.","de keelontsteking","throat infection","l'angine","запалення горла","التهاب الحلق","keelontsteking","dokter","Інфекція горла = запалення горла."],
-  ["kt_19","Moet ik dit medicijn voor of ___ de maaltijd nemen?","na","after","après","після","بعد","maaltijd",["tijdens","met","zonder"],"Мені приймати ці ліки до чи після їжі?"],
+  ["kt_19","Moet ik dit medicijn voor of ___ de maaltijd nemen?","na","after","après","після","بعد","maaltijd",["door","om","uit"],"Мені приймати ці ліки до чи після їжі?"],
   ["kt_20","U moet de neusspray 4 ___ per dag nemen.","keer","times","fois","рази","مرات","spray",["uur","dagen","weken"],"Вам треба брати спрей для носа 4 рази на день."],
   ["kt_21","Je moet het voorschrift aan de ___ geven.","apotheker","pharmacist","pharmacien","фармацевт (аптекар)","الصيدلي","apotheker","dokter","Рецепт треба віддати фармацевту."],
   ["kt_22","Dit papier geef je aan de apotheker: ___.","het voorschrift","prescription","l'ordonnance","рецепт","الوصفة الطبية","voorschrift","dokter","Цей папір ви даєте фармацевту: рецепт."],
@@ -724,7 +724,7 @@ Object.assign(DATA,{
  ]),
  ex11:R([
   ["course_ex11_1","het bestek","cutlery","les couverts","столові прибори","أدوات المائدة","🍴","Het bestek ligt op tafel.","Прибори лежать на столі."],
-  ["course_ex11_2","het mes – de messen","knife","le couteau","ніж","السكين","🔪","Ik snij het brood met een mes.","Я ріжу хліб ножем."],
+  ["course_ex11_2","het mes – de messen","knife","le couteau","ніж","السكين","🔪","Ik snijd het brood met een mes.","Я ріжу хліб ножем."],
   ["course_ex11_3","de lepel – de lepels","spoon","la cuillère","ложка","الملعقة","🥄","Ik eet soep met een lepel.","Я їм суп ложкою."],
   ["course_ex11_4","de vork – de vorken","fork","la fourchette","виделка","الشوكة","🍴","Waar is mijn vork?","Де моя виделка?"],
   ["course_ex11_5","het servies","dishes, crockery","la vaisselle","посуд (тарілки, чашки)","أطباق المائدة","🍽️","Het servies is wit.","Посуд білий."],
@@ -736,8 +736,8 @@ Object.assign(DATA,{
   ["course_ex11_11","het avondeten","dinner","le dîner","вечеря","العشاء","🍲","Het avondeten is om 18 uur.","Вечеря о 18:00."],
   ["course_ex11_12","lunchen","to have lunch","déjeuner","обідати","يتناول الغداء","🥗","’s Middags lunch ik op het werk.","Удень я обідаю на роботі."],
   ["course_ex11_13","de voeding","food, nutrition","l'alimentation","харчування","التغذية","🥦","Gezonde voeding is belangrijk.","Здорове харчування — це важливо."],
-  ["course_ex11_14","het zoet beleg","sweet spread","la garniture sucrée","солодка начинка для бутерброда","الحشوة الحلوة","🍓","Ik eet ’s morgens een boterham met zoet beleg.","Уранці я їм бутерброд із солодкою начинкою."],
-  ["course_ex11_15","het hartig beleg","savoury filling","la garniture salée","солона начинка для бутерброда","الحشوة المالحة","🧀","Ik eet ’s middags een boterham met hartig beleg.","Удень я їм бутерброд із солоною начинкою."],
+  ["course_ex11_14","het zoete beleg","sweet spread","la garniture sucrée","солодка начинка для бутерброда","الحشوة الحلوة","🍓","Ik eet ’s morgens een boterham met zoet beleg.","Уранці я їм бутерброд із солодкою начинкою."],
+  ["course_ex11_15","het hartige beleg","savoury filling","la garniture salée","солона начинка для бутерброда","الحشوة المالحة","🧀","Ik eet ’s middags een boterham met hartig beleg.","Удень я їм бутерброд із солоною начинкою."],
   ["course_ex11_16","de confituur","jam","la confiture","варення, джем","المربى","🍓","Ik eet brood met confituur.","Я їм хліб із варенням."],
   ["course_ex11_17","de choco","chocolate spread","la pâte à tartiner","шоколадна паста","معجون الشوكولاتة","🍫","De kinderen eten graag choco.","Діти люблять шоколадну пасту."],
   ["course_ex11_18","de hesp","ham (BE)","le jambon","шинка","لحم الخنزير المدخن","🥓","Een broodje met kaas en hesp, alstublieft.","Булочку з сиром і шинкою, будь ласка."],
@@ -751,7 +751,7 @@ Object.assign(DATA,{
   ["course_ex11_26","de havermout","oatmeal","les flocons d'avoine","вівсянка","الشوفان","🥣","Ik eet havermout als ontbijt.","На сніданок я їм вівсянку."],
   ["course_ex11_27","de muesli","muesli","le muesli","мюслі","الموسلي","🥣","Muesli met yoghurt is gezond.","Мюслі з йогуртом — корисні."],
   ["course_ex11_28","het volkorenbrood","wholemeal bread","le pain complet","цільнозерновий хліб","خبز القمح الكامل","🍞","Volkorenbrood is gezond.","Цільнозерновий хліб корисний."],
-  ["course_ex11_29","het wit brood","white bread","le pain blanc","білий хліб","الخبز الأبيض","🍞","Ik vind wit brood lekker.","Мені смакує білий хліб."],
+  ["course_ex11_29","het witte brood","white bread","le pain blanc","білий хліб","الخبز الأبيض","🍞","Ik vind wit brood lekker.","Мені смакує білий хліб."],
   ["course_ex11_30","de boterham – de boterhammen","slice of bread, sandwich","la tartine","скибка хліба, бутерброд","شريحة خبز","🥪","Ik neem twee boterhammen mee naar het werk.","Я беру на роботу два бутерброди."],
   ["course_ex11_31","het broodje – de broodjes","bread roll","le petit pain","булочка","الخبز الصغير","🥖","Mag ik een broodje met kaas?","Можна булочку з сиром?"],
   ["course_ex11_32","de drank – de dranken","drink","la boisson","напій","المشروب","🥤","Welke dranken zijn gezond?","Які напої корисні?"],
@@ -863,7 +863,7 @@ werk:R([
   ["wk_3", "de baas / chef", "boss", "le patron", "бос / начальник", "المدير", "👔", "Mijn baas is streng.", "Мій бос суворий."],
   ["wk_4", "de vergadering", "meeting", "la réunion", "нарада / зустріч", "الاجتماع", "🗓️", "We hebben een vergadering om 10 uur.", "У нас нарада о 10."],
   ["wk_5", "de computer", "computer", "l'ordinateur", "комп’ютер", "الحاسوب", "💻", "Ik werk op de computer.", "Я працюю за комп’ютером."],
-  ["wk_6", "de email", "email", "l'e-mail", "електронна пошта", "البريد الإلكتروني", "📧", "Ik stuur een email.", "Я надсилаю email."],
+  ["wk_6", "de e-mail", "email", "l'e-mail", "електронний лист", "البريد الإلكتروني", "📧", "Ik stuur een e-mail.", "Я надсилаю електронного листа."],
   ["wk_7", "het salaris / loon", "salary", "le salaire", "зарплата", "الراتب", "💰", "Ik krijg mijn salaris op het einde van de maand.", "Я отримую зарплату в кінці місяця."],
   ["wk_8", "de bank", "bank", "la banque", "банк", "البنك", "🏦", "Ik ga naar de bank.", "Я йду в банк."],
   ["wk_9", "de rekening", "account / bill", "le compte / la facture", "рахунок", "الحساب", "💳", "Wat is het nummer van je rekening?", "Який номер твого рахунку?"],
@@ -950,7 +950,7 @@ DATA.verbs.items.push(...R([
   ["vx_48", "uitleggen", "to explain", "expliquer", "пояснювати", "يشرح", "💬", "Kunt u dat uitleggen?", "Чи можете це пояснити?"],
   ["vx_49", "vertellen", "to tell", "raconter / dire", "розповідати", "يروي", "🗣️", "Vertel me over je werk.", "Розкажи мені про свою роботу."],
   ["vx_50", "ontmoeten", "to meet", "rencontrer", "зустрічати", "يلتقي", "🤝", "Leuk je te ontmoeten!", "Приємно познайомитися!"],
-  ["vx_51", "afspreken", "to make an appointment", "prendre rendez-vous", "домовлятися", "يتفق على موعد", "📅", "Kunnen we afspreken morgen?", "Можемо домовитися на завтра?"]
+  ["vx_51", "afspreken", "to make an appointment", "prendre rendez-vous", "домовлятися", "يتفق على موعد", "📅", "Kunnen we morgen afspreken?", "Можемо домовитися на завтра?"]
 
 
 ]).items);
@@ -1259,7 +1259,9 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==u
 const tgt=e=>{e.lang=targetLang;e.dir="ltr";return e};
 const iconBox=ic=>{const d=el("div","icon-box"+(ic.includes("kt-img")||ic.includes("card-3d")?" kt":""));d.setAttribute("aria-hidden","true");if(ic.startsWith("<"))d.innerHTML=ic;else d.textContent=ic;return d};
 function questionPicture(it,context={}){
- const label=String(it?.nl||it?.sentence||it?.q?.uk||it?.q?.en||"Ілюстрація до питання");
+ // TEST-055B (QA-054-019): the picture of a gap sentence must not read out the answer to a screen reader.
+ const gapLabel={uk:"Ілюстрація до речення",en:"Illustration for the sentence",fr:"Illustration de la phrase",ar:"رسم توضيحي للجملة"};
+ const label=it?.gap?(gapLabel[uiLang]||gapLabel.en):String(it?.nl||it?.sentence||it?.q?.uk||it?.q?.en||"Ілюстрація до питання");
  const sceneFile=globalThis.LerenScenes?.[String(it?.id||"")];
  if(sceneFile){const box=el("div","question-picture scene-3d");box.setAttribute("role","img");box.setAttribute("aria-label",label);const img=el("img");img.src=`./img/scenes/${sceneFile}`;img.alt=label;box.appendChild(img);return box}
  // Our own drawing first (the card's SVG, or the drawing for this emoji), then the bundled emoji pack.
@@ -2238,7 +2240,12 @@ function makeOptions(cur){
  // TEST-052: synonyms and Belgian/Netherlands variants (de vestiaire = de garderobe, de boete = de bekeuring = de bon)
  // are never offered as a wrong answer: they are linked (book words «=id») or mean the same once «(BE)», «(NL)» … are dropped.
  const bare=v=>String(v||"").toLowerCase().replace(/\([^)]*\)/g,"").replace(/\s+/g," ").trim();
- const same=(a,b)=>a.pair===b.id||b.pair===a.id||(a.pair&&a.pair===b.pair)||bare(meaningFor(a))===bare(meaningFor(b))||bare(labelFor(a))===bare(labelFor(b));
+ // TEST-055B (QA-054-002): a word that shares a whole meaning with the asked one (het afval «сміття, відходи» / het vuilnis «сміття»,
+ // de balie «стійка, віконце» / het loket «віконце / каса») is a right answer too. Brackets stay part of the meaning
+ // («рука (кисть)» and «рука (від плеча)» differ), so only true synonyms are left out.
+ const whole=v=>String(v||"").toLowerCase().replace(/\([^)]*\)/g,m=>m.replace(/[\/,;]/g," ")).split(/[\/,;]|\s[–-]\s/).map(z=>z.replace(/\s+/g," ").trim()).filter(Boolean);
+ const mine=new Set(whole(meaningFor(cur))),shares=x=>whole(meaningFor(x)).some(z=>mine.has(z));
+ const same=(a,b)=>a.pair===b.id||b.pair===a.id||(a.pair&&a.pair===b.pair)||bare(meaningFor(a))===bare(meaningFor(b))||bare(labelFor(a))===bare(labelFor(b))||shares(a);
  const cp=new Set(parts(correct)),clash=v=>parts(v).some(z=>cp.has(z)),pool=shuffle(itemsFor().filter(x=>x.id!==cur.id&&!x.gap&&g(x)!==g(cur)&&!same(x,cur)));
  for(const pass of [0,1])for(const x of pool){
   if(out.length>=3)break;

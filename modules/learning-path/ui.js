@@ -348,8 +348,13 @@
    }
    return figure;
   }
+  // TEST-055B (QA-054-032): Fisher–Yates. A comparator-random sort left the right answer first or last in about two questions of three.
+  const mix=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
+  // The same exercise keeps its order when the screen is drawn again (language change, focus, resize).
+  let optMemo={key:'',ids:null};
   function options(w,listen){
-   const key=listen?lang:'nl',value=w[key]||w.uk,session=screen==='placement'?null:model.state.session,lesson=session?.lesson&&model.lesson(session.lesson),chapterWords=lesson?chapter(lesson).lessons.flatMap(l=>l.ids):[],nearby=[...new Set([...(session?.ids||[]),...chapterWords])].map(word),pool=[...nearby.sort(()=>Math.random()-.5),...[...course.cards.values()].sort(()=>Math.random()-.5)],seen=new Set([value]),opts=[{text:value,ok:true}];
+   const key=listen?lang:'nl',value=w[key]||w.uk,session=screen==='placement'?null:model.state.session,lesson=session?.lesson&&model.lesson(session.lesson),chapterWords=lesson?chapter(lesson).lessons.flatMap(l=>l.ids):[],nearby=[...new Set([...(session?.ids||[]),...chapterWords])].map(word),pool=[...mix(nearby.filter(Boolean)),...mix([...course.cards.values()])],seen=new Set([value]),opts=[{text:value,ok:true,id:w.id}];
+   const optKey=w.id+'|'+(listen?1:0)+'|'+(session?.index??'')+'|'+(session?.phase??'')+'|'+screen;if(optKey===optMemo.key&&optMemo.ids){const again=optMemo.ids.map(id=>{const x=id===w.id?w:word(id);return {text:(x&&(x[key]||x.uk))||'',ok:id===w.id}});if(again.every(o=>o.text))return again}
    // Distinct text prevents two visually identical valid answers.
    // 285: distractors of the same kind, lesson words first, no near-synonyms
    const shape=v=>{const x=String(v).trim(),n=x.split(/\s+/).length;return /[.?!]$/.test(x)||n>3?'s':n>1?'p':'w'},want=shape(value);
@@ -357,11 +362,14 @@
    const own=[stems(value),stems(w.nl)],close=x=>[stems(x[key]||x.uk),stems(x.nl)].some((S,i)=>[...S].some(z=>own[i].has(z)));
    const learned=new Set(session?.ids||[]);
    // TEST-052: a synonym or Belgian/Netherlands variant (de vestiaire = de garderobe) is a correct answer too: never a distractor.
-   const bare=v=>String(v||'').toLowerCase().replace(/\([^)]*\)/g,'').replace(/\s+/g,' ').trim(),same=x=>x.pair===w.id||w.pair===x.id||(w.pair&&x.pair===w.pair)||bare(x.uk)===bare(w.uk)||bare(x[lang])===bare(w[lang])&&!!bare(w[lang])||bare(x.nl)===bare(w.nl);
+   // TEST-055B (QA-054-002): a word that shares a whole meaning with the asked one («сміття, відходи» / «сміття») is right too; brackets stay part of a meaning.
+   const whole=v=>String(v||'').toLowerCase().replace(/\([^)]*\)/g,m=>m.replace(/[\/,;]/g,' ')).split(/[\/,;]|\s[–-]\s/).map(z=>z.replace(/\s+/g,' ').trim()).filter(Boolean);
+   const mineUk=new Set(whole(w.uk)),mineL=new Set(whole(w[lang])),shares=x=>whole(x.uk).some(z=>mineUk.has(z))||lang!=='uk'&&whole(x[lang]).some(z=>mineL.has(z));
+   const bare=v=>String(v||'').toLowerCase().replace(/\([^)]*\)/g,'').replace(/\s+/g,' ').trim(),same=x=>x.pair===w.id||w.pair===x.id||(w.pair&&x.pair===w.pair)||bare(x.uk)===bare(w.uk)||bare(x[lang])===bare(w[lang])&&!!bare(w[lang])||bare(x.nl)===bare(w.nl)||shares(x);
    const tiers=[x=>learned.has(x.id)&&shape(x[key]||x.uk)===want,x=>shape(x[key]||x.uk)===want,x=>shape(x[key]||x.uk)!=='s'||want==='s',()=>true];
-   for(const fit of tiers){for(const x of pool){if(opts.length===4)break;const text=x[key]||x.uk;if(!seen.has(text)&&x.id!==w.id&&!same(x)&&!close(x)&&fit(x)){seen.add(text);opts.push({text,ok:false})}}if(opts.length===4)break}
-   for(const x of pool){if(opts.length===4)break;const text=x[key]||x.uk;if(!seen.has(text)&&x.id!==w.id&&!same(x)){seen.add(text);opts.push({text,ok:false})}}
-   return opts.sort(()=>Math.random()-.5);
+   for(const fit of tiers){for(const x of pool){if(opts.length===4)break;const text=x[key]||x.uk;if(!seen.has(text)&&x.id!==w.id&&!same(x)&&!close(x)&&fit(x)){seen.add(text);opts.push({text,ok:false,id:x.id})}}if(opts.length===4)break}
+   for(const x of pool){if(opts.length===4)break;const text=x[key]||x.uk;if(!seen.has(text)&&x.id!==w.id&&!same(x)){seen.add(text);opts.push({text,ok:false,id:x.id})}}
+   const out=mix(opts);optMemo={key:optKey,ids:out.map(o=>o.id)};return out.map(({text,ok})=>({text,ok}));
   }
   function exercises(){
    const s=model.state.session;if(!s){go('home');return}
@@ -490,6 +498,8 @@
   // tab's progress); the home and the map show it at once, a running lesson is not interrupted.
   root.ownerDocument?.defaultView?.addEventListener('storage',e=>{if(e.key!==null&&e.key!==model.key)return;const busy=focusOn()||screen==='talk';if(model.sync(!busy)&&!busy)render()});
   render();return {talk(id){if(!talkOk||!model.lesson(id))return false;beginTalk(id);return true},talkCoverage,talkReady,startFirst,startPlacement,refresh(){lang=bridge.language();render()},home(){go('home')},chapter(id){if(course.chapters.some(c=>c.id===id))openMap(id)},open(){go(talkOpen()&&screen==='talk'?'talk':'home')},review(ids){if(!model.reviewWords(ids))return false;go('lesson');return true},pauseSpeech(){talkView.cancel();bridge.stop()},model,conversation,
+   // TEST-055B: read-only, for tests — the answer options of a course word (a fresh draw each call).
+   optionsFor(id,listen){const w=word(id);if(!w)return [];optMemo.key='';const o=options(w,!!listen);optMemo.key='';return o},courseCards(){return [...course.cards.values()]},
    // TEST-050: the bottom navigation opens «Today» or «Learn» (the course map), and can start today's session.
    today(){go('home')},map(){openMap()},start(){if(guidedOn())guidedStart()},get screen(){return screen}};
  }
