@@ -35,7 +35,8 @@
   // A started but unfinished conversation (left for another screen or closed the app) is offered on the home screen.
   const talkOpen=()=>talkOk&&!!model.lesson(conversation.state.lesson)&&conversation.unfinished(); // release 292: 5–8 turns, not 3
   const languages=['uk','en','fr','ar'];let lang=bridge.language(),screen='home',feedback=null,mapLevel='A1.1',mapChapter=null,autoSaid=null,autoNext=null;
-  const t=k=>copy[lang][k],word=id=>course.cards.get(id),translation=w=>w[lang]||w.uk,title=ch=>(names[ch.id]||['📖',ch.nl,ch.nl,ch.nl,ch.nl])[languages.indexOf(lang)+1],icon=ch=>(names[ch.id]||['📖'])[0];
+  const t=k=>copy[lang][k],word=id=>course.cards.get(id),xl=()=>{const e=bridge.explain?.();return languages.includes(e)?e:lang},translation=w=>w[xl()]||w.uk, // TEST-055B (QA-054-005): translations in the explanation language
+  title=ch=>(names[ch.id]||['📖',ch.nl,ch.nl,ch.nl,ch.nl])[languages.indexOf(lang)+1],icon=ch=>(names[ch.id]||['📖'])[0];
   const node=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
   const button=(label,fn,primary=false)=>{const b=node('button',primary?'lp-button lp-primary':'lp-button',label);b.type='button';b.onclick=fn;return b};
   // TEST-050: a random LIFE call must not interrupt an active lesson. The module stays loaded (its own tests, later Smart
@@ -381,7 +382,7 @@
   // The same exercise keeps its order when the screen is drawn again (language change, focus, resize).
   let optMemo={key:'',ids:null};
   function options(w,listen){
-   const key=listen?lang:'nl',value=w[key]||w.uk,session=screen==='placement'?null:model.state.session,lesson=session?.lesson&&model.lesson(session.lesson),chapterWords=lesson?chapter(lesson).lessons.flatMap(l=>l.ids):[],nearby=[...new Set([...(session?.ids||[]),...chapterWords])].map(word),pool=[...mix(nearby.filter(Boolean)),...mix([...course.cards.values()])],seen=new Set([value]),opts=[{text:value,ok:true,id:w.id}];
+   const key=listen?xl():'nl',value=w[key]||w.uk,session=screen==='placement'?null:model.state.session,lesson=session?.lesson&&model.lesson(session.lesson),chapterWords=lesson?chapter(lesson).lessons.flatMap(l=>l.ids):[],nearby=[...new Set([...(session?.ids||[]),...chapterWords])].map(word),pool=[...mix(nearby.filter(Boolean)),...mix([...course.cards.values()])],seen=new Set([value]),opts=[{text:value,ok:true,id:w.id}];
    const optKey=w.id+'|'+(listen?1:0)+'|'+(session?.index??'')+'|'+(session?.phase??'')+'|'+screen;if(optKey===optMemo.key&&optMemo.ids){const again=optMemo.ids.map(id=>{const x=id===w.id?w:word(id);return {text:(x&&(x[key]||x.uk))||'',ok:id===w.id}});if(again.every(o=>o.text))return again}
    // Distinct text prevents two visually identical valid answers.
    // 285: distractors of the same kind, lesson words first, no near-synonyms
@@ -392,7 +393,7 @@
    // TEST-052: a synonym or Belgian/Netherlands variant (de vestiaire = de garderobe) is a correct answer too: never a distractor.
    // TEST-055B (QA-054-002): a word that shares a whole meaning with the asked one («сміття, відходи» / «сміття») is right too; brackets stay part of a meaning.
    const whole=v=>String(v||'').toLowerCase().replace(/\([^)]*\)/g,m=>m.replace(/[\/,;]/g,' ')).split(/[\/,;]|\s[–-]\s/).map(z=>z.replace(/\s+/g,' ').trim()).filter(Boolean);
-   const mineUk=new Set(whole(w.uk)),mineL=new Set(whole(w[lang])),shares=x=>whole(x.uk).some(z=>mineUk.has(z))||lang!=='uk'&&whole(x[lang]).some(z=>mineL.has(z));
+   const xe=xl(),mineUk=new Set(whole(w.uk)),mineL=new Set(whole(w[xe])),shares=x=>whole(x.uk).some(z=>mineUk.has(z))||xe!=='uk'&&whole(x[xe]).some(z=>mineL.has(z));
    const bare=v=>String(v||'').toLowerCase().replace(/\([^)]*\)/g,'').replace(/\s+/g,' ').trim(),same=x=>x.pair===w.id||w.pair===x.id||(w.pair&&x.pair===w.pair)||bare(x.uk)===bare(w.uk)||bare(x[lang])===bare(w[lang])&&!!bare(w[lang])||bare(x.nl)===bare(w.nl)||shares(x);
    const tiers=[x=>learned.has(x.id)&&shape(x[key]||x.uk)===want,x=>shape(x[key]||x.uk)===want,x=>shape(x[key]||x.uk)!=='s'||want==='s',()=>true];
    for(const fit of tiers){for(const x of pool){if(opts.length===4)break;const text=x[key]||x.uk;if(!seen.has(text)&&x.id!==w.id&&!same(x)&&!close(x)&&fit(x)){seen.add(text);opts.push({text,ok:false,id:x.id})}}if(opts.length===4)break}

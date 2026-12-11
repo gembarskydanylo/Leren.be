@@ -1218,6 +1218,11 @@ function loadStore(){try{const v=JSON.parse(localStorage.getItem("poly_progress"
 
 let targetLang=validStored("poly_target",LANGS,"nl"),uiLang=validStored("poly_ui",UI_LANGS,"uk");
 if(targetLang===uiLang)uiLang="uk";
+// TEST-055B (QA-054-005, owner decision): «the language I learn» is the course (LerenCourses, as in onboarding). The old mode
+// «English / French» = the Dutch topics with English / French answers is not offered any more; a saved one opens that course.
+if(targetLang!=="nl"){try{const R=window.LerenCourses;if(R)R.choose(localStorage,targetLang);localStorage.setItem("poly_target","nl")}catch(e){}targetLang="nl"}
+// …and a course in the interface language never runs with that interface (QA-054-023: no French explained in French).
+try{const c=window.LerenCourses&&LerenCourses.current(localStorage);if(c&&c!=="nl"&&c===uiLang)uiLang="uk"}catch(e){}
 
 let currentCat=validStored("poly_cat",CATEGORIES.map(c=>c.id),"comm");
 let tab=validStored("poly_tab",["all",...CATEGORIES.flatMap(c=>c.tabs)],"questions");
@@ -1402,8 +1407,15 @@ function itemsFor(k=tab){
  return (DATA[k]&&DATA[k].items)||[];
 }
 
+// TEST-055B (QA-054-005): four separate languages — the interface (uiLang: menus, buttons, hints), the language the learner
+// studies (the course: learnLang), the explanation language (translations of words and sentences, examples, the dictionary and
+// Lexi's explanations; «auto» = the interface) and the microphone language (Lexi: leren_lexi_mic_v1). Explanations are never in
+// the studied language itself (English explained in English): then they use the interface, or Ukrainian.
+const EXPLAIN_KEY="leren_explain_lang";
+const learnLang=()=>{try{return window.LerenCourses?LerenCourses.current(localStorage):"nl"}catch(e){return "nl"}};
+function explainLang(){let l=validStored(EXPLAIN_KEY,UI_LANGS,"")||uiLang;const s=learnLang();if(l===s)l=uiLang!==s?uiLang:"uk";return l}
 const labelFor=(it,lang=targetLang)=>String(it[lang]??it.nl??"");
-const meaningFor=it=>String(it[uiLang]??it.uk??it.nl??"");
+const meaningFor=it=>String(it[explainLang()]??it.uk??it.nl??"");
 const artOf=it=>tab!=="dehet"?"":targetLang==="nl"?(it.art_nl||""):targetLang==="fr"?(it.art_fr||""):"";
 const shown=it=>(artOf(it)?artOf(it)+" ":"")+labelFor(it);
 
@@ -1786,8 +1798,7 @@ function updateHeader(){
  $("lblCat").textContent=u.lCat;
  $("lblSub").textContent=u.lSub;
  $("lblMode").textContent=u.lMode;
- $("targetLangPicker").value=targetLang;
- $("uiLangPicker").value=uiLang;
+ renderLangRows(); // TEST-055B (QA-054-005): four language rows
  const headerUiPicker=$("headerUiLangPicker");
  if(headerUiPicker)headerUiPicker.value=uiLang;
  const headerFlag=$("headerLangFlag"),headerCode=$("headerLangCode"); // TEST-044: flag drawn in CSS + two-letter code (emoji flags are replaced by bundled art, and SA has none)
@@ -1980,7 +1991,44 @@ function afterLangChange(){
  saveStore();updateHeader();buildNav();newRound();
  if(typeof acctRender==="function")acctRender();if(typeof renderPushRow==="function")renderPushRow(); // blocks built once at start
 }
-function changeTargetLang(l){if(!LANGS.includes(l))return;targetLang=l;if(targetLang===uiLang)uiLang=targetLang==="en"?"uk":"en";afterLangChange()}
+// TEST-055B (QA-054-005): «Мова, яку вчу» → English / Français opens that course (Beta), exactly as the onboarding does; Dutch
+// closes it. It no longer turns the Dutch cards into English / French answers. A course in the interface language is refused
+// (QA-054-023: English explained in English): its option is disabled in Settings.
+function changeTargetLang(l){
+ if(!LANGS.includes(l))return;const R=window.LerenCourses,P=window.LerenCoursePlayer;targetLang="nl";
+ if(l!=="nl"&&(l===uiLang||!R||!P||!R.choose(localStorage,l))){renderLangRows();return}
+ if(l==="nl"){if(R)R.choose(localStorage,"nl");document.querySelector(".cp-stage")?.remove();document.documentElement.classList.remove("cp-open")}
+ afterLangChange();renderLangRows();if(typeof learningPath!=="undefined"&&learningPath)learningPath.refresh();
+ if(l==="nl")return;
+ closeSheet("settingsSheet");setView("path");
+ setTimeout(()=>{if(!learningPath)initLearningPath();if(learningPath)learningPath.refresh();renderDock();P.open(l,uiLang,{start:false,onClose:()=>{if(learningPath)learningPath.refresh()}})},60);
+}
+const LANG_ROWS={
+ uk:{ui:"Мова інтерфейсу",uiHint:"Меню, кнопки й підказки",learn:"Мова, яку вчу",explain:"Мова пояснень",explainHint:"Переклади слів і речень, приклади, словник, пояснення Lexi",auto:"Як інтерфейс",micChat:"Мікрофон у розмові з Lexi",micAsk:"Мікрофон у запитаннях до Lexi",micTarget:"Мова, яку вчу",micExplain:"Мова пояснень",full:"повний курс A1.1–A2",beta:"Beta",soon:"Незабаром",sameAsUi:"не може збігатися з мовою інтерфейсу"},
+ en:{ui:"Interface language",uiHint:"Menus, buttons and hints",learn:"Language I learn",explain:"Explanation language",explainHint:"Translations of words and sentences, examples, dictionary, Lexi's explanations",auto:"Same as interface",micChat:"Microphone in conversations with Lexi",micAsk:"Microphone in questions to Lexi",micTarget:"Language I learn",micExplain:"Explanation language",full:"full course A1.1–A2",beta:"Beta",soon:"Coming soon",sameAsUi:"cannot be the interface language"},
+ fr:{ui:"Langue de l’interface",uiHint:"Menus, boutons et aides",learn:"Langue que j’apprends",explain:"Langue des explications",explainHint:"Traductions des mots et des phrases, exemples, dictionnaire, explications de Lexi",auto:"Comme l’interface",micChat:"Micro dans les conversations avec Lexi",micAsk:"Micro dans les questions à Lexi",micTarget:"Langue que j’apprends",micExplain:"Langue des explications",full:"cours complet A1.1–A2",beta:"Bêta",soon:"Bientôt",sameAsUi:"ne peut pas être la langue de l’interface"},
+ ar:{ui:"لغة الواجهة",uiHint:"القوائم والأزرار والتلميحات",learn:"اللغة التي أتعلّمها",explain:"لغة الشرح",explainHint:"ترجمة الكلمات والجمل، الأمثلة، القاموس، شروح Lexi",auto:"مثل الواجهة",micChat:"الميكروفون في المحادثة مع Lexi",micAsk:"الميكروفون في الأسئلة إلى Lexi",micTarget:"اللغة التي أتعلّمها",micExplain:"لغة الشرح",full:"دورة كاملة A1.1–A2",beta:"تجريبي",soon:"قريبًا",sameAsUi:"لا يمكن أن تكون لغة الواجهة"}};
+// Settings: the four language rows, their values and the state of each course (full / Beta / Coming soon), kept in step.
+function renderLangRows(){
+ const T=LANG_ROWS[uiLang]||LANG_ROWS.uk,R=window.LerenCourses,cur=learnLang(),set=(id,v)=>{const e=$(id);if(e)e.textContent=v};
+ set("uiLabel",T.ui);set("uiHint",T.uiHint);set("targetLabel",T.learn);set("explainLabel",T.explain);set("explainHint",T.explainHint);
+ set("micChatLabel",T.micChat);set("micAskLabel",T.micAsk);
+ const tp=$("targetLangPicker");
+ if(tp){const avail=new Set(R?R.available(localStorage).map(c=>c.id):["nl"]);
+  for(const o of tp.options){const id=o.value,info=R&&R.COURSES&&R.COURSES[id],flag=info?info.flag:"",name=R?R.name(id,uiLang):id;
+   const state=id==="nl"?"":avail.has(id)&&(id==="en"||id==="fr")?" · "+T.beta:" · "+T.soon;
+   o.textContent=(id==="nl"?"🇧🇪":flag)+" "+name+state;o.disabled=id!=="nl"&&(!avail.has(id)||id===uiLang);o.title=id===uiLang?T.sameAsUi:""}
+  tp.value=cur}
+ const st=$("targetHint");if(st){let txt=T.full;if(cur!=="nl"){try{const s=window.LerenCoursePlayer&&LerenCoursePlayer.status(cur,uiLang);txt=T.beta+(s?" · "+LerenToday.tr(uiLang).betaChip(s.total,s.levels):"")}catch(e){txt=T.beta}}st.textContent=(R?R.name(cur,uiLang):cur)+" — "+txt}
+ const up=$("uiLangPicker");if(up){up.value=uiLang;for(const o of up.options){o.disabled=o.value!=="uk"&&o.value===cur;o.title=o.disabled?T.sameAsUi:""}}
+ const ep=$("explainLangPicker");if(ep){for(const o of ep.options)o.textContent=o.value==="auto"?T.auto+" ("+uiLang.toUpperCase()+")":(LANG_NAMES[o.value]||o.value);
+  for(const o of ep.options)o.disabled=o.value===cur;ep.value=validStored(EXPLAIN_KEY,UI_LANGS,"")||"auto"}
+ const mic=lexiMicLang(),mc=$("micChatPicker"),ma=$("micAskPicker");
+ for(const [sel,v] of [[mc,mic.chat],[ma,mic.ask]])if(sel){sel.options[0].textContent=T.micTarget+" · "+(R?R.name(cur,uiLang):cur);sel.options[1].textContent=T.micExplain+" · "+(LANG_NAMES[explainLang()]||explainLang());sel.value=v}
+ if(typeof syncFlagFaces==="function")syncFlagFaces();
+}
+function changeExplainLang(v){try{if(v==="auto"||!UI_LANGS.includes(v))localStorage.removeItem(EXPLAIN_KEY);else localStorage.setItem(EXPLAIN_KEY,v)}catch(e){}afterLangChange();renderLangRows();if(typeof learningPath!=="undefined"&&learningPath)learningPath.refresh()}
+function changeMicLang(kind,v){const m=lexiMicLang();m[kind]=v==="explain"?"explain":"target";lsSet("leren_lexi_mic_v1",m);renderLangRows()}
 function changeUiLang(l){if(!UI_LANGS.includes(l))return;uiLang=l;if(targetLang===uiLang)targetLang=uiLang==="en"?"nl":"en";afterLangChange()}
 
 let autoSpeech=lsGet("leren_auto_speech",true);
@@ -2364,7 +2412,7 @@ function renderStudyControls(card){
  fb.appendChild(el("strong","",u.meaning+": "+meaningFor(item)));
  wordNote(fb);
  if(item["ex_"+targetLang])fb.appendChild(tgt(el("p","example",item["ex_"+targetLang])));
- if(item["ex_"+uiLang])fb.appendChild(el("p","",item["ex_"+uiLang]));
+ if(item["ex_"+explainLang()])fb.appendChild(el("p","",item["ex_"+explainLang()]));
  card.appendChild(fb);
  const row=el("div","row study-row");
  const hear=el("button","btn listen",u.repeat||u.listen);hear.type="button";hear.onclick=()=>say(spoken(),hear);row.appendChild(hear);
@@ -2398,7 +2446,7 @@ function answer(ok,btn){
  fb.appendChild(tgt(el("p","",shown(item))));
  fb.appendChild(el("p","",meaningFor(item)));
  wordNote(fb);
- const exK="ex_"+targetLang,trK="ex_"+uiLang;
+ const exK="ex_"+targetLang,trK="ex_"+explainLang();
  if(item[exK])fb.appendChild(tgt(el("p","example",item[exK])));
  if(item[trK])fb.appendChild(el("p","",item[trK]));
  if(gain===2)fb.appendChild(el("p","xp-note",pgU().easyXp));
@@ -3650,6 +3698,9 @@ function updateModeButtons(){
 
 $("targetLangPicker").addEventListener("change",e=>changeTargetLang(e.target.value));
 $("uiLangPicker").addEventListener("change",e=>changeUiLang(e.target.value));
+$("explainLangPicker")?.addEventListener("change",e=>changeExplainLang(e.target.value));
+$("micChatPicker")?.addEventListener("change",e=>changeMicLang("chat",e.target.value));
+$("micAskPicker")?.addEventListener("change",e=>changeMicLang("ask",e.target.value));
 $("headerUiLangPicker").addEventListener("change",e=>changeUiLang(e.target.value));
 
 // --- Mini translator / word search ---
@@ -3844,7 +3895,7 @@ DICT_UI.ar=Object.assign({},DICT_UI.en,{pos:{n:"اسم",v:"فعل",adj:"صفة",
  filters:[["","الكل"],["n","أسماء"],["v","أفعال"],["adj","صفات"],["phr","عبارات"]],wod:"كلمة اليوم",recent:"عمليات البحث الأخيرة",mine:"كلماتي",mineEmpty:"اضغط ☆ بجانب الكلمة لحفظها هنا.",tryT:"جرّب:",listen:"استمع",ex:"مثال",fromLessons:"من الدروس"});
 const dU=()=>DICT_UI[uiLang]||DICT_UI.en;
 const DICT={ix:null,loading:null,offline:false,retryAt:0,fails:0,pos:"",open:-1,corpus:null};
-function dictTr(e){return uiLang==="uk"?e.uk:uiLang==="fr"?(e.fr||e.en):uiLang==="ar"?(e.ar||e.en):e.en}
+function dictTr(e){const l=explainLang();return l==="uk"?e.uk:l==="fr"?(e.fr||e.en):l==="ar"?(e.ar||e.en):e.en}
 function dictMerge(list){
  const key=(w,p)=>w.toLowerCase()+"|"+p,byKey=new Map(),byW=new Map(),byPl=new Map();
  list.forEach(e=>{byKey.set(key(e.w,e.p),e);if(!byW.has(e.w.toLowerCase()))byW.set(e.w.toLowerCase(),e);if(e.pl)byPl.set(e.pl.toLowerCase(),e)});
@@ -4212,7 +4263,7 @@ function renderShellText(){
  const sb=$("settingsBtn");sb.replaceChildren(ico("settings"));sb.title=n.settings;sb.setAttribute("aria-label",n.settings);
  $("settingsTitle").textContent=n.settings;$("topicsTitle").textContent=n.topics;$("lblLevel").textContent=n.level;
  document.querySelectorAll(".sheet-x").forEach(x=>{x.replaceChildren(ico("close"));x.setAttribute("aria-label",n.close)});
- $("targetLabel").textContent=n.learn;$("uiLabel").textContent=n.expl;
+ renderLangRows();
  $("voiceRowLabel").textContent=n.voice;
  const saved=lsGet("leren_voice_"+targetLang,""),ru=getUI();
  $("voiceRowValue").textContent=recordedAvailable()&&useRecorded()?String((recVoice()==="f"?ru.voiceRecordedF:ru.voiceRecorded)||"").replace(/^🎙\s*/,""):saved?(""+saved).split("|")[1]||saved:n.voiceDevice;
@@ -4307,10 +4358,10 @@ function welcomeScreen(then,onTour){
 }
 // TEST-019 · First run: language + goal, «How much Dutch?», a short check or the basics (never forced); zero → first A1.1 lesson.
 const ONB_UI={
- uk:{lang:"Мова пояснень",next:"Далі",back:"‹ Назад",q:"Скільки нідерландської ти вже знаєш?",qHint:"Ніякого іспиту. Відповідь лише допоможе вибрати, з чого почати.",zero:"Починаю з нуля",zeroS:"Одразу відкриємо перший урок: привітання й знайомство",words:"Знаю кілька слів",wordsS:"Наприклад: hallo, dank je, ja, nee",speak:"Можу трохи говорити",speakS:"Можу сказати кілька простих речень",how:"Як почнемо?",howHint:"Обидва шляхи ведуть до уроків. Перевірку можна пройти й пізніше або не проходити зовсім.",check:"Пройти коротку перевірку",checkS:"12 коротких питань · приблизно 3 хв · це не іспит",basics:"Почати з основ",basicsS:"Перший урок: привітання й знайомство"},
- en:{lang:"Explanation language",next:"Next",back:"‹ Back",q:"How much Dutch do you already know?",qHint:"No exam. Your answer only helps us choose where to start.",zero:"Starting from zero",zeroS:"We open the first lesson right away: greetings and introductions",words:"I know a few words",wordsS:"For example: hallo, dank je, ja, nee",speak:"I can speak a little",speakS:"I can say a few simple sentences",how:"How shall we start?",howHint:"Both ways lead to the lessons. You can take the check later, or not at all.",check:"Take a short check",checkS:"12 short questions · about 3 min · not an exam",basics:"Start with the basics",basicsS:"First lesson: greetings and introductions"},
- fr:{lang:"Langue des explications",next:"Suivant",back:"‹ Retour",q:"Quel est ton niveau de néerlandais ?",qHint:"Pas d’examen. Ta réponse nous aide seulement à choisir par où commencer.",zero:"Je pars de zéro",zeroS:"On ouvre tout de suite la première leçon : saluer et se présenter",words:"Je connais quelques mots",wordsS:"Par exemple : hallo, dank je, ja, nee",speak:"Je parle un peu",speakS:"Je peux dire quelques phrases simples",how:"Comment commencer ?",howHint:"Les deux chemins mènent aux leçons. Tu peux faire le bilan plus tard, ou pas du tout.",check:"Faire un court bilan",checkS:"12 questions courtes · environ 3 min · pas un examen",basics:"Commencer par les bases",basicsS:"Première leçon : saluer et se présenter"},
- ar:{lang:"لغة الشرح",next:"التالي",back:"عودة ›",q:"كم تعرف من الهولندية؟",qHint:"لا يوجد امتحان. إجابتك تساعدنا فقط في اختيار نقطة البداية.",zero:"أبدأ من الصفر",zeroS:"نفتح الدرس الأول فوراً: التحية والتعارف",words:"أعرف بعض الكلمات",wordsS:"مثلاً: hallo، dank je، ja، nee",speak:"أستطيع التحدث قليلاً",speakS:"أستطيع قول بعض الجمل البسيطة",how:"كيف نبدأ؟",howHint:"كلا الطريقين يقود إلى الدروس. يمكنك إجراء الاختبار لاحقاً أو عدم إجرائه.",check:"إجراء اختبار قصير",checkS:"١٢ سؤالاً قصيراً · نحو ٣ دقائق · ليس امتحاناً",basics:"البدء بالأساسيات",basicsS:"الدرس الأول: التحية والتعارف"}
+ uk:{lang:"Мова інтерфейсу й пояснень",next:"Далі",back:"‹ Назад",q:"Скільки нідерландської ти вже знаєш?",qHint:"Ніякого іспиту. Відповідь лише допоможе вибрати, з чого почати.",zero:"Починаю з нуля",zeroS:"Одразу відкриємо перший урок: привітання й знайомство",words:"Знаю кілька слів",wordsS:"Наприклад: hallo, dank je, ja, nee",speak:"Можу трохи говорити",speakS:"Можу сказати кілька простих речень",how:"Як почнемо?",howHint:"Обидва шляхи ведуть до уроків. Перевірку можна пройти й пізніше або не проходити зовсім.",check:"Пройти коротку перевірку",checkS:"12 коротких питань · приблизно 3 хв · це не іспит",basics:"Почати з основ",basicsS:"Перший урок: привітання й знайомство"},
+ en:{lang:"Interface and explanation language",next:"Next",back:"‹ Back",q:"How much Dutch do you already know?",qHint:"No exam. Your answer only helps us choose where to start.",zero:"Starting from zero",zeroS:"We open the first lesson right away: greetings and introductions",words:"I know a few words",wordsS:"For example: hallo, dank je, ja, nee",speak:"I can speak a little",speakS:"I can say a few simple sentences",how:"How shall we start?",howHint:"Both ways lead to the lessons. You can take the check later, or not at all.",check:"Take a short check",checkS:"12 short questions · about 3 min · not an exam",basics:"Start with the basics",basicsS:"First lesson: greetings and introductions"},
+ fr:{lang:"Langue de l’interface et des explications",next:"Suivant",back:"‹ Retour",q:"Quel est ton niveau de néerlandais ?",qHint:"Pas d’examen. Ta réponse nous aide seulement à choisir par où commencer.",zero:"Je pars de zéro",zeroS:"On ouvre tout de suite la première leçon : saluer et se présenter",words:"Je connais quelques mots",wordsS:"Par exemple : hallo, dank je, ja, nee",speak:"Je parle un peu",speakS:"Je peux dire quelques phrases simples",how:"Comment commencer ?",howHint:"Les deux chemins mènent aux leçons. Tu peux faire le bilan plus tard, ou pas du tout.",check:"Faire un court bilan",checkS:"12 questions courtes · environ 3 min · pas un examen",basics:"Commencer par les bases",basicsS:"Première leçon : saluer et se présenter"},
+ ar:{lang:"لغة الواجهة والشرح",next:"التالي",back:"عودة ›",q:"كم تعرف من الهولندية؟",qHint:"لا يوجد امتحان. إجابتك تساعدنا فقط في اختيار نقطة البداية.",zero:"أبدأ من الصفر",zeroS:"نفتح الدرس الأول فوراً: التحية والتعارف",words:"أعرف بعض الكلمات",wordsS:"مثلاً: hallo، dank je، ja، nee",speak:"أستطيع التحدث قليلاً",speakS:"أستطيع قول بعض الجمل البسيطة",how:"كيف نبدأ؟",howHint:"كلا الطريقين يقود إلى الدروس. يمكنك إجراء الاختبار لاحقاً أو عدم إجرائه.",check:"إجراء اختبار قصير",checkS:"١٢ سؤالاً قصيراً · نحو ٣ دقائق · ليس امتحاناً",basics:"البدء بالأساسيات",basicsS:"الدرس الأول: التحية والتعارف"}
 };
 const LANG_NAMES={uk:"Українська",en:"English",fr:"Français",ar:"العربية"};
 const START_KEY="leren_start_known_v1"; // zero | words | speak — the answer to the first-run question (no progress is changed)
@@ -5147,7 +5198,7 @@ const OM_UI={
   alt:"يقال هذا أيضًا في بلجيكا. في الدرس يُعلَّم عادةً: ",pickConj:"أي أداة ربط تناسب؟",ruleWant:"want → الفعل في المكان الثاني كالمعتاد",ruleOmdat:"omdat → الفعل في النهاية",
   ok:"صحيح!",no:"ليس تمامًا.",listen:"🔊 استمع",score:"من المحاولة الأولى",again:"مرة أخرى",other:"تمارين أخرى"}};
 const omU=()=>OM_UI[uiLang]||OM_UI.uk;
-const omTr=it=>it[uiLang]||it.en;
+const omTr=it=>it[explainLang()]||it.en;
 const omCount=8;
 function omStart(){
  const g=gU(),o=omU(),card=gHead(g.om,o.menu);
@@ -5440,7 +5491,7 @@ function mmEnd(){
 
 // --- 6. dictation ---
 function dcStart(){
- const pool=gPool();const sents=pool.filter(x=>x.ex_nl&&targetLang==="nl"&&x.ex_nl.split(" ").length<=8).map(x=>({t:x.ex_nl,tr:x["ex_"+uiLang]||x.ex_uk||""}));
+ const pool=gPool();const sents=pool.filter(x=>x.ex_nl&&targetLang==="nl"&&x.ex_nl.split(" ").length<=8).map(x=>({t:x.ex_nl,tr:x["ex_"+explainLang()]||x.ex_uk||""}));
  const words=pool.map(x=>({t:shown(x),tr:meaningFor(x)}));
  const uniq=a=>{const seen=new Set();return a.filter(x=>x.t&&!seen.has(x.t.toLowerCase())&&seen.add(x.t.toLowerCase()))};
  const list=shuffle(uniq(sents).length>=6?uniq(sents):uniq(words)).slice(0,6);gState={list,i:0,ok:0};dcRender();
@@ -5783,7 +5834,7 @@ async function lexiMount(scenario,ctx){
  lexiResume=null;
  v.chat=mod.mountLexiChat(root,{engine,demo,scope:host,
   assets:{avatar:"./img/lexi/lexi.webp",review:null},
-  initial:{ui:uiLang,target:targetLang,level,scenario,scene,...resume,theme:document.documentElement.dataset.theme==="dark"?"dark":"light",draft:!resume&&typeof ctx.send==="string"?ctx.send.slice(0,600):"",style:["talk","teacher","slow"].includes(lsGet("leren_ai_style",""))?lsGet("leren_ai_style",""):"talk",autoVoice:lsGet("leren_lexi_autovoice",true)!==false,micLang:lexiMicLang()},
+  initial:{ui:uiLang,explain:explainLang(),target:targetLang,level,scenario,scene,...resume,theme:document.documentElement.dataset.theme==="dark"?"dark":"light",draft:!resume&&typeof ctx.send==="string"?ctx.send.slice(0,600):"",style:["talk","teacher","slow"].includes(lsGet("leren_ai_style",""))?lsGet("leren_ai_style",""):"talk",autoVoice:lsGet("leren_lexi_autovoice",true)!==false,micLang:lexiMicLang()},
   context:{topic:ctx.topic||"",lesson:ctx.lesson||"",question:ctx.question||"",answer:ctx.answer||""},
   privacy:demo?null:LEXI_PRIVACY[uiLang]||LEXI_PRIVACY.en,
   sceneLabels:Object.fromEntries(Object.keys(LEXI_OLD_SCENES).map(k=>[k,lang(k)])),
@@ -6325,7 +6376,7 @@ function acctInit(){
 function initLearningPath(){
  const root=$("learningPath");if(!root||learningPath)return;
  learningPath=LerenLearningPath.mount(root,{
-  data:DATA,curriculum:LerenCurriculum,language:()=>uiLang,
+  data:DATA,curriculum:LerenCurriculum,language:()=>uiLang,explain:()=>explainLang(),
   level:()=>levelById(curLevel)?.name,setLevel:name=>{const L=LEVELS.find(l=>l.name===name);return !!L&&switchCourse(L.id)},
   lessonLabel:(id,lang)=>(UI[lang]||UI.uk).tabs[id],
   setLanguage:lang=>{uiLang=lang;saveStore();updateHeader()},
