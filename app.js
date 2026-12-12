@@ -5791,13 +5791,14 @@ function lexiOpen(scenario,ctx){const L=lexi(),sc=L?L.scenario(scenario):"free",
   if(!ready){if(view!=="games"){lexiReturn=view;setView("games")}gState={lexiRetry:()=>lexiOpen(scenario,ctx)};if(lexiBlocked(title))return;if(!aiConsent(title,()=>lexiOpen(scenario,ctx),sc==="grammar"||sc==="lesson"))return}}
  lexiMount(sc,c)}
 window.lexiOpen=lexiOpen;
-function lexiClose(fromHistory){const v=lexiView;if(!v)return;lexiView=null;
+function lexiClose(fromHistory){const v=lexiView;if(!v)return;lexiView=null;if(v.memo)aiRemember(v.memo);
  if(v.chat){
   const {ui,target,level,scenario,scene,messages,pending,busy,state,error,until}=v.chat.getState();
   // A request that was interrupted by closing the dialog can be retried explicitly.
   const restoredError=busy&&pending?{code:"network"}:error;
   lexiResume={key:v.key,initial:{ui,target,level,scenario,scene,messages,pending,
-   state:restoredError?(busy?"error":state):messages.length?"idle":"welcome",error:restoredError,until}};
+   state:restoredError?(busy?"error":state):messages.length?"idle":"welcome",error:restoredError,until},
+   memo:v.memo?{memoFrom:v.memo.memoFrom||0,memoAt:v.memo.memoAt||0}:null}; // TEST-055B: the notes already written for this conversation
  }
  try{v.chat&&v.chat.destroy()}catch(e){}try{gRec&&gRec.abort()}catch(e){}
  v.host.remove();v.inert.forEach(n=>{n.inert=false});document.documentElement.classList.remove("lexi-open");removeEventListener("keydown",v.esc,true);
@@ -5829,7 +5830,7 @@ async function lexiMount(scenario,ctx){
  catch(e){if(lexiView===v){lexiClose(false);toast(L?L.message(navigator.onLine===false?"offline":"network",uiLang):"Lexi …")}return}
  if(lexiView!==v)return;
  const engine=demo?{...mock.createDemoEngine(),voice:()=>L?L.voice():{listen:false,speak:false}}:L;
- const g=aiU(),memo={msgs:[],memoFrom:0,memoAt:0},lang=k=>LEXI_OLD_SCENES[k]&&(LEXI_OLD_SCENES[k][uiLang]||LEXI_OLD_SCENES[k].en);
+ const rm=lexiResume?.key===key?lexiResume.memo:null,g=aiU(),memo=v.memo={msgs:[],memoFrom:rm?.memoFrom||0,memoAt:rm?.memoAt||0},lang=k=>LEXI_OLD_SCENES[k]&&(LEXI_OLD_SCENES[k][uiLang]||LEXI_OLD_SCENES[k].en);
  const resume=lexiResume?.key===key?lexiResume.initial:null;
  lexiResume=null;
  v.chat=mod.mountLexiChat(root,{engine,demo,scope:host,
@@ -5863,7 +5864,8 @@ function lexiAfterReply(out,info,memo){
  const c=out.correction;if(c&&(info.scenario!=="free"||info.style&&info.style!=="talk"||c.severity==="major")&&gNorm(c.corrected)!==gNorm(info.user)&&info.target==="nl")logMistake(c.corrected,c.explanation);
  if(uc===5)gameDone("ai",30);
  if(uc<memo.memoAt){memo.memoAt=0;memo.memoFrom=0}memo.msgs=info.messages;memo.lang=info.ui;memo.target=info.target;
- if(uc>=2&&uc%3===2)aiRemember(memo);
+ // TEST-055B (UX-054-05): no notes request in the middle of a conversation (it cost every 3rd message of the daily limit);
+ // the notes are written once, when the conversation is closed (lexiClose / leaving the chat), see aiRemember.
 }
 window.lexiOpen=lexiOpen;
 const AI_TITLE={nl:"Praat met Lexi · AI",en:"Talk to Lexi · AI",fr:"Parle avec {N} · IA"};
@@ -5918,9 +5920,14 @@ const aiMemory=()=>String(lsGet("leren_ai_memory","")||"");
 // forgetting are no longer used to write notes (only what is said after it).
 const aiMemRev=()=>Number(lsGet("leren_ai_memrev",0))||0;
 function aiForget(){lsSet("leren_ai_memory","");lsSet("leren_ai_memrev",aiMemRev()+1);if(gState&&Array.isArray(gState.msgs)){gState.memoFrom=gState.msgs.length;gState.memoAt=gState.msgs.filter(m=>m.role==="user").length}}
+// TEST-055B (UX-054-05, owner: AI only where it is needed; the Worker counts a notes request like a reply): the notes are asked
+// for once per conversation, when it is closed, only with the learner's memory consent (without it the answer was thrown
+// away) and only after at least 3 new messages of the learner (a short chat has nothing new to note).
+const AI_MEMO_MIN=3;
 async function aiRemember(s){
+ if(!s||!Array.isArray(s.msgs))return;
  const msgs=s.msgs.slice(s.memoFrom||0),uc=s.msgs.filter(m=>m.role==="user").length;
- if(s.memoBusy||uc<=(s.memoAt||0)||!AI_ENDPOINT||!msgs.some(m=>m.role==="user"))return;
+ if(s.memoBusy||uc-(s.memoAt||0)<AI_MEMO_MIN||!AI_ENDPOINT||!lsGet("leren_ai_consent18",false)||!msgs.some(m=>m.role==="user"))return;
  s.memoBusy=true;s.memoAt=uc;const rev=aiMemRev();
  const mem=await lexi().memo(lexiCtx(s),msgs,aiMemory());if(typeof mem==="string"&&lsGet("leren_ai_consent18",false)&&rev===aiMemRev())lsSet("leren_ai_memory",mem);
  s.memoBusy=false;
@@ -6053,7 +6060,7 @@ async function aiSend(text,alts){
   if(s.exam&&lastUser){const ex=s.exam,err=!!(j.correction&&j.correction.has_error);if(err&&ex.tries<1)ex.tries++;else{ex.i++;ex.tries=0;if(ex.i>=ex.list.length)ex.done=true}}
   s.msgs.push({role:"assistant",content:reply,tr:j.translation,verdict:j.verdict});s.pendingUser=null;s.busy=false;aiExamSave(s);aiRender();say(reply);
   const uc=s.msgs.filter(m=>m.role==="user").length;if(uc===5)gameDone("ai",30);
-  if(uc>=2&&uc%3===2)aiRemember(s);
+  // TEST-055B (UX-054-05): notes only when the learner leaves the chat (setView / g-back), not every 3rd message.
  }catch(e){s.busy=false;if(!aiCurrent(s))return;s.failed=true;s.errorCode=e.code||"network";s.limitText=e.code==="limit"||e.code==="slow"?aiLimitText(e):"";s.limitDaily=e.code==="limit";aiRender()}
 }
 // ========== ASK {N}: questions about Dutch, English or French, answered in the interface language ==========
@@ -6537,6 +6544,7 @@ function start(){
  }catch(e){document.documentElement.dataset.theme="light"}
  const nav=$("modeButtons"),head=document.querySelector("main > header");if(nav&&head){head.after(nav);nav.setAttribute("role","navigation")}
  absorbLifeXP();rewardCheck();askPersist();goalCheck();updateHeader();buildNav();loadAudioManifest();if(view!=="path")newRound();initLearningPath();applyView();pushSync();acctInit();textGapsWatch();
+ try{firstVisit()}catch(e){reportError(e)} // TEST-055B: the onboarding opens with the first drawing of the home
  // Desktop header (≥1024px): reminders bell and account. Language is also available directly in the shared header.
  if(window.LerenDesktop){const focusRow=(row,ctl)=>setTimeout(()=>{$(row)?.scrollIntoView({block:"center"});$(ctl)?.focus({preventScroll:true})},150);
   LerenDesktop.mount({language:()=>uiLang,setLanguage:l=>changeUiLang(l),user:()=>acct.user,canRemind:()=>{const r=$("remindRow");return !!r&&!r.hidden},
@@ -6765,4 +6773,11 @@ $("helpBtn").addEventListener("click",()=>{closeSheet("settingsSheet");setTimeou
 function updateHelpBtn(){}
 if(targetLang!=="nl")setTimeout(firstRun,600);
 // The Dutch route has its own home (next lesson, "I already know some Dutch"), so brand-new learners only get the welcome screen: no level question, no legacy tour.
-else setTimeout(()=>{if(lsGet("leren_welcome_seen",false)||lsGet("leren_tour_done",false)||hasLearningHistory())return;if(guidedOn())startGuidedOnboarding();else welcomeNl(1)},600);
+// TEST-055B (deferred onboarding): it used to open 600 ms after start-up, while «Почати навчання» was already on screen for 0.6–0.9 s
+// (emulated phone): a quick tap started a lesson and skipped the onboarding for good, a slightly later one landed on a course chip
+// of the opening dialog (French instead of the tap on «Почати навчання»). A new learner now gets the dialog at the end of start(),
+// in the same task that first draws the home, so the home is never painted without it (600 ms stays only as a safety net).
+function firstVisit(){if(firstVisit.done)return;firstVisit.done=true;
+ if(lsGet("leren_welcome_seen",false)||lsGet("leren_tour_done",false)||hasLearningHistory()||document.querySelector("dialog[open]"))return;
+ if(guidedOn())startGuidedOnboarding();else welcomeNl(1)}
+setTimeout(()=>{try{firstVisit()}catch(e){reportError(e)}},600);
