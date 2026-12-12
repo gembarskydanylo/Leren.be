@@ -36,7 +36,7 @@
   const obj=v=>v&&typeof v==='object'&&!Array.isArray(v);
   const state={version:1,started:false,entry:course.lessons[0].id,completed:{},mistakes:[],session:null,placement:null};
   const validSession=s=>obj(s)&&['lesson','review'].includes(s.kind)&&Array.isArray(s.ids)&&s.ids.length>0&&s.ids.length<=5&&new Set(s.ids).size===s.ids.length&&s.ids.every(id=>cardIds.has(id))&&Number.isInteger(s.phase)&&s.phase>=0&&s.phase<=2&&Number.isInteger(s.index)&&s.index>=0&&s.index<=s.ids.length&&Array.isArray(s.answers)&&s.answers.length<=s.ids.length&&s.answers.every(a=>a===true||a===false)&&s.answers.length===s.index&&(s.kind==='review'&&s.phase===2||byId.has(s.lesson)&&JSON.stringify(s.ids)===JSON.stringify(byId.get(s.lesson).ids));
-  const copySession=s=>({kind:s.kind,lesson:s.lesson,ids:s.ids,phase:s.phase,index:s.index,answers:s.answers});
+  const copySession=s=>{const c={kind:s.kind,lesson:s.lesson,ids:s.ids,phase:s.phase,index:s.index,answers:s.answers};if(Array.isArray(s.missed)){const m=s.missed.filter(id=>s.ids.includes(id));if(m.length)c.missed=[...new Set(m)]}return c};
   state.course=levels[0];state.main=levels[0];state.entries={};state.parked={};
   if(obj(raw)&&raw.version===1){
    state.started=raw.started===true;
@@ -137,7 +137,9 @@
   function advance(id,correct){
    const s=state.session,w=current();if(!s||!w||w.id!==id||typeof correct!=='boolean')return false;
    s.answers.push(correct);s.index++;
-   if(s.phase>0){if(correct)state.mistakes=state.mistakes.filter(x=>x!==id);else if(!state.mistakes.includes(id))state.mistakes.push(id)}
+   // TEST-055B (UX-054-04): a word missed in «Почуй» stays in «Повторити помилки» even when «Перевір» of the same lesson gets it
+   // right a minute later; only a later review (another session) clears it.
+   if(s.phase>0){if(correct){if(!(s.missed||[]).includes(id))state.mistakes=state.mistakes.filter(x=>x!==id)}else{if(!state.mistakes.includes(id))state.mistakes.push(id);if(!(s.missed||[]).includes(id))s.missed=[...(s.missed||[]),id]}}
    save();return true;
   }
   function nextPhase(){const s=state.session;if(!s||s.index!==s.ids.length||s.kind==='review'||s.phase>=2)return false;s.phase++;s.index=0;s.answers=[];save();return true}

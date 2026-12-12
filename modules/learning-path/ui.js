@@ -408,16 +408,23 @@
    const steps=node('ol','lp-steps');['study','listen','check'].forEach((key,i)=>{const li=node('li',i===s.phase?'lp-active':'',(i<s.phase?'✓ ':i+1+'. ')+t(key));if(i===s.phase)li.setAttribute('aria-current','step');steps.appendChild(li)});box.appendChild(steps);
    if(feedback){
     const fb=node('div','lp-feedback '+(feedback.ok?'lp-correct':'lp-wrong'));fb.setAttribute('role','status');const w=word(feedback.id);
+    // TEST-055B (UX-054-04): a mistake in «Почуй» shows the right word and its meaning, says it again (voice setting, audio
+    // manager), keeps 🔊 for listening again and waits for «Далі» (no auto-advance after a mistake). «Спробувати ще раз» is a
+    // real listening retry: the answer is hidden, the word is played again and the learner picks its meaning. The retry gives
+    // no XP and does not change the result (the first answer counted once).
+    const relisten=!feedback.ok&&feedback.practice&&!feedback.practiceDone&&s.phase===1;
     if(focusOn()){
      // Lexi: praise after a right answer, the answer and a reason to keep going after a mistake (local texts, offline).
-     const L=FL.tr(lang);fb.appendChild(FL.lexi(feedback.ok?FL.pick(L.right,s.index):L.wrong(w.nl),{tone:feedback.ok?'right':'wrong'}));
-     const row=node('div','fl-answer'),txt=node('div','fl-answer-text'),nlw=node('p','lp-word',w.nl);nlw.lang='nl';nlw.dir='ltr';txt.append(node('strong','',t(feedback.ok?'right':'wrong')),nlw,node('p','',translation(w)));row.append(illustration(w),txt,listenButton(w.nl));fb.appendChild(row);
-    }else{fb.appendChild(LerenCompanion.feedback(feedback.ok,lang,s.index));fb.append(node('strong','',t(feedback.ok?'right':'wrong')),illustration(w));fb.append(node('p','lp-word',w.nl),node('p','',translation(w)),listenButton(w.nl))}
+     const L=FL.tr(lang);if(!relisten)fb.appendChild(FL.lexi(feedback.ok?FL.pick(L.right,s.index):L.wrong(w.nl),{tone:feedback.ok?'right':'wrong'}));
+     if(!relisten){const row=node('div','fl-answer'),txt=node('div','fl-answer-text'),nlw=node('p','lp-word',w.nl);nlw.lang='nl';nlw.dir='ltr';txt.append(node('strong','',t(feedback.ok?'right':'wrong')),nlw,node('p','',translation(w)));row.append(illustration(w),txt,listenButton(w.nl));fb.appendChild(row)}
+    }else{fb.appendChild(LerenCompanion.feedback(feedback.ok,lang,s.index));if(!relisten){fb.append(node('strong','',t(feedback.ok?'right':'wrong')),illustration(w));fb.append(node('p','lp-word',w.nl),node('p','',translation(w)),listenButton(w.nl))}}
     if(!feedback.ok){
      if(!feedback.practice)fb.appendChild(button(LerenCompanion.tr(lang).retry,()=>{feedback.practice=true;render()}));
-     else{const practice=node('div','comp-practice');practice.appendChild(node('p','',LerenCompanion.tr(lang).practice));
+     else{const practice=node('div','comp-practice');practice.appendChild(node('p','',relisten?t('phaseHint')[1]:LerenCompanion.tr(lang).practice));
       if(feedback.practiceDone)practice.append(LerenCompanion.feedback(true,lang),node('strong','',LerenCompanion.tr(lang).retryDone));
-      else{const choices=node('div','lp-options');for(const o of options(w,false)){const choice=button(o.text,()=>{if(o.ok){feedback.practiceDone=true;render()}else{choice.disabled=true;choice.classList.add('lp-wrong')}});choice.lang='nl';choice.dir='ltr';choices.appendChild(choice)}practice.appendChild(choices)}fb.appendChild(practice);
+      else{const heard=s.phase===1;if(heard){const play=listenButton(w.nl);play.textContent='🎧 '+t('sound');play.classList.add('lp-relisten');practice.appendChild(play);
+        if(!feedback.retrySaid&&typeof setTimeout==='function'){feedback.retrySaid=true;setTimeout(()=>{if(play.isConnected)bridge.speak(w.nl,play)},300)}}
+       const choices=node('div','lp-options');for(const o of options(w,heard)){const choice=button(o.text,()=>{if(o.ok){feedback.practiceDone=true;render()}else{choice.disabled=true;choice.classList.add('lp-wrong')}});if(!heard){choice.lang='nl';choice.dir='ltr'}choices.appendChild(choice)}practice.appendChild(choices)}fb.appendChild(practice);
      }
     }
     // TEST-051: a short right / wrong tone once; the right answer is said aloud by itself (TEST-053: after a right answer too,
@@ -494,7 +501,7 @@
     // Say each new word once by itself; the learner already tapped to get here, and the voice setting decides.
     // TEST-053: «said» is marked when the word is really said: a second render within 250 ms used to leave the card silent.
     const said=(s.lesson||'review')+':'+s.index;if(autoSaid!==said&&bridge.autoSpeak&&typeof setTimeout==='function'){setTimeout(()=>{if(say.isConnected&&autoSaid!==said){autoSaid=said;bridge.autoSpeak(w.nl,say)}},250)}
-    if(w.ex_nl){const examples=node('details','fh-example'),heading=node('summary','',LerenFocus.tr(lang).example),example=node('p','lp-example',w.ex_nl);example.lang='nl';example.dir='ltr';examples.append(heading,example);if(w['ex_'+lang])examples.appendChild(node('p','',w['ex_'+lang]));task.appendChild(examples)}
+    if(w.ex_nl){const examples=node('details','fh-example'),heading=node('summary','',LerenFocus.tr(lang).example),example=node('p','lp-example',w.ex_nl);example.lang='nl';example.dir='ltr';examples.append(heading,example);if(w['ex_'+xl()])examples.appendChild(node('p','',w['ex_'+xl()]));task.appendChild(examples)}
     const actions=node('div','fh-study-actions');actions.append(button(t('remember'),()=>{model.advance(w.id,true);render()},true));
     if(F){root.append(box,FL.actions(actions));FL.toTask();return}box.appendChild(actions);
    }else{
