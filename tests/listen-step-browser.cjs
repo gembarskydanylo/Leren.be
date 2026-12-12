@@ -14,7 +14,7 @@ const release=require(__dirname+'/lib/app-source.cjs')().match(/const RELEASE_VE
  try{
   for(const [w,h] of [[390,844],[320,640]])for(const theme of ['light','dark']){
    const ctx=await browser.newContext({viewport:{width:w,height:h},serviceWorkers:'block'}),page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/,r=>r.abort());
-   await page.addInitScript(([r,t])=>{if(sessionStorage.getItem('seeded'))return;localStorage.clear();for(const [k,v] of Object.entries({leren_release_seen:JSON.stringify(r),poly_ui:'uk',poly_theme:t,leren_home_v1:'path'}))localStorage.setItem(k,v);sessionStorage.setItem('seeded','1')},[release,theme]);
+   await page.addInitScript(([r,t])=>{if(sessionStorage.getItem('seeded'))return;localStorage.clear();for(const [k,v] of Object.entries({leren_release_seen:JSON.stringify(r),poly_ui:'uk',poly_theme:t,leren_home_v1:'path',leren_welcome_seen:'true'/* TEST-055B: past the onboarding, which now opens with the first frame */}))localStorage.setItem(k,v);sessionStorage.setItem('seeded','1')},[release,theme]);
    await page.goto(base);await page.waitForFunction(()=>window.learningPath);
    // Lesson "Дні й години роботи", listening step, second word (like the reported screen).
    await page.evaluate(()=>{setView('path');const m=learningPath.model,l=LerenLearningPath.catalog(DATA,LerenCurriculum).lessons.find(x=>x.chapter==='opening');m.begin(l.id);m.state.session.phase=1;m.advance(m.current().id,true);m.save();learningPath.open()});
