@@ -70,7 +70,10 @@
    fr:{view:(l,m)=>'Tu regardes '+l+'. Ton niveau principal est '+m+' : « Aujourd’hui » continue de proposer ses leçons. Tu peux faire des leçons '+l+' pour t’entraîner — chaque niveau garde sa progression.',make:l=>'Faire de '+l+' mon niveau principal',ask:l=>'Changer ton niveau principal pour '+l+' ?',askText:(l,m)=>'« Aujourd’hui » proposera des leçons '+l+'. Ta progression '+m+' reste — tu peux y revenir à tout moment.',yes:'Oui, changer',no:'Annuler',practice:'Entraînement'},
    ar:{view:(l,m)=>'أنت تتصفح '+l+'. مستواك الأساسي '+m+': يواصل «اليوم» اقتراح دروسه. يمكنك أداء دروس '+l+' للتدريب — لكل مستوى تقدّمه الخاص.',make:l=>'اجعل '+l+' مستواي الأساسي',ask:l=>'تغيير مستواك الأساسي إلى '+l+'؟',askText:(l,m)=>'سيقترح «اليوم» دروس '+l+'. يبقى تقدّمك في '+m+' — يمكنك العودة في أي وقت.',yes:'نعم، غيّر',no:'إلغاء',practice:'تدريب'}};
   // «Today» and the home always show the main route: a level opened for practice is put back (its paused lesson is kept).
+  let mounting=false;
   function backToMain(){if(model.course!==model.main)model.setCourse(model.main);
+   // TEST-055B: not on the very first drawing at start-up — a reload keeps the classic topic / level the learner had open.
+   if(mounting)return;
    // The host level (classic lessons, games, tests) follows the main route when the learner SEES «Today» — not on a redraw in the
    // background while they look at another level's tests. After this render: switchCourse may redraw this view.
    if(bridge.level?.()===model.main||!root.isConnected||root.offsetParent===null)return;
@@ -533,7 +536,7 @@
   // LerenBe 273 (Codex P1-01): another tab finished a lesson or changed the route → take it in (model.sync never drops this
   // tab's progress); the home and the map show it at once, a running lesson is not interrupted.
   root.ownerDocument?.defaultView?.addEventListener('storage',e=>{if(e.key!==null&&e.key!==model.key)return;const busy=focusOn()||screen==='talk';if(model.sync(!busy)&&!busy)render()});
-  render();return {talk(id){if(!talkOk||!model.lesson(id))return false;beginTalk(id);return true},talkCoverage,talkReady,startFirst,startPlacement,refresh(){lang=bridge.language();render()},home(){go('home')},chapter(id){if(course.chapters.some(c=>c.id===id))openMap(id)},open(){go(talkOpen()&&screen==='talk'?'talk':'home')},review(ids){if(!model.reviewWords(ids))return false;go('lesson');return true},pauseSpeech(){talkView.cancel();bridge.stop()},model,conversation,
+  mounting=true;try{render()}finally{mounting=false}return {talk(id){if(!talkOk||!model.lesson(id))return false;beginTalk(id);return true},talkCoverage,talkReady,startFirst,startPlacement,refresh(){lang=bridge.language();render()},home(){go('home')},chapter(id){if(course.chapters.some(c=>c.id===id))openMap(id)},open(){go(talkOpen()&&screen==='talk'?'talk':'home')},review(ids){if(!model.reviewWords(ids))return false;go('lesson');return true},pauseSpeech(){talkView.cancel();bridge.stop()},model,conversation,
    // TEST-055B: read-only, for tests — the answer options of a course word (a fresh draw each call).
    optionsFor(id,listen){const w=word(id);if(!w)return [];optMemo.key='';const o=options(w,!!listen);optMemo.key='';return o},courseCards(){return [...course.cards.values()]},
    // TEST-050: the bottom navigation opens «Today» or «Learn» (the course map), and can start today's session.

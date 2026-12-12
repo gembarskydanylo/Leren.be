@@ -25,7 +25,46 @@
 4. Правило синонімів (`whole()` у `makeOptions` і `options`) прочитати разом із даними. Чи не прибирає воно дистрактори, які мають лишитися? Генерацій із < 4 варіантами було 160 до і після.
 5. `modules/lexi/chat.js` — заголовок каже «згенеровано з design-lab/test-030». Якщо джерело є у вас, перенесіть туди зміну `stateText()`.
 6. Тексти privacy.html (uk / en / nl) звірити з кодом: `appCheckHeaders()` і `fbApp()` в app.js, `reviews.js`. reCAPTCHA має завантажуватися лише для акаунта й синхронізації, нагадувань і сторінки відгуків.
-7. Рішення власника потрібні для QA-054-004 і 005 (BLOCKED), а також UX-054-01, 03, 04, 05 (не змінено).
+7. Рішення власника щодо QA-054-004, 005, UX-054-01, 03, 04, 05 отримано й виконано в раунді 2 (нижче).
+
+## Раунд 2 (12.12.2026): рішення власника
+
+Повна таблиця всіх 46 записів TEST-054 і пунктів 054-B — REPORT.md, розділ 9.
+
+### Файли раунду 2
+
+| Файл | Що змінено |
+|---|---|
+| `app.js` | `questionPicture()` (перевірка «incorrect» до сцени); мови: міграція `poly_target`, `explainLang()`, `changeTargetLang()` (курс EN / FR через `LerenCourses` + `LerenCoursePlayer`), `renderLangRows()`, `changeExplainLang()`, `changeMicLang()`, `meaningFor` / `dictTr` / `omTr` / приклади; Lexi: `initial.explain`, memo лише в `lexiClose()` (`aiRemember`, `AI_MEMO_MIN`), лічильник memo в `lexiResume`; онбординг: `firstVisit()` у кінці `start()` |
+| `index.html` | лише рядки налаштувань мов (`uiHint`, `targetHint`, `explainLangPicker`, `micChatPicker`, `micAskPicker`, опція `de`). Рядків `?v=` не торкався |
+| `modules/learning-path/core.js` | `state.main`, `setMain()`; `session.missed` (помилка «Почуй» лишається) |
+| `modules/learning-path/ui.js` | вкладки рівнів і підтвердження основного рівня; `xl()` — мова пояснень; повторна спроба «Почуй» |
+| `modules/today/ui.js` | `doneLine()` / `planLeft` (мета дня) |
+| `modules/focus-lesson/ui.js` | текст помилки без «Майже!» |
+| `modules/lexi/chat.js` | поле відкрите після помилки; `s.explain` |
+
+**Перетин із PR #100.** У `app.js` раунд 2 не змінює `say`, `switchCourse`, `afterLangChange`, `nextQuestion`, `setView`, `syncPullNow`, `SYNC_SKIP`. `changeTargetLang()` викликає `afterLangChange()` без змін у ній. PR #100 додає `leren_lexi_mic_v1` у `SYNC_SKIP` — це той самий ключ, який тепер задають рядки мікрофона в налаштуваннях; конфлікту немає. Звук повторної спроби «Почуй» іде через `LerenLessonWidgets.speak` → `LerenAudio.play` і не читає `LerenAudio.generation`.
+
+**Файл пакета T.** `tests/course-progress-panel-browser.cjs` — змінено один рядок (засів `leren_welcome_seen`), як пропонував logs/flaky-course-progress-panel.md. Причину в застосунку (онбординг через 600 мс) виправлено. Якщо пакет T робить це сам, мій рядок можна замінити.
+
+### QA-054-031 (LCP ≈ 9 с) — власник Codex, пакет E
+
+Не дублюю: PR #100 змінює оболонку (`index.html`, `boot.js`, `sw.js`, `offline-shell.txt`). Що знайшов під час перевірки онбордингу (емуляція, Chromium, 390×844):
+- головний екран «Сьогодні» малює `initLearningPath()` у `start()`, а `start()` чекає `DOMContentLoaded`, тобто всіх 13 `defer`-скриптів index.html. До цього видно лише статичну оболонку (кнопки `topic-bar`);
+- у новому профілі на CPU ×4 кнопка «Почати навчання» з'являється через 0,7–1,0 с після старту навігації при FCP ≈ 0,25–0,4 с (локальний сервер, без мережі). Повільна мережа production додає до цього завантаження скриптів;
+- раунд 2 відкриває онбординг новачка в тому ж `start()`, тож для новачка кандидатом LCP стає діалог, і він з'являється не пізніше, ніж головний екран (у 298 — на 0,34–0,55 с пізніше). Для учня, що повертається, нічого не змінилось.
+Напрями (рішення за Codex): статичний перший екран в `index.html` або виклик `initLearningPath()` раніше за `defer`-скрипти, що не потрібні першому екрану.
+
+### UX-054-05 — план для Worker
+
+**Зміна Worker не потрібна.** Клієнт тепер просить memo щонайбільше раз за розмову (після ≥ 3 нових повідомлень, коли розмову закрито). Раніше було 3 з 11 запитів у розмові з 8 повідомлень. Квоту не збільшено, платних API не додано. Якщо колись знадобиться серверний захист: Worker може відхиляти `mode:"memo"` частіше, ніж раз на N хвилин для пристрою, без зміни денної квоти. Це лише пропозиція; деплой — власник.
+
+### Що перевірити в раунді 2
+
+1. `node tests/qa055b-pictures-browser.cjs`, `qa055b-levels-browser`, `qa055b-languages-browser`, `qa055b-motivation-listen-browser`, `qa055b-quota-onboarding-browser` — PASS. На `57508f09` — FAIL.
+2. Змінені очікування чинних тестів (REPORT.md, розділ 7): кожна зміна прямо випливає з рішення власника.
+3. Налаштування на 320 px, арабська (RTL): чотири рядки мов.
+4. На фізичному Android (OWNER-MANUAL-CHECKLIST): новий учень, швидкий дотик одразу після відкриття — онбординг має з'явитися першим.
 
 ## Обмеження перевірки
 
