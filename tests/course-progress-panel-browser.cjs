@@ -10,7 +10,7 @@ const server=http.createServer((req,res)=>{let f=path.join(root,decodeURICompone
  try{
   const ctx=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'}),page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/,r=>r.abort());
-  await page.addInitScript(()=>{if(sessionStorage.getItem('seeded'))return;sessionStorage.setItem('seeded','1');localStorage.clear();localStorage.setItem('poly_ui','uk')});
+  await page.addInitScript(()=>{if(sessionStorage.getItem('seeded'))return;sessionStorage.setItem('seeded','1');localStorage.clear();localStorage.setItem('poly_ui','uk');localStorage.setItem('leren_welcome_seen','true')}); // TEST-055B: a learner past the onboarding (it now opens with the first frame; this test raced its old 600 ms timer — the TEST-054-B flake)
   // LerenBe 3.0 integration: the progress panel of the old course card (.fh-course-panel) is replaced by the home «Я вчу»
   // picker (active level with its lesson count and progress bar), the route (current topic) and the «Your next lesson» button.
   await page.goto(base);await page.click('[data-tab=learn]');await page.waitForSelector('.hv-pick-btn'); // TEST-050: the picker lives in the «Навчання» tab

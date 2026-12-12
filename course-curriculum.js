@@ -1204,7 +1204,7 @@ het inschrijvingsgeld|вартість реєстрації|enrolment fee|les fr
 het niveau|рівень|level|le niveau|المستوى|📊|Welk niveau heb jij?|Який у тебе рівень?
 het intakegesprek|вступна співбесіда|intake interview|l’entretien d’accueil|مقابلة القبول|🗣️|Eerst is er een intakegesprek.|Спершу відбувається вступна співбесіда.
 het diploma|диплом|diploma|le diplôme|الشهادة|📜|Mijn diploma komt uit Oekraïne.|Мій диплом з України.
-het diploma laten erkennen|визнати диплом|to have a diploma recognised|faire reconnaître un diplôme|الاعتراف بالشهادة|✅|Ik wil mijn diploma laten erkennen.|Я хочу визнати свій диплом.
+het diploma laten erkennen|підтвердити (нострифікувати) диплом|to have a diploma recognised|faire reconnaître un diplôme|الاعتراف بالشهادة|✅|Ik wil mijn diploma laten erkennen.|Я хочу визнати свій диплом.
 het examen|іспит|exam|l’examen|الامتحان|📝|Volgende maand heb ik een examen.|Наступного місяця в мене іспит.
 `],
    a2zich: ['Зворотні дієслова','Reflexive verbs','Verbes pronominaux','الأفعال الانعكاسية', `
@@ -1214,7 +1214,7 @@ Hij haast zich naar school.|Він поспішає до школи.|He hurries 
 We melden ons aan bij de school.|Ми реєструємося в школі.|We register at the school.|Nous nous inscrivons à l’école.|نسجّل أنفسنا في المدرسة.|🏫
 Ik moet me goed voorbereiden op het examen.|Я мушу добре підготуватися до іспиту.|I have to prepare well for the exam.|Je dois bien me préparer à l’examen.|يجب أن أستعد جيداً للامتحان.|📚
 Mijn zoon wast zich elke ochtend.|Мій син вмивається щоранку.|My son washes every morning.|Mon fils se lave chaque matin.|ابني يغسل نفسه كل صباح.|🚿
-Ze verheugt zich op de vakantie.|Вона радіє канікулам.|She is looking forward to the holiday.|Elle se réjouit des vacances.|هي سعيدة بقدوم العطلة.|🎉
+Ze verheugt zich op de vakantie.|Вона з нетерпінням чекає на канікули.|She is looking forward to the holiday.|Elle se réjouit des vacances.|هي سعيدة بقدوم العطلة.|🎉
 Zij ontspannen zich in het weekend.|Вони відпочивають на вихідних.|They relax at the weekend.|Ils se détendent le week-end.|هم يرتاحون في عطلة نهاية الأسبوع.|😌
 `],
    a2bank: ['Банк і рахунок','Bank and account','Banque et compte','المصرف والحساب', `

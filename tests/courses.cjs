@@ -9,7 +9,7 @@ const same=(a,b,msg)=>assert.equal(JSON.stringify(a),JSON.stringify(b),msg);
 const prefix=fs.readFileSync('modules/sync/merge.js','utf8')+'\n'+read('modules/review/srs.js')+'\n'+read('modules/insights/core.js')+'\n'+read('course-curriculum.js')+'\n'+script.slice(0,script.indexOf('function validStored'));
 const host=fn('lsGet')+fn('lsSet')+fn('levelById')+fn('levelUnlocked')+fn('levelCats')+fn('catLevel')+fn('itemsFor')+fn('gPool')+fn('switchCourse')+fn('saveStore')+fn('wbCourseWords')+'\n'+
  line('const allItems=')+'\n'+line('const levelItems=')+'\n'+fn('dueItems')+line('const learnedCount=')+'\n'+fn('stateFor')+line('const A11_ONLY_GAMES=')+'\n'+line('const A2_ONLY_GAMES=')+'\n'+line('const A1_ONLY_GAMES=')+'\n'+line('const gameForLevel=')+'\n'+
- line('const labelFor=')+'\n'+line('const meaningFor=')+'\n';
+ line('const EXPLAIN_KEY=')+'\n'+line('const learnLang=')+'\n'+fn('explainLang')+line('const labelFor=')+'\n'+line('const meaningFor=')+'\n'; // TEST-055B: meanings follow the explanation language
 // Startup: the saved course (poly_level) and lesson are read back exactly like the app does after a reload.
 const startup=script.slice(script.indexOf('function validStored'),script.indexOf('const el=(t,c,x)'));
 function boot(saved){

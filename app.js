@@ -299,7 +299,7 @@ const DATA={
  kaartjes:KT([
   ["kt_1","Ik heb 2 ___ om te ademen.","longen","lungs","poumons","легені","الرئتان","longen","lijf","У мене 2 легені, щоб дихати."],
   ["kt_2","Ik heb 2 ___ om te kijken.","ogen","eyes","yeux","очі","العينان","ogen","lijf","У мене 2 ока, щоб дивитися."],
-  ["kt_3","Sigaretten zijn niet gezond: ze zijn slecht voor de ___.","gezondheid","health","santé","здоров’я","الصحة","sigaret","lijf","Сигарети шкідливі: вони погані для здоров’я."],
+  ["kt_3","Sigaretten zijn niet gezond: ze zijn slecht voor de ___.","gezondheid","health","santé","здоров’я","الصحة","sigaret",["ziekte","dokter","apotheek"],"Сигарети шкідливі: вони погані для здоров’я."],
   ["kt_4","Ik heb pijn aan mijn ___.","hand","hand","main","кисть руки","اليد","hand","lijf","У мене болить кисть руки."],
   ["kt_5","Ik heb pijn ___ mijn knie.","aan","(pain) in / at","à (mal au …)","прийменник: pijn aan","في (ألم في …)","knie",["op","met","van"],"У мене болить коліно."],
   ["kt_6","Hij heeft pijn aan zijn ___.","neus","nose","nez","ніс","الأنف","neus","lijf","У нього болить ніс."],
@@ -315,7 +315,7 @@ const DATA={
   ["kt_16","Ik hoest en ik nies = Ik ben ___.","verkouden","have a cold","enrhumé","застуджений","مصاب بالزكام","verkouden","pijn","Я кашляю і чхаю = я застудився."],
   ["kt_17","Ik ben te ___.","moe","tired","fatigué","втомлений","متعب","moe","pijn","Я занадто втомлений."],
   ["kt_18","Een infectie van de keel = ___.","de keelontsteking","throat infection","l'angine","запалення горла","التهاب الحلق","keelontsteking","dokter","Інфекція горла = запалення горла."],
-  ["kt_19","Moet ik dit medicijn voor of ___ de maaltijd nemen?","na","after","après","після","بعد","maaltijd",["tijdens","met","zonder"],"Мені приймати ці ліки до чи після їжі?"],
+  ["kt_19","Moet ik dit medicijn voor of ___ de maaltijd nemen?","na","after","après","після","بعد","maaltijd",["door","om","uit"],"Мені приймати ці ліки до чи після їжі?"],
   ["kt_20","U moet de neusspray 4 ___ per dag nemen.","keer","times","fois","рази","مرات","spray",["uur","dagen","weken"],"Вам треба брати спрей для носа 4 рази на день."],
   ["kt_21","Je moet het voorschrift aan de ___ geven.","apotheker","pharmacist","pharmacien","фармацевт (аптекар)","الصيدلي","apotheker","dokter","Рецепт треба віддати фармацевту."],
   ["kt_22","Dit papier geef je aan de apotheker: ___.","het voorschrift","prescription","l'ordonnance","рецепт","الوصفة الطبية","voorschrift","dokter","Цей папір ви даєте фармацевту: рецепт."],
@@ -724,7 +724,7 @@ Object.assign(DATA,{
  ]),
  ex11:R([
   ["course_ex11_1","het bestek","cutlery","les couverts","столові прибори","أدوات المائدة","🍴","Het bestek ligt op tafel.","Прибори лежать на столі."],
-  ["course_ex11_2","het mes – de messen","knife","le couteau","ніж","السكين","🔪","Ik snij het brood met een mes.","Я ріжу хліб ножем."],
+  ["course_ex11_2","het mes – de messen","knife","le couteau","ніж","السكين","🔪","Ik snijd het brood met een mes.","Я ріжу хліб ножем."],
   ["course_ex11_3","de lepel – de lepels","spoon","la cuillère","ложка","الملعقة","🥄","Ik eet soep met een lepel.","Я їм суп ложкою."],
   ["course_ex11_4","de vork – de vorken","fork","la fourchette","виделка","الشوكة","🍴","Waar is mijn vork?","Де моя виделка?"],
   ["course_ex11_5","het servies","dishes, crockery","la vaisselle","посуд (тарілки, чашки)","أطباق المائدة","🍽️","Het servies is wit.","Посуд білий."],
@@ -736,8 +736,8 @@ Object.assign(DATA,{
   ["course_ex11_11","het avondeten","dinner","le dîner","вечеря","العشاء","🍲","Het avondeten is om 18 uur.","Вечеря о 18:00."],
   ["course_ex11_12","lunchen","to have lunch","déjeuner","обідати","يتناول الغداء","🥗","’s Middags lunch ik op het werk.","Удень я обідаю на роботі."],
   ["course_ex11_13","de voeding","food, nutrition","l'alimentation","харчування","التغذية","🥦","Gezonde voeding is belangrijk.","Здорове харчування — це важливо."],
-  ["course_ex11_14","het zoet beleg","sweet spread","la garniture sucrée","солодка начинка для бутерброда","الحشوة الحلوة","🍓","Ik eet ’s morgens een boterham met zoet beleg.","Уранці я їм бутерброд із солодкою начинкою."],
-  ["course_ex11_15","het hartig beleg","savoury filling","la garniture salée","солона начинка для бутерброда","الحشوة المالحة","🧀","Ik eet ’s middags een boterham met hartig beleg.","Удень я їм бутерброд із солоною начинкою."],
+  ["course_ex11_14","het zoete beleg","sweet spread","la garniture sucrée","солодка начинка для бутерброда","الحشوة الحلوة","🍓","Ik eet ’s morgens een boterham met zoet beleg.","Уранці я їм бутерброд із солодкою начинкою."],
+  ["course_ex11_15","het hartige beleg","savoury filling","la garniture salée","солона начинка для бутерброда","الحشوة المالحة","🧀","Ik eet ’s middags een boterham met hartig beleg.","Удень я їм бутерброд із солоною начинкою."],
   ["course_ex11_16","de confituur","jam","la confiture","варення, джем","المربى","🍓","Ik eet brood met confituur.","Я їм хліб із варенням."],
   ["course_ex11_17","de choco","chocolate spread","la pâte à tartiner","шоколадна паста","معجون الشوكولاتة","🍫","De kinderen eten graag choco.","Діти люблять шоколадну пасту."],
   ["course_ex11_18","de hesp","ham (BE)","le jambon","шинка","لحم الخنزير المدخن","🥓","Een broodje met kaas en hesp, alstublieft.","Булочку з сиром і шинкою, будь ласка."],
@@ -751,7 +751,7 @@ Object.assign(DATA,{
   ["course_ex11_26","de havermout","oatmeal","les flocons d'avoine","вівсянка","الشوفان","🥣","Ik eet havermout als ontbijt.","На сніданок я їм вівсянку."],
   ["course_ex11_27","de muesli","muesli","le muesli","мюслі","الموسلي","🥣","Muesli met yoghurt is gezond.","Мюслі з йогуртом — корисні."],
   ["course_ex11_28","het volkorenbrood","wholemeal bread","le pain complet","цільнозерновий хліб","خبز القمح الكامل","🍞","Volkorenbrood is gezond.","Цільнозерновий хліб корисний."],
-  ["course_ex11_29","het wit brood","white bread","le pain blanc","білий хліб","الخبز الأبيض","🍞","Ik vind wit brood lekker.","Мені смакує білий хліб."],
+  ["course_ex11_29","het witte brood","white bread","le pain blanc","білий хліб","الخبز الأبيض","🍞","Ik vind wit brood lekker.","Мені смакує білий хліб."],
   ["course_ex11_30","de boterham – de boterhammen","slice of bread, sandwich","la tartine","скибка хліба, бутерброд","شريحة خبز","🥪","Ik neem twee boterhammen mee naar het werk.","Я беру на роботу два бутерброди."],
   ["course_ex11_31","het broodje – de broodjes","bread roll","le petit pain","булочка","الخبز الصغير","🥖","Mag ik een broodje met kaas?","Можна булочку з сиром?"],
   ["course_ex11_32","de drank – de dranken","drink","la boisson","напій","المشروب","🥤","Welke dranken zijn gezond?","Які напої корисні?"],
@@ -863,7 +863,7 @@ werk:R([
   ["wk_3", "de baas / chef", "boss", "le patron", "бос / начальник", "المدير", "👔", "Mijn baas is streng.", "Мій бос суворий."],
   ["wk_4", "de vergadering", "meeting", "la réunion", "нарада / зустріч", "الاجتماع", "🗓️", "We hebben een vergadering om 10 uur.", "У нас нарада о 10."],
   ["wk_5", "de computer", "computer", "l'ordinateur", "комп’ютер", "الحاسوب", "💻", "Ik werk op de computer.", "Я працюю за комп’ютером."],
-  ["wk_6", "de email", "email", "l'e-mail", "електронна пошта", "البريد الإلكتروني", "📧", "Ik stuur een email.", "Я надсилаю email."],
+  ["wk_6", "de e-mail", "email", "l'e-mail", "електронний лист", "البريد الإلكتروني", "📧", "Ik stuur een e-mail.", "Я надсилаю електронного листа."],
   ["wk_7", "het salaris / loon", "salary", "le salaire", "зарплата", "الراتب", "💰", "Ik krijg mijn salaris op het einde van de maand.", "Я отримую зарплату в кінці місяця."],
   ["wk_8", "de bank", "bank", "la banque", "банк", "البنك", "🏦", "Ik ga naar de bank.", "Я йду в банк."],
   ["wk_9", "de rekening", "account / bill", "le compte / la facture", "рахунок", "الحساب", "💳", "Wat is het nummer van je rekening?", "Який номер твого рахунку?"],
@@ -950,7 +950,7 @@ DATA.verbs.items.push(...R([
   ["vx_48", "uitleggen", "to explain", "expliquer", "пояснювати", "يشرح", "💬", "Kunt u dat uitleggen?", "Чи можете це пояснити?"],
   ["vx_49", "vertellen", "to tell", "raconter / dire", "розповідати", "يروي", "🗣️", "Vertel me over je werk.", "Розкажи мені про свою роботу."],
   ["vx_50", "ontmoeten", "to meet", "rencontrer", "зустрічати", "يلتقي", "🤝", "Leuk je te ontmoeten!", "Приємно познайомитися!"],
-  ["vx_51", "afspreken", "to make an appointment", "prendre rendez-vous", "домовлятися", "يتفق على موعد", "📅", "Kunnen we afspreken morgen?", "Можемо домовитися на завтра?"]
+  ["vx_51", "afspreken", "to make an appointment", "prendre rendez-vous", "домовлятися", "يتفق على موعد", "📅", "Kunnen we morgen afspreken?", "Можемо домовитися на завтра?"]
 
 
 ]).items);
@@ -1218,6 +1218,11 @@ function loadStore(){try{const v=JSON.parse(localStorage.getItem("poly_progress"
 
 let targetLang=validStored("poly_target",LANGS,"nl"),uiLang=validStored("poly_ui",UI_LANGS,"uk");
 if(targetLang===uiLang)uiLang="uk";
+// TEST-055B (QA-054-005, owner decision): «the language I learn» is the course (LerenCourses, as in onboarding). The old mode
+// «English / French» = the Dutch topics with English / French answers is not offered any more; a saved one opens that course.
+if(targetLang!=="nl"){try{const R=window.LerenCourses;if(R)R.choose(localStorage,targetLang);localStorage.setItem("poly_target","nl")}catch(e){}targetLang="nl"}
+// …and a course in the interface language never runs with that interface (QA-054-023: no French explained in French).
+try{const c=window.LerenCourses&&LerenCourses.current(localStorage);if(c&&c!=="nl"&&c===uiLang)uiLang="uk"}catch(e){}
 
 let currentCat=validStored("poly_cat",CATEGORIES.map(c=>c.id),"comm");
 let tab=validStored("poly_tab",["all",...CATEGORIES.flatMap(c=>c.tabs)],"questions");
@@ -1259,8 +1264,14 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==u
 const tgt=e=>{e.lang=targetLang;e.dir="ltr";return e};
 const iconBox=ic=>{const d=el("div","icon-box"+(ic.includes("kt-img")||ic.includes("card-3d")?" kt":""));d.setAttribute("aria-hidden","true");if(ic.startsWith("<"))d.innerHTML=ic;else d.textContent=ic;return d};
 function questionPicture(it,context={}){
- const label=String(it?.nl||it?.sentence||it?.q?.uk||it?.q?.en||"Ілюстрація до питання");
- const sceneFile=globalThis.LerenScenes?.[String(it?.id||"")];
+ // TEST-055B (QA-054-019): the picture of a gap sentence must not read out the answer to a screen reader.
+ const gapLabel={uk:"Ілюстрація до речення",en:"Illustration for the sentence",fr:"Illustration de la phrase",ar:"رسم توضيحي للجملة"};
+ const label=it?.gap?(gapLabel[uiLang]||gapLabel.en):String(it?.nl||it?.sentence||it?.q?.uk||it?.q?.en||"Ілюстрація до питання");
+ // TEST-055B: the hiding rule (LerenPictureCheck «incorrect» → picture "none") comes BEFORE the scene picture. On 298 the scene was
+ // looked up first, so course_kt_31 «mond» and k1_pen «pen» still showed the scene the picture audit had marked as wrong.
+ const hiddenId=String(it?.id||"");
+ if(it?.picture==="none"||(hiddenId&&globalThis.LerenPictureCheck?.status?.(hiddenId)==="incorrect")){const n=el("span","question-picture-none");n.hidden=true;return n}
+ const sceneFile=globalThis.LerenScenes?.[hiddenId];
  if(sceneFile){const box=el("div","question-picture scene-3d");box.setAttribute("role","img");box.setAttribute("aria-label",label);const img=el("img");img.src=`./img/scenes/${sceneFile}`;img.alt=label;box.appendChild(img);return box}
  // Our own drawing first (the card's SVG, or the drawing for this emoji), then the bundled emoji pack.
  const drawn=ic=>{
@@ -1396,8 +1407,15 @@ function itemsFor(k=tab){
  return (DATA[k]&&DATA[k].items)||[];
 }
 
+// TEST-055B (QA-054-005): four separate languages — the interface (uiLang: menus, buttons, hints), the language the learner
+// studies (the course: learnLang), the explanation language (translations of words and sentences, examples, the dictionary and
+// Lexi's explanations; «auto» = the interface) and the microphone language (Lexi: leren_lexi_mic_v1). Explanations are never in
+// the studied language itself (English explained in English): then they use the interface, or Ukrainian.
+const EXPLAIN_KEY="leren_explain_lang";
+const learnLang=()=>{try{return window.LerenCourses?LerenCourses.current(localStorage):"nl"}catch(e){return "nl"}};
+function explainLang(){let l=validStored(EXPLAIN_KEY,UI_LANGS,"")||uiLang;const s=learnLang();if(l===s)l=uiLang!==s?uiLang:"uk";return l}
 const labelFor=(it,lang=targetLang)=>String(it[lang]??it.nl??"");
-const meaningFor=it=>String(it[uiLang]??it.uk??it.nl??"");
+const meaningFor=it=>String(it[explainLang()]??it.uk??it.nl??"");
 const artOf=it=>tab!=="dehet"?"":targetLang==="nl"?(it.art_nl||""):targetLang==="fr"?(it.art_fr||""):"";
 const shown=it=>(artOf(it)?artOf(it)+" ":"")+labelFor(it);
 
@@ -1780,8 +1798,7 @@ function updateHeader(){
  $("lblCat").textContent=u.lCat;
  $("lblSub").textContent=u.lSub;
  $("lblMode").textContent=u.lMode;
- $("targetLangPicker").value=targetLang;
- $("uiLangPicker").value=uiLang;
+ renderLangRows(); // TEST-055B (QA-054-005): four language rows
  const headerUiPicker=$("headerUiLangPicker");
  if(headerUiPicker)headerUiPicker.value=uiLang;
  const headerFlag=$("headerLangFlag"),headerCode=$("headerLangCode"); // TEST-044: flag drawn in CSS + two-letter code (emoji flags are replaced by bundled art, and SA has none)
@@ -1974,7 +1991,44 @@ function afterLangChange(){
  saveStore();updateHeader();buildNav();newRound();
  if(typeof acctRender==="function")acctRender();if(typeof renderPushRow==="function")renderPushRow(); // blocks built once at start
 }
-function changeTargetLang(l){if(!LANGS.includes(l))return;targetLang=l;if(targetLang===uiLang)uiLang=targetLang==="en"?"uk":"en";afterLangChange()}
+// TEST-055B (QA-054-005): «Мова, яку вчу» → English / Français opens that course (Beta), exactly as the onboarding does; Dutch
+// closes it. It no longer turns the Dutch cards into English / French answers. A course in the interface language is refused
+// (QA-054-023: English explained in English): its option is disabled in Settings.
+function changeTargetLang(l){
+ if(!LANGS.includes(l))return;const R=window.LerenCourses,P=window.LerenCoursePlayer;targetLang="nl";
+ if(l!=="nl"&&(l===uiLang||!R||!P||!R.choose(localStorage,l))){renderLangRows();return}
+ if(l==="nl"){if(R)R.choose(localStorage,"nl");document.querySelector(".cp-stage")?.remove();document.documentElement.classList.remove("cp-open")}
+ afterLangChange();renderLangRows();if(typeof learningPath!=="undefined"&&learningPath)learningPath.refresh();
+ if(l==="nl")return;
+ closeSheet("settingsSheet");setView("path");
+ setTimeout(()=>{if(!learningPath)initLearningPath();if(learningPath)learningPath.refresh();renderDock();P.open(l,uiLang,{start:false,onClose:()=>{if(learningPath)learningPath.refresh()}})},60);
+}
+const LANG_ROWS={
+ uk:{ui:"Мова інтерфейсу",uiHint:"Меню, кнопки й підказки",learn:"Мова, яку вчу",explain:"Мова пояснень",explainHint:"Переклади слів і речень, приклади, словник, пояснення Lexi",auto:"Як інтерфейс",micChat:"Мікрофон у розмові з Lexi",micAsk:"Мікрофон у запитаннях до Lexi",micTarget:"Мова, яку вчу",micExplain:"Мова пояснень",full:"повний курс A1.1–A2",beta:"Beta",soon:"Незабаром",sameAsUi:"не може збігатися з мовою інтерфейсу"},
+ en:{ui:"Interface language",uiHint:"Menus, buttons and hints",learn:"Language I learn",explain:"Explanation language",explainHint:"Translations of words and sentences, examples, dictionary, Lexi's explanations",auto:"Same as interface",micChat:"Microphone in conversations with Lexi",micAsk:"Microphone in questions to Lexi",micTarget:"Language I learn",micExplain:"Explanation language",full:"full course A1.1–A2",beta:"Beta",soon:"Coming soon",sameAsUi:"cannot be the interface language"},
+ fr:{ui:"Langue de l’interface",uiHint:"Menus, boutons et aides",learn:"Langue que j’apprends",explain:"Langue des explications",explainHint:"Traductions des mots et des phrases, exemples, dictionnaire, explications de Lexi",auto:"Comme l’interface",micChat:"Micro dans les conversations avec Lexi",micAsk:"Micro dans les questions à Lexi",micTarget:"Langue que j’apprends",micExplain:"Langue des explications",full:"cours complet A1.1–A2",beta:"Bêta",soon:"Bientôt",sameAsUi:"ne peut pas être la langue de l’interface"},
+ ar:{ui:"لغة الواجهة",uiHint:"القوائم والأزرار والتلميحات",learn:"اللغة التي أتعلّمها",explain:"لغة الشرح",explainHint:"ترجمة الكلمات والجمل، الأمثلة، القاموس، شروح Lexi",auto:"مثل الواجهة",micChat:"الميكروفون في المحادثة مع Lexi",micAsk:"الميكروفون في الأسئلة إلى Lexi",micTarget:"اللغة التي أتعلّمها",micExplain:"لغة الشرح",full:"دورة كاملة A1.1–A2",beta:"تجريبي",soon:"قريبًا",sameAsUi:"لا يمكن أن تكون لغة الواجهة"}};
+// Settings: the four language rows, their values and the state of each course (full / Beta / Coming soon), kept in step.
+function renderLangRows(){
+ const T=LANG_ROWS[uiLang]||LANG_ROWS.uk,R=window.LerenCourses,cur=learnLang(),set=(id,v)=>{const e=$(id);if(e)e.textContent=v};
+ set("uiLabel",T.ui);set("uiHint",T.uiHint);set("targetLabel",T.learn);set("explainLabel",T.explain);set("explainHint",T.explainHint);
+ set("micChatLabel",T.micChat);set("micAskLabel",T.micAsk);
+ const tp=$("targetLangPicker");
+ if(tp){const avail=new Set(R?R.available(localStorage).map(c=>c.id):["nl"]);
+  for(const o of tp.options){const id=o.value,info=R&&R.COURSES&&R.COURSES[id],flag=info?info.flag:"",name=R?R.name(id,uiLang):id;
+   const state=id==="nl"?"":avail.has(id)&&(id==="en"||id==="fr")?" · "+T.beta:" · "+T.soon;
+   o.textContent=(id==="nl"?"🇧🇪":flag)+" "+name+state;o.disabled=id!=="nl"&&(!avail.has(id)||id===uiLang);o.title=id===uiLang?T.sameAsUi:""}
+  tp.value=cur}
+ const st=$("targetHint");if(st){let txt=T.full;if(cur!=="nl"){try{const s=window.LerenCoursePlayer&&LerenCoursePlayer.status(cur,uiLang);txt=T.beta+(s?" · "+LerenToday.tr(uiLang).betaChip(s.total,s.levels):"")}catch(e){txt=T.beta}}st.textContent=(R?R.name(cur,uiLang):cur)+" — "+txt}
+ const up=$("uiLangPicker");if(up){up.value=uiLang;for(const o of up.options){o.disabled=o.value!=="uk"&&o.value===cur;o.title=o.disabled?T.sameAsUi:""}}
+ const ep=$("explainLangPicker");if(ep){for(const o of ep.options)o.textContent=o.value==="auto"?T.auto+" ("+uiLang.toUpperCase()+")":(LANG_NAMES[o.value]||o.value);
+  for(const o of ep.options)o.disabled=o.value===cur;ep.value=validStored(EXPLAIN_KEY,UI_LANGS,"")||"auto"}
+ const mic=lexiMicLang(),mc=$("micChatPicker"),ma=$("micAskPicker");
+ for(const [sel,v] of [[mc,mic.chat],[ma,mic.ask]])if(sel){sel.options[0].textContent=T.micTarget+" · "+(R?R.name(cur,uiLang):cur);sel.options[1].textContent=T.micExplain+" · "+(LANG_NAMES[explainLang()]||explainLang());sel.value=v}
+ if(typeof syncFlagFaces==="function")syncFlagFaces();
+}
+function changeExplainLang(v){try{if(v==="auto"||!UI_LANGS.includes(v))localStorage.removeItem(EXPLAIN_KEY);else localStorage.setItem(EXPLAIN_KEY,v)}catch(e){}afterLangChange();renderLangRows();if(typeof learningPath!=="undefined"&&learningPath)learningPath.refresh()}
+function changeMicLang(kind,v){const m=lexiMicLang();m[kind]=v==="explain"?"explain":"target";lsSet("leren_lexi_mic_v1",m);renderLangRows()}
 function changeUiLang(l){if(!UI_LANGS.includes(l))return;uiLang=l;if(targetLang===uiLang)targetLang=uiLang==="en"?"nl":"en";afterLangChange()}
 
 let autoSpeech=lsGet("leren_auto_speech",true);
@@ -2238,7 +2292,12 @@ function makeOptions(cur){
  // TEST-052: synonyms and Belgian/Netherlands variants (de vestiaire = de garderobe, de boete = de bekeuring = de bon)
  // are never offered as a wrong answer: they are linked (book words «=id») or mean the same once «(BE)», «(NL)» … are dropped.
  const bare=v=>String(v||"").toLowerCase().replace(/\([^)]*\)/g,"").replace(/\s+/g," ").trim();
- const same=(a,b)=>a.pair===b.id||b.pair===a.id||(a.pair&&a.pair===b.pair)||bare(meaningFor(a))===bare(meaningFor(b))||bare(labelFor(a))===bare(labelFor(b));
+ // TEST-055B (QA-054-002): a word that shares a whole meaning with the asked one (het afval «сміття, відходи» / het vuilnis «сміття»,
+ // de balie «стійка, віконце» / het loket «віконце / каса») is a right answer too. Brackets stay part of the meaning
+ // («рука (кисть)» and «рука (від плеча)» differ), so only true synonyms are left out.
+ const whole=v=>String(v||"").toLowerCase().replace(/\([^)]*\)/g,m=>m.replace(/[\/,;]/g," ")).split(/[\/,;]|\s[–-]\s/).map(z=>z.replace(/\s+/g," ").trim()).filter(Boolean);
+ const mine=new Set(whole(meaningFor(cur))),shares=x=>whole(meaningFor(x)).some(z=>mine.has(z));
+ const same=(a,b)=>a.pair===b.id||b.pair===a.id||(a.pair&&a.pair===b.pair)||bare(meaningFor(a))===bare(meaningFor(b))||bare(labelFor(a))===bare(labelFor(b))||shares(a);
  const cp=new Set(parts(correct)),clash=v=>parts(v).some(z=>cp.has(z)),pool=shuffle(itemsFor().filter(x=>x.id!==cur.id&&!x.gap&&g(x)!==g(cur)&&!same(x,cur)));
  for(const pass of [0,1])for(const x of pool){
   if(out.length>=3)break;
@@ -2353,7 +2412,7 @@ function renderStudyControls(card){
  fb.appendChild(el("strong","",u.meaning+": "+meaningFor(item)));
  wordNote(fb);
  if(item["ex_"+targetLang])fb.appendChild(tgt(el("p","example",item["ex_"+targetLang])));
- if(item["ex_"+uiLang])fb.appendChild(el("p","",item["ex_"+uiLang]));
+ if(item["ex_"+explainLang()])fb.appendChild(el("p","",item["ex_"+explainLang()]));
  card.appendChild(fb);
  const row=el("div","row study-row");
  const hear=el("button","btn listen",u.repeat||u.listen);hear.type="button";hear.onclick=()=>say(spoken(),hear);row.appendChild(hear);
@@ -2387,7 +2446,7 @@ function answer(ok,btn){
  fb.appendChild(tgt(el("p","",shown(item))));
  fb.appendChild(el("p","",meaningFor(item)));
  wordNote(fb);
- const exK="ex_"+targetLang,trK="ex_"+uiLang;
+ const exK="ex_"+targetLang,trK="ex_"+explainLang();
  if(item[exK])fb.appendChild(tgt(el("p","example",item[exK])));
  if(item[trK])fb.appendChild(el("p","",item[trK]));
  if(gain===2)fb.appendChild(el("p","xp-note",pgU().easyXp));
@@ -3639,6 +3698,9 @@ function updateModeButtons(){
 
 $("targetLangPicker").addEventListener("change",e=>changeTargetLang(e.target.value));
 $("uiLangPicker").addEventListener("change",e=>changeUiLang(e.target.value));
+$("explainLangPicker")?.addEventListener("change",e=>changeExplainLang(e.target.value));
+$("micChatPicker")?.addEventListener("change",e=>changeMicLang("chat",e.target.value));
+$("micAskPicker")?.addEventListener("change",e=>changeMicLang("ask",e.target.value));
 $("headerUiLangPicker").addEventListener("change",e=>changeUiLang(e.target.value));
 
 // --- Mini translator / word search ---
@@ -3833,7 +3895,7 @@ DICT_UI.ar=Object.assign({},DICT_UI.en,{pos:{n:"اسم",v:"فعل",adj:"صفة",
  filters:[["","الكل"],["n","أسماء"],["v","أفعال"],["adj","صفات"],["phr","عبارات"]],wod:"كلمة اليوم",recent:"عمليات البحث الأخيرة",mine:"كلماتي",mineEmpty:"اضغط ☆ بجانب الكلمة لحفظها هنا.",tryT:"جرّب:",listen:"استمع",ex:"مثال",fromLessons:"من الدروس"});
 const dU=()=>DICT_UI[uiLang]||DICT_UI.en;
 const DICT={ix:null,loading:null,offline:false,retryAt:0,fails:0,pos:"",open:-1,corpus:null};
-function dictTr(e){return uiLang==="uk"?e.uk:uiLang==="fr"?(e.fr||e.en):uiLang==="ar"?(e.ar||e.en):e.en}
+function dictTr(e){const l=explainLang();return l==="uk"?e.uk:l==="fr"?(e.fr||e.en):l==="ar"?(e.ar||e.en):e.en}
 function dictMerge(list){
  const key=(w,p)=>w.toLowerCase()+"|"+p,byKey=new Map(),byW=new Map(),byPl=new Map();
  list.forEach(e=>{byKey.set(key(e.w,e.p),e);if(!byW.has(e.w.toLowerCase()))byW.set(e.w.toLowerCase(),e);if(e.pl)byPl.set(e.pl.toLowerCase(),e)});
@@ -4107,7 +4169,9 @@ function guidedCourses(){
  let list=["nl"];try{if(R)list=R.available(localStorage).map(c=>c.id).filter(id=>id==="nl"||(window.LerenCourseData&&window.LerenCourseData[id])||(R.FILES&&R.FILES[id]))}catch(e){}
  // TEST-050 RC: English and French are honest about their size (counted from the course data, never hard-coded).
  const sub=id=>{if(id==="nl")return "A1.1 – A2";try{const st=window.LerenCoursePlayer.status(id,uiLang);return LerenToday.tr(uiLang).betaChip(st.total,st.levels)}catch(e){return ""}};
- return list.map(id=>[id,R?R.name(id,uiLang):id,sub(id)]);
+ // TEST-055B (QA-054-023): no course in the interface language itself (English explained in English showed Ukrainian translations);
+ // Settings already refuse that pair (changeTargetLang / changeUiLang).
+ return list.filter(id=>id!==uiLang).map(id=>[id,R?R.name(id,uiLang):id,sub(id)]);
 }
 function startGuidedOnboarding(){
  const G=LerenGuided;
@@ -4199,7 +4263,7 @@ function renderShellText(){
  const sb=$("settingsBtn");sb.replaceChildren(ico("settings"));sb.title=n.settings;sb.setAttribute("aria-label",n.settings);
  $("settingsTitle").textContent=n.settings;$("topicsTitle").textContent=n.topics;$("lblLevel").textContent=n.level;
  document.querySelectorAll(".sheet-x").forEach(x=>{x.replaceChildren(ico("close"));x.setAttribute("aria-label",n.close)});
- $("targetLabel").textContent=n.learn;$("uiLabel").textContent=n.expl;
+ renderLangRows();
  $("voiceRowLabel").textContent=n.voice;
  const saved=lsGet("leren_voice_"+targetLang,""),ru=getUI();
  $("voiceRowValue").textContent=recordedAvailable()&&useRecorded()?String((recVoice()==="f"?ru.voiceRecordedF:ru.voiceRecorded)||"").replace(/^🎙\s*/,""):saved?(""+saved).split("|")[1]||saved:n.voiceDevice;
@@ -4294,10 +4358,10 @@ function welcomeScreen(then,onTour){
 }
 // TEST-019 · First run: language + goal, «How much Dutch?», a short check or the basics (never forced); zero → first A1.1 lesson.
 const ONB_UI={
- uk:{lang:"Мова пояснень",next:"Далі",back:"‹ Назад",q:"Скільки нідерландської ти вже знаєш?",qHint:"Ніякого іспиту. Відповідь лише допоможе вибрати, з чого почати.",zero:"Починаю з нуля",zeroS:"Одразу відкриємо перший урок: привітання й знайомство",words:"Знаю кілька слів",wordsS:"Наприклад: hallo, dank je, ja, nee",speak:"Можу трохи говорити",speakS:"Можу сказати кілька простих речень",how:"Як почнемо?",howHint:"Обидва шляхи ведуть до уроків. Перевірку можна пройти й пізніше або не проходити зовсім.",check:"Пройти коротку перевірку",checkS:"12 коротких питань · приблизно 3 хв · це не іспит",basics:"Почати з основ",basicsS:"Перший урок: привітання й знайомство"},
- en:{lang:"Explanation language",next:"Next",back:"‹ Back",q:"How much Dutch do you already know?",qHint:"No exam. Your answer only helps us choose where to start.",zero:"Starting from zero",zeroS:"We open the first lesson right away: greetings and introductions",words:"I know a few words",wordsS:"For example: hallo, dank je, ja, nee",speak:"I can speak a little",speakS:"I can say a few simple sentences",how:"How shall we start?",howHint:"Both ways lead to the lessons. You can take the check later, or not at all.",check:"Take a short check",checkS:"12 short questions · about 3 min · not an exam",basics:"Start with the basics",basicsS:"First lesson: greetings and introductions"},
- fr:{lang:"Langue des explications",next:"Suivant",back:"‹ Retour",q:"Quel est ton niveau de néerlandais ?",qHint:"Pas d’examen. Ta réponse nous aide seulement à choisir par où commencer.",zero:"Je pars de zéro",zeroS:"On ouvre tout de suite la première leçon : saluer et se présenter",words:"Je connais quelques mots",wordsS:"Par exemple : hallo, dank je, ja, nee",speak:"Je parle un peu",speakS:"Je peux dire quelques phrases simples",how:"Comment commencer ?",howHint:"Les deux chemins mènent aux leçons. Tu peux faire le bilan plus tard, ou pas du tout.",check:"Faire un court bilan",checkS:"12 questions courtes · environ 3 min · pas un examen",basics:"Commencer par les bases",basicsS:"Première leçon : saluer et se présenter"},
- ar:{lang:"لغة الشرح",next:"التالي",back:"عودة ›",q:"كم تعرف من الهولندية؟",qHint:"لا يوجد امتحان. إجابتك تساعدنا فقط في اختيار نقطة البداية.",zero:"أبدأ من الصفر",zeroS:"نفتح الدرس الأول فوراً: التحية والتعارف",words:"أعرف بعض الكلمات",wordsS:"مثلاً: hallo، dank je، ja، nee",speak:"أستطيع التحدث قليلاً",speakS:"أستطيع قول بعض الجمل البسيطة",how:"كيف نبدأ؟",howHint:"كلا الطريقين يقود إلى الدروس. يمكنك إجراء الاختبار لاحقاً أو عدم إجرائه.",check:"إجراء اختبار قصير",checkS:"١٢ سؤالاً قصيراً · نحو ٣ دقائق · ليس امتحاناً",basics:"البدء بالأساسيات",basicsS:"الدرس الأول: التحية والتعارف"}
+ uk:{lang:"Мова інтерфейсу й пояснень",next:"Далі",back:"‹ Назад",q:"Скільки нідерландської ти вже знаєш?",qHint:"Ніякого іспиту. Відповідь лише допоможе вибрати, з чого почати.",zero:"Починаю з нуля",zeroS:"Одразу відкриємо перший урок: привітання й знайомство",words:"Знаю кілька слів",wordsS:"Наприклад: hallo, dank je, ja, nee",speak:"Можу трохи говорити",speakS:"Можу сказати кілька простих речень",how:"Як почнемо?",howHint:"Обидва шляхи ведуть до уроків. Перевірку можна пройти й пізніше або не проходити зовсім.",check:"Пройти коротку перевірку",checkS:"12 коротких питань · приблизно 3 хв · це не іспит",basics:"Почати з основ",basicsS:"Перший урок: привітання й знайомство"},
+ en:{lang:"Interface and explanation language",next:"Next",back:"‹ Back",q:"How much Dutch do you already know?",qHint:"No exam. Your answer only helps us choose where to start.",zero:"Starting from zero",zeroS:"We open the first lesson right away: greetings and introductions",words:"I know a few words",wordsS:"For example: hallo, dank je, ja, nee",speak:"I can speak a little",speakS:"I can say a few simple sentences",how:"How shall we start?",howHint:"Both ways lead to the lessons. You can take the check later, or not at all.",check:"Take a short check",checkS:"12 short questions · about 3 min · not an exam",basics:"Start with the basics",basicsS:"First lesson: greetings and introductions"},
+ fr:{lang:"Langue de l’interface et des explications",next:"Suivant",back:"‹ Retour",q:"Quel est ton niveau de néerlandais ?",qHint:"Pas d’examen. Ta réponse nous aide seulement à choisir par où commencer.",zero:"Je pars de zéro",zeroS:"On ouvre tout de suite la première leçon : saluer et se présenter",words:"Je connais quelques mots",wordsS:"Par exemple : hallo, dank je, ja, nee",speak:"Je parle un peu",speakS:"Je peux dire quelques phrases simples",how:"Comment commencer ?",howHint:"Les deux chemins mènent aux leçons. Tu peux faire le bilan plus tard, ou pas du tout.",check:"Faire un court bilan",checkS:"12 questions courtes · environ 3 min · pas un examen",basics:"Commencer par les bases",basicsS:"Première leçon : saluer et se présenter"},
+ ar:{lang:"لغة الواجهة والشرح",next:"التالي",back:"عودة ›",q:"كم تعرف من الهولندية؟",qHint:"لا يوجد امتحان. إجابتك تساعدنا فقط في اختيار نقطة البداية.",zero:"أبدأ من الصفر",zeroS:"نفتح الدرس الأول فوراً: التحية والتعارف",words:"أعرف بعض الكلمات",wordsS:"مثلاً: hallo، dank je، ja، nee",speak:"أستطيع التحدث قليلاً",speakS:"أستطيع قول بعض الجمل البسيطة",how:"كيف نبدأ؟",howHint:"كلا الطريقين يقود إلى الدروس. يمكنك إجراء الاختبار لاحقاً أو عدم إجرائه.",check:"إجراء اختبار قصير",checkS:"١٢ سؤالاً قصيراً · نحو ٣ دقائق · ليس امتحاناً",basics:"البدء بالأساسيات",basicsS:"الدرس الأول: التحية والتعارف"}
 };
 const LANG_NAMES={uk:"Українська",en:"English",fr:"Français",ar:"العربية"};
 const START_KEY="leren_start_known_v1"; // zero | words | speak — the answer to the first-run question (no progress is changed)
@@ -5134,7 +5198,7 @@ const OM_UI={
   alt:"يقال هذا أيضًا في بلجيكا. في الدرس يُعلَّم عادةً: ",pickConj:"أي أداة ربط تناسب؟",ruleWant:"want → الفعل في المكان الثاني كالمعتاد",ruleOmdat:"omdat → الفعل في النهاية",
   ok:"صحيح!",no:"ليس تمامًا.",listen:"🔊 استمع",score:"من المحاولة الأولى",again:"مرة أخرى",other:"تمارين أخرى"}};
 const omU=()=>OM_UI[uiLang]||OM_UI.uk;
-const omTr=it=>it[uiLang]||it.en;
+const omTr=it=>it[explainLang()]||it.en;
 const omCount=8;
 function omStart(){
  const g=gU(),o=omU(),card=gHead(g.om,o.menu);
@@ -5427,7 +5491,7 @@ function mmEnd(){
 
 // --- 6. dictation ---
 function dcStart(){
- const pool=gPool();const sents=pool.filter(x=>x.ex_nl&&targetLang==="nl"&&x.ex_nl.split(" ").length<=8).map(x=>({t:x.ex_nl,tr:x["ex_"+uiLang]||x.ex_uk||""}));
+ const pool=gPool();const sents=pool.filter(x=>x.ex_nl&&targetLang==="nl"&&x.ex_nl.split(" ").length<=8).map(x=>({t:x.ex_nl,tr:x["ex_"+explainLang()]||x.ex_uk||""}));
  const words=pool.map(x=>({t:shown(x),tr:meaningFor(x)}));
  const uniq=a=>{const seen=new Set();return a.filter(x=>x.t&&!seen.has(x.t.toLowerCase())&&seen.add(x.t.toLowerCase()))};
  const list=shuffle(uniq(sents).length>=6?uniq(sents):uniq(words)).slice(0,6);gState={list,i:0,ok:0};dcRender();
@@ -5727,13 +5791,14 @@ function lexiOpen(scenario,ctx){const L=lexi(),sc=L?L.scenario(scenario):"free",
   if(!ready){if(view!=="games"){lexiReturn=view;setView("games")}gState={lexiRetry:()=>lexiOpen(scenario,ctx)};if(lexiBlocked(title))return;if(!aiConsent(title,()=>lexiOpen(scenario,ctx),sc==="grammar"||sc==="lesson"))return}}
  lexiMount(sc,c)}
 window.lexiOpen=lexiOpen;
-function lexiClose(fromHistory){const v=lexiView;if(!v)return;lexiView=null;
+function lexiClose(fromHistory){const v=lexiView;if(!v)return;lexiView=null;if(v.memo)aiRemember(v.memo);
  if(v.chat){
   const {ui,target,level,scenario,scene,messages,pending,busy,state,error,until}=v.chat.getState();
   // A request that was interrupted by closing the dialog can be retried explicitly.
   const restoredError=busy&&pending?{code:"network"}:error;
   lexiResume={key:v.key,initial:{ui,target,level,scenario,scene,messages,pending,
-   state:restoredError?(busy?"error":state):messages.length?"idle":"welcome",error:restoredError,until}};
+   state:restoredError?(busy?"error":state):messages.length?"idle":"welcome",error:restoredError,until},
+   memo:v.memo?{memoFrom:v.memo.memoFrom||0,memoAt:v.memo.memoAt||0}:null}; // TEST-055B: the notes already written for this conversation
  }
  try{v.chat&&v.chat.destroy()}catch(e){}try{gRec&&gRec.abort()}catch(e){}
  v.host.remove();v.inert.forEach(n=>{n.inert=false});document.documentElement.classList.remove("lexi-open");removeEventListener("keydown",v.esc,true);
@@ -5765,12 +5830,12 @@ async function lexiMount(scenario,ctx){
  catch(e){if(lexiView===v){lexiClose(false);toast(L?L.message(navigator.onLine===false?"offline":"network",uiLang):"Lexi …")}return}
  if(lexiView!==v)return;
  const engine=demo?{...mock.createDemoEngine(),voice:()=>L?L.voice():{listen:false,speak:false}}:L;
- const g=aiU(),memo={msgs:[],memoFrom:0,memoAt:0},lang=k=>LEXI_OLD_SCENES[k]&&(LEXI_OLD_SCENES[k][uiLang]||LEXI_OLD_SCENES[k].en);
+ const rm=lexiResume?.key===key?lexiResume.memo:null,g=aiU(),memo=v.memo={msgs:[],memoFrom:rm?.memoFrom||0,memoAt:rm?.memoAt||0},lang=k=>LEXI_OLD_SCENES[k]&&(LEXI_OLD_SCENES[k][uiLang]||LEXI_OLD_SCENES[k].en);
  const resume=lexiResume?.key===key?lexiResume.initial:null;
  lexiResume=null;
  v.chat=mod.mountLexiChat(root,{engine,demo,scope:host,
   assets:{avatar:"./img/lexi/lexi.webp",review:null},
-  initial:{ui:uiLang,target:targetLang,level,scenario,scene,...resume,theme:document.documentElement.dataset.theme==="dark"?"dark":"light",draft:!resume&&typeof ctx.send==="string"?ctx.send.slice(0,600):"",style:["talk","teacher","slow"].includes(lsGet("leren_ai_style",""))?lsGet("leren_ai_style",""):"talk",autoVoice:lsGet("leren_lexi_autovoice",true)!==false,micLang:lexiMicLang()},
+  initial:{ui:uiLang,explain:explainLang(),target:targetLang,level,scenario,scene,...resume,theme:document.documentElement.dataset.theme==="dark"?"dark":"light",draft:!resume&&typeof ctx.send==="string"?ctx.send.slice(0,600):"",style:["talk","teacher","slow"].includes(lsGet("leren_ai_style",""))?lsGet("leren_ai_style",""):"talk",autoVoice:lsGet("leren_lexi_autovoice",true)!==false,micLang:lexiMicLang()},
   context:{topic:ctx.topic||"",lesson:ctx.lesson||"",question:ctx.question||"",answer:ctx.answer||""},
   privacy:demo?null:LEXI_PRIVACY[uiLang]||LEXI_PRIVACY.en,
   sceneLabels:Object.fromEntries(Object.keys(LEXI_OLD_SCENES).map(k=>[k,lang(k)])),
@@ -5799,7 +5864,8 @@ function lexiAfterReply(out,info,memo){
  const c=out.correction;if(c&&(info.scenario!=="free"||info.style&&info.style!=="talk"||c.severity==="major")&&gNorm(c.corrected)!==gNorm(info.user)&&info.target==="nl")logMistake(c.corrected,c.explanation);
  if(uc===5)gameDone("ai",30);
  if(uc<memo.memoAt){memo.memoAt=0;memo.memoFrom=0}memo.msgs=info.messages;memo.lang=info.ui;memo.target=info.target;
- if(uc>=2&&uc%3===2)aiRemember(memo);
+ // TEST-055B (UX-054-05): no notes request in the middle of a conversation (it cost every 3rd message of the daily limit);
+ // the notes are written once, when the conversation is closed (lexiClose / leaving the chat), see aiRemember.
 }
 window.lexiOpen=lexiOpen;
 const AI_TITLE={nl:"Praat met Lexi · AI",en:"Talk to Lexi · AI",fr:"Parle avec {N} · IA"};
@@ -5854,9 +5920,14 @@ const aiMemory=()=>String(lsGet("leren_ai_memory","")||"");
 // forgetting are no longer used to write notes (only what is said after it).
 const aiMemRev=()=>Number(lsGet("leren_ai_memrev",0))||0;
 function aiForget(){lsSet("leren_ai_memory","");lsSet("leren_ai_memrev",aiMemRev()+1);if(gState&&Array.isArray(gState.msgs)){gState.memoFrom=gState.msgs.length;gState.memoAt=gState.msgs.filter(m=>m.role==="user").length}}
+// TEST-055B (UX-054-05, owner: AI only where it is needed; the Worker counts a notes request like a reply): the notes are asked
+// for once per conversation, when it is closed, only with the learner's memory consent (without it the answer was thrown
+// away) and only after at least 3 new messages of the learner (a short chat has nothing new to note).
+const AI_MEMO_MIN=3;
 async function aiRemember(s){
+ if(!s||!Array.isArray(s.msgs))return;
  const msgs=s.msgs.slice(s.memoFrom||0),uc=s.msgs.filter(m=>m.role==="user").length;
- if(s.memoBusy||uc<=(s.memoAt||0)||!AI_ENDPOINT||!msgs.some(m=>m.role==="user"))return;
+ if(s.memoBusy||uc-(s.memoAt||0)<AI_MEMO_MIN||!AI_ENDPOINT||!lsGet("leren_ai_consent18",false)||!msgs.some(m=>m.role==="user"))return;
  s.memoBusy=true;s.memoAt=uc;const rev=aiMemRev();
  const mem=await lexi().memo(lexiCtx(s),msgs,aiMemory());if(typeof mem==="string"&&lsGet("leren_ai_consent18",false)&&rev===aiMemRev())lsSet("leren_ai_memory",mem);
  s.memoBusy=false;
@@ -5919,7 +5990,7 @@ function aiRender(){
  if(s.busy){const row=el("div","ai-row lexi-thinking");row.setAttribute("role","status");row.setAttribute("aria-label",({uk:"Lexi думає…",en:"Lexi is thinking…",fr:"Lexi réfléchit…",ar:"Lexi يفكّر…"})[uiLang]||"Lexi is thinking…");const av=el("div","st-av xs");av.innerHTML=lexiAv();row.append(av,el("div","g-bub them ai-typing","• • •"));chat.appendChild(row)}
  {const mb0=aiMemoryBox(aiRender);if(mb0)card.appendChild(mb0)}card.appendChild(chat);
  if(s.err)card.appendChild(el("p","st-fb bad",s.err));
- if(!(s.exam&&s.exam.done))LerenAICoach.tools(card,s,{lang:uiLang,target:targetLang,limit:s.limitText||g.limit,message:code=>["offline","beta","unavailable","refusal","off","tooLong","format"].includes(code)?lexi().message(code,uiLang):"",retry:()=>aiSend(null),
+ if(!(s.exam&&s.exam.done))LerenAICoach.tools(card,s,{lang:uiLang,target:targetLang,limit:s.limitText||g.limit,message:code=>["offline","beta","unavailable","refusal","off","tooLong","format","server"].includes(code)?lexi().message(code,uiLang):"",retry:()=>aiSend(null),
   edit:()=>{if(s.pendingUser&&s.msgs.at(-1)===s.pendingUser){s.msgs.pop();s.draft=s.pendingUser.content;s.pendingUser=null}s.failed=false;s.errorCode="";aiRender()},
   help:corrected=>aiHelp(corrected),use:text=>{s.draft=text;s.practice=null;s.help=null;aiRender()},close:()=>{s.practice=null;s.help=null;aiRender()}});
  if(s.exam&&s.exam.done){const row=el("div","row");const a=el("button","btn primary",uiLang==="uk"?"🔁 Пройти ще раз":"🔁 Again");a.type="button";a.onclick=()=>aiStart({id:"exam11",fromExam:true,fresh:true});const h=el("button","btn",uiLang==="uk"?"← Іспит":"← Exam");h.type="button";h.onclick=()=>{aiRemember(s);gStop();EXAM11.open()};row.append(a,h);card.appendChild(row);return}
@@ -5989,7 +6060,7 @@ async function aiSend(text,alts){
   if(s.exam&&lastUser){const ex=s.exam,err=!!(j.correction&&j.correction.has_error);if(err&&ex.tries<1)ex.tries++;else{ex.i++;ex.tries=0;if(ex.i>=ex.list.length)ex.done=true}}
   s.msgs.push({role:"assistant",content:reply,tr:j.translation,verdict:j.verdict});s.pendingUser=null;s.busy=false;aiExamSave(s);aiRender();say(reply);
   const uc=s.msgs.filter(m=>m.role==="user").length;if(uc===5)gameDone("ai",30);
-  if(uc>=2&&uc%3===2)aiRemember(s);
+  // TEST-055B (UX-054-05): notes only when the learner leaves the chat (setView / g-back), not every 3rd message.
  }catch(e){s.busy=false;if(!aiCurrent(s))return;s.failed=true;s.errorCode=e.code||"network";s.limitText=e.code==="limit"||e.code==="slow"?aiLimitText(e):"";s.limitDaily=e.code==="limit";aiRender()}
 }
 // ========== ASK {N}: questions about Dutch, English or French, answered in the interface language ==========
@@ -6312,7 +6383,7 @@ function acctInit(){
 function initLearningPath(){
  const root=$("learningPath");if(!root||learningPath)return;
  learningPath=LerenLearningPath.mount(root,{
-  data:DATA,curriculum:LerenCurriculum,language:()=>uiLang,
+  data:DATA,curriculum:LerenCurriculum,language:()=>uiLang,explain:()=>explainLang(),
   level:()=>levelById(curLevel)?.name,setLevel:name=>{const L=LEVELS.find(l=>l.name===name);return !!L&&switchCourse(L.id)},
   lessonLabel:(id,lang)=>(UI[lang]||UI.uk).tabs[id],
   setLanguage:lang=>{uiLang=lang;saveStore();updateHeader()},
@@ -6473,6 +6544,7 @@ function start(){
  }catch(e){document.documentElement.dataset.theme="light"}
  const nav=$("modeButtons"),head=document.querySelector("main > header");if(nav&&head){head.after(nav);nav.setAttribute("role","navigation")}
  absorbLifeXP();rewardCheck();askPersist();goalCheck();updateHeader();buildNav();loadAudioManifest();if(view!=="path")newRound();initLearningPath();applyView();pushSync();acctInit();textGapsWatch();
+ try{firstVisit()}catch(e){reportError(e)} // TEST-055B: the onboarding opens with the first drawing of the home
  // Desktop header (≥1024px): reminders bell and account. Language is also available directly in the shared header.
  if(window.LerenDesktop){const focusRow=(row,ctl)=>setTimeout(()=>{$(row)?.scrollIntoView({block:"center"});$(ctl)?.focus({preventScroll:true})},150);
   LerenDesktop.mount({language:()=>uiLang,setLanguage:l=>changeUiLang(l),user:()=>acct.user,canRemind:()=>{const r=$("remindRow");return !!r&&!r.hidden},
@@ -6701,4 +6773,11 @@ $("helpBtn").addEventListener("click",()=>{closeSheet("settingsSheet");setTimeou
 function updateHelpBtn(){}
 if(targetLang!=="nl")setTimeout(firstRun,600);
 // The Dutch route has its own home (next lesson, "I already know some Dutch"), so brand-new learners only get the welcome screen: no level question, no legacy tour.
-else setTimeout(()=>{if(lsGet("leren_welcome_seen",false)||lsGet("leren_tour_done",false)||hasLearningHistory())return;if(guidedOn())startGuidedOnboarding();else welcomeNl(1)},600);
+// TEST-055B (deferred onboarding): it used to open 600 ms after start-up, while «Почати навчання» was already on screen for 0.6–0.9 s
+// (emulated phone): a quick tap started a lesson and skipped the onboarding for good, a slightly later one landed on a course chip
+// of the opening dialog (French instead of the tap on «Почати навчання»). A new learner now gets the dialog at the end of start(),
+// in the same task that first draws the home, so the home is never painted without it (600 ms stays only as a safety net).
+function firstVisit(){if(firstVisit.done)return;firstVisit.done=true;
+ if(lsGet("leren_welcome_seen",false)||lsGet("leren_tour_done",false)||hasLearningHistory()||document.querySelector("dialog[open]"))return;
+ if(guidedOn())startGuidedOnboarding();else welcomeNl(1)}
+setTimeout(()=>{try{firstVisit()}catch(e){reportError(e)}},600);

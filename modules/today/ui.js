@@ -15,7 +15,7 @@
    streak:'серія',days:n=>n+' '+(n%10===1&&n%100!==11?'день':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'дні':'днів'),goal:'мета дня',min:'хв',course:c=>'курс '+c,
    lexiIntro:'Я Lexi — твій AI-викладач. Поясню помилку й поговорю з тобою нідерландською.',lexiBtn:'Поговорити з Lexi',lexiOff:'Для розмови з Lexi потрібен інтернет. Уроки працюють і без нього.',
    plan:(n,r,l)=>cap((n?n+', ':'')+(r?'спершу повторимо '+r+' '+ukWords(r)+', потім урок «'+l+'».':'сьогодні урок «'+l+'».'))+' Почнемо?',
-   planResume:n=>cap((n?n+', ':'')+'продовжимо з того самого місця.'),planPaused:(n,l)=>cap((n?n+', ':'')+'урок «'+l+'» ще не завершено. Продовжимо з того самого місця?'),startPaused:'Продовжити урок',betaChip:(n,l)=>'Бета · '+n+' '+ukLessons(n)+' ('+l+')',betaNote:(n,l)=>'Бета-курс: '+n+' '+ukLessons(n)+' ('+l+'). Повторення помилок і розмовна практика з Lexi поки є лише в нідерландському курсі.',planDone:n=>cap((n?n+', ':'')+'на сьогодні заняття виконано. Можна ще одне — або відпочити.'),
+   planResume:n=>cap((n?n+', ':'')+'продовжимо з того самого місця.'),planPaused:(n,l)=>cap((n?n+', ':'')+'урок «'+l+'» ще не завершено. Продовжимо з того самого місця?'),startPaused:'Продовжити урок',betaChip:(n,l)=>'Бета · '+n+' '+ukLessons(n)+' ('+l+')',betaNote:(n,l)=>'Бета-курс: '+n+' '+ukLessons(n)+' ('+l+'). Повторення помилок і розмовна практика з Lexi поки є лише в нідерландському курсі.',planDone:n=>cap((n?n+', ':'')+'на сьогодні заняття виконано. Можна ще одне — або відпочити.'),planLeft:(left,streak)=>'Урок дня готово. До мети дня ще '+left+' хв'+(streak?' — і серія продовжиться.':' — і почнеться серія днів.'),
    planPlacing:'Спершу закінчимо короткий тест рівня, а потім я складу план занять.',
    ask:'Привіт! Ми вже знайомі, але я ще не знаю, як тебе звати. Як мені до тебе звертатися?',enter:'Ввести ім’я',later:'Пізніше',nameLabel:'Ім’я',save:'Зберегти',
    nameNote:'Ім’я зберігається лише на цьому пристрої: Lexi звертається на ім’я тільки в текстах застосунку. В AI-розмову, акаунт і резервні копії воно не потрапляє. Змінити або видалити — «Ще → Профіль».',
@@ -27,7 +27,7 @@
    test:'Короткий тест · 12 питань · ≈ 3 хв',basics:'Без тесту — почати з основ',self:'Оберу рівень сам',selfS:'Відкрию карту курсу й оберу тему',
    timeQ:'Скільки часу на день?',paceQ:'Темп',pace:{calm:['Спокійний','менше нового, більше повторень'],balanced:['Збалансований','урок, повторення й практика'],intensive:['Інтенсивний','більше уроків за заняття']},
    go:'Почати перше заняття',
-   stepDone:(k,n)=>'Крок '+k+' з '+n+' готово!',score:'Правильних відповідей',xp:n=>'+'+n+' '+pts(n,'uk'),nextIs:l=>'Далі: '+l,auto:s=>'Продовжуємо через '+s+' с',pause:'Пауза',stop:'Завершити на сьогодні',topicDone:t=>'Тему «'+t+'» пройдено!',
+   stepDone:(k,n)=>'Крок '+k+' з '+n+' готово!',score:'Правильно в перевірці',xp:n=>'+'+n+' '+pts(n,'uk'),nextIs:l=>'Далі: '+l,auto:s=>'Продовжуємо через '+s+' с',pause:'Пауза',stop:'Завершити на сьогодні',topicDone:t=>'Тему «'+t+'» пройдено!',
    resultT:'Заняття завершено!',resultLexi:n=>cap((n?n+', ':'')+'чудова робота! Усе збережено, навіть без інтернету.'),minutes:(m,g)=>m<1?'менше хвилини · мета '+g+' хв':m+' з '+g+' хв сьогодні',goalMet:'Мету дня виконано ✓',
    badges:'Нові досягнення',nextT:'Наступний крок',cont:'Продовжити навчання',home:'На головну',
    nav:{today:'Сьогодні',learn:'Навчання',lexi:'Lexi',games:'Ігри',more:'Ще'},
@@ -41,7 +41,7 @@
    streak:'streak',days:n=>n+' '+(n===1?'day':'days'),goal:'daily goal',min:'min',course:c=>'course '+c,
    lexiIntro:'I’m Lexi, your AI tutor. I explain mistakes and talk with you in Dutch.',lexiBtn:'Talk to Lexi',lexiOff:'Chatting with Lexi needs the internet. Lessons work without it.',
    plan:(n,r,l)=>cap((n?n+', ':'')+(r?'first we’ll review '+r+' '+(r===1?'word':'words')+', then the lesson “'+l+'”.':'today’s lesson is “'+l+'”.'))+' Ready?',
-   planResume:n=>cap((n?n+', ':'')+'let’s pick up right where you stopped.'),planPaused:(n,l)=>cap((n?n+', ':'')+'the lesson “'+l+'” isn’t finished yet. Shall we carry on where you stopped?'),startPaused:'Continue the lesson',betaChip:(n,l)=>'Beta · '+n+' lessons ('+l+')',betaNote:(n,l)=>'Beta course: '+n+' lessons ('+l+'). Mistake review and conversation practice with Lexi are only in the Dutch course for now.',planDone:n=>cap((n?n+', ':'')+'today’s session is done. You can do another one — or take a break.'),
+   planResume:n=>cap((n?n+', ':'')+'let’s pick up right where you stopped.'),planPaused:(n,l)=>cap((n?n+', ':'')+'the lesson “'+l+'” isn’t finished yet. Shall we carry on where you stopped?'),startPaused:'Continue the lesson',betaChip:(n,l)=>'Beta · '+n+' lessons ('+l+')',betaNote:(n,l)=>'Beta course: '+n+' lessons ('+l+'). Mistake review and conversation practice with Lexi are only in the Dutch course for now.',planDone:n=>cap((n?n+', ':'')+'today’s session is done. You can do another one — or take a break.'),planLeft:(left,streak)=>'Today’s lesson is done. '+left+' more min to reach your daily goal'+(streak?' — and your streak goes on.':' — and your streak begins.'),
    planPlacing:'Let’s finish the short level check first, then I’ll plan your sessions.',
    ask:'Hi! We’ve met before, but I don’t know your name yet. What should I call you?',enter:'Enter my name',later:'Later',nameLabel:'Name',save:'Save',
    nameNote:'Your name stays on this device only: Lexi uses it only in the app’s own texts. It never goes to the AI chat, your account or backups. Change or delete it in More → Profile.',
@@ -53,7 +53,7 @@
    test:'Short check · 12 questions · ≈ 3 min',basics:'No check — start with the basics',self:'I’ll choose my level',selfS:'I’ll open the course map and pick a topic',
    timeQ:'How much time per day?',paceQ:'Pace',pace:{calm:['Calm','less new material, more review'],balanced:['Balanced','a lesson, review and practice'],intensive:['Intensive','more lessons per session']},
    go:'Start my first session',
-   stepDone:(k,n)=>'Step '+k+' of '+n+' done!',score:'Correct answers',xp:n=>'+'+n+' '+pts(n,'en'),nextIs:l=>'Next: '+l,auto:s=>'Continuing in '+s+' s',pause:'Pause',stop:'Stop for today',topicDone:t=>'Topic “'+t+'” complete!',
+   stepDone:(k,n)=>'Step '+k+' of '+n+' done!',score:'Correct in the final check',xp:n=>'+'+n+' '+pts(n,'en'),nextIs:l=>'Next: '+l,auto:s=>'Continuing in '+s+' s',pause:'Pause',stop:'Stop for today',topicDone:t=>'Topic “'+t+'” complete!',
    resultT:'Session complete!',resultLexi:n=>cap((n?n+', ':'')+'great work! Everything is saved, even offline.'),minutes:(m,g)=>m<1?'under a minute · goal '+g+' min':m+' of '+g+' min today',goalMet:'Daily goal reached ✓',
    badges:'New achievements',nextT:'Next step',cont:'Continue learning',home:'Back to Today',
    nav:{today:'Today',learn:'Learn',lexi:'Lexi',games:'Games',more:'More'},
@@ -67,7 +67,7 @@
    streak:'série',days:n=>n+' '+(n<2?'jour':'jours'),goal:'objectif du jour',min:'min',course:c=>'cours '+c,
    lexiIntro:'Je suis Lexi, ton prof IA. J’explique tes erreurs et je parle néerlandais avec toi.',lexiBtn:'Parler avec Lexi',lexiOff:'Discuter avec Lexi demande Internet. Les leçons marchent sans.',
    plan:(n,r,l)=>cap((n?n+', ':'')+(r?'d’abord on révise '+r+' '+(r===1?'mot':'mots')+', puis la leçon « '+l+' ».':'aujourd’hui, la leçon « '+l+' ».'))+' On y va ?',
-   planResume:n=>cap((n?n+', ':'')+'on reprend au même endroit.'),planPaused:(n,l)=>cap((n?n+', ':'')+'la leçon « '+l+' » n’est pas finie. On reprend au même endroit ?'),startPaused:'Continuer la leçon',betaChip:(n,l)=>'Bêta · '+n+' leçons ('+l+')',betaNote:(n,l)=>'Cours bêta : '+n+' leçons ('+l+'). La révision des erreurs et la conversation avec Lexi existent pour l’instant seulement dans le cours de néerlandais.',planDone:n=>cap((n?n+', ':'')+'la séance du jour est faite. Tu peux en faire une autre — ou faire une pause.'),
+   planResume:n=>cap((n?n+', ':'')+'on reprend au même endroit.'),planPaused:(n,l)=>cap((n?n+', ':'')+'la leçon « '+l+' » n’est pas finie. On reprend au même endroit ?'),startPaused:'Continuer la leçon',betaChip:(n,l)=>'Bêta · '+n+' leçons ('+l+')',betaNote:(n,l)=>'Cours bêta : '+n+' leçons ('+l+'). La révision des erreurs et la conversation avec Lexi existent pour l’instant seulement dans le cours de néerlandais.',planDone:n=>cap((n?n+', ':'')+'la séance du jour est faite. Tu peux en faire une autre — ou faire une pause.'),planLeft:(left,streak)=>'La leçon du jour est faite. Encore '+left+' min pour l’objectif du jour'+(streak?' — et ta série continue.':' — et ta série commence.'),
    planPlacing:'Terminons d’abord le court test de niveau, puis je préparerai tes séances.',
    ask:'Salut ! On se connaît déjà, mais je ne connais pas encore ton prénom. Comment dois-je t’appeler ?',enter:'Saisir mon prénom',later:'Plus tard',nameLabel:'Prénom',save:'Enregistrer',
    nameNote:'Ton prénom reste uniquement sur cet appareil : Lexi ne l’utilise que dans les textes de l’application. Il n’est jamais envoyé au chat IA, à ton compte ni dans les sauvegardes. Modifie-le ou supprime-le dans Plus → Profil.',
@@ -79,7 +79,7 @@
    test:'Court test · 12 questions · ≈ 3 min',basics:'Sans test — commencer par les bases',self:'Je choisis mon niveau',selfS:'J’ouvre la carte du cours et je choisis',
    timeQ:'Combien de temps par jour ?',paceQ:'Rythme',pace:{calm:['Calme','moins de nouveau, plus de révision'],balanced:['Équilibré','leçon, révision et pratique'],intensive:['Intensif','plus de leçons par séance']},
    go:'Commencer ma première séance',
-   stepDone:(k,n)=>'Étape '+k+' sur '+n+' terminée !',score:'Bonnes réponses',xp:n=>'+'+n+' '+pts(n,'fr'),nextIs:l=>'Ensuite : '+l,auto:s=>'On continue dans '+s+' s',pause:'Pause',stop:'Arrêter pour aujourd’hui',topicDone:t=>'Thème « '+t+' » terminé !',
+   stepDone:(k,n)=>'Étape '+k+' sur '+n+' terminée !',score:'Bonnes réponses au contrôle',xp:n=>'+'+n+' '+pts(n,'fr'),nextIs:l=>'Ensuite : '+l,auto:s=>'On continue dans '+s+' s',pause:'Pause',stop:'Arrêter pour aujourd’hui',topicDone:t=>'Thème « '+t+' » terminé !',
    resultT:'Séance terminée !',resultLexi:n=>cap((n?n+', ':'')+'super travail ! Tout est enregistré, même hors ligne.'),minutes:(m,g)=>m<1?'moins d’une minute · objectif '+g+' min':m+' sur '+g+' min aujourd’hui',goalMet:'Objectif du jour atteint ✓',
    badges:'Nouveaux succès',nextT:'Étape suivante',cont:'Continuer à apprendre',home:'Retour à Aujourd’hui',
    nav:{today:'Aujourd’hui',learn:'Apprendre',lexi:'Lexi',games:'Jeux',more:'Plus'},
@@ -93,7 +93,7 @@
    streak:'أيام متتالية',days:n=>n+' '+(n===1?'يوم':'أيام'),goal:'هدف اليوم',min:'د',course:c=>'دورة '+c,
    lexiIntro:'أنا Lexi، مدرّسك بالذكاء الاصطناعي. أشرح أخطاءك وأتحدث معك بالهولندية.',lexiBtn:'تحدّث مع Lexi',lexiOff:'المحادثة مع Lexi تحتاج إلى الإنترنت. الدروس تعمل بدونه.',
    plan:(n,r,l)=>(n?n+'، ':'')+(r?'أولاً نراجع '+r+' كلمات، ثم درس «'+l+'».':'درس اليوم «'+l+'».')+' هل نبدأ؟',
-   planResume:n=>(n?n+'، ':'')+'لنكمل من حيث توقفت.',planPaused:(n,l)=>(n?n+'، ':'')+'لم يكتمل درس «'+l+'» بعد. هل نكمل من حيث توقفت؟',startPaused:'تابع الدرس',betaChip:(n,l)=>'تجريبي · '+n+' درسًا ('+l+')',betaNote:(n,l)=>'دورة تجريبية: '+n+' درسًا ('+l+'). مراجعة الأخطاء والمحادثة مع Lexi متاحتان حاليًا في دورة الهولندية فقط.',planDone:n=>(n?n+'، ':'')+'أنجزت درس اليوم. يمكنك درساً آخر أو أخذ استراحة.',
+   planResume:n=>(n?n+'، ':'')+'لنكمل من حيث توقفت.',planPaused:(n,l)=>(n?n+'، ':'')+'لم يكتمل درس «'+l+'» بعد. هل نكمل من حيث توقفت؟',startPaused:'تابع الدرس',betaChip:(n,l)=>'تجريبي · '+n+' درسًا ('+l+')',betaNote:(n,l)=>'دورة تجريبية: '+n+' درسًا ('+l+'). مراجعة الأخطاء والمحادثة مع Lexi متاحتان حاليًا في دورة الهولندية فقط.',planDone:n=>(n?n+'، ':'')+'أنجزت درس اليوم. يمكنك درساً آخر أو أخذ استراحة.',planLeft:(left,streak)=>'أنجزت درس اليوم. بقيت '+left+' دقيقة لهدف اليوم'+(streak?' — وتستمر سلسلتك.':' — وتبدأ سلسلتك.'),
    planPlacing:'لننهِ أولاً اختبار المستوى القصير، ثم أضع لك خطة الدروس.',
    ask:'مرحباً! نحن نعرف بعضنا، لكني لا أعرف اسمك بعد. بماذا أناديك؟',enter:'أدخل اسمي',later:'لاحقاً',nameLabel:'الاسم',save:'حفظ',
    nameNote:'يبقى اسمك على هذا الجهاز فقط: تستخدمه Lexi في نصوص التطبيق فقط. لا يُرسل أبداً إلى محادثة الذكاء الاصطناعي ولا إلى حسابك ولا إلى النسخ الاحتياطية. يمكنك تغييره أو حذفه من «المزيد ← الملف الشخصي».',
@@ -105,7 +105,7 @@
    test:'اختبار قصير · 12 سؤالاً · ≈ 3 د',basics:'دون اختبار — ابدأ بالأساسيات',self:'سأختار مستواي',selfS:'سأفتح خريطة الدورة وأختار موضوعًا',
    timeQ:'كم من الوقت يومياً؟',paceQ:'الوتيرة',pace:{calm:['هادئة','جديد أقل ومراجعة أكثر'],balanced:['متوازنة','درس ومراجعة وتدريب'],intensive:['مكثفة','دروس أكثر في الجلسة']},
    go:'ابدأ أول درس',
-   stepDone:(k,n)=>'اكتملت الخطوة '+k+' من '+n+'!',score:'الإجابات الصحيحة',xp:n=>'+'+n+' '+pts(n,'ar'),nextIs:l=>'التالي: '+l,auto:s=>'نكمل بعد '+s+' ث',pause:'إيقاف مؤقت',stop:'أنهِ لليوم',topicDone:t=>'اكتمل موضوع «'+t+'»!',
+   stepDone:(k,n)=>'اكتملت الخطوة '+k+' من '+n+'!',score:'الإجابات الصحيحة في التحقق',xp:n=>'+'+n+' '+pts(n,'ar'),nextIs:l=>'التالي: '+l,auto:s=>'نكمل بعد '+s+' ث',pause:'إيقاف مؤقت',stop:'أنهِ لليوم',topicDone:t=>'اكتمل موضوع «'+t+'»!',
    resultT:'اكتمل الدرس!',resultLexi:n=>(n?n+'، ':'')+'عمل رائع! كل شيء محفوظ، حتى دون إنترنت.',minutes:(m,g)=>m<1?'أقل من دقيقة · الهدف '+g+' د':m+' من '+g+' د اليوم',goalMet:'تحقق هدف اليوم ✓',
    badges:'إنجازات جديدة',nextT:'الخطوة التالية',cont:'تابع التعلّم',home:'العودة إلى اليوم',
    nav:{today:'اليوم',learn:'التعلّم',lexi:'Lexi',games:'الألعاب',more:'المزيد'},
@@ -131,6 +131,9 @@
 
  /* vm: {lang, name, topic, steps:[{kind,label,min,done,current}], minutes, mode:'start'|'resume'|'placing'|'done'|'allDone', paused (a lesson is unfinished: «Продовжити урок»), advice:{text,label,run} (Lexi's advice), note (a short honest line, e.g. a beta course), position:{index,total},
          review, lessonLabel, stats:{streak,min,goal,pct,course}, lexi:{available,onOpen}, ask:{onSave(name,forAI=false),onLater()}|null, onStart, onLearn} */
+ // TEST-055B (UX-054-01): «today is done» only once the daily goal in minutes is reached; before that Lexi says what is left
+ // (the streak counts only from the goal), so a first short lesson is not praised as a finished day.
+ function doneLine(t,st){const min=+st?.min||0,goal=+st?.goal||0;return goal&&min<goal?t.planLeft(Math.max(1,Math.ceil(goal-min)),+st?.streak||0):t.planDone('')}
  function home(root,vm){
   const t=tr(vm.lang),wrap=styled(node('section','td-home'));wrap.lang=vm.lang;wrap.dir=dirOf(vm.lang);wrap.dataset.mode=vm.mode;
   const head=node('div','td-head');head.append(node('h2','td-hi',t.hi(iso(vm.name))));if(vm.topic)head.append(node('p','td-sub',t.todayTopic(vm.topic)));wrap.appendChild(head);
@@ -140,7 +143,7 @@
   // Element of C: Lexi says the plan in one local sentence (built on the device, no AI).
   const say=node('div','td-say');say.append(avatar(40));
   // the heading already greets by name: Lexi's line does not repeat it (no over-use of the name)
-  const line=vm.mode==='resume'?t.planResume(''):vm.mode==='done'?t.planDone(''):vm.mode==='placing'?t.planPlacing:vm.mode==='allDone'?t.allDone:vm.paused?t.planPaused('',vm.lessonLabel||''):t.plan('',vm.review,vm.lessonLabel||'');
+  const line=vm.mode==='resume'?t.planResume(''):vm.mode==='done'?doneLine(t,vm.stats):vm.mode==='placing'?t.planPlacing:vm.mode==='allDone'?t.allDone:vm.paused?t.planPaused('',vm.lessonLabel||''):t.plan('',vm.review,vm.lessonLabel||'');
   const bubble=node('p','td-bubble',line);say.append(bubble);card.appendChild(say);
   if(vm.note){const nt=node('p','td-note td-beta',vm.note);nt.dataset.note='beta';card.appendChild(nt)} // TEST-050 RC: an honest note for a course that is not complete yet
   if(vm.steps?.length&&vm.mode!=='placing'&&vm.mode!=='allDone'){const ol=node('ol','td-steps');vm.steps.forEach((s,i)=>{const li=node('li','td-step'+(s.done?' is-done':'')+(s.current?' is-current':''));li.dataset.kind=s.kind;
@@ -182,6 +185,7 @@
   const t=tr(vm.lang),box=styled(node('section','td-card td-step-done'));box.lang=vm.lang;box.dir=dirOf(vm.lang);box.setAttribute('role','status');
   box.append(node('h2','',t.stepDone(vm.index,vm.total)));
   if(vm.topic)box.append(node('p','td-topic-done',t.topicDone(vm.topic)));
+  // TEST-055B (QA-054-013): the score is the final check of each lesson (its pass mark), so the label says so; mistakes in «Listen» are not in it.
   if(vm.all>0){const p=node('p','td-score');p.append(node('span','',t.score+': '),node('strong','',vm.correct+' / '+vm.all));box.append(p)}
   if(vm.gain>0)box.append(node('p','td-xp',t.xp(vm.gain)));
   const next=btn(vm.nextLabel?t.nextIs(vm.nextLabel):t.cont,vm.onNext,'td-btn td-primary');next.dataset.action='next';box.append(next);
@@ -219,7 +223,7 @@
   const finish=skipped=>{if(!d.open&&!d.isConnected)return;try{d.close()}catch{d.remove()}opts.onDone({...st,skipped})};
   function chips(list,isOn,toggle,role='group',label=''){const g=node('div','td-chips');g.setAttribute('role',role);if(label)g.setAttribute('aria-label',label);list.forEach(([id,text,sub])=>{const b=btn('',()=>{toggle(id);draw()},'td-chip'+(isOn(id)?' is-on':''));b.dataset.value=id;b.append(node('strong','',text));if(sub)b.append(node('small','',sub));b.setAttribute('aria-pressed',String(isOn(id)));g.appendChild(b)});return g}
   function draw(){
-   const t=tr(lang);d.lang=lang;d.dir=dirOf(lang);d.replaceChildren();d.dataset.step=String(step);courses=listOf(); // course names follow a language change on step 1
+   const t=tr(lang);d.lang=lang;d.dir=dirOf(lang);d.replaceChildren();d.dataset.step=String(step);courses=listOf();if(!courses.some(c=>c[0]===st.course))st.course=courses[0][0]; // course names follow a language change on step 1 (TEST-055B: a course hidden by the new language is unselected)
    const box=node('div','td-onb-body');box.append(node('p','td-onb-step',t.step(step)));
    const nav=node('div','td-onb-nav'),next=(label,fn)=>{const b=btn(label,fn,'td-btn td-primary');b.dataset.action='next';return b},skip=label=>{const b=btn(label||t.skip,()=>finish(true),'td-link');b.dataset.action='skip';return b};
    if(step>1){const b=btn(t.back,()=>{step--;draw()},'td-link td-back');b.dataset.action='back';box.prepend(b)}

@@ -35,7 +35,8 @@
   // A started but unfinished conversation (left for another screen or closed the app) is offered on the home screen.
   const talkOpen=()=>talkOk&&!!model.lesson(conversation.state.lesson)&&conversation.unfinished(); // release 292: 5–8 turns, not 3
   const languages=['uk','en','fr','ar'];let lang=bridge.language(),screen='home',feedback=null,mapLevel='A1.1',mapChapter=null,autoSaid=null,autoNext=null;
-  const t=k=>copy[lang][k],word=id=>course.cards.get(id),translation=w=>w[lang]||w.uk,title=ch=>(names[ch.id]||['📖',ch.nl,ch.nl,ch.nl,ch.nl])[languages.indexOf(lang)+1],icon=ch=>(names[ch.id]||['📖'])[0];
+  const t=k=>copy[lang][k],word=id=>course.cards.get(id),xl=()=>{const e=bridge.explain?.();return languages.includes(e)?e:lang},translation=w=>w[xl()]||w.uk, // TEST-055B (QA-054-005): translations in the explanation language
+  title=ch=>(names[ch.id]||['📖',ch.nl,ch.nl,ch.nl,ch.nl])[languages.indexOf(lang)+1],icon=ch=>(names[ch.id]||['📖'])[0];
   const node=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
   const button=(label,fn,primary=false)=>{const b=node('button',primary?'lp-button lp-primary':'lp-button',label);b.type='button';b.onclick=fn;return b};
   // TEST-050: a random LIFE call must not interrupt an active lesson. The module stays loaded (its own tests, later Smart
@@ -51,8 +52,29 @@
   const chapter=l=>course.chapters.find(c=>c.id===l.chapter);
   function go(next){talkView.cancel();if(screen==='talk'&&next!=='talk')conversation?.pause();bridge.stop();feedback=null;screen=next;render();root.ownerDocument?.defaultView?.scrollTo({top:0,behavior:'instant'});const heading=root.querySelector?.('h2');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}}
   // The selected course is shared with the rest of the app (free practice, games, tests, AI tutor).
-  function syncCourse(){const host=bridge.level?.();if(host&&host!==model.course&&model.levels.includes(host))model.setCourse(host)}
+  // TEST-055B (QA-054-004): the level tabs of the classic lessons and tests (bridge.level) are for viewing; they no longer move the
+  // learner's route (on 298 a look at the A2 tab made «Today» offer A2 lessons). The route changes only with askMain() → setMain().
+  // pickCourse() opens a level to practise a lesson there: the main level stays, «Today» returns to it.
   function pickCourse(level){if(level===model.course)return true;if(bridge.setLevel&&bridge.setLevel(level)===false)return false;model.setCourse(level);mapLevel=level;return true}
+  // Changing the main level is a separate, confirmed step (owner decision, TEST-055B round 2).
+  let pendingMain=null,beforeConfirm='home';
+  function askMain(level){if(!model.levels.includes(level))return;if(level===model.main){if(level!==model.course)pickCourse(level);render();return}pendingMain=level;beforeConfirm=screen==='confirmLevel'?beforeConfirm:screen;go('confirmLevel')}
+  function confirmMain(){const level=pendingMain;pendingMain=null;if(level&&(!bridge.setLevel||bridge.setLevel(level)!==false))model.setMain(level);mapLevel=model.main;go(['map','home'].includes(beforeConfirm)?beforeConfirm:'home')}
+  function confirmLevel(){const C=LEVEL_T[lang]||LEVEL_T.uk,box=node('div','lp-card lp-level-confirm');box.dataset.confirmLevel=pendingMain||'';
+   if(!pendingMain){screen='home';hero();return}
+   box.append(node('h2','',C.ask(pendingMain)),node('p','',C.askText(pendingMain,model.main)));
+   const row=node('div','lp-actions');row.append(button(C.yes,()=>confirmMain(),true),button(C.no,()=>{pendingMain=null;go(beforeConfirm==='confirmLevel'?'home':beforeConfirm)}));box.appendChild(row);root.appendChild(box)}
+  const LEVEL_T={
+   uk:{view:(l,m)=>'Ти переглядаєш '+l+'. Основний рівень — '+m+': «Сьогодні» пропонує його уроки. Уроки '+l+' можна проходити для практики — прогрес кожного рівня зберігається окремо.',make:l=>'Зробити '+l+' основним рівнем',ask:l=>'Змінити основний рівень на '+l+'?',askText:(l,m)=>'«Сьогодні» почне пропонувати уроки '+l+'. Прогрес '+m+' не зникне — до нього можна повернутися будь-коли.',yes:'Так, змінити',no:'Скасувати',practice:'Практика'},
+   en:{view:(l,m)=>'You are viewing '+l+'. Your main level is '+m+': Today keeps offering its lessons. You can do '+l+' lessons for practice — each level keeps its own progress.',make:l=>'Make '+l+' my main level',ask:l=>'Change your main level to '+l+'?',askText:(l,m)=>'Today will offer '+l+' lessons. Your '+m+' progress stays — you can come back any time.',yes:'Yes, change',no:'Cancel',practice:'Practice'},
+   fr:{view:(l,m)=>'Tu regardes '+l+'. Ton niveau principal est '+m+' : « Aujourd’hui » continue de proposer ses leçons. Tu peux faire des leçons '+l+' pour t’entraîner — chaque niveau garde sa progression.',make:l=>'Faire de '+l+' mon niveau principal',ask:l=>'Changer ton niveau principal pour '+l+' ?',askText:(l,m)=>'« Aujourd’hui » proposera des leçons '+l+'. Ta progression '+m+' reste — tu peux y revenir à tout moment.',yes:'Oui, changer',no:'Annuler',practice:'Entraînement'},
+   ar:{view:(l,m)=>'أنت تتصفح '+l+'. مستواك الأساسي '+m+': يواصل «اليوم» اقتراح دروسه. يمكنك أداء دروس '+l+' للتدريب — لكل مستوى تقدّمه الخاص.',make:l=>'اجعل '+l+' مستواي الأساسي',ask:l=>'تغيير مستواك الأساسي إلى '+l+'؟',askText:(l,m)=>'سيقترح «اليوم» دروس '+l+'. يبقى تقدّمك في '+m+' — يمكنك العودة في أي وقت.',yes:'نعم، غيّر',no:'إلغاء',practice:'تدريب'}};
+  // «Today» and the home always show the main route: a level opened for practice is put back (its paused lesson is kept).
+  function backToMain(){if(model.course!==model.main)model.setCourse(model.main);
+   // The host level (classic lessons, games, tests) follows the main route when the learner SEES «Today» — not on a redraw in the
+   // background while they look at another level's tests. After this render: switchCourse may redraw this view.
+   if(bridge.level?.()===model.main||!root.isConnected||root.offsetParent===null)return;
+   setTimeout(()=>{if(model.course===model.main&&root.offsetParent!==null&&bridge.level?.()!==model.main)bridge.setLevel?.(model.main)},0)}
   function begin(l,direct=false){if(chapter(l).level!==model.course&&!pickCourse(chapter(l).level))return;const s=model.state.session;if(s?.kind==='lesson'&&s.lesson===l.id&&(s.phase<2||s.index<s.ids.length)){go('lesson');return}model.begin(l.id);go(direct?'lesson':'intro')} // direct: the home's main button opens the lesson itself (TEST-019)
   // ---- TEST-050 «Фокус»: on these screens the header, the dock and the footer are hidden (modules/focus-lesson).
   const FL=globalThis.LerenFocusLesson,FOCUS_SCREENS=new Set(['lesson','intro','talk','placement','guided']);
@@ -212,7 +234,7 @@
    TD.result(root,{lang,name:G.name(store).name,correct:sum.correct,all:sum.total,gain:sum.gain,min:stats.min||0,goal:stats.goal||10,badges:names,nextLabel:nxt?lessonTitle(nxt):'',onMore:()=>guidedStart(),onHome:()=>go('home')});
   }
   // TEST-022 language + level choice («Я вчу …»); in the guided mode it lives at the top of the «Learn» tab.
-  function levelChoices(){return [['A1.1','a11'],['A1.2','a12'],['A2','a21']].map(([level])=>({level,active:level===model.course,soon:!model.levels.includes(level),...(model.levels.includes(level)?model.courseStats(level):{done:0,total:0}),pick:()=>{if(pickCourse(level))render()}}))}
+  function levelChoices(){return [['A1.1','a11'],['A1.2','a12'],['A2','a21']].map(([level])=>({level,active:level===model.main,soon:!model.levels.includes(level),...(model.levels.includes(level)?model.courseStats(level):{done:0,total:0}),pick:()=>askMain(level)}))}
   function learnHub(){
    if(globalThis.LerenHomeV2?.picker)root.appendChild(LerenHomeV2.picker({lang,levels:levelChoices()}));
    const L=TD.tr(lang).learn,row=node('div','td-learn-row');
@@ -225,9 +247,10 @@
   function topicTile(ch){const stats=model.stats(ch.id);return LerenFocus.topic({chapter:ch,title:title(ch),lang,...stats,done:stats.done,total:stats.total,current:model.recommended()?.chapter===ch.id,onOpen:()=>openMap(ch.id)})}
   function courseSwitch(detail){
    const items=[['A1.1','a11'],['A1.2','a12'],['A2','a21']].map(([level,key])=>({level,key,soon:!model.levels.includes(level),...(model.levels.includes(level)?model.courseStats(level):{done:0,total:0})}));
-   root.appendChild(LerenFocus.courses({lang,active:model.course,items,detail,onPick(level){if(pickCourse(level))render()}}));
+   root.appendChild(LerenFocus.courses({lang,active:model.main,items,detail,onPick(level){askMain(level)}}));
   }
   function hero(){
+   backToMain();
    if(guidedOn()){todayHome();return}
    const session=model.state.session,paused=session?.kind==='lesson'&&(session.phase<2||session.index<session.ids.length)&&chapter(model.lesson(session.lesson)).level===model.course?model.lesson(session.lesson):null,next=paused||model.recommended(),placing=!!model.state.placement,stats=model.stats(),started=placing||!!paused||stats.done>0||model.state.started&&model.course===model.levels[0],f=LerenFocus.tr(lang),ch=next&&chapter(next);
    const beginNext=()=>{if(placing){go('placement');return}if(warm&&model.beginWarmup(due)){go('lesson');return}if(next){if(!model.state.started)model.start();begin(next,true)}};
@@ -299,7 +322,8 @@
   function courseMap(){
    if(guidedOn()&&!mapChapter)learnHub();
    const f=LerenFocus.tr(lang),head=node('div','fh-map-heading');head.append(node('p','fh-eyebrow',f.course+' '+((mapChapter?course.chapters.find(c=>c.id===mapChapter)?.level:mapLevel)==='A2'?'A2.1':'A1')),node('h2','',mapChapter?title(course.chapters.find(c=>c.id===mapChapter)):f.map),node('p','lp-caption',f.mapHint));root.appendChild(head);
-   if(!mapChapter){const levels=node('div','fh-levels');levels.setAttribute('aria-label',f.levelHint);for(const level of model.levels){const b=LerenFocus.button(level,()=>{if(pickCourse(level))render()},'fh-level');b.setAttribute('aria-pressed',String(mapLevel===level));levels.appendChild(b)}root.appendChild(levels);const grid=node('div','fh-topic-grid');for(const ch of course.chapters.filter(c=>c.level===mapLevel))grid.appendChild(topicTile(ch));root.appendChild(grid);root.appendChild(LerenFocus.button(f.newPlace,()=>{model.place();go('placement')}));return}
+   if(!mapChapter){const levels=node('div','fh-levels');levels.setAttribute('aria-label',f.levelHint);for(const level of model.levels){const b=LerenFocus.button(level,()=>{mapLevel=level;render()},'fh-level');b.setAttribute('aria-pressed',String(mapLevel===level));b.dataset.level=level;levels.appendChild(b)}root.appendChild(levels);
+    if(mapLevel!==model.main){const C=LEVEL_T[lang]||LEVEL_T.uk,note=node('div','lp-level-note');note.dataset.viewLevel=mapLevel;note.append(node('p','lp-caption',C.view(mapLevel,model.main)));const mk=button(C.make(mapLevel),()=>askMain(mapLevel));mk.dataset.makeMain=mapLevel;note.appendChild(mk);root.appendChild(note)}const grid=node('div','fh-topic-grid');for(const ch of course.chapters.filter(c=>c.level===mapLevel))grid.appendChild(topicTile(ch));root.appendChild(grid);root.appendChild(LerenFocus.button(f.newPlace,()=>{model.place();go('placement')}));return}
    const ch=course.chapters.find(c=>c.id===mapChapter),st=model.stats(ch.id),summary=node('div','fh-chapter-summary');summary.append(LerenFocus.meter(st.done,st.total,title(ch)),node('span','lp-caption',st.done+' / '+st.total+' '+f.lessons));root.appendChild(summary);
    const list=node('ol','fh-lesson-list');for(const l of ch.lessons){const done=Object.hasOwn(model.state.completed,l.id),active=model.recommended()?.id===l.id,state=done?'done':active?'current':'ahead',li=node('li','is-'+state),b=button('',()=>begin(l));b.className='fh-lesson-row';const label=node('span','fh-lesson-copy');label.append(node('strong','',lessonTitle(l)),node('small','',done&&!model.mastered(l.id)?t('review'):f[state]));b.append(node('span','fh-lesson-marker',done?'✓':String(ch.lessons.indexOf(l)+1)),label,node('span','fh-lesson-end',done?'✓':active?'→':f.time));if(active)b.setAttribute('aria-current','step');li.appendChild(b);list.appendChild(li)}root.appendChild(list);
    if(talkOk&&st.done){const last=[...ch.lessons].reverse().find(l=>Object.hasOwn(model.state.completed,l.id));if(last&&talkReady(last.id))root.appendChild(button('💬 '+talkText('talk'),()=>beginTalk(last.id)))}
@@ -311,10 +335,12 @@
   const writeTasks=chId=>bridge.writeTasks?bridge.writeTasks(chId,lang):[];
   function writeBlock(chId){const tasks=writeTasks(chId);if(!tasks.length)return;const w=WRITE_T[lang]||WRITE_T.uk,box=node('section','fh-write');box.append(node('h3','',w[0]),node('p','lp-caption',w[1]));
    for(const task of tasks){const b=button((task.best>=100?'✓ ':'')+task.title+(task.best!=null?' · ★ '+task.best+'%':''),()=>bridge.openWrite(task.id,chId));b.classList.add('fh-write-task');b.dataset.write=task.id;box.appendChild(b)}root.appendChild(box)}
-  function intro(){const s=model.state.session,l=model.lesson(s.lesson),ch=chapter(l),box=node('div','lp-card');
-   if(focusOn()){const L=FL.tr(lang);box.append(node('span','lp-eyebrow',ch.level+' · '+title(ch)),node('h2','',lessonTitle(l)),FL.lexi(L.plan(l.ids.length)));
+  // TEST-055B (QA-054-003): after a level change the session can be gone (or belong to another course) while the intro is open.
+  function intro(){const s=model.state.session,l=s&&s.lesson&&model.lesson(s.lesson);if(!l){screen='home';hero();return}const ch=chapter(l),box=node('div','lp-card');
+   const pr=ch.level!==model.main?(LEVEL_T[lang]||LEVEL_T.uk).practice+' · ':'';if(pr)box.dataset.practice=ch.level;
+   if(focusOn()){const L=FL.tr(lang);box.append(node('span','lp-eyebrow',pr+ch.level+' · '+title(ch)),node('h2','',lessonTitle(l)),FL.lexi(L.plan(l.ids.length)));
     const list=node('ul','lp-preview-list fl-chips');l.ids.forEach(id=>{const w=word(id),li=node('li','',w.nl+' — '+translation(w));list.appendChild(li)});box.appendChild(list);root.append(box,FL.actions(button(t('begin'),()=>go('lesson'),true)));return}
-   box.append(node('span','lp-eyebrow',ch.level+' · '+title(ch)),node('h2','',lessonTitle(l)),node('p','',t('goalText')));
+   box.append(node('span','lp-eyebrow',pr+ch.level+' · '+title(ch)),node('h2','',lessonTitle(l)),node('p','',t('goalText')));
    const list=node('ul','lp-preview-list');l.ids.forEach(id=>{const w=word(id);list.appendChild(node('li','',w.nl+' — '+translation(w)))});box.append(list,node('p','lp-caption',t('minutes')),button(t('begin'),()=>go('lesson'),true));root.appendChild(box);note()}
   function listenButton(text){const b=button('▶ '+t('sound'),()=>bridge.speak(text,b));b.classList.add('listen','fh-sound');b.setAttribute('aria-label',t('sound')+' · '+text);return b}
   // TEST-051: pictures from the image catalog (data/image-catalog.json, one entry per meaning, shared by every course).
@@ -328,10 +354,13 @@
     // swap the drawings already on screen in place: a full render would stop the word that is being said
     for(const f of root.querySelectorAll('figure.lp-word-art[data-word]')){const w=word(f.dataset.word),ph=w&&photo(w);if(ph){ph.className=f.className.replace(/\blp-drawn\b/,'')+' lp-photo';ph.removeAttribute('aria-label');f.replaceWith(ph)}}
    }).catch(()=>{picsAsked=false})}
-  function photo(w){const x=pics&&pics.get(w.id);if(!x)return null;
+  // TEST-055B (QA-054-010): a catalog picture that does not load (missing file, offline without cache) is replaced by the word's drawing,
+  // never shown as a broken image; that picture is not tried again in this session.
+  const picFailed=new Set();
+  function photo(w){const x=pics&&pics.get(w.id);if(!x||picFailed.has(x.id))return null;
    const figure=node('figure','lp-word-art lp-photo'),pic=node('picture'),base='./img/catalog/'+x.id+'-';
    for(const [type,ext] of [['image/avif','avif'],['image/webp','webp']]){const src=node('source');src.type=type;src.srcset=base+'360.'+ext+' 360w, '+base+'720.'+ext+' 720w';src.sizes='(min-width:700px) 420px, 92vw';pic.appendChild(src)}
-   const img=node('img');img.src=base+'720.webp';img.alt=(x.alt&&(x.alt[lang]||x.alt.uk))||w.nl;img.width=720;img.height=540;img.decoding='async';pic.appendChild(img);figure.appendChild(pic);return figure}
+   const img=node('img');img.src=base+'720.webp';img.alt=(x.alt&&(x.alt[lang]||x.alt.uk))||w.nl;img.width=720;img.height=540;img.decoding='async';img.addEventListener('error',()=>{picFailed.add(x.id);if(figure.isConnected)figure.replaceWith(illustration(w))},{once:true});pic.appendChild(img);figure.appendChild(pic);return figure}
   function illustration(w){
    const ph=photo(w);if(ph)return ph;
    const figure=node('figure','lp-word-art');figure.dataset.word=w.id;
@@ -348,8 +377,13 @@
    }
    return figure;
   }
+  // TEST-055B (QA-054-032): Fisher–Yates. A comparator-random sort left the right answer first or last in about two questions of three.
+  const mix=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
+  // The same exercise keeps its order when the screen is drawn again (language change, focus, resize).
+  let optMemo={key:'',ids:null};
   function options(w,listen){
-   const key=listen?lang:'nl',value=w[key]||w.uk,session=screen==='placement'?null:model.state.session,lesson=session?.lesson&&model.lesson(session.lesson),chapterWords=lesson?chapter(lesson).lessons.flatMap(l=>l.ids):[],nearby=[...new Set([...(session?.ids||[]),...chapterWords])].map(word),pool=[...nearby.sort(()=>Math.random()-.5),...[...course.cards.values()].sort(()=>Math.random()-.5)],seen=new Set([value]),opts=[{text:value,ok:true}];
+   const key=listen?xl():'nl',value=w[key]||w.uk,session=screen==='placement'?null:model.state.session,lesson=session?.lesson&&model.lesson(session.lesson),chapterWords=lesson?chapter(lesson).lessons.flatMap(l=>l.ids):[],nearby=[...new Set([...(session?.ids||[]),...chapterWords])].map(word),pool=[...mix(nearby.filter(Boolean)),...mix([...course.cards.values()])],seen=new Set([value]),opts=[{text:value,ok:true,id:w.id}];
+   const optKey=w.id+'|'+(listen?1:0)+'|'+(session?.index??'')+'|'+(session?.phase??'')+'|'+screen;if(optKey===optMemo.key&&optMemo.ids){const again=optMemo.ids.map(id=>{const x=id===w.id?w:word(id);return {text:(x&&(x[key]||x.uk))||'',ok:id===w.id}});if(again.every(o=>o.text))return again}
    // Distinct text prevents two visually identical valid answers.
    // 285: distractors of the same kind, lesson words first, no near-synonyms
    const shape=v=>{const x=String(v).trim(),n=x.split(/\s+/).length;return /[.?!]$/.test(x)||n>3?'s':n>1?'p':'w'},want=shape(value);
@@ -357,11 +391,14 @@
    const own=[stems(value),stems(w.nl)],close=x=>[stems(x[key]||x.uk),stems(x.nl)].some((S,i)=>[...S].some(z=>own[i].has(z)));
    const learned=new Set(session?.ids||[]);
    // TEST-052: a synonym or Belgian/Netherlands variant (de vestiaire = de garderobe) is a correct answer too: never a distractor.
-   const bare=v=>String(v||'').toLowerCase().replace(/\([^)]*\)/g,'').replace(/\s+/g,' ').trim(),same=x=>x.pair===w.id||w.pair===x.id||(w.pair&&x.pair===w.pair)||bare(x.uk)===bare(w.uk)||bare(x[lang])===bare(w[lang])&&!!bare(w[lang])||bare(x.nl)===bare(w.nl);
+   // TEST-055B (QA-054-002): a word that shares a whole meaning with the asked one («сміття, відходи» / «сміття») is right too; brackets stay part of a meaning.
+   const whole=v=>String(v||'').toLowerCase().replace(/\([^)]*\)/g,m=>m.replace(/[\/,;]/g,' ')).split(/[\/,;]|\s[–-]\s/).map(z=>z.replace(/\s+/g,' ').trim()).filter(Boolean);
+   const xe=xl(),mineUk=new Set(whole(w.uk)),mineL=new Set(whole(w[xe])),shares=x=>whole(x.uk).some(z=>mineUk.has(z))||xe!=='uk'&&whole(x[xe]).some(z=>mineL.has(z));
+   const bare=v=>String(v||'').toLowerCase().replace(/\([^)]*\)/g,'').replace(/\s+/g,' ').trim(),same=x=>x.pair===w.id||w.pair===x.id||(w.pair&&x.pair===w.pair)||bare(x.uk)===bare(w.uk)||bare(x[lang])===bare(w[lang])&&!!bare(w[lang])||bare(x.nl)===bare(w.nl)||shares(x);
    const tiers=[x=>learned.has(x.id)&&shape(x[key]||x.uk)===want,x=>shape(x[key]||x.uk)===want,x=>shape(x[key]||x.uk)!=='s'||want==='s',()=>true];
-   for(const fit of tiers){for(const x of pool){if(opts.length===4)break;const text=x[key]||x.uk;if(!seen.has(text)&&x.id!==w.id&&!same(x)&&!close(x)&&fit(x)){seen.add(text);opts.push({text,ok:false})}}if(opts.length===4)break}
-   for(const x of pool){if(opts.length===4)break;const text=x[key]||x.uk;if(!seen.has(text)&&x.id!==w.id&&!same(x)){seen.add(text);opts.push({text,ok:false})}}
-   return opts.sort(()=>Math.random()-.5);
+   for(const fit of tiers){for(const x of pool){if(opts.length===4)break;const text=x[key]||x.uk;if(!seen.has(text)&&x.id!==w.id&&!same(x)&&!close(x)&&fit(x)){seen.add(text);opts.push({text,ok:false,id:x.id})}}if(opts.length===4)break}
+   for(const x of pool){if(opts.length===4)break;const text=x[key]||x.uk;if(!seen.has(text)&&x.id!==w.id&&!same(x)){seen.add(text);opts.push({text,ok:false,id:x.id})}}
+   const out=mix(opts);optMemo={key:optKey,ids:out.map(o=>o.id)};return out.map(({text,ok})=>({text,ok}));
   }
   function exercises(){
    const s=model.state.session;if(!s){go('home');return}
@@ -371,16 +408,23 @@
    const steps=node('ol','lp-steps');['study','listen','check'].forEach((key,i)=>{const li=node('li',i===s.phase?'lp-active':'',(i<s.phase?'✓ ':i+1+'. ')+t(key));if(i===s.phase)li.setAttribute('aria-current','step');steps.appendChild(li)});box.appendChild(steps);
    if(feedback){
     const fb=node('div','lp-feedback '+(feedback.ok?'lp-correct':'lp-wrong'));fb.setAttribute('role','status');const w=word(feedback.id);
+    // TEST-055B (UX-054-04): a mistake in «Почуй» shows the right word and its meaning, says it again (voice setting, audio
+    // manager), keeps 🔊 for listening again and waits for «Далі» (no auto-advance after a mistake). «Спробувати ще раз» is a
+    // real listening retry: the answer is hidden, the word is played again and the learner picks its meaning. The retry gives
+    // no XP and does not change the result (the first answer counted once).
+    const relisten=!feedback.ok&&feedback.practice&&!feedback.practiceDone&&s.phase===1;
     if(focusOn()){
      // Lexi: praise after a right answer, the answer and a reason to keep going after a mistake (local texts, offline).
-     const L=FL.tr(lang);fb.appendChild(FL.lexi(feedback.ok?FL.pick(L.right,s.index):L.wrong(w.nl),{tone:feedback.ok?'right':'wrong'}));
-     const row=node('div','fl-answer'),txt=node('div','fl-answer-text'),nlw=node('p','lp-word',w.nl);nlw.lang='nl';nlw.dir='ltr';txt.append(node('strong','',t(feedback.ok?'right':'wrong')),nlw,node('p','',translation(w)));row.append(illustration(w),txt,listenButton(w.nl));fb.appendChild(row);
-    }else{fb.appendChild(LerenCompanion.feedback(feedback.ok,lang,s.index));fb.append(node('strong','',t(feedback.ok?'right':'wrong')),illustration(w));fb.append(node('p','lp-word',w.nl),node('p','',translation(w)),listenButton(w.nl))}
+     const L=FL.tr(lang);if(!relisten)fb.appendChild(FL.lexi(feedback.ok?FL.pick(L.right,s.index):L.wrong(w.nl),{tone:feedback.ok?'right':'wrong'}));
+     if(!relisten){const row=node('div','fl-answer'),txt=node('div','fl-answer-text'),nlw=node('p','lp-word',w.nl);nlw.lang='nl';nlw.dir='ltr';txt.append(node('strong','',t(feedback.ok?'right':'wrong')),nlw,node('p','',translation(w)));row.append(illustration(w),txt,listenButton(w.nl));fb.appendChild(row)}
+    }else{fb.appendChild(LerenCompanion.feedback(feedback.ok,lang,s.index));if(!relisten){fb.append(node('strong','',t(feedback.ok?'right':'wrong')),illustration(w));fb.append(node('p','lp-word',w.nl),node('p','',translation(w)),listenButton(w.nl))}}
     if(!feedback.ok){
      if(!feedback.practice)fb.appendChild(button(LerenCompanion.tr(lang).retry,()=>{feedback.practice=true;render()}));
-     else{const practice=node('div','comp-practice');practice.appendChild(node('p','',LerenCompanion.tr(lang).practice));
+     else{const practice=node('div','comp-practice');practice.appendChild(node('p','',relisten?t('phaseHint')[1]:LerenCompanion.tr(lang).practice));
       if(feedback.practiceDone)practice.append(LerenCompanion.feedback(true,lang),node('strong','',LerenCompanion.tr(lang).retryDone));
-      else{const choices=node('div','lp-options');for(const o of options(w,false)){const choice=button(o.text,()=>{if(o.ok){feedback.practiceDone=true;render()}else{choice.disabled=true;choice.classList.add('lp-wrong')}});choice.lang='nl';choice.dir='ltr';choices.appendChild(choice)}practice.appendChild(choices)}fb.appendChild(practice);
+      else{const heard=s.phase===1;if(heard){const play=listenButton(w.nl);play.textContent='🎧 '+t('sound');play.classList.add('lp-relisten');practice.appendChild(play);
+        if(!feedback.retrySaid&&typeof setTimeout==='function'){feedback.retrySaid=true;setTimeout(()=>{if(play.isConnected)bridge.speak(w.nl,play)},300)}}
+       const choices=node('div','lp-options');for(const o of options(w,heard)){const choice=button(o.text,()=>{if(o.ok){feedback.practiceDone=true;render()}else{choice.disabled=true;choice.classList.add('lp-wrong')}});if(!heard){choice.lang='nl';choice.dir='ltr'}choices.appendChild(choice)}practice.appendChild(choices)}fb.appendChild(practice);
      }
     }
     // TEST-051: a short right / wrong tone once; the right answer is said aloud by itself (TEST-053: after a right answer too,
@@ -457,7 +501,7 @@
     // Say each new word once by itself; the learner already tapped to get here, and the voice setting decides.
     // TEST-053: «said» is marked when the word is really said: a second render within 250 ms used to leave the card silent.
     const said=(s.lesson||'review')+':'+s.index;if(autoSaid!==said&&bridge.autoSpeak&&typeof setTimeout==='function'){setTimeout(()=>{if(say.isConnected&&autoSaid!==said){autoSaid=said;bridge.autoSpeak(w.nl,say)}},250)}
-    if(w.ex_nl){const examples=node('details','fh-example'),heading=node('summary','',LerenFocus.tr(lang).example),example=node('p','lp-example',w.ex_nl);example.lang='nl';example.dir='ltr';examples.append(heading,example);if(w['ex_'+lang])examples.appendChild(node('p','',w['ex_'+lang]));task.appendChild(examples)}
+    if(w.ex_nl){const examples=node('details','fh-example'),heading=node('summary','',LerenFocus.tr(lang).example),example=node('p','lp-example',w.ex_nl);example.lang='nl';example.dir='ltr';examples.append(heading,example);if(w['ex_'+xl()])examples.appendChild(node('p','',w['ex_'+xl()]));task.appendChild(examples)}
     const actions=node('div','fh-study-actions');actions.append(button(t('remember'),()=>{model.advance(w.id,true);render()},true));
     if(F){root.append(box,FL.actions(actions));FL.toTask();return}box.appendChild(actions);
    }else{
@@ -482,7 +526,7 @@
   function soundGate(st){const old=root.querySelector('.lp-sound-gate');if(!st||!st.blocked||screen!=='lesson'){old?.remove();return}if(old)return;
    const g=node('div','lp-sound-gate'),[label,hint]=GATE[lang]||GATE.uk,b=button(label,()=>{bridge.audio?.()?.unlock();g.remove()},true);g.setAttribute('role','status');g.append(node('p','',hint),b);root.prepend(g)}
   bridge.audio?.()?.subscribe?.(soundGate);
-  function render(){talkView.cancel();bridge.stop();lang=languages.includes(lang)?lang:'uk';syncCourse();if(screen!=='map'||!mapChapter)mapLevel=model.course;shell();if(screen==='home')hero();else if(screen==='guided'){screen='home';shell();hero()}else if(screen==='intro')intro();else if(screen==='placement')placement();else if(screen==='map')courseMap();else if(screen==='talk'&&talkOk){if(focusOn()&&conversation.state.stage==='question'&&!conversation.state.hint)root.appendChild(FL.lexi(conversation.state.index===0?FL.tr(lang).talkIntro:FL.tr(lang).talkNext));talkView.render(root,lang);if(focusOn())FL.toTask()}else exercises();globalThis.LerenEmoji?.enhance(root)}
+  function render(){talkView.cancel();bridge.stop();lang=languages.includes(lang)?lang:'uk';if(screen!=='map')mapLevel=model.main;shell();if(screen==='home')hero();else if(screen==='confirmLevel')confirmLevel();else if(screen==='guided'){screen='home';shell();hero()}else if(screen==='intro')intro();else if(screen==='placement')placement();else if(screen==='map')courseMap();else if(screen==='talk'&&talkOk){if(focusOn()&&conversation.state.stage==='question'&&!conversation.state.hint)root.appendChild(FL.lexi(conversation.state.index===0?FL.tr(lang).talkIntro:FL.tr(lang).talkNext));talkView.render(root,lang);if(focusOn())FL.toTask()}else exercises();globalThis.LerenEmoji?.enhance(root)}
   // TEST-019: first run → the real first lesson (no detour through the home screen), or the optional starting check.
   function startFirst(){if(!pickCourse('A1.1'))return false;if(!model.state.started)model.start();const l=model.recommended();if(!l)return false;model.begin(l.id);go('lesson');return true}
   function startPlacement(){if(!pickCourse('A1.1'))return false;model.place();go('placement');return true}
@@ -490,6 +534,8 @@
   // tab's progress); the home and the map show it at once, a running lesson is not interrupted.
   root.ownerDocument?.defaultView?.addEventListener('storage',e=>{if(e.key!==null&&e.key!==model.key)return;const busy=focusOn()||screen==='talk';if(model.sync(!busy)&&!busy)render()});
   render();return {talk(id){if(!talkOk||!model.lesson(id))return false;beginTalk(id);return true},talkCoverage,talkReady,startFirst,startPlacement,refresh(){lang=bridge.language();render()},home(){go('home')},chapter(id){if(course.chapters.some(c=>c.id===id))openMap(id)},open(){go(talkOpen()&&screen==='talk'?'talk':'home')},review(ids){if(!model.reviewWords(ids))return false;go('lesson');return true},pauseSpeech(){talkView.cancel();bridge.stop()},model,conversation,
+   // TEST-055B: read-only, for tests — the answer options of a course word (a fresh draw each call).
+   optionsFor(id,listen){const w=word(id);if(!w)return [];optMemo.key='';const o=options(w,!!listen);optMemo.key='';return o},courseCards(){return [...course.cards.values()]},
    // TEST-050: the bottom navigation opens «Today» or «Learn» (the course map), and can start today's session.
    today(){go('home')},map(){openMap()},start(){if(guidedOn())guidedStart()},get screen(){return screen}};
  }
