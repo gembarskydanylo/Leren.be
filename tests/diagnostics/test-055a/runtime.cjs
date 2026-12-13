@@ -36,10 +36,18 @@ const mode=process.argv[2]||'inspect';
     LerenAudio.play=(text,opts)=>{calls.push({text,lang:opts.lang});return Promise.resolve('ended')};
     try{
      setView('lesson');
-     const old=say('de afspraak',null,null,1,true);
-     setView('games');
-     loaded();
-     await old;
+     const transitions=[
+      ()=>setView('games'), ()=>newRound(), ()=>nextQuestion(), ()=>switchCourse(curLevel==='a11'?'a12':'a11'),
+      ()=>changeUiLang('fr'), ()=>LerenAudio.set('autoAudio',false), ()=>LerenAudio.mic(true),
+      ()=>lexiClose(true)
+     ];
+     for(const [i,transition] of transitions.entries()){
+      if(i===7){sessionStorage.setItem('leren_lexi_demo','1');await lexiMount('free',{})}
+      audioManifestDone=false;audioManifestP=new Promise(r=>loaded=r);
+      const old=say('de afspraak',null,null,1,true);
+      transition();loaded();await old;
+      LerenAudio.mic(false);LerenAudio.set('autoAudio',true);
+     }
      return calls;
     }finally{LerenAudio.play=play}
    });
@@ -49,10 +57,14 @@ const mode=process.argv[2]||'inspect';
    const observed=await page.evaluate(async()=>{
     const k='leren_lexi_mic_v1';
     localStorage.setItem(k,JSON.stringify({chat:'explain',ask:'target'}));
-    return {snapshot:Object.hasOwn(syncSnapshot(),k),backup:JSON.stringify(await backupData()).includes(k)};
+    const previous=localStorage.getItem(k);
+    const legacy=await LerenMerge.buildBackup({[k]:'{"chat":"target"}',leren_goal_min:'15'});
+    const restored=await backupRestore(JSON.stringify(legacy));
+    return {snapshot:Object.hasOwn(syncSnapshot(),k),backup:JSON.stringify(await backupData()).includes(k),
+     restored:restored.ok,keptPreference:localStorage.getItem(k)===previous,goal:localStorage.getItem('leren_goal_min')};
    });
    console.log(JSON.stringify(observed));
-   assert.deepEqual(observed,{snapshot:false,backup:false},'device-only microphone preference must be absent');
+   assert.deepEqual(observed,{snapshot:false,backup:false,restored:true,keptPreference:true,goal:'15'},'device-only microphone preference must be absent');
   } else if(mode==='recorded-audio'){
    // Route an actual bundled clip with its real MIME, using Chromium's media element.
    const file='audio/nl/pronunciation-v105/7dc692a9.m4a';

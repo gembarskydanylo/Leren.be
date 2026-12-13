@@ -16,8 +16,11 @@ async function main() {
     const ok=await Promise.all(tabs.map((p,i)=>p.evaluate(id=>[addXP(1),addXP(2,id)],'054b:'+count+':'+r+':'+i)));
     assert(ok.every(x=>x.every(Boolean)));
    }
-   await tabs[0].waitForTimeout(500);
-   const expected=count*rounds*3,actual=await get()-before;
+   const expected=count*rounds*3;
+   // Storage-event delivery differs under load. Assert the exact total after
+   // bounded convergence, then independently read it again after a reload.
+   await tabs[0].waitForFunction(n=>LerenMerge.xpTotal(xpStored())===n,before+expected,{timeout:5000});
+   const actual=await get()-before;
    const reboot=await app.tab();
    const reopened=await reboot.evaluate(()=>score)-before;
    console.log(JSON.stringify({tabs:count,rounds,writes:2*count*rounds,expected,actual,reopened}));

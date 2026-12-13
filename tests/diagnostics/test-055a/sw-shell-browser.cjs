@@ -8,11 +8,11 @@ const fault=process.argv[2]||"html-js";
 const prior='leren-be-v297-qa-fixture';
 const shell=rel=>'<meta charset="utf-8"><script src="/app.js?v='+rel+'"></script>';
 (async()=>{
- let next=false;
+ let next=false,bytes=0;
  const server=http.createServer((req,res)=>{
   const u=new URL(req.url,'http://127.0.0.1');
   res.setHeader('Cache-Control','no-store');
-  const put=(mime,body)=>{res.setHeader('Content-Type',mime);res.end(body)};
+  const put=(mime,body)=>{if(next)bytes+=Buffer.byteLength(body);res.setHeader('Content-Type',mime);res.end(body)};
   const oldWorker=`const key="${prior}";self.addEventListener("install",e=>e.waitUntil(caches.open(key).then(c=>c.addAll(["/","/app.js?v=297"]))));self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));self.addEventListener("fetch",e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request))))`;
   if(u.pathname==='/sw.js')return put('text/javascript',next?source:oldWorker);
   if(!next){
@@ -48,7 +48,7 @@ const shell=rel=>'<meta charset="utf-8"><script src="/app.js?v='+rel+'"></script
   await page.waitForFunction(()=>navigator.serviceWorker.controller);
   const oldKeys=await page.evaluate(()=>caches.keys());
   assert(oldKeys.includes(prior));
-  next=true;
+  next=true;const start=performance.now();
   const outcome=await page.evaluate(async()=>{
    const r=await navigator.serviceWorker.getRegistration();
    const done=new Promise(resolve=>{
@@ -57,6 +57,10 @@ const shell=rel=>'<meta charset="utf-8"><script src="/app.js?v='+rel+'"></script
    });
    await r.update();return done;
   });
+  if(fault==='edge'){
+   const disk=await page.evaluate(async()=>(await navigator.storage.estimate()).usageDetails.caches);
+   console.log(JSON.stringify({updateMs:Math.round(performance.now()-start),servedBytes:bytes,cacheStorageBytes:disk}));
+  }
   const keys=await page.evaluate(()=>caches.keys());
   await ctx.setOffline(true);
   await page.reload();

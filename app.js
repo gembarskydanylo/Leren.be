@@ -1705,7 +1705,7 @@ function renderLevelNav(){
 // The selected course (A1.1 / A1.2) is shared by lessons, games, tests, the learning path and the AI tutor.
 function switchCourse(id){
  const L=levelById(id);if(!L||!levelUnlocked(id))return false;if(curLevel===id)return true;
- LerenAudio.stop();curLevel=id;const c=levelCats()[0];currentCat=c.id;tab=c.tabs.find(tabVisible)||"all";if(mode==="toets")mode=lessonMode;saveStore();
+ globalThis.LerenAudio?.stop();curLevel=id;const c=levelCats()[0];currentCat=c.id;tab=c.tabs.find(tabVisible)||"all";if(mode==="toets")mode=lessonMode;saveStore();
  if(typeof learningPath!=="undefined"&&learningPath&&view!=="path")learningPath.refresh();return true;
 }
 function showLevelLocked(L){
@@ -1963,7 +1963,7 @@ function bindNavSlider(navId,sliderId,labelKey){
 }
 
 function afterLangChange(){
- LerenAudio.stop();
+ globalThis.LerenAudio?.stop();
  if(view==="path"&&targetLang!=="nl")view="lesson";
  if(mode==="build"&&targetLang!=="nl")mode="quiz";
  if(lessonMode==="build"&&targetLang!=="nl")lessonMode="quiz";
@@ -2206,6 +2206,7 @@ function showInteractiveClock(){
  if(bar){bar.style.width="0%";bar.parentElement.setAttribute("aria-valuenow","0")}
 }
 function newRound(){
+ globalThis.LerenAudio?.stop();
  if(mode!=="toets"){$("card").classList.remove("test-library");$("card").removeAttribute("dir");}
  if(syncDiphthongsLesson())return;
  if(view==="lesson"&&tab==="clock"&&targetLang==="nl"){showInteractiveClock();return;}
@@ -2284,7 +2285,7 @@ function renderClockFace(nlText){
 function revealNext(){setTimeout(()=>{const nx=$("nx");if(!nx||nx.closest("[hidden]"))return;const dock=$("modeButtons"),limit=(dock&&getComputedStyle(dock).position==="fixed"?dock.getBoundingClientRect().top:innerHeight)-14,r=nx.getBoundingClientRect();if(r.bottom>limit)window.scrollBy({top:r.bottom-limit,behavior:"smooth"})},120)}
 function cardToTop(){const c=$("card");if(c&&c.getBoundingClientRect().top<0)c.scrollIntoView({block:"start",behavior:"smooth"})}
 function nextQuestion(){
- ++sayRequest;LerenAudio.stop();
+ ++sayRequest;globalThis.LerenAudio?.stop();
  if(window.LerenAudio)LerenAudio.cancelAdvance(); // TEST-053: a manual «Далі» cancels the automatic move (no double move)
  cardToTop();
  if(!deck.length){endRound();return}
@@ -5732,7 +5733,7 @@ function lexiOpen(scenario,ctx){const L=lexi(),sc=L?L.scenario(scenario):"free",
   if(!ready){if(view!=="games"){lexiReturn=view;setView("games")}gState={lexiRetry:()=>lexiOpen(scenario,ctx)};if(lexiBlocked(title))return;if(!aiConsent(title,()=>lexiOpen(scenario,ctx),sc==="grammar"||sc==="lesson"))return}}
  lexiMount(sc,c)}
 window.lexiOpen=lexiOpen;
-function lexiClose(fromHistory){const v=lexiView;if(!v)return;lexiView=null;
+function lexiClose(fromHistory){const v=lexiView;if(!v)return;lexiView=null;LerenAudio.stop();
  if(v.chat){
   const {ui,target,level,scenario,scene,messages,pending,busy,state,error,until}=v.chat.getState();
   // A request that was interrupted by closing the dialog can be retried explicitly.

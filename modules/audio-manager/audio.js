@@ -173,14 +173,25 @@
       const a = element(); if (!a) { tts(item, my, done); return }
       a.onplaying = () => { if (my === token) emit({status: 'playing', text: item.text, kind: item.kind, button: item.button}) };
       a.onended = () => { if (my === token) done('ended') };
-      a.onerror = () => { if (my !== token) return; host.clipFailed(url); tts(item, my, done) };
+      let fallbackStarted = false;
+      const fallback = () => {
+        if (my !== token || fallbackStarted || item.finished) return;
+        fallbackStarted = true;
+        a.onplaying = a.onended = a.onerror = null;
+        host.clipFailed(url);
+        tts(item, my, done);
+      };
+      a.onerror = fallback;
       try { a.src = url; a.playbackRate = (item.recRate || host.recRate) * prefs.rate * (item.rate || 1) } catch (e) {}
       let p; try { p = a.play() } catch (e) { p = Promise.reject(e) }
-      if (p && p.then) p.then(() => { blocked = false; unlocked = true }, err => {
-        if (my !== token) return;
+      if (p && p.then) p.then(() => {
+        if (my !== token || fallbackStarted) return;
+        blocked = false; unlocked = true;
+      }, err => {
+        if (my !== token || fallbackStarted) return;
         if (err && err.name === 'NotAllowedError') markBlocked(item);
         else if (err && err.name === 'AbortError') {} // a newer sound took over
-        else { host.clipFailed(url); tts(item, my, done) }
+        else fallback();
       });
     }
 
