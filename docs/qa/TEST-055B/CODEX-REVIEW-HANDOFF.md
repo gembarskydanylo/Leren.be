@@ -69,3 +69,44 @@
 ## Обмеження перевірки
 
 Усе перевірено локально в Chromium/Playwright (емульований телефон 390×844 і десктоп), із синтетичними учнями. Lexi відповідав mock-даними, мікрофон був керованим SpeechRecognition. Реальних AI-запитів, реального мікрофона, фізичних пристроїв і production не використовувалось.
+
+## Перехресна перевірка PR #100 + PR #101 (13.12.2026)
+
+Перевірено лише в тимчасових локальних копіях: нічого не злито в main і не запушено в жодну гілку, крім цього документа.
+
+**Основа:** PR #100 `5391542c` (CI PASS), PR #101 `4eab3c43`.
+
+### 1. Злиття
+Один конфлікт — `app.js`, `lexiClose`. PR #100 додав `LerenAudio.stop();`, PR #101 — `if(v.memo)aiRemember(v.memo);`. Потрібні обидва рядки:
+```js
+function lexiClose(fromHistory){const v=lexiView;if(!v)return;lexiView=null;LerenAudio.stop();if(v.memo)aiRemember(v.memo);
+```
+Решта (index.html та ін.) зливається автоматично. PR #101 не додає нових файлів: усі 15 змінених файлів уже є в списку кешу `sw.js`.
+
+### 2. Без пакета R злиття ламає Service Worker
+PR #100 тримає в `sw.js` хеші sha256 кожного файлу оболонки (`SHELL_INTEGRITY`), а `offline-shell.txt` — побайтову копію `index.html`. PR #101 змінює 13 файлів оболонки, тому хеші не збігаються, і встановлення SW падає:
+- немає офлайн-режиму;
+- не з'являється смуга оновлення.
+
+`node tools/shell-integrity.cjs --check` — FAIL. Тести `migration-287-browser`, `migration-progress-288`, `lazy-loading-browser` — FAIL (чекають на `#updBar` або на кеш).
+
+### 3. Пакет R, перевірений локально
+1. `?v=299` для 13 змінених файлів:
+   - `app.js` уже має 299 від PR #100;
+   - `course-curriculum.js`, `modules/ai-coach/core.js`, `modules/book-words/data.js`, `modules/courses/fr.js`;
+   - `modules/focus-lesson/ui.js`, `modules/learning-path/{core,invitation,ui}.js`;
+   - `modules/lexi/{chat,copy,engine}.js`, `modules/today/ui.js`.
+2. Каскад: `modules/courses/registry.js` посилається на `fr.js?v=`, тому й він отримує новий `?v=`.
+3. `node tools/shell-integrity.cjs` (перегенерує `SHELL_INTEGRITY` і `offline-shell.txt`), потім `--check` — OK.
+4. Закріплені номери в тестах (звичайна частина релізу):
+   - `ai-coach`, `learning-path`, `book-words-browser`, `first-lesson`;
+   - `sw-install`, `test050-guided`, v3 `home-v2`.
+
+### 4. Результат на «#100 + #101 + пакет R»
+- **`tests/*.cjs`:** 147 PASS / 7 FAIL з 154.
+  - 6 FAIL — закріплені номери з п. 3.4: після оновлення номерів кожен PASS.
+  - `rollback-279-278`: нестабільний усередині старого дерева 273 (`element was detached`), повторний запуск — PASS.
+- **v3:** 40 PASS / 1 FAIL (`home-v2` — закріплений номер; після оновлення — PASS) / 1 SKIP / 13 NOT RUN.
+- **Тести версій:** `asset-versions` і `sw-cache-name-unique` — PASS. `migration-287`, `migration-progress-288`, `lazy-loading` — PASS.
+
+**Порядок для релізу 299:** злити #100 → злити #101 (конфлікт за п. 1) → пакет R за п. 3 → повний набір. Пункт 3.3 обов'язковий: без нього SW нового релізу не встановиться.
