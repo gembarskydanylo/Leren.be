@@ -422,3 +422,4 @@
 - QA-054-031 stays with Codex (PR #100 owns the shell / defer scripts); analysis in CODEX-REVIEW-HANDOFF.md. No Worker plan needed: UX-054-03/05 are client-only.
 - Full defect table (46 TEST-054 rows + 3 TEST-054-B) in REPORT.md §9: FIXED 22 + 2, CODEX 23 + 1, BLOCKED 1 (ENH-054-02), DEFERRED 0.
 - Not checked for real: AI answers (mock Worker only), speech recognition (controlled SpeechRecognition only), physical devices (emulation only).
+- Commits 7–8 (`00ee1486`, `fa09c9e3`): `listen-step-browser`, `topic-done-browser` start past the onboarding; the start-up rule is refined: the path keeps a level the host restored on reload (book 2 chapter) and an unrestored one (locked A1.2) follows the main route (v3 `ui-contracts` 8b). Full run: `tests/*.cjs` 147 PASS / 6 FAIL of 153 (versions ×2, four fixed and rerun PASS); v3 after the fix 41 PASS / 0 FAIL / 1 SKIP / 13 NOT RUN. CI red only on `asset-versions` (13 files, package R).
