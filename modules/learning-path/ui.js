@@ -72,8 +72,9 @@
   // «Today» and the home always show the main route: a level opened for practice is put back (its paused lesson is kept).
   let mounting=false;
   function backToMain(){if(model.course!==model.main)model.setCourse(model.main);
-   // TEST-055B: not on the very first drawing at start-up — a reload keeps the classic topic / level the learner had open.
-   if(mounting)return;
+   // TEST-055B: on the very first drawing at start-up a reload keeps the classic topic / level the learner had open, if the host
+   // restored it; a level the host could not restore (locked, missing) follows the main route as before.
+   if(mounting&&bridge.levelRestored?.())return;
    // The host level (classic lessons, games, tests) follows the main route when the learner SEES «Today» — not on a redraw in the
    // background while they look at another level's tests. After this render: switchCourse may redraw this view.
    if(bridge.level?.()===model.main||!root.isConnected||root.offsetParent===null)return;

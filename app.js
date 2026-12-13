@@ -1255,6 +1255,9 @@ function xpMineNote(x,key){const g=key&&Object.hasOwn(x.g,key);if(g){xpMine.g[ke
 // memory can hold points whose write was refused, and absorbing them would turn them into unkeyed «base» points.
 const xpStored=()=>xpFrom(lsGet("leren_xp_v2",null),loadNumber("poly_score",0));
 xpInit();
+// TEST-055B (QA-054-004): the level the learner had open before the reload (read before any fallback). If the host restores it
+// (here or later, e.g. book 2's saved chapter), the learning path keeps it; if not (locked, missing), the host follows the main route.
+const levelAtStart=validStored("poly_level",LEVELS.map(l=>l.id),"");
 let curLevel=validStored("poly_level",LEVELS.map(l=>l.id),"a11");
 if(tab!=="all"&&levelUnlocked(catLevel(currentCat)))curLevel=catLevel(currentCat);
 if(!levelUnlocked(curLevel))curLevel="a11";
@@ -6384,7 +6387,7 @@ function initLearningPath(){
  const root=$("learningPath");if(!root||learningPath)return;
  learningPath=LerenLearningPath.mount(root,{
   data:DATA,curriculum:LerenCurriculum,language:()=>uiLang,explain:()=>explainLang(),
-  level:()=>levelById(curLevel)?.name,setLevel:name=>{const L=LEVELS.find(l=>l.name===name);return !!L&&switchCourse(L.id)},
+  level:()=>levelById(curLevel)?.name,levelRestored:()=>!!levelAtStart&&curLevel===levelAtStart,setLevel:name=>{const L=LEVELS.find(l=>l.name===name);return !!L&&switchCourse(L.id)},
   lessonLabel:(id,lang)=>(UI[lang]||UI.uk).tabs[id],
   setLanguage:lang=>{uiLang=lang;saveStore();updateHeader()},
   dark:()=>document.documentElement.dataset.theme==="dark",
