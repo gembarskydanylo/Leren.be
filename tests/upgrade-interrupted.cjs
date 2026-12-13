@@ -64,6 +64,18 @@ const CHANGES = /^(leren_release_seen|leren_upd_done|leren_sync_at|leren_sync_ba
    if (relMid !== curCache.replace(/\D/g, '')) { await page.waitForSelector('#updBar', {timeout: 60000}); await page.click('#updBar .btn.primary'); await page.waitForLoadState('load') } else { await page.reload() }
    await page.waitForFunction(v => typeof RELEASE_VERSION === 'string' && RELEASE_VERSION === v && typeof score === 'number', curCache.replace(/\D/g, ''), {timeout: 30000}); await page.waitForTimeout(800);
    const after = await snap(page); same(before, after, name + ': learner data unchanged after the completed update'); assert.equal(await page.evaluate(() => score), xp, name + ': XP unchanged at the end');
+   // Two windows continue studying after recovery. Disconnect, close the writer and
+   // check the account snapshot from the surviving window, without a remote account.
+   const writer=await ctx.newPage();await writer.goto(B);
+   await writer.waitForFunction(()=>typeof addXP==='function');
+   await ctx.setOffline(true);
+   const awards=await Promise.all([page,writer].map((tab,i)=>tab.evaluate(i=>addXP(7,'interrupted:device:'+i),i)));
+   assert(awards.every(Boolean));
+   await writer.close();await page.reload();
+   await page.waitForFunction(n=>typeof score==='number' && score===n,xp+14);
+   await ctx.setOffline(false);
+   const snapshotXP=await page.evaluate(async()=>{await xpSettle();return LerenMerge.xpTotal(JSON.parse(syncSnapshot().leren_xp_v2))});
+   assert.equal(snapshotXP,xp+14,'both offline rewards survive writer closure and enter the sync snapshot once');
    const missing = await page.evaluate(async ([n, files]) => { const c = await caches.open(n), out = []; for (const f of files) if (!(await c.match('./' + f.replace(/^\.\//, '')))) out.push(f); return out }, [curCache, firstScreen]);
    assert.deepEqual(missing, [], name + ': every first-screen file is in the ' + curCache + ' cache');
    // the worker fills the holes the interrupted download left (sw.js healCache): every release file is cached again. The

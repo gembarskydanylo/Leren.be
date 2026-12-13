@@ -173,14 +173,25 @@
       const a = element(); if (!a) { tts(item, my, done); return }
       a.onplaying = () => { if (my === token) emit({status: 'playing', text: item.text, kind: item.kind, button: item.button}) };
       a.onended = () => { if (my === token) done('ended') };
-      a.onerror = () => { if (my !== token) return; host.clipFailed(url); tts(item, my, done) };
+      let fallbackStarted = false;
+      const fallback = () => {
+        if (my !== token || fallbackStarted || item.finished) return;
+        fallbackStarted = true;
+        a.onplaying = a.onended = a.onerror = null;
+        host.clipFailed(url);
+        tts(item, my, done);
+      };
+      a.onerror = fallback;
       try { a.src = url; a.playbackRate = (item.recRate || host.recRate) * prefs.rate * (item.rate || 1) } catch (e) {}
       let p; try { p = a.play() } catch (e) { p = Promise.reject(e) }
-      if (p && p.then) p.then(() => { blocked = false; unlocked = true }, err => {
-        if (my !== token) return;
+      if (p && p.then) p.then(() => {
+        if (my !== token || fallbackStarted) return;
+        blocked = false; unlocked = true;
+      }, err => {
+        if (my !== token || fallbackStarted) return;
         if (err && err.name === 'NotAllowedError') markBlocked(item);
         else if (err && err.name === 'AbortError') {} // a newer sound took over
-        else { host.clipFailed(url); tts(item, my, done) }
+        else fallback();
       });
     }
 
@@ -293,7 +304,7 @@
       prefs[k] = v;
       if (k === 'autoAudio') store.set(AUTO_KEY, v);
       const {autoAudio, ...rest} = prefs; store.set(PREFS_KEY, rest);
-      if (k === 'autoAudio' && !v && state.status === 'blocked') stop();
+      if (k === 'autoAudio' && !v) stop();
       emit(Object.assign({}, state));
       return Object.assign({}, prefs);
     }
@@ -312,6 +323,7 @@
     return {
       play, stop, unlock, tone, mic, set, reload, advance, cancelAdvance,
       advanceMs: text => advanceMs(prefs.advance, text),
+      get generation() { return token },
       get micBusy() { return micBusy },
       get prefs() { return Object.assign({}, prefs) },
       get state() { return Object.assign({blocked}, state) },
