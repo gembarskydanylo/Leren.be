@@ -1,6 +1,6 @@
 // Book 2 words (modules/book-words, release candidate 296): A1.2 chapter «🏠 Wonen en diensten» — data, and the real app in
 // Chromium (emulated phone 390×844; NOT a physical device). Synthetic learner, no network, no real data.
-// Data: 29 themes of at most 24 cards, 421 new bw_ cards + 67 existing cards by reference (one card, progress kept), every card in
+// Data: 29 themes of at most 24 cards, 422 new bw_ cards + 66 existing cards by reference (one card, progress kept), every card in
 // nl·uk·en·fr·ar with a Dutch example and its Ukrainian translation, only «het wapen» of the 9 sensitive words, Belgian words
 // marked and paired, the 15 words shared with book 1 marked, the 2021 blue-bag rule, a dictionary entry (article, plural) for
 // every new word, 12 word-order sentences, 5 dialogues, a 15-question Toets; loaded with defer (not on the first screen).
@@ -25,8 +25,10 @@ for (const [key, names, text] of B.themes) {
   own.push({id, nl, uk, en, fr, ar, tags: tags.split(' ').filter(Boolean), key});
  }
 }
-assert.equal(own.length, 421); assert.equal(refs.length, 67); assert.equal(new Set(own.map(c => c.id)).size, 421, 'unique ids');
-assert.equal(new Set(refs).size, 67, 'each existing card referred to once');
+// TEST-055B (QA-054-007): the furniture theme had «de bank» the financial bank (cit_10, by reference); it now has its own card «de bank» = sofa (bw_bank, paired with bw_sofa): 421 → 422 own, 67 → 66 shared.
+assert.equal(own.length, 422); assert.equal(refs.length, 66); assert.equal(new Set(own.map(c => c.id)).size, 422, 'unique ids');
+assert(!refs.includes('cit_10'), 'no financial bank among the furniture'); assert(/^bw_bank\|de bank\|диван\|.*\|=bw_sofa$/m.test(read('modules/book-words/data.js')), 'de bank (sofa) paired with de sofa');
+assert.equal(new Set(refs).size, 66, 'each existing card referred to once');
 const has = nl => own.some(c => c.nl === nl);
 for (const nl of ['de schutter', 'de brandstichter', 'de pyromaan', 'de bom', 'het geweer', 'de kogel', 'het pistool', 'de revolver']) assert(!has(nl), 'not added (owner, 7 Dec 2026): ' + nl);
 assert(has('het wapen'), 'het wapen is added');
@@ -39,7 +41,9 @@ for (const nl of B1) assert(own.find(c => c.nl === nl).tags.includes('b1'), nl +
 assert.equal(own.find(c => c.nl === 'de zool').uk, 'підошва (стопи)', 'de zool here is the sole of the foot (book 1 has the shoe sole)');
 for (const nl of ['het yoghurtpotje', 'de botervloot', 'de folie', 'de plastic zak']) assert.equal(own.find(c => c.nl === nl).key, 'bwsort1', nl + ': PMD since 2021, not huisvuil as on p. 19');
 // dictionary: every new word, nouns with their article
-const D = JSON.parse(read('dict/nl.json')), lemma = nl => nl.replace(/^(de|het) (?!vaat doen)/, '');
+// TEST-055B (QA-054-006): with the article the adjective takes -e (het gemaaide gras); the dictionary keeps the base form (gemaaid gras, het).
+const BASE = {'gemaaide gras': 'gemaaid gras', 'bruine glas': 'bruin glas', 'groene glas': 'groen glas', 'kleurloze glas': 'kleurloos glas', 'giftige afval': 'giftig afval'};
+const D = JSON.parse(read('dict/nl.json')), lemma = nl => { const w = nl.replace(/^(de|het) (?!vaat doen)/, ''); return BASE[w] || w };
 for (const c of own) { const w = c.nl === 'de lippen' ? 'lip' : lemma(c.nl); const e = D.filter(x => x.w === w || x.w === c.nl); assert(e.length, 'dict: ' + c.nl);
  const art = /^(de|het) /.exec(c.nl); if (art && c.nl !== 'de vaat doen') assert(e.some(x => (x.g || '').split(',').includes(art[1])), 'dict article: ' + c.nl) }
 // sentences, dialogues, toets
@@ -51,7 +55,7 @@ for (const q of B.toets) { if (q[0] === 'gap') { assert(q[1].includes('___')); a
 const html = read('index.html'), sw = read('sw.js');
 assert.match(html, /<script src="\.\/modules\/book-words\/data\.js\?v=297" defer><\/script>/, 'loaded with defer');
 assert(sw.includes('"./modules/book-words/data.js?v=297"'), 'offline');
-console.log('PASS: book 2 data — 29 themes ≤ 24 cards, 421 new + 67 shared cards in nl·uk·en·fr·ar with examples, only «het wapen» of the sensitive words, 26 Belgian words marked and paired, 12 shared with book 1, PMD 2021, dictionary entries, 12 sentences, 5 dialogues, 15-question Toets, deferred + offline');
+console.log('PASS: book 2 data — 29 themes ≤ 24 cards, 422 new + 66 shared cards in nl·uk·en·fr·ar with examples, only «het wapen» of the sensitive words, 26 Belgian words marked and paired, 12 shared with book 1, PMD 2021, dictionary entries, 12 sentences, 5 dialogues, 15-question Toets, deferred + offline');
 // ---- 2. the real app
 const {start} = require('./lib/local-app.cjs');
 (async () => {

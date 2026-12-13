@@ -5,7 +5,8 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
 const read=p=>fs.readFileSync(p,'utf8'),html=require(__dirname+'/lib/app-source.cjs')(),head=html.slice(0,html.indexOf('</head>'));
 const meta=(attr,name)=>{const m=head.match(new RegExp('<meta '+attr+'="'+name.replace(/[:.]/g,'\\$&')+'" content="([^"]+)"'));return m&&m[1]};
 // Meta tags
-assert.match(meta('name','description'),/A1\.1 і A1\.2/);
+// TEST-055B (UX-054-08): the description names every open Dutch level (A1.1 – A2, all three unlocked) and the English / French beta courses.
+assert.match(meta('name','description'),/від A1\.1 до A2/);assert.match(meta('name','description'),/англійськ.*французьк/);
 assert.match(head,/<title>Нідерландська для українців у Бельгії/);
 assert.match(meta('name','description'),/Безкоштовно вивчай нідерландську/);
 assert.equal(meta('property','og:title'),meta('name','twitter:title'));

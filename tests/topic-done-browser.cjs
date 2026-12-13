@@ -21,7 +21,7 @@ const setup=chapter=>{setView('path');const m=learningPath.model,cat=LerenLearni
  try{
   const open=async(lang,theme='light')=>{const ctx=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'}),page=await ctx.newPage(),errors=[];
    page.on('pageerror',e=>errors.push(e.message));await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/,r=>r.abort());
-   await page.addInitScript(([r,l,t])=>{if(sessionStorage.getItem('seeded'))return;localStorage.clear();for(const [k,v] of Object.entries({leren_release_seen:JSON.stringify(r),poly_ui:l,poly_theme:t,leren_home_v1:'path'}))localStorage.setItem(k,v);sessionStorage.setItem('seeded','1')},[release,lang,theme]);
+   await page.addInitScript(([r,l,t])=>{if(sessionStorage.getItem('seeded'))return;localStorage.clear();for(const [k,v] of Object.entries({leren_release_seen:JSON.stringify(r),poly_ui:l,poly_theme:t,leren_home_v1:'path',leren_welcome_seen:'true'/* TEST-055B: past the onboarding, which now opens with the first frame */}))localStorage.setItem(k,v);sessionStorage.setItem('seeded','1')},[release,lang,theme]);
    await page.goto(base);await page.waitForFunction(()=>window.learningPath);return{ctx,page,errors}};
   // Answer the last question right and open the result screen.
   // TEST-050: the home is «Сьогодні з Lexi»; a lesson chosen on the map (outside today's session) keeps the classic result card.

@@ -39,7 +39,7 @@
    c('gsm','le numéro de GSM','номер мобільного','mobile number','رقم الهاتف المحمول','het gsm-nummer','📱'),
    c('epeler','Vous pouvez épeler, s’il vous plaît ?','Можете сказати по літерах?','Can you spell it, please?','هل يمكنك تهجئته من فضلك؟','Kunt u het spellen, alstublieft?','🔤'),
    c('signature','la signature','підпис','signature','التوقيع','de handtekening','✍️'),
-   c('email',"l'adresse e-mail",'електронна пошта','email address','البريد الإلكتروني','het e-mailadres','📧')]},
+   c('email',"l'adresse e-mail",'електронна адреса','email address','البريد الإلكتروني','het e-mailadres','📧')]},
 
   fr_num:{title:{uk:'Числа й вік',en:'Numbers and age',fr:'Nombres et âge',ar:'الأرقام والعمر'},items:[
    c('un_deux_trois','un, deux, trois','один, два, три','one, two, three','واحد، اثنان، ثلاثة','een, twee, drie','🔢'),

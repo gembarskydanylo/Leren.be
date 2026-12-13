@@ -226,6 +226,9 @@ const root = path.join(__dirname, '..');
    const t0 = await page.locator('#learningPath [data-tile=course]').innerText(); assert.match(t0, /A1\.1/);
    await page.click('[data-tab=learn]'); await page.locator('#learningPath .hv-pick-btn').click();
    await page.locator('#learningPath .hv-level[data-level="A1.2"]').click();
+   // TEST-055B (QA-054-004, owner decision): changing the main level asks for a confirmation first
+   assert.equal(await page.evaluate(() => learningPath.model.main), 'A1.1', 'no change before the confirmation');
+   await page.locator('#learningPath [data-confirm-level] button').filter({hasText: 'Так, змінити'}).click();
    await page.waitForFunction(() => learningPath.model.course === 'A1.2', null, {timeout: 5000});
    await page.click('[data-tab=today]'); await page.waitForSelector('#learningPath .td-home');
    assert.match(await page.locator('#learningPath [data-tile=course]').innerText(), /A1\.2/, 'Today shows the chosen level');
@@ -233,7 +236,7 @@ const root = path.join(__dirname, '..');
    await page.waitForFunction(() => ['lesson', 'review'].includes(document.querySelector('#learningPath')?.dataset.screen), null, {timeout: 10000});
    const t = await today(page); assert.equal(t.course, 'A1.2', 'the session belongs to A1.2');
    assert.equal(await page.evaluate(() => Object.keys(learningPath.model.state.completed).length), 1, 'A1.1 progress kept');
-   assert.deepEqual(errors, []); report.push('course switch: Learn → «Я вчу» → A1.2 → Today and the session follow, A1.1 progress kept'); await ctx.close();
+   assert.deepEqual(errors, []); report.push('course switch: Learn → «Я вчу» → A1.2 → confirmation → Today and the session follow, A1.1 progress kept'); await ctx.close();
   }
   // ---- 7 offline: the Service Worker caches the release; with no network the home and a session still work
   {

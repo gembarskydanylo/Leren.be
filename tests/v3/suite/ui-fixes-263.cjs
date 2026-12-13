@@ -25,7 +25,9 @@ const EYEBROW = {uk: 'Розмовна практика', en: 'Speaking practice
    const codes = await page.evaluate(() => ({header: document.getElementById('headerLangCode')?.textContent.trim(), ui: [...document.querySelectorAll('#uiLangPicker option')].map(o => o.textContent.replace(/^\S+\s*/, '')), target: [...document.querySelectorAll('#targetLangPicker option')].map(o => o.textContent.replace(/^\S+\s*/, ''))}));
    if (codes.header !== ui.toUpperCase()) bad.push(ui + ': header code ' + codes.header);
    if (codes.ui.join() !== 'UK,EN,FR,AR') bad.push(ui + ': settings explanation codes ' + codes.ui.join());
-   if (codes.target.some(c => c.length !== 2)) bad.push(ui + ': settings learning codes ' + codes.target.join());
+   // TEST-055B (QA-054-005, owner decision): «the language I learn» names each course and its real state (Dutch full; English and
+   // French Beta; German coming soon), so it shows names, not two-letter codes.
+   if (codes.target.length !== 4 || /·/.test(codes.target[0]) || !codes.target.slice(1).every(c => /·/.test(c))) bad.push(ui + ': settings learning courses ' + codes.target.join());
    // 4 · the «I'm learning» panel and 5 · hero progress footer
    // TEST-050: the «I'm learning» picker lives in the «Навчання» tab (Today is the home); the hero footer is gone with the old home
    await page.evaluate(() => { setView('path'); openLearn() }); await page.waitForSelector('.hv-pick-btn', {timeout: 10000}).catch(() => {}); await page.waitForTimeout(300);

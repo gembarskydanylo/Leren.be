@@ -67,13 +67,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="lerenbe.com">
 <meta name="application-name" content="lerenbe.com">
-<meta name="description" content="Безкоштовно вивчай нідерландську українською: уроки A1.1 і A1.2, ігри, інтерактивний годинник та розмови з AI-репетитором Lexi — для життя в Бельгії.">
+<meta name="description" content="Безкоштовно вивчай нідерландську українською: уроки від A1.1 до A2, ігри, інтерактивний годинник і розмови з AI-репетитором Lexi — для життя в Бельгії. Є також бета-курси англійської та французької.">
 <link rel="canonical" href="https://lerenbe.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="lerenbe.com">
 <meta property="og:url" content="https://lerenbe.com/">
 <meta property="og:title" content="Нідерландська для українців у Бельгії — A1.1–A1.2 | lerenbe.com">
-<meta property="og:description" content="Безкоштовно вивчай нідерландську українською: уроки A1.1 і A1.2, ігри, інтерактивний годинник та розмови з AI-репетитором Lexi — для життя в Бельгії.">
+<meta property="og:description" content="Безкоштовно вивчай нідерландську українською: уроки від A1.1 до A2, ігри, інтерактивний годинник і розмови з AI-репетитором Lexi — для життя в Бельгії. Є також бета-курси англійської та французької.">
 <meta property="og:image" content="https://lerenbe.com/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -81,9 +81,9 @@
 <meta property="og:locale" content="uk_UA">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Нідерландська для українців у Бельгії — A1.1–A1.2 | lerenbe.com">
-<meta name="twitter:description" content="Безкоштовно вивчай нідерландську українською: уроки A1.1 і A1.2, ігри, інтерактивний годинник та розмови з AI-репетитором Lexi — для життя в Бельгії.">
+<meta name="twitter:description" content="Безкоштовно вивчай нідерландську українською: уроки від A1.1 до A2, ігри, інтерактивний годинник і розмови з AI-репетитором Lexi — для життя в Бельгії. Є також бета-курси англійської та французької.">
 <meta name="twitter:image" content="https://lerenbe.com/og-image.jpg">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "lerenbe.com", "url": "https://lerenbe.com/", "description": "Безкоштовно вивчай нідерландську українською: уроки A1.1 і A1.2, ігри, інтерактивний годинник та розмови з AI-репетитором Lexi — для життя в Бельгії.", "applicationCategory": "EducationalApplication", "operatingSystem": "Web, Android, iOS", "inLanguage": "uk", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "educationalLevel": "A1 (CEFR)", "teaches": "Dutch language (Nederlands, Flemish usage) at level A1.1 and A1.2", "author": {"@type": "Person", "name": "Danylo Hembarskyi"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "lerenbe.com", "url": "https://lerenbe.com/", "description": "Безкоштовно вивчай нідерландську українською: уроки від A1.1 до A2, ігри, інтерактивний годинник і розмови з AI-репетитором Lexi — для життя в Бельгії. Є також бета-курси англійської та французької.", "applicationCategory": "EducationalApplication", "operatingSystem": "Web, Android, iOS", "inLanguage": "uk", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "educationalLevel": "A1 (CEFR)", "teaches": "Dutch language (Nederlands, Flemish usage) at level A1.1 and A1.2", "author": {"@type": "Person", "name": "Danylo Hembarskyi"}}</script>
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <noscript><style>.seo-shell{display:block}</style></noscript>
 <link rel="manifest" href="./manifest.webmanifest">
@@ -1344,14 +1344,23 @@ header .hdr-btn{min-width:44px;min-height:44px}main>header .hdr-stats .streak-pi
   <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
     <div class="sheet-head"><h2 id="settingsTitle"></h2><button type="button" class="sheet-x" data-close="settingsSheet" aria-label="Close"></button></div>
     <div class="set-list">
-      <div class="set-row"><span class="ico" data-ico="globe"></span><span class="set-l" id="targetLabel"></span>
-        <span class="flag-pick" id="targetPick"><span class="flag-face" id="targetFace" aria-hidden="true"></span><select id="targetLangPicker" class="lang-select" aria-labelledby="targetLabel">
-          <option value="nl">🇧🇪 BE</option><option value="en">🇬🇧 EN</option><option value="fr">🇫🇷 FR</option>
-        </select></span></div>
-      <div class="set-row"><span class="ico" data-ico="chat"></span><span class="set-l" id="uiLabel"></span>
+      <!-- TEST-055B (QA-054-005): four separate languages — interface, the language I learn (the course), explanations, microphone -->
+      <div class="set-row"><span class="ico" data-ico="chat"></span><span class="set-l"><span id="uiLabel"></span><small id="uiHint"></small></span>
         <span class="flag-pick" id="uiPick"><span class="flag-face" id="uiFace" aria-hidden="true"></span><select id="uiLangPicker" class="lang-select" aria-labelledby="uiLabel">
           <option value="uk">🇺🇦 UK</option><option value="en">🇬🇧 EN</option><option value="fr">🇫🇷 FR</option><option value="ar">🇸🇦 AR</option>
         </select></span></div>
+      <div class="set-row"><span class="ico" data-ico="globe"></span><span class="set-l"><span id="targetLabel"></span><small id="targetHint"></small></span>
+        <select id="targetLangPicker" class="set-select" aria-labelledby="targetLabel">
+          <option value="nl">🇧🇪 Nederlands</option><option value="en">🇬🇧 English</option><option value="fr">🇫🇷 Français</option><option value="de" disabled>🇩🇪 Deutsch</option>
+        </select></div>
+      <div class="set-row"><span class="ico" data-ico="book"></span><span class="set-l"><span id="explainLabel"></span><small id="explainHint"></small></span>
+        <select id="explainLangPicker" class="set-select" aria-labelledby="explainLabel">
+          <option value="auto">auto</option><option value="uk">Українська</option><option value="en">English</option><option value="fr">Français</option><option value="ar">العربية</option>
+        </select></div>
+      <div class="set-row"><span class="ico" data-ico="mic"></span><span class="set-l" id="micChatLabel"></span>
+        <select id="micChatPicker" class="set-select" aria-labelledby="micChatLabel"><option value="target">target</option><option value="explain">explain</option></select></div>
+      <div class="set-row"><span class="ico" data-ico="mic"></span><span class="set-l" id="micAskLabel"></span>
+        <select id="micAskPicker" class="set-select" aria-labelledby="micAskLabel"><option value="target">target</option><option value="explain">explain</option></select></div>
       <div class="set-row" id="voiceRow"><span class="ico" data-ico="mic"></span><span class="set-l"><span id="voiceRowLabel"></span><small id="voiceRowValue"></small></span>
         <button class="set-btn" id="voiceSettingsBtn" type="button"></button></div>
       <div class="set-row"><span class="ico" data-ico="volume"></span><span class="set-l"><span id="autoRowLabel"></span><small id="autoRowHint"></small></span>

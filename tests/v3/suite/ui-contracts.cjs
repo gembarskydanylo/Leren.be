@@ -69,20 +69,22 @@ console.log('PASS: static — contract surface present in app/ (mount API, engin
    assert.equal(await page.evaluate(id => learningPath.model.state.completed[id], id2), 5, 'best score kept');
    // Invalid results from a broken UI are refused.
    assert.equal(await page.evaluate(id => [recordPathResult(id, 6, 5), recordPathResult(id, 2, 4), recordPathResult('zz:yy:0', 5, 5), recordPathResult(id, 1.5, 5)].join(), id2), '0,0,0,0');
-   // 4 · A1.2 and A2: the host course switch drives the engine; each course keeps its own progress.
+   // 4 · A1.2 and A2: each course keeps its own progress. TEST-055B (QA-054-004, owner decision): a host level tab only views a
+   // level; the route moves with the confirmed change of the main level (model.setMain, behind «Так, змінити»), the host follows.
+   assert.equal(await page.evaluate(() => { switchCourse('a12'); learningPath.refresh(); const m = learningPath.model.main; switchCourse('a11'); learningPath.refresh(); return m }), 'A1.1', 'a host level tab alone does not move the route');
    for (const [hostId, level] of [['a12', 'A1.2'], ['a21', 'A2']]) {
-    const r = await page.evaluate(([h, lvl]) => { switchCourse(h); learningPath.refresh(); const m = learningPath.model, l = m.recommended(); m.begin(l.id); for (let p = 0; p < 3; p++) { while (m.current()) m.advance(m.current().id, true); if (p < 2) m.nextPhase() } const f = m.finish(); return {course: m.course, cur: curLevel, lesson: l.id, gain: recordPathResult(f.id, f.correct, f.total), done: m.courseStats(lvl).done} }, [hostId, level]);
+    const r = await page.evaluate(([h, lvl]) => { learningPath.model.setMain(lvl); switchCourse(h); learningPath.refresh(); const m = learningPath.model, l = m.recommended(); m.begin(l.id); for (let p = 0; p < 3; p++) { while (m.current()) m.advance(m.current().id, true); if (p < 2) m.nextPhase() } const f = m.finish(); return {course: m.course, cur: curLevel, lesson: l.id, gain: recordPathResult(f.id, f.correct, f.total), done: m.courseStats(lvl).done} }, [hostId, level]);
     assert.equal(r.course, level); assert.equal(r.cur, hostId); assert.equal(r.lesson, of(level)[0], level + ' starts at its first lesson'); assert.equal(r.gain, 25); assert.equal(r.done, 1);
    }
    await xpOk(page, 100, 'A1.1 + A1.2 + A2');
    assert.deepEqual(await page.evaluate(() => ['A1.1', 'A1.2', 'A2'].map(l => learningPath.model.courseStats(l).done)), [2, 1, 1], 'no mixing between courses');
    // 5 · a paused A1.1 lesson survives rapid course switching and a reload, and resumes at the same card.
-   const paused = await page.evaluate(() => { switchCourse('a11'); learningPath.refresh(); const m = learningPath.model, l = m.recommended(); m.begin(l.id); m.advance(m.current().id, true); m.advance(m.current().id, true); return l.id });
-   await page.evaluate(() => { for (const h of ['a12', 'a21', 'a12', 'a11', 'a21', 'a12']) { switchCourse(h); learningPath.refresh() } });
+   const paused = await page.evaluate(() => { learningPath.model.setMain('A1.1'); switchCourse('a11'); learningPath.refresh(); const m = learningPath.model, l = m.recommended(); m.begin(l.id); m.advance(m.current().id, true); m.advance(m.current().id, true); return l.id });
+   await page.evaluate(() => { for (const h of ['a12', 'a21', 'a12', 'a11', 'a21', 'a12']) { learningPath.model.setMain({a11: 'A1.1', a12: 'A1.2', a21: 'A2'}[h]); switchCourse(h); learningPath.refresh() } });
    assert.equal(await page.evaluate(() => learningPath.model.course), 'A1.2');
    await reload(page);
    assert.deepEqual(await page.evaluate(() => [curLevel, learningPath.model.course]), ['a12', 'A1.2'], 'host and engine agree after reload');
-   const back = await page.evaluate(() => { switchCourse('a11'); learningPath.refresh(); const s = learningPath.model.state.session; return s && {lesson: s.lesson, index: s.index, phase: s.phase, rec: learningPath.model.recommended().id} });
+   const back = await page.evaluate(() => { learningPath.model.setMain('A1.1'); switchCourse('a11'); learningPath.refresh(); const s = learningPath.model.state.session; return s && {lesson: s.lesson, index: s.index, phase: s.phase, rec: learningPath.model.recommended().id} });
    assert.deepEqual(back, {lesson: paused, index: 2, phase: 0, rec: paused}, 'resume: same lesson, same card');
    // 6 · Review: wrong answers in the check phase become this course's review words; Review opens a review session.
    const rv = await page.evaluate(() => { const m = learningPath.model; for (let p = 0; p < 3; p++) { let i = 0; while (m.current()) m.advance(m.current().id, p < 2 || i++ < 3); if (p < 2) m.nextPhase() } const f = m.finish(); recordPathResult(f.id, f.correct, f.total); const ids = m.mistakes(); return {n: ids.length, ok: learningPath.review(ids), kind: m.state.session.kind, size: m.state.session.ids.length} });
@@ -106,11 +108,13 @@ console.log('PASS: static — contract surface present in app/ (mount API, engin
    await reload(page); await xpOk(page, 505, 'after reload');
    assert.deepEqual(errors, []); await c.close();
   }
-  // 8b · the host's course is the source of truth: poly_tab decides curLevel (before poly_level) and the engine follows it on
-  //      every render; the engine's own A1.2 entry point is kept for when the learner opens A1.2.
+  // 8b · TEST-055B (QA-054-004, owner decision): the learner's route is the source of truth for «Today», not the host's level tab
+  //      (on 298 the engine followed the host on every render, so a look at another level's tab moved the route). A save whose
+  //      route is A1.2 stays A1.2 and the host follows it when «Today» is shown; the A1.2 entry point is kept.
   {
    const {c, page, errors} = await open({poly_level: 'a12', leren_path_v1: JSON.stringify({version: 1, started: true, entry: of('A1.2')[2], completed: {}, mistakes: []})});
-   assert.deepEqual(await page.evaluate(() => [curLevel, learningPath.model.course]), ['a11', 'A1.1'], 'no poly_tab → default A1.1 tab → host A1.1 → engine A1.1');
+   await page.waitForFunction(() => curLevel === 'a12', null, {timeout: 5000}).catch(() => {});
+   assert.deepEqual(await page.evaluate(() => [curLevel, learningPath.model.course, learningPath.model.main]), ['a12', 'A1.2', 'A1.2'], 'route A1.2 kept → host follows it');
    assert.equal(await page.evaluate(() => { switchCourse('a12'); learningPath.refresh(); return learningPath.model.recommended().id }), of('A1.2')[2], 'A1.2 entry point kept');
    assert.deepEqual(errors, []); await c.close();
   }
