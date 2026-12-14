@@ -7,6 +7,8 @@ const server=http.createServer((req,res)=>{const file=path.join(root,decodeURICo
 const release=require(__dirname+'/lib/app-source.cjs')().match(/const RELEASE_VERSION="(\d+)"/)[1];
 // LerenBe 3.0 integration: the course switcher (.fh-courses) moved into the home «Я вчу» picker (home-v2): one button at the
 // top opens the Dutch levels as .hv-level rows (aria-pressed on the active one). The checks below are the same, on that picker.
+// TEST-055B (QA-054-004, owner decision): changing the main level now asks for a confirmation («Так, змінити»); viewing a level does not.
+const confirmLevel=async page=>{await page.waitForSelector('#learningPath [data-confirm-level]');await page.locator('#learningPath [data-confirm-level] button').filter({hasText:'Так, змінити'}).click()};
 const openPick=async page=>{if(!await page.locator('.hv-pick-btn').count())await page.evaluate(()=>openLearn());await page.waitForSelector('.hv-pick-btn');if(await page.locator('#hvPickPanel').isHidden())await page.click('.hv-pick-btn');await page.waitForSelector('#hvPickPanel .hv-level')};
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port+'/index.html';
@@ -31,7 +33,7 @@ const openPick=async page=>{if(!await page.locator('.hv-pick-btn').count())await
     for(const i of [0,1,2]){const b=await cards.nth(i).boundingBox();assert(b&&b.height>=44&&b.width>=90,'Card is large enough to tap')}
     await page.screenshot({path:path.join(process.env.SHOTS||require('node:os').tmpdir(),`courses-${name}-${theme}-a11.png`)});
     // A1.1 → A1.2 in one tap: highlighted, lessons and topics of A1.2, saved.
-    await cards.nth(1).click();await page.waitForFunction(()=>document.querySelector('#hvPickPanel .hv-level[data-level="A1.2"]')?.getAttribute('aria-pressed')==='true');
+    await cards.nth(1).click();await confirmLevel(page);await page.waitForFunction(()=>document.querySelector('#hvPickPanel .hv-level[data-level="A1.2"]')?.getAttribute('aria-pressed')==='true');
     assert.equal(await page.locator('#learningPath .fh-levels .fh-level[aria-pressed="true"]').innerText(),'A1.2','TEST-050: the map in «Навчання» follows the picked course');
     assert.equal(await page.evaluate(()=>localStorage.getItem('poly_level')),'a12');
     const titles=await page.locator('#learningPath .fh-topic-grid .fh-topic').allTextContents();assert(titles.length>=1,'A1.2 topics on the map');
@@ -45,9 +47,9 @@ const openPick=async page=>{if(!await page.locator('.hv-pick-btn').count())await
     await page.waitForSelector('#learningPath .fl-actions .lp-primary');await page.locator('#learningPath .fl-actions .lp-primary').click(); // TEST-050: focus lesson, main action in the bottom bar
     const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('leren_path_v1')));assert.equal(saved.course,'A1.2');assert.equal(saved.session.index,1);
     await page.evaluate(()=>openLearn());await openPick(page);
-    await page.locator('#hvPickPanel .hv-level[data-level="A1.1"]').click();await page.waitForFunction(()=>document.querySelector('#hvPickPanel .hv-level[data-level="A1.1"]')?.getAttribute('aria-pressed')==='true');
+    await page.locator('#hvPickPanel .hv-level[data-level="A1.1"]').click();await confirmLevel(page);await openPick(page);await page.waitForFunction(()=>document.querySelector('#hvPickPanel .hv-level[data-level="A1.1"]')?.getAttribute('aria-pressed')==='true');
     assert.equal(await page.evaluate(()=>localStorage.getItem('poly_level')),'a11');assert.equal(await page.locator('#hvPickPanel .hv-level[data-level="A1.1"]').getAttribute('aria-pressed'),'true');await page.evaluate(()=>openToday());assert.match(await page.locator('.td-tile[data-tile=course]').innerText(),/A1\.1/,'TEST-050: «Сьогодні» follows the switch back to A1.1');
-    await openPick(page);await page.locator('#hvPickPanel .hv-level[data-level="A1.2"]').click();await page.waitForFunction(()=>document.querySelector('#hvPickPanel .hv-level[data-level="A1.2"]')?.getAttribute('aria-pressed')==='true');
+    await openPick(page);await page.locator('#hvPickPanel .hv-level[data-level="A1.2"]').click();await confirmLevel(page);await openPick(page);await page.waitForFunction(()=>document.querySelector('#hvPickPanel .hv-level[data-level="A1.2"]')?.getAttribute('aria-pressed')==='true');
     const back=await page.evaluate(()=>JSON.parse(localStorage.getItem('leren_path_v1')));assert.equal(back.session.index,1,'Switching courses keeps the paused A1.2 lesson');
     // Games follow the course: A1.2 hides the two A1.1 stories, spell-the-word uses A1.2 words.
     await page.evaluate(()=>setView('games'));await page.waitForSelector('[data-game]');
@@ -63,5 +65,5 @@ const openPick=async page=>{if(!await page.locator('.hv-pick-btn').count())await
    }
   }
  }finally{await browser.close();server.close()}
- console.log('PASS: course switcher on '+checked.join(', ')+': under the header, three cards, open A2, one-tap switch, reload, paused lesson kept, A1.2 games and tests, old results kept');
+ console.log('PASS: course switcher on '+checked.join(', ')+': under the header, three cards, open A2, switch after a confirmation (TEST-055B), reload, paused lesson kept, A1.2 games and tests, old results kept');
 })().catch(e=>{console.error(e);server.close();process.exit(1)});

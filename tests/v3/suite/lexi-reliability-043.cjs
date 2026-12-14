@@ -35,9 +35,9 @@ async function part1() {
   ['429 day limit', res(429, {error: 'limit', retry_after: 3600}), 'limit'],
   ['429 per-minute', res(429, {error: 'slow', retry_after: 20}), 'slow'],
   ['429 without body', res(429, null), 'limit'],
-  ['500 without body', res(500, null), 'network'],
+  ['500 without body', res(500, null), 'server'], // QA-054-021: a server fault is not «check your internet»
   ['502 format (Worker body)', res(502, {error: 'format'}), 'format'],
-  ['503 Cloudflare HTML', res(503, null, {raw: '<!DOCTYPE html><title>503</title>'}), 'network'],
+  ['503 Cloudflare HTML', res(503, null, {raw: '<!DOCTYPE html><title>503</title>'}), 'server'], // QA-054-021
   ['503 AI off (Worker body)', res(503, {error: 'off'}), 'off'],
   ['504 timeout (Worker body)', res(504, {error: 'timeout'}), 'timeout'],
   ['200 empty body', res(200, null), 'format'],
@@ -78,7 +78,7 @@ async function part1() {
  // concurrent sends are two requests at engine level: de-duplication is the UI's job (part 2 checks it)
  await new Promise(r => setTimeout(r, 20)); assert.deepEqual(unhandled, [], 'no unhandled promise rejection');
  console.log(`PASS: engine — ${cases.length} HTTP / body cases map to typed codes with thinking→error states and messages in uk/ar; 429 wait reaches the UI; interrupted → network; timeout aborts the fetch; offline sends nothing; invalid input not sent; no personal field leaves; no unhandled rejection`);
- console.log('NOTE: 400/401/500/503 without a Worker body (e.g. a Cloudflare HTML page) are shown as "network" ("check your internet") — documented in FINAL_REPORT as MEDIUM, behaviour unchanged');
+ console.log('NOTE: 5xx without a Worker body (e.g. a Cloudflare HTML page) are "server" since TEST-055B (QA-054-021); 400/401/403 without a body are still "network"');
 }
 
 async function part2() {

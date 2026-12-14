@@ -45,7 +45,7 @@
  // load(id) → Promise<boolean>: true when the course data is there. Without a page (node tests) it only reports that.
  const FILES={
   en:['./modules/courses/en.js?v=3','./modules/courses/en12.js?v=2','./modules/courses/en-exam.js?v=1','./modules/courses/en-exam12.js?v=1','./modules/course-player/exam.js?v=3'],
-  fr:['./modules/courses/fr.js?v=2','./modules/course-player/exam.js?v=3']
+  fr:['./modules/courses/fr.js?v=299','./modules/course-player/exam.js?v=3']
  };
  const loaded=id=>!!globalThis.LerenCourseData?.[id];
  const packs={};
