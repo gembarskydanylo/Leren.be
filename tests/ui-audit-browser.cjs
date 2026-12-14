@@ -19,7 +19,7 @@ const release=require(__dirname+'/lib/app-source.cjs')().match(/const RELEASE_VE
   for(const [w,h,theme,lang] of [[390,844,'light','uk'],[320,640,'dark','uk'],[390,844,'light','ar']]){
    const tag=w+'x'+h+'/'+theme+'/'+lang,ctx=await browser.newContext({viewport:{width:w,height:h},serviceWorkers:'block',isMobile:true,hasTouch:true}),page=await ctx.newPage(),errors=[];
    page.on('pageerror',e=>errors.push(e.message));await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/,r=>r.abort());
-   await page.addInitScript(([r,t,l])=>{if(sessionStorage.getItem('seeded'))return;localStorage.clear();for(const [k,v] of Object.entries({leren_release_seen:JSON.stringify(r),poly_ui:l,poly_theme:t,leren_home_v1:'path',leren_char:JSON.stringify('peter')}))localStorage.setItem(k,v);sessionStorage.setItem('seeded','1')},[release,theme,lang]);
+   await page.addInitScript(([r,t,l])=>{if(sessionStorage.getItem('seeded'))return;localStorage.clear();for(const [k,v] of Object.entries({leren_release_seen:JSON.stringify(r),poly_ui:l,poly_theme:t,leren_home_v1:'path',leren_char:JSON.stringify('peter'),leren_welcome_seen:'true'}))localStorage.setItem(k,v);sessionStorage.setItem('seeded','1')},[release,theme,lang]); // TEST-055B: past the onboarding (it opens with the first frame now)
    await page.goto(base);await page.waitForFunction(()=>window.learningPath&&window.EXAM12);
    const wide=()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
    // Route lesson: listening and checking steps.

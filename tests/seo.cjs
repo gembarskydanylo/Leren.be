@@ -5,7 +5,8 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
 const read=p=>fs.readFileSync(p,'utf8'),html=require(__dirname+'/lib/app-source.cjs')(),head=html.slice(0,html.indexOf('</head>'));
 const meta=(attr,name)=>{const m=head.match(new RegExp('<meta '+attr+'="'+name.replace(/[:.]/g,'\\$&')+'" content="([^"]+)"'));return m&&m[1]};
 // Meta tags
-assert.match(meta('name','description'),/A1\.1 і A1\.2/);
+// TEST-055B (UX-054-08): the description names every open Dutch level (A1.1 – A2, all three unlocked) and the English / French beta courses.
+assert.match(meta('name','description'),/від A1\.1 до A2/);assert.match(meta('name','description'),/англійськ.*французьк/);
 assert.match(head,/<title>Нідерландська для українців у Бельгії/);
 assert.match(meta('name','description'),/Безкоштовно вивчай нідерландську/);
 assert.equal(meta('property','og:title'),meta('name','twitter:title'));
@@ -29,6 +30,7 @@ const order=[...html.matchAll(/<script src="\.\/(modules\/[^"?]+|course-curricul
 assert(order.indexOf('modules/review/srs.js')<order.indexOf('modules/learning-path/ui.js')&&order.indexOf('modules/learning-path/ui.js')<order.indexOf('course-curriculum.js'));
 assert(html.indexOf('<script src="./course-curriculum.js')<html.indexOf('<script>\n'),'main script after the modules');
 // Static summary inside the app root: headings, every topic of both courses, a privacy link; hidden when JS runs.
+assert(html.indexOf('<noscript><style>.seo-shell{display:block}</style></noscript>') > html.lastIndexOf('.seo-shell{display:none}'), 'no-JS summary must override the default hidden style');
 const shell=html.slice(html.indexOf('<article class="seo-shell">'),html.indexOf('</article>'));
 assert.match(shell,/<h2>Нідерландська мова українською — курси A1\.1 і A1\.2<\/h2>/);assert.equal((shell.match(/<li><strong>/g)||[]).length,5+12+16,'5 sections + 12 + 16 topics');
 assert(shell.includes('href="./privacy.html"'));assert(html.includes('.seo-shell{display:none}')&&html.includes('<noscript><style>.seo-shell{display:block}</style></noscript>'),'summary shown only without JavaScript');

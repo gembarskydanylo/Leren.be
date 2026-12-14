@@ -69,7 +69,7 @@ const CHAT_FIX = {reply: 'Ah, je woont in Gent!', translation: 'А, ти жив�
  // ---- failures: each ends in one code the UI can show; nothing is sent when it cannot work
  const code = async (p, ...a) => { try { await p(...a); return 'resolved' } catch (e) { return e.code } };
  use(reply(200, CHAT_OK, Infinity)); assert.equal(await code(() => L.send('free', {}, [{role: 'user', content: 'hoi'}], {timeout: 60})), 'timeout');
- use(reply(502, {error: 'ai'})); assert.equal(await code(() => L.send('free', {}, [{role: 'user', content: 'hoi'}])), 'network', 'API failure');
+ use(reply(502, {error: 'ai'})); assert.equal(await code(() => L.send('free', {}, [{role: 'user', content: 'hoi'}])), 'server', 'API failure → server, not «no internet» (QA-054-021)');
  use(async () => { throw new TypeError('Failed to fetch') }); assert.equal(await code(() => L.send('free', {}, [{role: 'user', content: 'hoi'}])), 'network');
  use(reply(502, {error: 'refusal'})); assert.equal(await code(() => L.send('free', {}, [{role: 'user', content: 'hoi'}])), 'refusal');
  use(reply(503, {error: 'off'})); assert.equal(await code(() => L.send('free', {}, [{role: 'user', content: 'hoi'}])), 'off', 'emergency switch');

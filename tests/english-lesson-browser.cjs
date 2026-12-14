@@ -36,10 +36,11 @@ const pickCourse=async(page,id)=>{if(!await page.locator('.hv-pick-btn').count()
    for(let i=0;i<5;i++){await page.locator('.cp-stage .cp-primary').click()}
    await page.locator('.cp-stage .cp-primary',{hasText:'Почуй'}).click();
    // listen: pick the Ukrainian meaning (one wrong answer on purpose), then check: pick the English text
+   let missed=null;
    for(const phase of ['listen','check'])for(let i=0;i<5;i++){
     const id=await page.locator('.cp-stage').getAttribute('data-card');assert.equal(await page.locator('.cp-stage').getAttribute('data-phase'),phase);const w=await tr(id),want=phase==='listen'?w.uk:w.en;
     const opts=await page.locator('.cp-opt').allTextContents();assert.equal(opts.length,4);assert(opts.includes(want),phase+': right answer offered');
-    const pick=phase==='listen'&&i===0?opts.find(o=>o!==want):want;await page.locator('.cp-opt',{hasText:pick}).first().click();
+    const pick=phase==='listen'&&i===0?opts.find(o=>o!==want):want;if(phase==='listen'&&i===0)missed=id;await page.locator('.cp-opt',{hasText:pick}).first().click();
     assert.equal(await page.locator('.cp-feedback.is-'+(pick===want?'right':'wrong')).count(),1);await page.locator('.cp-stage .cp-primary').click();
     if(phase==='listen'&&i===4)await page.locator('.cp-stage .cp-primary',{hasText:'Перевір'}).click();
    }
@@ -47,7 +48,7 @@ const pickCourse=async(page,id)=>{if(!await page.locator('.hv-pick-btn').count()
    if(process.env.SHOT)await page.screenshot({path:process.env.SHOT});
    const store=await page.evaluate(()=>({en:JSON.parse(localStorage.getItem('leren_path_v1@en')),nl:localStorage.getItem('leren_path_v1')}));
    assert.equal(Object.keys(store.en.completed).length,1,'lesson saved in leren_path_v1@en');assert.equal(store.en.completed['en_hello:en_greet:0'],5);
-   assert.equal(store.nl,dutchBefore,'Dutch route untouched');assert.deepEqual(store.en.mistakes,[],'a listening mistake is cleared once the word is answered right in the check step');
+   assert.equal(store.nl,dutchBefore,'Dutch route untouched');assert.deepEqual(store.en.mistakes,[missed],'TEST-055B (UX-054-04, owner decision): a listening mistake stays for review even when the check step gets the word right');
    // next lesson, and the course home after reopening shows lesson 1 done
    await page.locator('.cp-stage .cp-primary',{hasText:'Наступний урок'}).click();await page.waitForSelector('.cp-word');
    await page.click('.cp-close');await pickCourse(page,'en');await page.waitForSelector('.cp-lessons');

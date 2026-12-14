@@ -6,7 +6,7 @@
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http'), assert = require('node:assert/strict');
 const repo = path.join(__dirname, '..');
 // Keys that only remember the interface choice; everything else in localStorage is learner data and must not change.
-const UI_KEYS = new Set(['poly_ui', 'poly_target', 'poly_tab', 'poly_cat', 'leren_release_seen', 'seeded']);
+const UI_KEYS = new Set(['poly_ui', 'poly_target', 'leren_learn_lang', 'poly_tab', 'poly_cat', 'leren_release_seen', 'seeded']);
 (async () => {
  let chromium; try { ({chromium} = require('playwright')) } catch { console.log('SKIP: Playwright is not installed'); return }
  const T = {'.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.m4a': 'audio/mp4', '.woff': 'font/woff', '.webmanifest': 'application/manifest+json'};
@@ -45,10 +45,13 @@ const UI_KEYS = new Set(['poly_ui', 'poly_target', 'poly_tab', 'poly_cat', 'lere
    await same(ui + ': LIFE page leaves learner data unchanged');
    await page.goto(B); await home(); seen.push(ui + (dir === 'rtl' ? ' (rtl)' : ''));
   }
+  // TEST-055B (QA-054-005, owner decision): «the language I learn» = French opens the French course (Beta, course player) and the
+  // Dutch app keeps Dutch (poly_target stays nl); Dutch closes the course again.
   for (const t of ['fr', 'nl']) {
-   await page.evaluate(l => changeTargetLang(l), t); await page.reload(); // the path home is for Dutch; other languages open the exercises
-   if (t === 'nl') await home(); else { await page.waitForSelector('main', {timeout: 20000}); await page.waitForTimeout(800); assert.equal(await page.evaluate(() => view), 'lesson', 'fr: exercises view') }
-   assert.equal(await page.evaluate(() => localStorage.getItem('poly_target')), t, 'learned language ' + t + ' saved');
+   await page.evaluate(l => changeTargetLang(l), t); await page.waitForTimeout(600);
+   if (t === 'fr') assert.ok(await page.evaluate(() => !!document.querySelector('.cp-stage') && document.documentElement.classList.contains('cp-open')), 'fr: the French course opens');
+   await page.reload(); await home();
+   assert.deepEqual(await page.evaluate(() => [localStorage.getItem('leren_learn_lang'), localStorage.getItem('poly_target') || 'nl', targetLang]), [t, 'nl', 'nl'], 'learned language ' + t + ' saved as the course');
    await same('learned language ' + t + ': learner data unchanged');
   }
   assert.deepEqual(errors, []);

@@ -42,7 +42,7 @@ bw_radio|de radio|радіо|radio|la radio|الراديو|📻|In de keuken sta
 @hom_9
 bw_openhaard|de open haard|камін|fireplace|la cheminée|المدفأة|🔥|In de winter brandt de open haard.|Узимку горить камін.|pl:open_haarden
 bw_sofa|de sofa|диван|sofa|le canapé|الأريكة|🛋️|De kat slaapt op de sofa.|Кіт спить на дивані.|
-@cit_10
+bw_bank|de bank|диван|couch|le canapé|الكنبة|🛋️|We zitten samen op de bank.|Ми сидимо разом на дивані.|=bw_sofa
 bw_televisietoestel|het televisietoestel|телевізор|television set|le téléviseur|جهاز التلفاز|📺|Het televisietoestel is kapot.|Телевізор зламався.|pl:televisietoestellen
 bw_tv|de tv|телевізор|TV|la télé|التلفاز|📺|Zet de tv wat stiller, alsjeblieft.|Зроби телевізор тихіше, будь ласка.|
 @course_pt_ex8_12
@@ -182,14 +182,14 @@ bw_onkruid|het onkruid|бур’ян|weeds|les mauvaises herbes|الأعشاب �
 bw_theezakje|het theezakje|чайний пакетик|teabag|le sachet de thé|كيس الشاي|🍵|Het gebruikte theezakje gaat bij het gft.|Використаний чайний пакетик іде в органічні відходи.|
 bw_twijg|de twijg|гілочка|twig|la brindille|الغصين|🌿|Kleine twijgen kun je composteren.|Маленькі гілочки можна компостувати.|pl:twijgen
 bw_wortelstronk|de wortelstronk|пеньок з корінням|root stump|la souche|جذع الشجرة بجذوره|🌳|In de tuin ligt een oude wortelstronk.|У саду лежить старий пеньок із корінням.|pl:wortelstronken
-bw_gemaaidgras|het gemaaid gras|скошена трава|cut grass|l’herbe tondue|العشب المجزوز|🌿|Het gemaaid gras gaat in de gft-bak.|Скошена трава йде в бак для органіки.|pl:-
+bw_gemaaidgras|het gemaaide gras|скошена трава|cut grass|l’herbe tondue|العشب المجزوز|🌿|Het gemaaide gras gaat in de gft-bak.|Скошена трава йде в бак для органіки.|pl:-
 bw_glasbak|de glasbak|контейнер для скла|bottle bank|la bulle à verre|حاوية الزجاج|🍾|Lege flessen breng ik naar de glasbak.|Порожні пляшки я відношу до контейнера для скла.|
 bw_glascontainer|de glascontainer|контейнер для скла|glass container|le conteneur à verre|حاوية الزجاج|🍾|De glascontainer staat naast de supermarkt.|Контейнер для скла стоїть біля супермаркету.|pl:glascontainers
 bw_bokaal|de bokaal|скляна банка (BE)|glass jar (BE)|le bocal (BE)|البرطمان الزجاجي (بلجيكا)|🫙|Een lege bokaal confituur gaat in de glasbak.|Порожня банка з-під варення йде в контейнер для скла.|BE pl:bokalen
 bw_fles|de fles|пляшка|bottle|la bouteille|الزجاجة|🍾|Een fles water, alstublieft.|Пляшку води, будь ласка.|b1
-bw_bruinglas|het bruin glas|коричневе скло|brown glass|le verre brun|الزجاج البني|🍾|Bruin glas gaat bij het gekleurde glas.|Коричневе скло йде до кольорового скла.|pl:-
-bw_groenglas|het groen glas|зелене скло|green glass|le verre vert|الزجاج الأخضر|🍾|Een fles van groen glas is gekleurd glas.|Пляшка із зеленого скла — це кольорове скло.|pl:-
-bw_kleurloosglas|het kleurloos glas|безбарвне скло|clear glass|le verre incolore|الزجاج الشفاف|🫙|Kleurloos glas gaat bij het witte glas.|Безбарвне скло йде до білого скла.|pl:-
+bw_bruinglas|het bruine glas|коричневе скло|brown glass|le verre brun|الزجاج البني|🍾|Bruin glas gaat bij het gekleurde glas.|Коричневе скло йде до кольорового скла.|pl:-
+bw_groenglas|het groene glas|зелене скло|green glass|le verre vert|الزجاج الأخضر|🍾|Een fles van groen glas is gekleurd glas.|Пляшка із зеленого скла — це кольорове скло.|pl:-
+bw_kleurloosglas|het kleurloze glas|безбарвне скло|clear glass|le verre incolore|الزجاج الشفاف|🫙|Kleurloos glas gaat bij het witte glas.|Безбарвне скло йде до білого скла.|pl:-
 bw_leeggoed|het leeggoed|порожня тара (BE)|empties (BE)|les vidanges (BE)|العبوات الفارغة المرتجعة (بلجيكا)|🍺|Ik breng het leeggoed terug naar de winkel.|Я повертаю порожню тару в магазин.|BE pl:-
 `],
 ['bwsort3', ['Сортування 3 · залишкові й небезпечні відходи', 'Sorting 3 · residual and hazardous waste', 'Tri 3 · déchets résiduels et dangereux', 'الفرز 3 · النفايات المتبقية والخطرة'], `
@@ -206,7 +206,7 @@ bw_benzine|de benzine|бензин|petrol|l’essence|البنزين|⛽|Restjes
 bw_bestrijdingsmiddel|het bestrijdingsmiddel|засіб від шкідників|pesticide|le pesticide|المبيد الحشري|☣️|Een bestrijdingsmiddel is giftig.|Засіб від шкідників отруйний.|pl:bestrijdingsmiddelen
 bw_cosmetica|de cosmetica|косметика|cosmetics|les cosmétiques|مستحضرات التجميل|💄|Restjes cosmetica zoals nagellak zijn kga.|Рештки косметики, як-от лак для нігтів, — небезпечні відходи.|pl:-
 bw_frituurvet|het frituurvet|олія для фритюру|frying fat|la graisse de friture|زيت القلي|🍟|Breng oud frituurvet naar het containerpark.|Стару олію для фритюру віднось у пункт прийому відходів.|pl:-
-bw_giftigafval|het giftig afval|отруйні відходи|toxic waste|les déchets toxiques|النفايات السامة|☠️|Giftig afval mag nooit in de gootsteen.|Отруйні відходи ніколи не можна виливати в мийку.|pl:-
+bw_giftigafval|het giftige afval|отруйні відходи|toxic waste|les déchets toxiques|النفايات السامة|☠️|Giftig afval mag nooit in de gootsteen.|Отруйні відходи ніколи не можна виливати в мийку.|pl:-
 @hom_11
 bw_tllamp|de tl-lamp|люмінесцентна лампа|fluorescent tube|le tube fluorescent|مصباح الفلورسنت|💡|De tl-lamp in de garage is kapot.|Люмінесцентна лампа в гаражі зламалася.|pl:tl-lampen
 bw_spaarlamp|de spaarlamp|енергоощадна лампа|energy-saving bulb|l’ampoule économique|المصباح الموفر للطاقة|💡|Een kapotte spaarlamp breng je naar het containerpark.|Зламану енергоощадну лампу віднось у пункт прийому відходів.|pl:spaarlampen

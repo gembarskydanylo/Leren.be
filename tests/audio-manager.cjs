@@ -98,6 +98,19 @@ const CLIPS = {hallo: 'audio/nl/f9473f67.m4a', dag: 'audio/nl/aa.m4a'};
   p = A.play('kat'); await tick(); w.Audio.last.onerror();
   assert.equal(forgot, 'audio/nl/missing.m4a'); assert.equal(w.log.filter(x => x[0] === 'tts' && x[1] === 'kat').length, 1, 'device voice instead');
   w.synth.finish(); assert.equal(await p, 'ended');
+  // Both the media error and the rejected play promise can report the same failure.
+  w = world();
+  w.Audio.prototype.play = function () {
+    this.onerror();
+    return Promise.reject(new Error('decode failed'));
+  };
+  A = create({global:w.g, storage:w.storage, recorded:()=> 'missing.m4a'});
+  p = A.play('huis');
+  await tick();
+  for (const timer of w.timers.slice()) if (timer.ms === 120) timer.f();
+  assert.equal(w.log.filter(x=>x[0]==='tts').length,1,'one fallback per clip');
+  w.synth.finish();
+  assert.equal(await p,'ended');
   // a clip that ends normally resolves 'ended' and calls onDone once
   w = world(); A = create({global: w.g, storage: w.storage, recorded: t => CLIPS[t] || null}); let n = 0;
   p = A.play('hallo', {onDone: () => n++}); await tick(); w.Audio.last.end(); assert.equal(await p, 'ended'); assert.equal(n, 1);
