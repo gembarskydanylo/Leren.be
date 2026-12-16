@@ -7,7 +7,7 @@
    at load time except the stylesheet link; no innerHTML. */
 (() => {
  'use strict';
- const CSS_HREF='./modules/focus-lesson/style.css?v=1',LEXI_IMG='./img/lexi/lexi.webp';
+ const CSS_HREF='./modules/focus-lesson/style.css?v=2',LEXI_IMG='./img/lexi/lexi.webp';
  let cssOk=false;
  const cssReady=(()=>{try{if(typeof document==='undefined')return Promise.resolve();let l=document.querySelector('link[data-fl-css]');if(!l){l=document.createElement('link');l.rel='stylesheet';l.href=CSS_HREF;l.dataset.flCss='1';document.head.appendChild(l)}
   return new Promise(r=>{const done=()=>{cssOk=true;r()};if(l.sheet){done();return}l.addEventListener('load',done,{once:true});l.addEventListener('error',done,{once:true});setTimeout(done,2000)})}catch{cssOk=true;return Promise.resolve()}})();
@@ -16,28 +16,28 @@
   uk:{exit:'Вийти з уроку. Прогрес збережено',phases:['Вивчи','Почуй','Перевір'],talk:'Розмова',review:'Повторення',placement:'Перевірка рівня',session:'Заняття',of:(a,b)=>a+' з '+b,
    plan:n=>'Сьогодні '+n+' '+(n%10===1&&n%100!==11?'нове слово':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'нові слова':'нових слів')+'. Спершу вивчимо, потім послухаємо і перевіримо себе.',
    study:'Послухай, повтори вголос і натисни «Далі».',listen:'Послухай і вибери, що почув(ла).',check:'Як це сказати нідерландською?',checkAny:'Вибери правильну відповідь.',
-   right:['Так! Чудово.','Правильно, так тримати!','Саме так!','Молодець, відповідь правильна.'],wrong:c=>'Майже! Правильно: «'+c+'». Це слово ще повернеться в повторенні.',
+   right:['Так! Чудово.','Правильно, так тримати!','Саме так!','Молодець, відповідь правильна.'],wrong:c=>'Цього разу ні. Правильна відповідь: «'+c+'». Це слово ще повернеться в повторенні.',
    phaseDone:['Слова знайомі. Тепер послухай їх без підказки.','Добре чуєш! Тепер перевір себе: від перекладу до нідерландської.'],
    result:(c,t)=>c===t?'Усі '+t+' правильно! Чудовий урок.':'Правильно '+c+' з '+t+'. Гарна робота!',nextLesson:'Далі — наступний урок, він уже готовий.',nextReview:'Є слова з помилками: повторімо їх, це хвилина.',
    talkIntro:'Коротка розмова за темою уроку. Відповідай нідерландською — текстом або голосом, підказки під питанням.',talkNext:'Наступна репліка. Відповідай нідерландською.',xp:'XP'},
   en:{exit:'Leave the lesson. Progress is saved',phases:['Learn','Listen','Check'],talk:'Conversation',review:'Review',placement:'Level check',session:'Session',of:(a,b)=>a+' of '+b,
    plan:n=>'Today: '+n+' new '+(n===1?'word':'words')+'. First we learn them, then listen and check ourselves.',
    study:'Listen, say it out loud, then tap «Next».',listen:'Listen and choose what you heard.',check:'How do you say this in Dutch?',checkAny:'Choose the right answer.',
-   right:['Yes! Great.','Correct, keep going!','Exactly!','Well done, that’s right.'],wrong:c=>'Almost! The answer is “'+c+'”. This word will come back in your review.',
+   right:['Yes! Great.','Correct, keep going!','Exactly!','Well done, that’s right.'],wrong:c=>'Not this time. The answer is “'+c+'”. This word will come back in your review.',
    phaseDone:['You know the words now. Next, listen to them without a hint.','Good listening! Now check yourself: from the translation to Dutch.'],
    result:(c,t)=>c===t?'All '+t+' correct! A great lesson.':c+' of '+t+' correct. Good work!',nextLesson:'Next up: the next lesson is ready.',nextReview:'Some words were tricky: let’s review them, it takes a minute.',
    talkIntro:'A short conversation on the lesson topic. Answer in Dutch — type or speak; hints are under the question.',talkNext:'Next turn. Answer in Dutch.',xp:'XP'},
   fr:{exit:'Quitter la leçon. Progression enregistrée',phases:['Apprends','Écoute','Vérifie'],talk:'Conversation',review:'Révision',placement:'Test de niveau',session:'Séance',of:(a,b)=>a+' sur '+b,
    plan:n=>'Aujourd’hui : '+n+' '+(n===1?'nouveau mot':'nouveaux mots')+'. On apprend, on écoute, puis on vérifie.',
    study:'Écoute, répète à voix haute, puis touche « Suivant ».',listen:'Écoute et choisis ce que tu as entendu.',check:'Comment le dire en néerlandais ?',checkAny:'Choisis la bonne réponse.',
-   right:['Oui ! Bravo.','Correct, continue !','Exactement !','Bien joué, c’est juste.'],wrong:c=>'Presque ! La réponse est « '+c+' ». Ce mot reviendra dans ta révision.',
+   right:['Oui ! Bravo.','Correct, continue !','Exactement !','Bien joué, c’est juste.'],wrong:c=>'Pas cette fois. La réponse est « '+c+' ». Ce mot reviendra dans ta révision.',
    phaseDone:['Tu connais les mots. Maintenant, écoute-les sans indice.','Bonne écoute ! Vérifie-toi : de la traduction au néerlandais.'],
    result:(c,t)=>c===t?'Les '+t+' réponses sont justes ! Super leçon.':c+' sur '+t+' justes. Bon travail !',nextLesson:'Ensuite : la leçon suivante est prête.',nextReview:'Quelques mots étaient difficiles : révisons-les, ça prend une minute.',
    talkIntro:'Une courte conversation sur le thème de la leçon. Réponds en néerlandais — à l’écrit ou à voix haute ; les indices sont sous la question.',talkNext:'Réplique suivante. Réponds en néerlandais.',xp:'XP'},
   ar:{exit:'الخروج من الدرس. تم حفظ التقدّم',phases:['تعلّم','استمع','تحقّق'],talk:'محادثة',review:'مراجعة',placement:'اختبار المستوى',session:'الجلسة',of:(a,b)=>a+' من '+b,
    plan:n=>'اليوم '+n+' كلمات جديدة. نتعلّمها أولاً، ثم نستمع ونختبر أنفسنا.',
    study:'استمع، كرّر بصوت عالٍ، ثم اضغط «التالي».',listen:'استمع واختر ما سمعته.',check:'كيف تقولها بالهولندية؟',checkAny:'اختر الإجابة الصحيحة.',
-   right:['نعم! رائع.','صحيح، واصل!','تماماً!','أحسنت، إجابة صحيحة.'],wrong:c=>'قريب جداً! الإجابة الصحيحة «'+c+'». ستعود هذه الكلمة في المراجعة.',
+   right:['نعم! رائع.','صحيح، واصل!','تماماً!','أحسنت، إجابة صحيحة.'],wrong:c=>'ليس هذه المرة. الإجابة الصحيحة «'+c+'». ستعود هذه الكلمة في المراجعة.',
    phaseDone:['تعرّفت على الكلمات. الآن استمع إليها دون مساعدة.','استماع جيد! الآن اختبر نفسك: من الترجمة إلى الهولندية.'],
    result:(c,t)=>c===t?'كل الإجابات الـ'+t+' صحيحة! درس رائع.':c+' من '+t+' صحيحة. عمل جيد!',nextLesson:'التالي: الدرس القادم جاهز.',nextReview:'بعض الكلمات كانت صعبة: لنراجعها، الأمر يستغرق دقيقة.',
    talkIntro:'محادثة قصيرة عن موضوع الدرس. أجب بالهولندية — كتابةً أو صوتاً؛ التلميحات تحت السؤال.',talkNext:'الرد التالي. أجب بالهولندية.',xp:'XP'}
@@ -72,6 +72,10 @@
  const active=()=>typeof document!=='undefined'&&document.documentElement.classList.contains('lp-focus');
 
  /* Top bar. o: {lang, kind:'lesson'|'review'|'talk'|'placement'|'session', phase:0..2, index, total, xp, onExit} */
+ function updateXP(root,xp,lang){
+  const x=root.querySelector('.fl-xp');if(!x||xp==null)return;
+  x.textContent='★ '+xp;x.setAttribute('aria-label',xp+' '+pts(xp,lang));
+ }
  function bar(o){
   const t=tr(o.lang),b=styled(node('div','fl-bar'));b.dir=o.lang==='ar'?'rtl':'ltr';
   const exit=node('button','fl-exit');exit.type='button';exit.setAttribute('aria-label',t.exit);exit.title=t.exit;exit.appendChild(svg(['M6 6l12 12','M18 6L6 18']));exit.onclick=o.onExit;exit.dataset.action='exit';
@@ -83,7 +87,7 @@
   const lab=node('p','fl-label',label);
   const mid=node('div','fl-mid');mid.append(segs,lab);
   b.append(exit,mid);
-  if(o.xp!=null){const x=node('span','fl-xp','★ '+o.xp);x.setAttribute('aria-label',o.xp+' '+pts(o.xp,o.lang));b.appendChild(x)}
+  if(o.xp!=null){b.appendChild(node('span','fl-xp'));updateXP(b,o.xp,o.lang)}
   return b;
  }
  /* Lexi's line: a small avatar and one short sentence. live: read by screen readers when it changes. */
@@ -97,5 +101,33 @@
  // After a new task is drawn: the task area back at the top of the screen (the next card never starts half scrolled).
  function toTask(){try{if(active())window.scrollTo({top:0,behavior:'instant'})}catch{try{window.scrollTo(0,0)}catch{}}}
 
- globalThis.LerenFocusLesson={tr,enter,active,bar,lexi,actions,pick,toTask,cssReady};
+ const labels={
+  uk:['Швидкість озвучування','Повторити','Чудова робота!','Правильних відповідей','Серія','хв','Денна мета','Продовжити навчання','Повторити слова','Завершити','Додаткові вправи','Урок завершено'],
+  en:['Playback speed','Replay','Great work!','Correct answers','Streak','min','Daily goal','Continue learning','Review words','Finish','Extra practice','Lesson complete'],
+  fr:['Vitesse de lecture','Réécouter','Bravo !','Bonnes réponses','Série','min','Objectif du jour','Continuer','Revoir les mots','Terminer','Exercices en plus','Leçon terminée'],
+  ar:['سرعة الصوت','استمع مجددًا','أحسنت!','إجابات صحيحة','أيام متتالية','د','الهدف اليومي','تابع التعلم','راجع الكلمات','إنهاء','تمارين إضافية','اكتمل الدرس']
+ };
+ function soundTools(lang,audio,play){
+  const t=labels[lang],row=node('div','fl-audio'),rate=node('select','fl-rate'),again=node('button','fl-replay','↻ '+t[1]);
+  rate.setAttribute('aria-label',t[0]);rate.dir='ltr';
+  for(const n of [0.7,0.85,1]){const opt=node('option','',n+'×');opt.value=String(n);rate.appendChild(opt)}
+  rate.value=String(audio.prefs.rate);
+  rate.onchange=()=>{audio.set('rate',Number(rate.value));play.click()};
+  again.type='button';again.onclick=()=>play.click();row.append(rate,again);return row;
+ }
+ function summary(lang,correct,total,gain,stats,passed=true){
+  const t=labels[lang],card=node('div','fl-summary'),art=node('div','fl-celebrate'),img=node('img');
+  img.src='./img/lexi/states/correct.webp';img.width=108;img.height=112;img.alt='';art.appendChild(img);
+  const title=node('h2','',passed?t[2]:t[11]);card.append(art,title);
+  if(total){const score=node('strong','lp-result',correct+' / '+total);score.dir='ltr';card.append(score,node('span','fl-caption',t[3]))}
+  const min=stats.min||0,goal=stats.goal||10,n=stats.streak||0,metrics=node('div','fl-metrics');
+  const unit=lang==='uk'?(n%10===1&&n%100!==11?'день':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'дні':'днів'):lang==='en'?(n===1?'day':'days'):lang==='fr'?(n===1?'jour':'jours'):t[4];
+  for(const [icon,value,cls] of [['⭐','+'+(gain||0)+' XP',gain?'lp-points':''],['🔥',n+' '+unit,''],['⏱',min+' '+t[5],'']]){
+   const cell=node('span',cls),symbol=node('span','',icon);symbol.setAttribute('aria-hidden','true');cell.append(symbol,node('bdi','',value));metrics.appendChild(cell)
+  }
+  const percent=Math.min(100,Math.floor(min*100/goal)),caption=node('div','fl-goal'),bar=node('progress','fl-meter');
+  caption.append(node('span','',t[6]+' · '+min+' / '+goal+' '+t[5]),node('bdi','',percent+'%'));
+  bar.max=goal;bar.value=Math.min(goal,min);bar.setAttribute('aria-label',t[6]);card.append(metrics,caption,bar);return card
+ }
+ globalThis.LerenFocusLesson={labels,soundTools,summary,tr,enter,active,bar,updateXP,lexi,actions,pick,toTask,cssReady};
 })();

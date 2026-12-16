@@ -103,6 +103,12 @@ const cloudData=uid=>JSON.parse(cloud.docs[uid].blob);
   await phone.page.screenshot({path:path.join(process.env.SHOTS||require('node:os').tmpdir(),'sync-phone-status.png')});
   await login(laptop);await laptop.page.evaluate(()=>setView('progress'));assert.match(await laptop.page.locator('#rewardSaveStatus').innerText(),/синхронізовано|очікує/);
   await laptop.page.screenshot({path:path.join(process.env.SHOTS||require('node:os').tmpdir(),'sync-laptop-progress.png')});
+  const writtenBeforeDelete=cloud.writes;
+  delete cloud.docs.u1; // Synthetic server-side deletion while a second profile retains its local copy.
+  await sync(laptop,'u1','pull');
+  assert.equal(cloud.writes,writtenBeforeDelete,'previously synced device recreated deleted data');
+  assert.equal(cloud.docs.u1,undefined);
+  assert.equal((await state(laptop)).score,before.score,'local progress preserved');
   assert.deepEqual(errors,[],'no page errors');
   console.log('PASS: two isolated profiles, one account: old data moved to a new computer; simultaneous A1.1/A1.2 lessons, answers, skills and minutes on both devices merged; the same lesson record counted once; repeated syncs without double XP; offline, 403/429/500 and the 900,000-character limit shown as sync errors with no false "saved"; recovery when back online; v2 backup lowers nothing; damaged backups change nothing; restoring twice adds nothing; another account asked before merging');
  }finally{await browser.close();server.close()}

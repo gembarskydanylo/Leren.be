@@ -260,7 +260,9 @@ const baseEnv = (extra = {}) => ({PROVIDER: "anthropic", ANTHROPIC_KEY: "sk-test
     await assert.rejects(api.request("u", {}, {fetch: async () => blocked}), e => e.code === "limit" && e.wait.kind === "day" && e.wait.at.toISOString() === "2030-01-01T00:00:00.000Z");
     await assert.rejects(api.request("u", {}, {fetch: async () => ({ok: false, status: 429, json: async () => ({error: "slow", retry_after: 60})})}), e => e.wait.kind === "minute" && e.wait.seconds === 60);
     await assert.rejects(api.request("u", {}, {fetch: async () => ({ok: false, status: 429, json: async () => ({error: "limit", scope: "network", retry_after: 5})})}), e => e.wait.kind === "network");
-    await assert.rejects(api.request("u", {}, {fetch: async () => ({ok: false, status: 502, json: async () => ({error: "ai"})})}), e => e.code === "network" && e.wait === null);
+    // TEST-055B (QA-054-021): a 5xx is the server's fault — code "server", not "network" (which told the learner to check their internet).
+    await assert.rejects(api.request("u", {}, {fetch: async () => ({ok: false, status: 502, json: async () => ({error: "ai"})})}), e => e.code === "server" && e.wait === null);
+    await assert.rejects(api.request("u", {}, {fetch: async () => ({ok: false, status: 404, json: async () => null})}), e => e.code === "network" && e.wait === null);
   });
 
   t("app: without storage the header is simply omitted", async () => {

@@ -6,7 +6,7 @@
 //  3 talk gate: a conversation is offered only when ≥70 % of its words are known (A1.1 starts without it).
 //  4 the end of a session: «Продовжити навчання» / «Завершити на сьогодні»; after a reload Lexi proposes the next step.
 //  5 names in Ukrainian / French / English / Arabic scripts: shown once, isolated direction, never in sync or AI code.
-//  6 regressions: dock labels not clipped at 320 px; «Запитай Lexi» on the focus study card and on the check screen.
+//  6 regressions: dock labels not clipped at 320 px; «Запитай Lexi» on the focus study card and absent on the check screen.
 // Run: node tests/test050-rc-browser.cjs (skipped without Playwright).
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http'), assert = require('node:assert/strict');
 const root = path.join(__dirname, '..');
@@ -260,11 +260,16 @@ const root = path.join(__dirname, '..');
     assert(await page.locator('#learningPath .lesson-help-row').count() >= 1, '«Запитай Lexi» on the study card');
     await page.evaluate(() => { const m = learningPath.model, s = m.state.session; s.phase = 2; s.index = 0; m.save(); learningPath.open() });
     if (await page.locator('#learningPath [data-action=start]').count()) await page.click('#learningPath [data-action=start]');
-    await page.waitForSelector('#learningPath .lp-options'); await page.waitForSelector('#learningPath .lesson-help-row', {timeout: 5000});
+    await page.waitForSelector('#learningPath .lp-check-phase .lp-options');
+    const check = page.locator('#learningPath .lp-check-phase');
+    assert.equal(await check.locator('.lesson-help-row').count(),0);
+    await check.locator('.lp-options button').first().click();
+    await page.waitForSelector('#learningPath .lp-feedback');
+    assert.equal(await page.locator('#learningPath .lesson-help-row').count(),0);
    }
    assert.deepEqual(errors, []); await ctx.close();
   }
-  report.push('regressions: dock labels uk/fr/en/ar at 320 px not clipped; «Запитай Lexi» on study and check');
+  report.push('regressions: dock labels uk/fr/en/ar at 320 px not clipped; «Запитай Lexi» on study only, absent in check and feedback');
 
   assert.deepEqual(aiCalls, [], 'no AI/Worker request during the RC checks');
   console.log('PASS: TEST-050 RC (emulated Chromium, not a physical phone)'); for (const r of report) console.log(' - ' + r);

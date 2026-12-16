@@ -35,7 +35,7 @@
  const STATES = ['welcome', 'listening', 'thinking', 'speaking', 'correct', 'incorrect', 'offline', 'error', 'idle'];
  // Error codes the UI shows; `retry` says whether the same request may simply be sent again.
  const ERRORS = {
-  offline: {retry: true}, beta: {retry: false}, unavailable: {retry: false}, timeout: {retry: true}, network: {retry: true},
+  offline: {retry: true}, beta: {retry: false}, unavailable: {retry: false}, timeout: {retry: true}, network: {retry: true}, server: {retry: true},
   limit: {retry: false}, slow: {retry: true}, format: {retry: true}, refusal: {retry: false}, off: {retry: false},
   tooLong: {retry: false}, empty: {retry: false}
  };
@@ -49,6 +49,8 @@
  const WORKER_ERRORS = {timeout: 'timeout', format: 'format', refusal: 'refusal', off: 'off', slow: 'slow', limit: 'limit', forbidden: 'unavailable', 'too big': 'tooLong', empty: 'empty', 'bad json': 'format', 'bad request': 'format', 'bad body': 'format'};
  const T = {
   timeout: {uk: 'Lexi не встиг відповісти. Спробуй ще раз.', en: 'Lexi took too long to answer. Try again.', fr: 'Lexi a mis trop de temps à répondre. Réessaie.', ar: 'تأخّر Lexi في الرد. حاول مرة أخرى.'},
+  // TEST-055B (QA-054-021): the Worker or the model failed (HTTP 5xx); the learner's internet is fine.
+  server: {uk: 'У Lexi технічна проблема на сервері. Твій інтернет у порядку — спробуй трохи пізніше.', en: 'Lexi has a technical problem on the server. Your internet is fine — try again a bit later.', fr: 'Lexi a un problème technique sur le serveur. Ta connexion va bien — réessaie un peu plus tard.', ar: 'لدى Lexi مشكلة تقنية في الخادم. اتصالك جيد — حاول بعد قليل.'},
   network: {uk: 'Немає зв’язку з Lexi. Перевір інтернет і спробуй ще раз.', en: 'Can’t reach Lexi. Check your connection and try again.', fr: 'Impossible de joindre Lexi. Vérifie ta connexion et réessaie.', ar: 'تعذّر الوصول إلى Lexi. تحقّق من الاتصال وحاول مرة أخرى.'},
   offline: {uk: 'Ти офлайн. Lexi працює лише з інтернетом; уроки й повторення доступні й без нього.', en: 'You are offline. Lexi needs the internet; lessons and review still work.', fr: 'Tu es hors ligne. Lexi a besoin d’internet ; les leçons et les révisions fonctionnent toujours.', ar: 'أنت غير متصل. يحتاج Lexi إلى الإنترنت؛ الدروس والمراجعة تعمل دونه.'},
   beta: {uk: 'У тестовій версії Lexi вимкнений: тут немає з’єднання з AI.', en: 'Lexi is switched off in this test version: there is no AI connection here.', fr: 'Lexi est désactivé dans cette version de test : pas de connexion à l’IA ici.', ar: 'Lexi متوقف في هذه النسخة التجريبية: لا يوجد اتصال بالذكاء الاصطناعي هنا.'},
@@ -139,7 +141,7 @@
   const c = d.correction, norm = s => String(s || '').toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   const fix = c && typeof c === 'object' && c.has_error === true && typeof c.corrected === 'string' && c.corrected.trim() && (!lastUser || norm(c.corrected) !== norm(lastUser))
    ? {has_error: true, original: String(c.original || lastUser || '').slice(0, 300), corrected: c.corrected.slice(0, 300), explanation: typeof c.explanation === 'string' ? c.explanation.slice(0, 300) : '', severity: c.severity === 'major' ? 'major' : 'minor'} : null;
-  return {kind: 'chat', reply: reply.trim().slice(0, 600), translation: typeof d.translation === 'string' ? d.translation.trim().slice(0, 600) : '', correction: fix, verdict: lastUser ? (fix ? 'incorrect' : 'correct') : null, asks_about_language: d.asks_about_language === true, reply_type: REPLY_TYPES.includes(d.reply_type) ? d.reply_type : '', explain: d.asks_about_language === true && typeof d.explain === 'string' ? d.explain.trim().slice(0, 900) : ''};
+  return {kind: 'chat', reply: reply.trim().slice(0, 600), translation: typeof d.translation === 'string' ? d.translation.trim().slice(0, 600) : '', correction: fix, verdict: lastUser && (fix || !(d.asks_about_language === true || ['question', 'translation', 'explanation'].includes(d.reply_type))) ? (fix ? 'incorrect' : 'correct') : null, asks_about_language: d.asks_about_language === true, reply_type: REPLY_TYPES.includes(d.reply_type) ? d.reply_type : '', explain: d.asks_about_language === true && typeof d.explain === 'string' ? d.explain.trim().slice(0, 900) : ''};
  }
  const listeners = new Set();
  function on(fn) { listeners.add(fn); return () => listeners.delete(fn) }
@@ -159,7 +161,7 @@
   catch (e) {
    const said = e.data && typeof e.data.error === 'string' ? WORKER_ERRORS[e.data.error] : '';
    const code = e.code === 'timeout' ? 'timeout' : e.code === 'limit' ? (said === 'slow' ? 'slow' : 'limit') : e.code === 'format' ? 'format'
-    : said && said !== 'slow' && said !== 'limit' ? said : !cfg.online() ? 'offline' : 'network';
+    : said && said !== 'slow' && said !== 'limit' ? said : !cfg.online() ? 'offline' : e.code === 'server' ? 'server' : 'network';
    emit('state', {state: code === 'offline' ? 'offline' : 'error', code, scenario: b.scenario}); throw fail(code, {wait: e.wait || null, data: e.data || null});
   }
   let out; try { out = normalize(b.mode, data, raw && b.mode === 'chat' ? raw.content : '') } catch (e) { emit('state', {state: 'error', code: 'format', scenario: b.scenario}); throw e }

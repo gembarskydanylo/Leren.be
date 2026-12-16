@@ -23,13 +23,26 @@ vm.runInContext('const syncable=()=>true;\n'+fn('syncApply'),syncCtx);
 for(const bad of ['null','[]','"invalid"'])assert.throws(()=>vm.runInContext(`syncApply(${bad})`,syncCtx));
 assert.equal(removed,0,'invalid cloud data must not delete local progress');
 // Execute the actual role-play render callback with a minimal DOM substitute.
-class Element{constructor(){this.children=[];this.isConnected=true;this.classList={add(){}}}append(...xs){this.children.push(...xs)}appendChild(x){this.children.push(x)} }
+class Element{querySelectorAll(){return []}constructor(){this.children=[];this.isConnected=true;this.classList={add(){}}}append(...xs){this.children.push(...xs)}appendChild(x){this.children.push(x)} }
 let timers=[],speech=0,steps=0;const card=new Element(),state={d:{title:{},hint:'',lines:[['B','Hallo']]},role:'B',lvl:1,i:0,log:[],ok:0};
-const rp=vm.createContext({gState:state,view:'games',gU:()=>({}),gTr:()=>'',gHead:()=>card,el:()=>new Element(),tgt:x=>x,dlgLineTr:()=>'',gBar(){},shuffle:x=>x,DIALOGUES:[],say:()=>speech++,setTimeout:f=>timers.push(f),rpStep:()=>steps++});
+const rp=vm.createContext({gState:state,view:'games',gU:()=>({}),gTr:()=>'',gHead:()=>card,rpChat:()=>new Element(),rpMessage:()=>new Element(),el:()=>new Element(),tgt:x=>x,dlgLineTr:()=>'',gBar(){},shuffle:x=>x,DIALOGUES:[],say:()=>{speech++;return new Promise(resolve=>rp.finish=resolve)},setTimeout:(f,ms)=>{timers.push({f,ms});return timers.length},clearTimeout:()=>{},rpStep:voice=>{rp.voice=voice;steps++}});
 vm.runInContext(fn('rpRender')+'\nrpRender()',rp);
 const options=card.children.at(-1);options.children[0].onclick();options.children[0].onclick();
 assert.equal(state.i,1);assert.equal(state.ok,1);assert.equal(speech,1);assert.equal(timers.length,1);
-rp.view='lesson';timers[0]();assert.equal(steps,0,'leaving game cancels delayed transition');
+assert(timers[0].ms>6000,'no length-based transition during slow speech');
+async function checkTurns(){
+ assert.equal(steps,0);
+ rp.finish('ended');await new Promise(resolve=>setImmediate(resolve));assert.equal(steps,1,'advance on audio end');
+ timers[0].f();assert.equal(steps,1,'no duplicate transition');
+ for(const status of ['failed','stopped','ended']){
+  state.i=0;state.log=[];rp.view='games';vm.runInContext('rpRender()',rp);
+  card.children.at(-1).children[0].onclick();
+  if(status==='ended')rp.view='lesson';
+  rp.finish(status);await new Promise(resolve=>setImmediate(resolve));timers.at(-1).f();
+  assert.equal(steps,status==='failed'?2:3);assert.equal(rp.voice,status==='failed','cancelled voice never auto-speaks');
+ }
+}
+checkTurns().catch(e=>{console.error(e);process.exitCode=1});
 // Cache entries and manifest assets must all exist locally.
 const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');new vm.Script(sw);
 // Execute the complete SW top-level declarations: APP_FILES is extended after install registration.

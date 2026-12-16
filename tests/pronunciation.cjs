@@ -6,6 +6,8 @@ class Audio {constructor(src){last=this;this.src=src}pause(){}play(){return Prom
 // TEST-051: playback goes through the shared audio manager (one reused element); app.js only picks the clip.
 const {create}=require('../modules/audio-manager/audio.js');
 const ctx=vm.createContext({Audio,targetLang:'nl',window:{speechSynthesis:{cancel(){}}},updateSpeechState(){},lsGet:(k,f)=>k==='leren_rec_voice'?(voice==='dafna'?'f':'m'):k==='leren_voice_migrated'?true:f,lsSet(){}}); // v264: the voice comes from the voice setting (Peter = m, Dafna = f), not from a teacher choice
+// Include the game's real mute guard in the isolated playback context.
+vm.runInContext(script.slice(script.indexOf('let gameMuted='),script.indexOf('function gameToolbar(')),ctx);
 ctx.LerenAudio=create({global:{Audio},storage:{get:(k,d)=>d,set(){}}});
 vm.runInContext('let speechToken=0;\n'+script.slice(script.indexOf('const audioNorm='),script.indexOf('// Device speech')),ctx);
 ctx.LerenAudio.configure({recorded:(t,l)=>l==='nl'?ctx.recordedClip(t):null});
