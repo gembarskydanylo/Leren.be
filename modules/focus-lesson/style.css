@@ -205,6 +205,6 @@ html.lp-focus #learningPath .fl-links button{width:auto;min-height:44px;margin:0
  html.lp-focus #learningPath .fl-question>.lp-check-row{
   flex-direction:column;gap:12px;padding:clamp(16px,3vh,28px) 14px;border:1px solid var(--lb-line);border-radius:22px
  }
- html.lp-focus #learningPath .fl-question>.lp-check-row .lp-lexi-pic{height:clamp(84px,14vh,130px);max-width:130px;width:auto;flex:none}
+ html.lp-focus #learningPath .fl-question>.lp-check-row .lp-lexi-pic{height:80px;max-width:80px;width:auto;flex:none}
  html.lp-focus #learningPath .fl-question>.lp-check-row .lp-word{text-align:center;text-wrap:balance;font-size:clamp(1.45rem,6.6vw,2rem)}
 }
