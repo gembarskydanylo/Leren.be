@@ -1,0 +1,24 @@
+{
+ "path": [],
+ "progress": [],
+ "dict": [],
+ "games": [],
+ "toets": [],
+ "lexiFree": [],
+ "lexiText": "Ти Ik ben testLexi \"'><b class=\"xssprobe\">XSS</b><img class=\"xssprobe\" src=\"/x.png\">{N}\"'><b class=\"xssprobe\">XSS</b><img class=\"xssprobe\" src=\"/x.png\">{N}Переклад\"'><b class=\"xssprobe\">XSS</b><img class=\"xssprobe\" src=\"/x.png\">{N}Краще: \"'><b class=\"xssprobe\">XSS</b><img class=\"xssprobe\" src=\"/x.png\">{N} extraЧому?\"'><b class=\"xssprobe\">XSS</b><img class=\"xssprobe\" src=\"/x.png\">{N}Закріпити випра",
+ "lexiHelp": [],
+ "lexiAsk": [],
+ "aiModes": [
+  "chat",
+  "ask"
+ ],
+ "ext": [
+  "https://static.cloudflareinsights.com/beacon.min.js",
+  "https://static.cloudflareinsights.com/beacon.min.js"
+ ],
+ "consoleErrors": [
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED"
+ ],
+ "storedMistakes": "[{\"nl\":\"\\\"'><b class=\\\"xssprobe\\\">XSS</b><img class=\\\"xssprobe\\\" src=\\\"/x.png\\\">{N} extra\",\"why\":\"\\\"'><b class=\\\"xssprobe\\\">XSS</b><img class=\\\"xssprobe\\\" src=\\\"/x.png\\\">{N}\",\"d\":\"2026-12-10\"},{\"nl\":\"\\\"'><b class=\\\"xssprobe\\\">XSS</b><img class=\\\"xssprobe\\\" src=\\\"/x.png\\\">{N}\",\"why\":\"\\\"'><b class=\\\"x"
+}

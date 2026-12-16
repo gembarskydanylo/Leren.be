@@ -1,0 +1,50 @@
+[
+ {
+  "id": "AI-403",
+  "title": "Lexi with AI answer «403»: clear message, can type again, no crash",
+  "status": "PASS",
+  "detail": "{\"st\":{\"status\":\"Lexi зараз недоступний.\",\"last\":\"Ти Hoe gaat het met jou?Lexi зараз недоступний.Це повідомлення ще не надіслано успішно. Повтори, відредагуй або скасуй його.РедагуватиСкасувати\",\"busy\":false},\"again\":true,\"errors\":[]}"
+ },
+ {
+  "id": "AI-429-slow",
+  "title": "Lexi with AI answer «429-slow»: clear message, can type again, no crash",
+  "status": "PASS",
+  "detail": "{\"st\":{\"status\":\"Забагато повідомлень за хвилину. Зачекай трохи.\",\"last\":\"Ти Hoe gaat het met jou?Забагато повідомлень за хвилину. Зачекай трохи.Повторити через 58 sЦе повідомлення ще не надіслано успішно. Повтори, відредагуй або скасуй його.Спробувати ще разРедагуватиСкасувати\",\"busy\":false},\"again\":true,\"errors\":[]}"
+ },
+ {
+  "id": "AI-429-daily",
+  "title": "Lexi with AI answer «429-daily»: clear message, can type again, no crash",
+  "status": "PASS",
+  "detail": "{\"st\":{\"status\":\"Ліміт розмов з Lexi на сьогодні вичерпано.\",\"last\":\"Ти Hoe gaat het met jou?Ліміт розмов з Lexi на сьогодні вичерпано.Це повідомлення ще не надіслано успішно. Повтори, відредагуй або скасуй його.РедагуватиСкасувати\",\"busy\":false},\"again\":true,\"errors\":[]}"
+ },
+ {
+  "id": "AI-429-unknown",
+  "title": "Lexi with AI answer «429-unknown»: clear message, can type again, no crash",
+  "status": "PASS",
+  "detail": "{\"st\":{\"status\":\"Ліміт розмов з Lexi на сьогодні вичерпано.\",\"last\":\"Ти Hoe gaat het met jou?Ліміт розмов з Lexi на сьогодні вичерпано.Це повідомлення ще не надіслано успішно. Повтори, відредагуй або скасуй його.РедагуватиСкасувати\",\"busy\":false},\"again\":true,\"errors\":[]}"
+ },
+ {
+  "id": "AI-500",
+  "title": "Lexi with AI answer «500»: clear message, can type again, no crash",
+  "status": "PASS",
+  "detail": "{\"st\":{\"status\":\"Немає зв’язку з Lexi. Перевір інтернет і спробуй ще раз.\",\"last\":\"Ти Hoe gaat het met jou?Немає зв’язку з Lexi. Перевір інтернет і спробуй ще раз.Це повідомлення ще не надіслано успішно. Повтори, відредагуй або скасуй його.Спробувати ще разРедагуватиСкасувати\",\"busy\":false},\"again\":true,\"errors\":[]}"
+ },
+ {
+  "id": "AI-badjson",
+  "title": "Lexi with AI answer «badjson»: clear message, can type again, no crash",
+  "status": "PASS",
+  "detail": "{\"st\":{\"status\":\"Lexi відповів незрозуміло. Спробуй ще раз.\",\"last\":\"Ти Hoe gaat het met jou?Lexi відповів незрозуміло. Спробуй ще раз.Це повідомлення ще не надіслано успішно. Повтори, відредагуй або скасуй його.Спробувати ще разРедагуватиСкасувати\",\"busy\":false},\"again\":true,\"errors\":[]}"
+ },
+ {
+  "id": "AI-empty",
+  "title": "Lexi with AI answer «empty»: clear message, can type again, no crash",
+  "status": "PASS",
+  "detail": "{\"st\":{\"status\":\"Lexi відповів незрозуміло. Спробуй ще раз.\",\"last\":\"Ти Hoe gaat het met jou?Lexi відповів незрозуміло. Спробуй ще раз.Це повідомлення ще не надіслано успішно. Повтори, відредагуй або скасуй його.Спробувати ще разРедагуватиСкасувати\",\"busy\":false},\"again\":true,\"errors\":[]}"
+ },
+ {
+  "id": "AI-timeout",
+  "title": "Lexi with AI answer «timeout»: clear message, can type again, no crash",
+  "status": "PASS",
+  "detail": "{\"st\":{\"status\":\"Lexi не встиг відповісти. Спробуй ще раз.\",\"last\":\"Ти Hoe gaat het met jou?Lexi не встиг відповісти. Спробуй ще раз.Це повідомлення ще не надіслано успішно. Повтори, відредагуй або скасуй його.Спробувати ще разРедагуватиСкасувати\",\"busy\":false},\"again\":true,\"errors\":[]}"
+ }
+]

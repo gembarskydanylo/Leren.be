@@ -1,0 +1,725 @@
+[
+ {
+  "control": true,
+  "ok": true,
+  "a": {
+   "overflowX": 210,
+   "offscreen": [
+    "Out [380..440]"
+   ],
+   "tiny": [
+    "x 10x10"
+   ],
+   "contrast": [
+    "Невидимий 1.00"
+   ],
+   "clipped": [],
+   "cyr": [
+    "Невидимий"
+   ],
+   "latinAr": [],
+   "dir": "",
+   "empty": false
+  }
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "lang": "uk",
+  "theme": "light",
+  "screen": "today",
+  "errors": [],
+  "shown": true,
+  "overflowX": 0,
+  "offscreen": [],
+  "tiny": [],
+  "contrast": [],
+  "clipped": [
+   "— нідерландська для українців у Бельгії"
+  ],
+  "cyr": [],
+  "latinAr": [],
+  "dir": "",
+  "empty": false
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "lang": "uk",
+  "theme": "light",
+  "screen": "learn-map",
+  "errors": [],
+  "shown": true,
+  "overflowX": 0,
+  "offscreen": [],
+  "tiny": [],
+  "contrast": [
+   "Ще не почато 2.72",
+   "Люди навколо 2.72",
+   "Розповідай про себе, сім’ю та людей поруч. 2.72",
+   "завершено 1.35",
+   "Числа, ціни й погода 2.72",
+   "Рахуй, запитуй ціну та говори про погоду. 2.72",
+   "Котра година? 2.72",
+   "Називай час і розбирайся в розкладі транспорту. 2.72",
+   "День народження 2.72",
+   "Називай дати, свій вік і вітай зі святом. 2.72",
+   "Дні та години роботи 2.72",
+   "Дізнавайся, коли відкритий магазин і починається з 2.72",
+   "Анкети й документи 2.72",
+   "Заповнюй особисті дані та звертайся ввічливо. 2.72",
+   "Мій звичайний день 2.72"
+  ],
+  "clipped": [
+   "— нідерландська для українців у Бельгії"
+  ],
+  "cyr": [],
+  "latinAr": [],
+  "dir": "",
+  "empty": false
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "lang": "uk",
+  "theme": "light",
+  "screen": "lp-lesson",
+  "errors": [],
+  "shown": true,
+  "overflowX": 0,
+  "offscreen": [],
+  "tiny": [],
+  "contrast": [],
+  "clipped": [],
+  "cyr": [],
+  "latinAr": [],
+  "dir": "",
+  "empty": false
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "lang": "uk",
+  "theme": "light",
+  "screen": "lesson-study",
+  "errors": [],
+  "shown": true,
+  "overflowX": 0,
+  "offscreen": [],
+  "tiny": [],
+  "contrast": [],
+  "clipped": [
+   "— нідерландська для українців у Бельгії"
+  ],
+  "cyr": [],
+  "latinAr": [],
+  "dir": "",
+  "empty": false
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "lang": "uk",
+  "theme": "light",
+  "screen": "lesson-quiz",
+  "errors": [],
+  "shown": true,
+  "overflowX": 0,
+  "offscreen": [],
+  "tiny": [],
+  "contrast": [],
+  "clipped": [
+   "— нідерландська для українців у Бельгії"
+  ],
+  "cyr": [],
+  "latinAr": [],
+  "dir": "",
+  "empty": false
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "lang": "uk",
+  "theme": "light",
+  "screen": "lesson-audio",
+  "errors": [],
+  "shown": true,
+  "overflowX": 0,
+  "offscreen": [],
+  "tiny": [],
+  "contrast": [],
+  "clipped": [
+   "— нідерландська для українців у Бельгії"
+  ],
+  "cyr": [],
+  "latinAr": [],
+  "dir": "",
+  "empty": false
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "lang": "uk",
+  "theme": "light",
+  "screen": "lesson-build",
+  "errors": [],
+  "shown": true,
+  "overflowX": 0,
+  "offscreen": [],
+  "tiny": [],
+  "contrast": [],
+  "clipped": [
+   "— нідерландська для українців у Бельгії"
+  ],
+  "cyr": [],
+  "latinAr": [],
+  "dir": "",
+  "empty": false
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "lang": "uk",
+  "theme": "light",
+  "screen": "lesson-review",
+  "errors": [],
+  "shown": true,
+  "overflowX": 0,
+  "offscreen": [],
+  "tiny": [],
+  "contrast": [],
+  "clipped": [
+   "— нідерландська для українців у Бельгії"
+  ],
+  "cyr": [],
+  "latinAr": [],
+  "dir": "",
+  "empty": false
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "lang": "uk",
+  "theme": "light",
+  "screen": "toets",
+  "errors": [],
+  "shown": true,
+  "overflowX": 0,
+  "offscreen": [],
+  "tiny": [],
+  "contrast": [],
+  "clipped": [
+   "— нідерландська для українців у Бельгії"
+  ],
+  "cyr": [],
+  "latinAr": [],
+  "dir": "",
+  "empty": false
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "lang": "uk",
+  "theme": "light",
+  "screen": "clock",
+  "errors": [],
+  "shown": true,
+  "overflowX": 0,
+  "offscreen": [],
+  "tiny": [],
+  "contrast": [],
+  "clipped": [
+   "— нідерландська для українців у Бельгії"
+  ],
+  "cyr": [],
+  "latinAr": [],
+  "dir": "",
+  "empty": true
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "lang": "uk",
+  "theme": "light",
+  "screen": "dict",
+  "errors": [],
+  "shown": true,
+  "overflowX": 0,
+  "offscreen": [],
+  "tiny": [],
+  "contrast": [],
+  "clipped": [
+   "— нідерландська для українців у Бельгії"
+  ],
+  "cyr": [],
+  "latinAr": [],
+  "dir": "",
+  "empty": false
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "lang": "uk",
+  "theme": "light",
+  "screen": "progress",
+  "errors": [],
+  "shown": true,
+  "overflowX": 0,
+  "offscreen": [],
+  "tiny": [],
+  "contrast": [],
+  "clipped": [
+   "— нідерландська для українців у Бельгії"
+  ],
+  "cyr": [],
+  "latinAr": [],
+  "dir": "",
+  "empty": false
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "lang": "uk",
+  "theme": "light",
+  "screen": "games",
+  "errors": [],
+  "shown": true,
+  "overflowX": 0,
+  "offscreen": [],
+  "tiny": [],
+  "contrast": [],
+  "clipped": [
+   "— нідерландська для українців у Бельгії"
+  ],
+  "cyr": [],
+  "latinAr": [],
+  "dir": "",
+  "empty": false
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "lang": "uk",
+  "theme": "light",
+  "screen": "game-story",
+  "errors": [],
+  "shown": true,
+  "overflowX": 0,
+  "offscreen": [],
+  "tiny": [],
+  "contrast": [],
+  "clipped": [
+   "— нідерландська для українців у Бельгії"
+  ],
+  "cyr": [],
+  "latinAr": [],
+  "dir": "",
+  "empty": false
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "lang": "uk",
+  "theme": "light",
+  "screen": "game-dlg",
+  "errors": [],
+  "shown": true,
+  "overflowX": 0,
+  "offscreen": [],
+  "tiny": [],
+  "contrast": [],
+  "clipped": [
+   "— нідерландська для українців у Бельгії"
+  ],
+  "cyr": [],
+  "latinAr": [],
+  "dir": "",
+  "empty": false
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "lang": "uk",
+  "theme": "light",
+  "screen": "game-rp",
+  "errors": [],
+  "shown": true,
+  "overflowX": 0,
+  "offscreen": [],
+  "tiny": [],
+  "contrast": [],
+  "clipped": [
+   "— нідерландська для українців у Бельгії"
+  ],
+  "cyr": [],
+  "latinAr": [],
+  "dir": "",
+  "empty": false
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "lang": "uk",
+  "theme": "light",
+  "screen": "game-sp",
+  "errors": [],
+  "shown": true,
+  "overflowX": 0,
+  "offscreen": [],
+  "tiny": [],
+  "contrast": [],
+  "clipped": [
+   "— нідерландська для українців у Бельгії"
+  ],
+  "cyr": [],
+  "latinAr": [],
+  "dir": "",
+  "empty": false
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "lang": "uk",
+  "theme": "light",
+  "screen": "game-bl",
+  "errors": [],
+  "shown": true,
+  "overflowX": 0,
+  "offscreen": [],
+  "tiny": [],
+  "contrast": [],
+  "clipped": [
+   "— нідерландська для українців у Бельгії"
+  ],
+  "cyr": [],
+  "latinAr": [],
+  "dir": "",
+  "empty": false
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "lang": "uk",
+  "theme": "light",
+  "screen": "game-mm",
+  "errors": [],
+  "shown": true,
+  "overflowX": 0,
+  "offscreen": [],
+  "tiny": [],
+  "contrast": [],
+  "clipped": [
+   "— нідерландська для українців у Бельгії"
+  ],
+  "cyr": [],
+  "latinAr": [],
+  "dir": "",
+  "empty": false
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "lang": "uk",
+  "theme": "light",
+  "screen": "game-dc",
+  "errors": [],
+  "shown": true,
+  "overflowX": 0,
+  "offscreen": [],
+  "tiny": [],
+  "contrast": [],
+  "clipped": [
+   "— нідерландська для українців у Бельгії"
+  ],
+  "cyr": [],
+  "latinAr": [],
+  "dir": "",
+  "empty": false
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "lang": "uk",
+  "theme": "light",
+  "screen": "game-md",
+  "errors": [],
+  "shown": true,
+  "overflowX": 0,
+  "offscreen": [],
+  "tiny": [],
+  "contrast": [],
+  "clipped": [
+   "— нідерландська для українців у Бельгії"
+  ],
+  "cyr": [],
+  "latinAr": [],
+  "dir": "",
+  "empty": false
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "lang": "uk",
+  "theme": "light",
+  "screen": "game-om",
+  "errors": [],
+  "shown": true,
+  "overflowX": 0,
+  "offscreen": [],
+  "tiny": [],
+  "contrast": [],
+  "clipped": [
+   "— нідерландська для українців у Бельгії"
+  ],
+  "cyr": [],
+  "latinAr": [],
+  "dir": "",
+  "empty": false
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "lang": "uk",
+  "theme": "light",
+  "screen": "game-ks",
+  "errors": [],
+  "shown": true,
+  "overflowX": 0,
+  "offscreen": [],
+  "tiny": [],
+  "contrast": [
+   "gaan — йти 1.35",
+   "eten — їсти 1.35",
+   "werken — працювати 1.35"
+  ],
+  "clipped": [
+   "— нідерландська для українців у Бельгії"
+  ],
+  "cyr": [],
+  "latinAr": [],
+  "dir": "",
+  "empty": false
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "lang": "uk",
+  "theme": "light",
+  "screen": "game-wb",
+  "errors": [],
+  "shown": true,
+  "overflowX": 0,
+  "offscreen": [],
+  "tiny": [],
+  "contrast": [],
+  "clipped": [
+   "— нідерландська для українців у Бельгії"
+  ],
+  "cyr": [],
+  "latinAr": [],
+  "dir": "",
+  "empty": false
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "lang": "uk",
+  "theme": "light",
+  "screen": "game-kamer",
+  "errors": [],
+  "fail": "page.evaluate: Error: no game kamer\n    at eval (eval at evaluate (:311:30), <anonymous>:1:106)\n    at eval (eval at evaluate (:311:30), <anonymous>:1:142)\n    at eval (<anonymous>)\n    at UtilityScri"
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "lang": "uk",
+  "theme": "light",
+  "screen": "game-kamer1",
+  "errors": [],
+  "shown": true,
+  "overflowX": 0,
+  "offscreen": [],
+  "tiny": [],
+  "contrast": [
+   "Торкнися предмета · тягни, щоб повернути · щипок а 2.72"
+  ],
+  "clipped": [
+   "— нідерландська для українців у Бельгії"
+  ],
+  "cyr": [],
+  "latinAr": [],
+  "dir": "",
+  "empty": false
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "lang": "uk",
+  "theme": "light",
+  "screen": "game-afval",
+  "errors": [],
+  "shown": true,
+  "overflowX": 0,
+  "offscreen": [],
+  "tiny": [],
+  "contrast": [],
+  "clipped": [
+   "— нідерландська для українців у Бельгії"
+  ],
+  "cyr": [],
+  "latinAr": [],
+  "dir": "",
+  "empty": false
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "lang": "uk",
+  "theme": "light",
+  "screen": "lexi-free",
+  "errors": [],
+  "shown": true,
+  "overflowX": 0,
+  "offscreen": [],
+  "tiny": [],
+  "contrast": [],
+  "clipped": [],
+  "cyr": [],
+  "latinAr": [],
+  "dir": "",
+  "empty": false
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "lang": "uk",
+  "theme": "light",
+  "screen": "more",
+  "errors": [],
+  "shown": true,
+  "overflowX": 0,
+  "offscreen": [],
+  "tiny": [],
+  "contrast": [],
+  "clipped": [],
+  "cyr": [],
+  "latinAr": [],
+  "dir": "",
+  "empty": false
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "lang": "uk",
+  "theme": "light",
+  "screen": "profile",
+  "errors": [],
+  "shown": true,
+  "overflowX": 0,
+  "offscreen": [],
+  "tiny": [],
+  "contrast": [],
+  "clipped": [],
+  "cyr": [],
+  "latinAr": [],
+  "dir": "",
+  "empty": false
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "lang": "uk",
+  "theme": "light",
+  "screen": "settings",
+  "errors": [],
+  "shown": true,
+  "overflowX": 0,
+  "offscreen": [],
+  "tiny": [],
+  "contrast": [],
+  "clipped": [],
+  "cyr": [],
+  "latinAr": [],
+  "dir": "",
+  "empty": false
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "lang": "uk",
+  "theme": "light",
+  "screen": "voice-settings",
+  "errors": [],
+  "shown": true,
+  "overflowX": 0,
+  "offscreen": [],
+  "tiny": [],
+  "contrast": [],
+  "clipped": [],
+  "cyr": [],
+  "latinAr": [],
+  "dir": "",
+  "empty": false
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "lang": "uk",
+  "theme": "light",
+  "screen": "about",
+  "errors": [],
+  "shown": true,
+  "overflowX": 0,
+  "offscreen": [],
+  "tiny": [
+   "Приватність і дані 118x22",
+   "Написати автору 112x22"
+  ],
+  "contrast": [],
+  "clipped": [],
+  "cyr": [],
+  "latinAr": [],
+  "dir": "",
+  "empty": false
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "lang": "uk",
+  "theme": "light",
+  "screen": "course-en",
+  "errors": [],
+  "shown": true,
+  "overflowX": 0,
+  "offscreen": [],
+  "tiny": [],
+  "contrast": [],
+  "clipped": [
+   "— нідерландська для українців у Бельгії"
+  ],
+  "cyr": [],
+  "latinAr": [],
+  "dir": "",
+  "empty": false
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "lang": "uk",
+  "theme": "light",
+  "screen": "course-fr",
+  "errors": [],
+  "shown": true,
+  "overflowX": 0,
+  "offscreen": [],
+  "tiny": [],
+  "contrast": [],
+  "clipped": [
+   "— нідерландська для українців у Бельгії"
+  ],
+  "cyr": [],
+  "latinAr": [],
+  "dir": "",
+  "empty": false
+ }
+]

@@ -1,0 +1,32 @@
+{
+ "evaluateEnded": "page.evaluate: Execution context was destroyed, most likely because of a navigation.",
+ "afterReload": {
+  "prodServices": true,
+  "url": "https://lerenbe.com/index.html",
+  "syncableBefore": [
+   "leren_achievements_v1",
+   "leren_goal_min",
+   "leren_release_seen",
+   "leren_xp_v2",
+   "poly_score"
+  ],
+  "syncableAfter": [
+   "leren_achievements_v1",
+   "leren_mywords",
+   "leren_release_seen",
+   "leren_xp_v2",
+   "poly_score"
+  ],
+  "poly_score": "0",
+  "backup": true
+ },
+ "firestoreRequests": [
+  "PATCH users/uSYNTH?currentDocument.updateTime=2026-12-10T09%3A00%3A00Z",
+  "GET users/uSYNTH",
+  "PATCH users/uSYNTH?currentDocument.exists=false"
+ ],
+ "docRecreated": true,
+ "recreatedBlobKeys": [
+  "leren_mywords"
+ ]
+}

@@ -1,0 +1,18 @@
+{
+ "restore": {
+  "ok": true,
+  "changed": 2
+ },
+ "after": {
+  "score": "Infinity",
+  "xp": "{\"v\":2,\"base\":1e+308,\"g\":{\"a\":1e+308},\"d\":{}}",
+  "hdr": " 0 Infinity балів ",
+  "total": null
+ },
+ "syncMergeCraftedCloud": {
+  "poly_score": "Infinity",
+  "xp": "{\"v\":2,\"base\":1e+308,\"g\":{\"a\":1e+308,\"route:x\":123456789},\"d\":{}}",
+  "mistakes": "{\"nl\":5}"
+ },
+ "errs": []
+}

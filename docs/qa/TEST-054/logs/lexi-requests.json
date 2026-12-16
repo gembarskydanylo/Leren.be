@@ -1,0 +1,430 @@
+{
+ "Вільна розмова": {
+  "req": [
+   {
+    "mode": "chat",
+    "scenario": "free",
+    "level": "a11",
+    "lang": "uk",
+    "target": "nl",
+    "style": "talk",
+    "msgs": 1,
+    "last": "Hallo, hoe gaat het?"
+   },
+   {
+    "mode": "chat",
+    "scenario": "free",
+    "level": "a11",
+    "lang": "uk",
+    "target": "nl",
+    "style": "talk",
+    "msgs": 3,
+    "last": "Ik ben moe."
+   },
+   {
+    "mode": "memo",
+    "lang": "uk",
+    "target": "nl",
+    "msgs": 4,
+    "last": "Ik ben moe."
+   },
+   {
+    "mode": "chat",
+    "scenario": "free",
+    "level": "a11",
+    "lang": "uk",
+    "target": "nl",
+    "style": "talk",
+    "msgs": 5,
+    "last": "Ik heb morgen les."
+   },
+   {
+    "mode": "chat",
+    "scenario": "free",
+    "level": "a11",
+    "lang": "uk",
+    "target": "nl",
+    "style": "talk",
+    "msgs": 7,
+    "last": "Ik ga met de auto naar school."
+   },
+   {
+    "mode": "chat",
+    "scenario": "free",
+    "level": "a11",
+    "lang": "uk",
+    "target": "nl",
+    "style": "talk",
+    "msgs": 9,
+    "last": "Ik begrijp het niet."
+   },
+   {
+    "mode": "memo",
+    "lang": "uk",
+    "target": "nl",
+    "msgs": 10,
+    "last": "Ik begrijp het niet."
+   },
+   {
+    "mode": "chat",
+    "scenario": "free",
+    "level": "a11",
+    "lang": "uk",
+    "target": "nl",
+    "style": "talk",
+    "msgs": 11,
+    "last": "Я не зрозумів твоє запитання."
+   },
+   {
+    "mode": "chat",
+    "scenario": "free",
+    "level": "a11",
+    "lang": "uk",
+    "target": "nl",
+    "style": "talk",
+    "msgs": 12,
+    "last": "Повтори, будь ласка, повільніше."
+   },
+   {
+    "mode": "chat",
+    "scenario": "free",
+    "level": "a11",
+    "lang": "uk",
+    "target": "nl",
+    "style": "talk",
+    "msgs": 12,
+    "last": "Як сказати нідерландською, що я сьогодні працював?"
+   },
+   {
+    "mode": "memo",
+    "lang": "uk",
+    "target": "nl",
+    "msgs": 12,
+    "last": "Як сказати нідерландською, що я сьогодні працював?"
+   },
+   {
+    "mode": "chat",
+    "scenario": "free",
+    "level": "a11",
+    "lang": "uk",
+    "target": "nl",
+    "style": "talk",
+    "msgs": 12,
+    "last": "Поясни різницю між hebben та zijn."
+   },
+   {
+    "mode": "chat",
+    "scenario": "free",
+    "level": "a11",
+    "lang": "uk",
+    "target": "nl",
+    "style": "talk",
+    "msgs": 12,
+    "last": "Я тільки почав вивчати нідерландську."
+   },
+   {
+    "mode": "chat",
+    "scenario": "free",
+    "level": "a11",
+    "lang": "uk",
+    "target": "nl",
+    "style": "talk",
+    "msgs": 12,
+    "last": "Давай ще одне запитання."
+   },
+   {
+    "mode": "memo",
+    "lang": "uk",
+    "target": "nl",
+    "msgs": 12,
+    "last": "Давай ще одне запитання."
+   },
+   {
+    "mode": "chat",
+    "scenario": "free",
+    "level": "a11",
+    "lang": "uk",
+    "target": "nl",
+    "style": "talk",
+    "msgs": 12,
+    "last": "Не переходь до іншої теми."
+   }
+  ],
+  "shown": [
+   "Відповідь 1: це добре.Озвучити⚑ Поскаржитися1Гарна відповідь",
+   "Відповідь 2: це добре.Озвучити⚑ Поскаржитися3Гарна відповідь",
+   "Відповідь 4: це добре.Озвучити⚑ Поскаржитися5Гарна відповідь",
+   "Відповідь 5: це добре.Озвучити⚑ Поскаржитися7Гарна відповідь",
+   "Відповідь 6: це добре.Озвучити⚑ Поскаржитися9Гарна відповідь",
+   "ідповідь 8: це добре.Озвучити⚑ Поскаржитися11Гарна відповідь",
+   "ідповідь 9: це добре.Озвучити⚑ Поскаржитися13Гарна відповідь",
+   "дповідь 10: це добре.Озвучити⚑ Поскаржитися15Гарна відповідь",
+   "дповідь 12: це добре.Озвучити⚑ Поскаржитися17Гарна відповідь",
+   "дповідь 13: це добре.Озвучити⚑ Поскаржитися19Гарна відповідь",
+   "дповідь 14: це добре.Озвучити⚑ Поскаржитися21Гарна відповідь",
+   "дповідь 16: це добре.Озвучити⚑ Поскаржитися23Гарна відповідь"
+  ]
+ },
+ "Говоріння": {
+  "req": [
+   {
+    "mode": "chat",
+    "scenario": "speaking",
+    "level": "a11",
+    "lang": "uk",
+    "target": "nl",
+    "style": "slow",
+    "msgs": 1,
+    "last": "Hallo, hoe gaat het?"
+   },
+   {
+    "mode": "chat",
+    "scenario": "speaking",
+    "level": "a11",
+    "lang": "uk",
+    "target": "nl",
+    "style": "slow",
+    "msgs": 3,
+    "last": "Ik ben moe."
+   },
+   {
+    "mode": "memo",
+    "lang": "uk",
+    "target": "nl",
+    "msgs": 4,
+    "last": "Ik ben moe."
+   },
+   {
+    "mode": "chat",
+    "scenario": "speaking",
+    "level": "a11",
+    "lang": "uk",
+    "target": "nl",
+    "style": "slow",
+    "msgs": 5,
+    "last": "Ik heb morgen les."
+   },
+   {
+    "mode": "chat",
+    "scenario": "speaking",
+    "level": "a11",
+    "lang": "uk",
+    "target": "nl",
+    "style": "slow",
+    "msgs": 7,
+    "last": "Я не зрозумів твоє запитання."
+   },
+   {
+    "mode": "chat",
+    "scenario": "speaking",
+    "level": "a11",
+    "lang": "uk",
+    "target": "nl",
+    "style": "slow",
+    "msgs": 9,
+    "last": "Повтори, будь ласка, повільніше."
+   },
+   {
+    "mode": "memo",
+    "lang": "uk",
+    "target": "nl",
+    "msgs": 10,
+    "last": "Повтори, будь ласка, повільніше."
+   }
+  ],
+  "shown": [
+   "ідповідь 17: це добре.Озвучити⚑ Поскаржитися1Гарна відповідь",
+   "ідповідь 18: це добре.Озвучити⚑ Поскаржитися3Гарна відповідь",
+   "ідповідь 20: це добре.Озвучити⚑ Поскаржитися5Гарна відповідь",
+   "ідповідь 21: це добре.Озвучити⚑ Поскаржитися7Гарна відповідь",
+   "ідповідь 22: це добре.Озвучити⚑ Поскаржитися9Гарна відповідь"
+  ]
+ },
+ "Життєва ситуація": {
+  "req": [
+   {
+    "mode": "chat",
+    "scenario": "roleplay",
+    "level": "a11",
+    "lang": "uk",
+    "target": "nl",
+    "style": "teacher",
+    "msgs": 1,
+    "last": "Hallo, hoe gaat het?"
+   },
+   {
+    "mode": "chat",
+    "scenario": "roleplay",
+    "level": "a11",
+    "lang": "uk",
+    "target": "nl",
+    "style": "teacher",
+    "msgs": 3,
+    "last": "Ik ben moe."
+   },
+   {
+    "mode": "memo",
+    "lang": "uk",
+    "target": "nl",
+    "msgs": 4,
+    "last": "Ik ben moe."
+   },
+   {
+    "mode": "chat",
+    "scenario": "roleplay",
+    "level": "a11",
+    "lang": "uk",
+    "target": "nl",
+    "style": "teacher",
+    "msgs": 5,
+    "last": "Ik heb morgen les."
+   },
+   {
+    "mode": "chat",
+    "scenario": "roleplay",
+    "level": "a11",
+    "lang": "uk",
+    "target": "nl",
+    "style": "teacher",
+    "msgs": 7,
+    "last": "Я не зрозумів твоє запитання."
+   },
+   {
+    "mode": "chat",
+    "scenario": "roleplay",
+    "level": "a11",
+    "lang": "uk",
+    "target": "nl",
+    "style": "teacher",
+    "msgs": 9,
+    "last": "Повтори, будь ласка, повільніше."
+   },
+   {
+    "mode": "memo",
+    "lang": "uk",
+    "target": "nl",
+    "msgs": 10,
+    "last": "Повтори, будь ласка, повільніше."
+   }
+  ],
+  "shown": [
+   "ідповідь 24: це добре.Озвучити⚑ Поскаржитися1Гарна відповідь",
+   "ідповідь 25: це добре.Озвучити⚑ Поскаржитися3Гарна відповідь",
+   "ідповідь 27: це добре.Озвучити⚑ Поскаржитися5Гарна відповідь",
+   "ідповідь 28: це добре.Озвучити⚑ Поскаржитися7Гарна відповідь",
+   "ідповідь 29: це добре.Озвучити⚑ Поскаржитися9Гарна відповідь"
+  ]
+ },
+ "Граматика": {
+  "req": [
+   {
+    "mode": "ask",
+    "scenario": "grammar",
+    "level": "a11",
+    "lang": "uk",
+    "target": "nl",
+    "msgs": 1,
+    "last": "Hallo, hoe gaat het?"
+   },
+   {
+    "mode": "ask",
+    "scenario": "grammar",
+    "level": "a11",
+    "lang": "uk",
+    "target": "nl",
+    "msgs": 3,
+    "last": "Ik ben moe."
+   },
+   {
+    "mode": "ask",
+    "scenario": "grammar",
+    "level": "a11",
+    "lang": "uk",
+    "target": "nl",
+    "msgs": 5,
+    "last": "Ik heb morgen les."
+   },
+   {
+    "mode": "ask",
+    "scenario": "grammar",
+    "level": "a11",
+    "lang": "uk",
+    "target": "nl",
+    "msgs": 7,
+    "last": "Я не зрозумів твоє запитання."
+   },
+   {
+    "mode": "ask",
+    "scenario": "grammar",
+    "level": "a11",
+    "lang": "uk",
+    "target": "nl",
+    "msgs": 9,
+    "last": "Повтори, будь ласка, повільніше."
+   }
+  ],
+  "shown": [
+   "allo, hoe gaat het?Lexi Пояснення 31.Озвучити⚑ Поскаржитися1",
+   "тися1Ти Ik ben moe.Lexi Пояснення 32.Озвучити⚑ Поскаржитися3",
+   " Ik heb morgen les.Lexi Пояснення 33.Озвучити⚑ Поскаржитися5",
+   "мів твоє запитання.Lexi Пояснення 34.Озвучити⚑ Поскаржитися7",
+   " ласка, повільніше.Lexi Пояснення 35.Озвучити⚑ Поскаржитися9"
+  ]
+ },
+ "Допомога в уроці": {
+  "req": [
+   {
+    "mode": "ask",
+    "scenario": "lesson",
+    "level": "a11",
+    "lang": "uk",
+    "target": "nl",
+    "msgs": 1,
+    "last": "Hallo, hoe gaat het?"
+   },
+   {
+    "mode": "ask",
+    "scenario": "lesson",
+    "level": "a11",
+    "lang": "uk",
+    "target": "nl",
+    "msgs": 3,
+    "last": "Ik ben moe."
+   },
+   {
+    "mode": "ask",
+    "scenario": "lesson",
+    "level": "a11",
+    "lang": "uk",
+    "target": "nl",
+    "msgs": 5,
+    "last": "Ik heb morgen les."
+   },
+   {
+    "mode": "ask",
+    "scenario": "lesson",
+    "level": "a11",
+    "lang": "uk",
+    "target": "nl",
+    "msgs": 7,
+    "last": "Я не зрозумів твоє запитання."
+   },
+   {
+    "mode": "ask",
+    "scenario": "lesson",
+    "level": "a11",
+    "lang": "uk",
+    "target": "nl",
+    "msgs": 9,
+    "last": "Повтори, будь ласка, повільніше."
+   }
+  ],
+  "shown": [
+   "allo, hoe gaat het?Lexi Пояснення 36.Озвучити⚑ Поскаржитися1",
+   "тися1Ти Ik ben moe.Lexi Пояснення 37.Озвучити⚑ Поскаржитися3",
+   " Ik heb morgen les.Lexi Пояснення 38.Озвучити⚑ Поскаржитися5",
+   "мів твоє запитання.Lexi Пояснення 39.Озвучити⚑ Поскаржитися7",
+   " ласка, повільніше.Lexi Пояснення 40.Озвучити⚑ Поскаржитися9"
+  ]
+ }
+}

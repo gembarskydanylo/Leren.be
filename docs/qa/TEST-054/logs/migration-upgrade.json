@@ -1,0 +1,170 @@
+[
+ {
+  "id": "MIG-264-01",
+  "title": "264 → 298: the page really runs 298 after the update",
+  "status": "PASS",
+  "detail": "{\"from\":\"264\",\"to\":\"298\"}"
+ },
+ {
+  "id": "MIG-264-02",
+  "title": "264 → 298: XP kept",
+  "status": "FAIL",
+  "detail": "{\"xpB\":0,\"xpA\":0,\"log1\":[\"end:undefined\"]}"
+ },
+ {
+  "id": "MIG-264-03",
+  "title": "264 → 298: finished lessons kept",
+  "status": "FAIL",
+  "detail": "{\"before\":[],\"after\":[]}"
+ },
+ {
+  "id": "MIG-264-04",
+  "title": "264 → 298: unfinished lesson kept",
+  "status": "PASS",
+  "detail": "{\"before\":\"comm:phrases:0\",\"after\":\"comm:phrases:0\"}"
+ },
+ {
+  "id": "MIG-264-05",
+  "title": "264 → 298: mistakes for review kept",
+  "status": "PASS",
+  "detail": "{\"before\":0,\"after\":0}"
+ },
+ {
+  "id": "MIG-264-06",
+  "title": "264 → 298: settings kept (dark theme, goal 15 min)",
+  "status": "PASS",
+  "detail": "{\"theme\":\"dark\",\"goal\":\"15\"}"
+ },
+ {
+  "id": "MIG-264-99",
+  "title": "264 → 298: no JavaScript errors",
+  "status": "PASS",
+  "detail": "[]"
+ },
+ {
+  "id": "MIG-279-01",
+  "title": "279 → 298: the page really runs 298 after the update",
+  "status": "PASS",
+  "detail": "{\"from\":\"279\",\"to\":\"298\"}"
+ },
+ {
+  "id": "MIG-279-02",
+  "title": "279 → 298: XP kept",
+  "status": "PASS",
+  "detail": "{\"xpB\":20,\"xpA\":20,\"log1\":[\"end:guided\"]}"
+ },
+ {
+  "id": "MIG-279-03",
+  "title": "279 → 298: finished lessons kept",
+  "status": "PASS",
+  "detail": "{\"before\":[\"comm:phrases:0\"],\"after\":[\"comm:phrases:0\"]}"
+ },
+ {
+  "id": "MIG-279-04",
+  "title": "279 → 298: unfinished lesson kept",
+  "status": "PASS",
+  "detail": "{\"before\":\"comm:phrases:0\",\"after\":\"comm:phrases:0\"}"
+ },
+ {
+  "id": "MIG-279-05",
+  "title": "279 → 298: mistakes for review kept",
+  "status": "PASS",
+  "detail": "{\"before\":1,\"after\":1}"
+ },
+ {
+  "id": "MIG-279-06",
+  "title": "279 → 298: settings kept (dark theme, goal 15 min)",
+  "status": "PASS",
+  "detail": "{\"theme\":\"dark\",\"goal\":\"15\"}"
+ },
+ {
+  "id": "MIG-279-99",
+  "title": "279 → 298: no JavaScript errors",
+  "status": "PASS",
+  "detail": "[]"
+ },
+ {
+  "id": "MIG-284-01",
+  "title": "284 → 298: the page really runs 298 after the update",
+  "status": "PASS",
+  "detail": "{\"from\":\"284\",\"to\":\"298\"}"
+ },
+ {
+  "id": "MIG-284-02",
+  "title": "284 → 298: XP kept",
+  "status": "PASS",
+  "detail": "{\"xpB\":20,\"xpA\":20,\"log1\":[\"end:guided\"]}"
+ },
+ {
+  "id": "MIG-284-03",
+  "title": "284 → 298: finished lessons kept",
+  "status": "PASS",
+  "detail": "{\"before\":[\"comm:phrases:0\"],\"after\":[\"comm:phrases:0\"]}"
+ },
+ {
+  "id": "MIG-284-04",
+  "title": "284 → 298: unfinished lesson kept",
+  "status": "PASS",
+  "detail": "{\"before\":\"comm:phrases:0\",\"after\":\"comm:phrases:0\"}"
+ },
+ {
+  "id": "MIG-284-05",
+  "title": "284 → 298: mistakes for review kept",
+  "status": "PASS",
+  "detail": "{\"before\":1,\"after\":1}"
+ },
+ {
+  "id": "MIG-284-06",
+  "title": "284 → 298: settings kept (dark theme, goal 15 min)",
+  "status": "PASS",
+  "detail": "{\"theme\":\"dark\",\"goal\":\"15\"}"
+ },
+ {
+  "id": "MIG-284-99",
+  "title": "284 → 298: no JavaScript errors",
+  "status": "PASS",
+  "detail": "[]"
+ },
+ {
+  "id": "MIG-292-01",
+  "title": "292 → 298: the page really runs 298 after the update",
+  "status": "PASS",
+  "detail": "{\"from\":\"292\",\"to\":\"298\"}"
+ },
+ {
+  "id": "MIG-292-02",
+  "title": "292 → 298: XP kept",
+  "status": "PASS",
+  "detail": "{\"xpB\":20,\"xpA\":20,\"log1\":[\"end:guided\"]}"
+ },
+ {
+  "id": "MIG-292-03",
+  "title": "292 → 298: finished lessons kept",
+  "status": "PASS",
+  "detail": "{\"before\":[\"comm:phrases:0\"],\"after\":[\"comm:phrases:0\"]}"
+ },
+ {
+  "id": "MIG-292-04",
+  "title": "292 → 298: unfinished lesson kept",
+  "status": "PASS",
+  "detail": "{\"before\":\"comm:phrases:0\",\"after\":\"comm:phrases:0\"}"
+ },
+ {
+  "id": "MIG-292-05",
+  "title": "292 → 298: mistakes for review kept",
+  "status": "PASS",
+  "detail": "{\"before\":1,\"after\":1}"
+ },
+ {
+  "id": "MIG-292-06",
+  "title": "292 → 298: settings kept (dark theme, goal 15 min)",
+  "status": "PASS",
+  "detail": "{\"theme\":\"dark\",\"goal\":\"15\"}"
+ },
+ {
+  "id": "MIG-292-99",
+  "title": "292 → 298: no JavaScript errors",
+  "status": "PASS",
+  "detail": "[]"
+ }
+]

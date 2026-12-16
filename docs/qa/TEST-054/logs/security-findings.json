@@ -1,0 +1,222 @@
+[
+ {
+  "title": "Deleting the account does not stick while another signed-in device is open: that tab re-creates users/{uid} and wipes its own synced local progress",
+  "severity": "P2",
+  "area": "sync / account deletion / privacy (GDPR erasure)",
+  "file": "app.js",
+  "line": "6221, 6239-6242 (syncPullNow), 6286 (acctDeleteNow)",
+  "evidence": "acctDeleteNow deletes users/{uid} and the Auth user only on the device that taps Delete. On another device the user object and its cached ID token stay valid until the token expires (Firebase does not revoke issued ID tokens on user deletion, and Firestore rules do not check revocation). On that device the next syncPush runs PATCH ?currentDocument.updateTime=<rev>, which fails (doc gone), then 'conflict' -> syncPullNow: GET 404 -> acct.rev='' -> syncWrite(merged) with ?currentDocument.exists=false -> the doc is CREATED again (rules allow create for request.auth.uid==uid). The three-way merge also treats 'key in base, missing in cloud' as a deletion, so every synced key that this device had not changed since the last sync is removed from its localStorage before the reload (only a one-step leren_sync_backup is kept). Offline simulation result: firestoreRequests = [PATCH ?currentDocument.updateTime=..., GET, PATCH ?currentDocument.exists=false], docRecreated=true; leren_goal_min removed and poly_score 420 -> 0 on the other device.",
+  "reproduction": "node scripts/resurrect.cjs (Playwright; lerenbe.com served from the local checkout via route.fulfill, firestore.googleapis.com mocked, acct.user stubbed with a getIdToken that still returns a token; no real network). Output: /tmp/claude-0/s/250827116256/scratchpad/t54/sec-evidence/account-resurrect-result.json. Real-world window: up to the remaining lifetime of the other device's ID token (<= 1 h) - not tested against real Firebase.",
+  "verified": "yes-offline-repro",
+  "recommendation": "Do not auto-create users/{uid} when a doc this device had already synced (acct.rev or leren_sync_base present) returns 404: force getIdToken(true)/user.reload() first (fails for a deleted user -> sign out), or ask the user. Optionally write a short-lived tombstone (e.g. deleted_users/{uid}) that rules check on create. Do not apply a 404 cloud copy as 'all keys deleted' to local storage."
+ },
+ {
+  "title": "AI Worker refunds the daily quota for failures that were already billed by the model, so a scripted client can bypass the daily cap",
+  "severity": "P2",
+  "area": "AI Worker / cost control",
+  "file": "tools/ai-worker.js",
+  "line": "452 (chargeDaily reserve), 460 (max_tokens: 4000), 464 (refusal), 484-497 (format errors), 518 (refund when !delivered)",
+  "evidence": "The daily KV counter is reserved before the model call and given back in finally{} whenever delivered=false. delivered stays false for stop_reason 'refusal' (tokens already billed), for output cut at max_tokens=4000 (structured JSON truncated -> parseJSON null -> 'format'), for ask with empty answer, chat with empty reply, memo without memory. A client that deliberately provokes these outcomes (e.g. asks for a very long answer so the JSON is truncated at 4000 output tokens) pays nothing against the 60/device and 150/network daily caps; only the per-minute limiters remain (12/min per device id, 40/min per IP => up to ~57,600 calls per IP per day, 300/min per Cloudflare location). The app itself never needs more than ~400-1500 characters of output.",
+  "reproduction": "Code review only. Not exercised against the production Worker (forbidden). A local wrangler/Miniflare run with a mocked Anthropic response {stop_reason:'max_tokens', content:[{type:'text',text:'{\"answer\":\"aaa'}]} would show the counter going back down.",
+  "verified": "code-review-only",
+  "recommendation": "Refund only when no upstream tokens were consumed (network error before a response, upstream 5xx/429, Worker timeout before headers). Count refusal / max_tokens / format results against the daily cap. Lower max_tokens to what the schema needs (~600-1200). Add a global daily spend counter (already risk W1 in docs/security/AI-WORKER-RISK-ASSESSMENT.md) and consider App Check / Turnstile tokens on the Worker."
+ },
+ {
+  "title": "privacy.html does not mention reCAPTCHA Enterprise / Firebase App Check (Google), which reviews.html loads for every visitor on lerenbe.com",
+  "severity": "P2",
+  "area": "privacy / transparency",
+  "file": "reviews.js",
+  "line": "8 (initializeAppCheck on page load); app.js 6067-6080 (fbApp/appCheckHeaders for signed-in sync, reminders)",
+  "evidence": "reviews.js runs initializeAppCheck(app,{provider:new ReCaptchaEnterpriseProvider(...),isTokenAutoRefreshEnabled:true}) at module load whenever the host is lerenbe.com, i.e. before the visitor submits anything. That loads Google reCAPTCHA Enterprise (www.google.com/recaptcha, allowed in CSP script-src/frame-src), which collects browser/device signals. In the main app App Check is initialised for every Firebase use (sign-in, sync, reminders). privacy.html (uk/en/nl, 'Last updated 03.11.2026') names Cloudflare Web Analytics, Firebase Auth/Firestore and Anthropic but has 0 matches for 'recaptcha' or 'App Check'.",
+  "reproduction": "grep -ic 'recaptcha\\|app check' privacy.html -> 0; reviews.js:8. Not run on production in a browser (out of scope).",
+  "verified": "code-review-only",
+  "recommendation": "Add a 'Security checks (Google reCAPTCHA Enterprise / Firebase App Check)' paragraph naming Google as processor and when it runs, or initialise App Check on reviews.html only when the visitor submits a review / opens moderation. Mirror it in the Play Data safety form."
+ },
+ {
+  "title": "Smaller privacy-text inaccuracies (backup download, error-report fields, Lexi voice note)",
+  "severity": "P3",
+  "area": "privacy / transparency",
+  "file": "privacy.html; app.js; tools/ai-worker.js",
+  "line": "privacy.html 64/85/106; app.js 1624-1628, 5719; tools/ai-worker.js 368-370",
+  "evidence": "(1) privacy.html: 'The Save progress button only copies your progress to your device's clipboard' - backupExport() also downloads leren-progress-<date>.json (app.js:1626). (2) Error reports: the Worker adds the visitor's country (req.cf.country) and the client sends page path and online state; the policy lists error text, file/line, version, UI language, browser/device model only. V8 error messages can also quote input fragments (e.g. JSON.parse errors), so 'none of your answers' is best-effort. (3) Lexi's in-chat note (LEXI_PRIVACY, app.js:5719) says 'Your browser recognises speech; no recording is kept' but does not say that Chrome sends the audio to Google - privacy.html does say it. No audio is captured by the app itself (no getUserMedia/MediaRecorder anywhere).",
+  "reproduction": "Read the cited lines; backup download confirmed in code (URL.createObjectURL + a.download).",
+  "verified": "code-review-only",
+  "recommendation": "Update the three statements; add 'country' and 'page' to the error-report paragraph; add 'in Chrome the audio is processed by Google' to the Lexi note."
+ },
+ {
+  "title": "Backup import and cloud sync accept unbounded XP (self-inflation up to 'Infinity' points)",
+  "severity": "P3",
+  "area": "export / import, sync integrity",
+  "file": "modules/sync/merge.js",
+  "line": "16 (num), 37 (xpAbsorb), 124 (poly_score max), 146 (leren_xp_v2 CHECK), 151-174 (readBackup)",
+  "evidence": "readBackup accepts v3 files without any digest, and the v4 sha256 is computed by the client itself (integrity, not authenticity). CHECK.leren_xp_v2 only requires Number.isFinite(base). Restoring {app:'leren.be',v:3,keys:{leren_xp_v2:'{\"v\":2,\"base\":999999999999,...}'}} shows '999999999999 балів'; base 1e308 + g.a 1e308 shows 'Infinity балів' and poly_score is stored as the string 'Infinity'. The same values arrive unvalidated from the user's own cloud doc (syncMerge -> mergeKey -> Math.max). v2 score 1e308 is rejected (isNumStr). Impact is limited to the learner's own numbers: there is no leaderboard or server-side use of XP.",
+  "reproduction": "node scripts/backup-probe.cjs and scripts/xp-overflow.cjs -> /tmp/claude-0/s/250827116256/scratchpad/t54/sec-evidence/backup-probe-result.json, xp-overflow-result.json, screenshot xp-overflow.png ('Infinity балів' in the header).",
+  "verified": "yes-offline-repro",
+  "recommendation": "Clamp XP fields in cleanXp/CHECK (e.g. integers <= 10,000,000 per entry and total), reject non-safe integers, apply the same CHECK rules to values pulled from the cloud. If XP ever becomes social (leaderboards, rewards), compute it server-side."
+ },
+ {
+  "title": "Wrongly-typed leren_mistakes from a backup or the cloud copy silently breaks Lexi on every synced device ('no connection' error)",
+  "severity": "P3",
+  "area": "export / import, sync robustness",
+  "file": "app.js",
+  "line": "5839 (aiProfile: lsGet('leren_mistakes',[]).slice), 5630 (logMistake .filter); modules/sync/merge.js 141-150 (no CHECK for leren_mistakes)",
+  "evidence": "readBackup only shape-checks the keys listed in CHECK; any other leren_*/poly_* key is accepted as an arbitrary string. Restoring keys:{leren_mistakes:'{\"nl\":5}'} succeeds; afterwards aiProfile() throws 'lsGet(...).slice is not a function', every Lexi message fails and the chat shows 'Немає зв’язку з Lexi. Перевір інтернет' (clean profile with the same mock: reply shown). leren_mistakes is syncable, so the bad value spreads to the account and other devices. Same class: leren_week, leren_profile_v1, leren_today_* etc. accepted with any JSON type.",
+  "reproduction": "node scripts/typeconf2.cjs -> /tmp/claude-0/s/250827116256/scratchpad/t54/sec-evidence/typeconf2-result.json (clean: 'Goed zo'; bad-mistakes: aiProfile throws, 'no connection' shown); screenshots typeconf-clean.png / typeconf-bad-mistakes.png.",
+  "verified": "yes-offline-repro",
+  "recommendation": "Add CHECK rules for every synced key (or a default 'must parse as the expected container type'), run them on cloud pulls too, and make readers defensive (Array.isArray before slice/filter). Map unexpected local exceptions in chat.js send() to a distinct error code, not 'network'."
+ },
+ {
+  "title": "Backup import accepts thousands of arbitrary leren_* keys (4 MB), which then exceed the 900 KB cloud limit",
+  "severity": "P3",
+  "area": "export / import",
+  "file": "modules/sync/merge.js",
+  "line": "131 (MAX_BACKUP 5e6, MAX_VALUE 1e6), 156 (allowed(k) = any leren_/poly_ key)",
+  "evidence": "A v3 file with 4000 keys 'leren_junk_<i>' of 1000 chars each (~4 MB) is accepted and all 4000 keys are written to localStorage. syncable() accepts any leren_/poly_ prefix, so the next sync blob is > 899,000 chars and syncWrite stops with 'size' (no retry) - the account stops syncing until the user finds and removes the keys. Self-inflicted (needs a crafted file), but the file can come from a 'progress backup' shared by someone else.",
+  "reproduction": "node scripts/backup-probe.cjs case 'many-keys' -> restore ok:true, changed:4000, junk keys after reload: 4000 (/tmp/claude-0/s/250827116256/scratchpad/t54/sec-evidence/backup-probe-result.json).",
+  "verified": "yes-offline-repro",
+  "recommendation": "Restore only keys the current app knows (allow-list of key names/patterns incl. @lang suffixes), cap the number of keys, and reject a backup whose restored snapshot would exceed SYNC_MAX."
+ },
+ {
+  "title": "No prototype pollution through backup import or merge (negative result)",
+  "severity": "info",
+  "area": "export / import",
+  "file": "modules/sync/merge.js",
+  "line": "18 (SAFE), 151-174",
+  "evidence": "A backup with a top-level '__proto__' key and nested __proto__ keys in leren_path_v1, poly_progress and leren_xp_v2 restores without polluting Object.prototype (({}).polluted === false before and after reload). Top-level '__proto__' is dropped by allowed(); XP/minutes/skills/slips use SAFE(); nested __proto__ in other keys survives only as inert own JSON data.",
+  "reproduction": "node scripts/backup-probe.cjs case 'proto-keys' -> /tmp/claude-0/s/250827116256/scratchpad/t54/sec-evidence/backup-probe-result.json.",
+  "verified": "yes-offline-repro",
+  "recommendation": "None required. Optional: strip __proto__/constructor/prototype keys in wordsMerge/pathMerge too (wordMerge uses Object.assign, which would set a local object's prototype)."
+ },
+ {
+  "title": "No HTML/script injection found in the probed sinks; CSP blocks inline script as a second layer (negative result)",
+  "severity": "info",
+  "area": "XSS",
+  "file": "modules/lexi/chat.js; app.js; modules/lesson-conversation/ui.js",
+  "line": "chat.js 3 (escape), 75 (root.innerHTML template); app.js 1258 (el() uses textContent)",
+  "evidence": "All ~34 innerHTML/insertAdjacentHTML/document.write sinks in shipped code (app.js, modules/*) were reviewed: they receive static SVG/markup, escaped text (Lexi template uses escape() for every model/user string; unescaped interpolations are internal enums such as s.target/s.level, validated against lists), or course data. Dynamic test with payload '\"'><b class=xssprobe>...' seeded into leren_mistakes, leren_mywords, leren_dict_recent, leren_ai_memory, leren_learner_name, leren_acct_email, achievements ids and word ids, plus a mocked AI worker returning the payload in reply/translation/explain/correction/answer/examples/memory: 0 injected elements in document or Lexi's shadow root across path/progress/dict/games/toets/Lexi free/help/ask. Injected <img onerror>, <svg onload> and inline <script> are blocked by the meta CSP (script-src-attr / script-src-elem violations, window.__x stayed 0). Theoretical leftovers: chat.js renders <option value=\"${id}\"> for the roleplay scene without escaping (s.scene comes only from static scene ids today); modules/word-builder/art.js strips only '\"' from aria-label.",
+  "reproduction": "node scripts/xss-probe.cjs and scripts/csp-check.cjs -> /tmp/claude-0/s/250827116256/scratchpad/t54/sec-evidence/xss-probe-result.json, csp-check-result.json, screenshots xss-view-*.png, xss-lexi-*.png.",
+  "verified": "yes-offline-repro",
+  "recommendation": "Keep escape() for every interpolation in chat.js including option values; add a unit test that fails on any new innerHTML sink fed by storage or AI data."
+ },
+ {
+  "title": "CSP hardening: wide Google script hosts and googleapis wildcard make the CSP a weak XSS backstop; style-src 'unsafe-inline'",
+  "severity": "P3",
+  "area": "CSP",
+  "file": "index.html",
+  "line": "5 (meta CSP); production header identical except frame-ancestors 'self' instead of form-action",
+  "evidence": "script-src 'self' https://www.gstatic.com https://apis.google.com https://www.google.com https://static.cloudflareinsights.com - www.google.com and apis.google.com host known JSONP/script gadgets, so if an injection sink were found, the allow-list would likely not stop script execution. connect-src https://*.googleapis.com allows exfiltration to any googleapis.com subdomain (e.g. storage.googleapis.com buckets owned by anyone). style-src 'unsafe-inline' is required (boot.js creates a <style>, templates use style=). Good: no 'unsafe-inline'/'unsafe-eval' in script-src, object-src 'none', base-uri 'self', form-action 'self' (meta), frame-ancestors 'self' + X-Frame-Options SAMEORIGIN (header), no inline event handlers or inline scripts in any HTML file (only an ld+json data block), zero CSP violations during normal use offline. Two policies (Cloudflare header + meta) must be kept in sync.",
+  "reproduction": "curl -sI https://lerenbe.com/ (/tmp/claude-0/s/250827116256/scratchpad/t54/sec-evidence/headers.txt); offline Playwright csp-check.cjs.",
+  "verified": "yes-prod-header-GET",
+  "recommendation": "Narrow connect-src to firestore.googleapis.com, identitytoolkit.googleapis.com, securetoken.googleapis.com, firebaseinstallations.googleapis.com, content-firebaseappcheck.googleapis.com, fcmregistrations.googleapis.com as actually used; scope script hosts with paths where possible (https://www.google.com/recaptcha/, https://www.gstatic.com/recaptcha/, https://www.gstatic.com/firebasejs/10.12.2/); add a report-to endpoint (the boot.js listener already forwards violations)."
+ },
+ {
+  "title": "HSTS max-age is only 1 day, without includeSubDomains/preload",
+  "severity": "P3",
+  "area": "transport security headers",
+  "file": "(Cloudflare / GitHub Pages config, not in repo)",
+  "line": "n/a",
+  "evidence": "strict-transport-security: max-age=86400 on /, /sw.js, /privacy.html. Also present: x-content-type-options nosniff, referrer-policy strict-origin-when-cross-origin, permissions-policy geolocation=(), payment=(), usb=() (microphone intentionally not restricted). access-control-allow-origin: * is the GitHub Pages default for public static files (info).",
+  "reproduction": "curl -sI https://lerenbe.com/ -> /tmp/claude-0/s/250827116256/scratchpad/t54/sec-evidence/headers.txt",
+  "verified": "yes-prod-header-GET",
+  "recommendation": "Raise to max-age=31536000; includeSubDomains once all subdomains are HTTPS; consider preload."
+ },
+ {
+  "title": "Production HTML differs from the repo: Cloudflare Email Obfuscation rewrites every mailto link, incl. the account-deletion e-mail instructions",
+  "severity": "P3",
+  "area": "privacy page / data deletion path / stale offline copy",
+  "file": "privacy.html; index.html (as served)",
+  "line": "privacy.html 68, 89, 110, 117, 124, 131; index.html 1376, 1403",
+  "evidence": "Served privacy.html has 7 /cdn-cgi/ references: mailto links become /cdn-cgi/l/email-protection#... showing '[email protected]', and index.html gets an extra <script data-cfasync=false src=/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js>. sw.js does not precache that script, so offline (and in an offline-launched TWA) the contact address and the 'Delete by e-mail' link (with subject 'Delete my lerenbe.com account') cannot be decoded. Tests that run against the repo files do not see this.",
+  "reproduction": "curl -s https://lerenbe.com/privacy.html | grep -c cdn-cgi -> 7; diff against repo saved in /tmp/claude-0/s/250827116256/scratchpad/t54/sec-evidence/prod/.",
+  "verified": "yes-prod-header-GET",
+  "recommendation": "Turn off Scrape Shield > Email Address Obfuscation for lerenbe.com (or wrap the addresses in <!--email_off-->), so the Play data-deletion instructions always show a working address."
+ },
+ {
+  "title": "App Check is fail-open and not enforced; anonymous Firebase accounts can write 900 KB users/{uid} docs and pending reviews without limit (risk, owner decision)",
+  "severity": "P3",
+  "area": "Firebase Auth / App Check / Firestore rules",
+  "file": "app.js; firestore.rules; reviews.js",
+  "line": "app.js 6075-6081 (appCheckHeaders: no token within 5 s -> request without it); firestore.rules 36-42, 62-73",
+  "evidence": "Per-user isolation in firestore.rules is correct (users/{uid}: read/delete/create/update only for request.auth.uid==uid, keys limited to blob/updated/v, blob < 900,000 chars; subs: strict field validation; reviews_pending one doc per uid with length and swear checks; reviews_public owner-only writes via verified e-mail; default deny). But any Firebase identity qualifies, including anonymous ones minted by scripts (anonymous auth is enabled for reviews/push), and App Check is not enforced, so storage/write abuse (N anonymous users x 900 KB blob, moderation queue spam) is bounded only by Firebase's own sign-up rate limits. 'v' is not type-checked. Auth/sync errors are handled (401/403 -> 'denied', no retry loop; 429 -> 'busy'; network -> back-off 30 s..10 min).",
+  "reproduction": "Code review only (no Firebase calls made).",
+  "verified": "code-review-only",
+  "recommendation": "Keep as accepted risk or enable App Check enforcement for Firestore after monitoring the verified-request ratio; optionally require !request.auth.token.firebase.sign_in_provider=='anonymous' for users/{uid}, add 'v is int', and set a budget alert on Firestore storage."
+ },
+ {
+  "title": "AI Worker: Origin header is the only caller check; localhost:8765 allowed in production; 300/min cap is per Cloudflare location (already known W1-W3)",
+  "severity": "P3",
+  "area": "AI Worker",
+  "file": "tools/ai-worker.js",
+  "line": "20 (ALLOWED_ORIGINS), 375-397 (origin + limiters), 401-404 (64 KB body cap)",
+  "evidence": "Good: body capped at 64 KB before parsing, JSON type-checked, unknown mode -> 400, 12 messages max, per-field clipping, profile/memory/exam strings stripped of {}<> and newlines, INJECTION_RULE in the system prompt, strict JSON schema output, output fields cut (reply 400, answer 1500, explain 900), AI_OFF kill switch, separate /errors limiter (8 KB). Weak: Origin can be forged by any non-browser client; device id is client-chosen; rate-limit bindings count per location so the 'ALL 300/min' ceiling multiplies across Cloudflare PoPs; messages with role 'assistant' are accepted from the client, so a user can forge tutor history (affects only their own session). docs/security/AI-WORKER-RISK-ASSESSMENT.md already lists W1 (no global daily budget), W2 (Origin not auth), W3 (localhost origin).",
+  "reproduction": "Code review only; production Worker not called. tools/ai-worker.js and docs/integration-3.0/ai-worker.lexi-proposed.js are byte-identical.",
+  "verified": "code-review-only",
+  "recommendation": "Remove http://localhost:8765 from the production list (use an env var for dev); add a global daily spend counter; consider Turnstile/App Check token verification for /; see the refund finding above."
+ },
+ {
+  "title": "No minimum-version gate for stale clients (Firestore blob and Worker accept any app version)",
+  "severity": "P3",
+  "area": "stale clients",
+  "file": "app.js; firestore.rules; modules/ai-coach/core.js",
+  "line": "app.js 6172 (writes v:2), 6223 (reads blob without checking v); firestore.rules 38-41; ai-coach/core.js 7 (headers: no app version)",
+  "evidence": "Service worker updates are reasonable (versioned cache leren-be-v298, skipWaiting + update bar on controllerchange, versioned asset URLs). But a tab that keeps running an old release (or an old installed copy) can still read and write users/{uid}: the doc's 'v' field is written as 2 by every version and never checked on read or in rules, and the Worker receives no app version. The 264 -> learner-name re-upload (docs/privacy/A11-REWRITE-PROTECTION.md, B7) is the concrete precedent; current mitigation is the client-side syncScrub in newer clients. Worker contract changes are handled defensively (unknown mode -> 400, missing fields default, old 'char' ignored).",
+  "reproduction": "Code review only.",
+  "verified": "code-review-only",
+  "recommendation": "Send X-Leren-App: <RELEASE_VERSION> to the Worker and store a schema/min-client version in the user doc (e.g. field minClient checked by rules on update via request.resource.data.v >= resource.data.v); newer clients refuse to merge blobs written by a schema they do not know."
+ },
+ {
+  "title": "Worker-controlled retry_after is not bounded: a 429 with a huge value locks the Lexi chat ('retry in 999999999999 s'); 5xx shown as 'no connection'",
+  "severity": "P3",
+  "area": "malformed AI responses",
+  "file": "modules/lexi/chat.js; modules/ai-coach/core.js",
+  "line": "chat.js 89 (s.until = now + seconds*1000); ai-coach/core.js 9 (wait())",
+  "evidence": "Mock 429 {error:'slow',retry_after:1e12} -> chat shows 'Повторити через 999999999999 s' and the send button stays disabled until the dialog is reopened (s.until only lives in memory). A 500 with an HTML body is reported as 'Немає зв’язку з Lexi. Перевір інтернет' although the network works. Garbage reset_at is handled. Only the Worker (trusted) can send these, so impact is robustness/UX.",
+  "reproduction": "node scripts/malformed-ai.cjs cases err429future, err500html -> /tmp/claude-0/s/250827116256/scratchpad/t54/sec-evidence/ai-malformed-result.json, screenshot ai-malformed-err429future.png.",
+  "verified": "yes-offline-repro",
+  "recommendation": "Clamp retry seconds (e.g. <= 120 for 'slow', <= 86400 for 'limit'), localise the unit, and map HTTP 5xx to a 'server' message instead of 'network'."
+ },
+ {
+  "title": "Malformed AI responses are handled safely (negative result)",
+  "severity": "info",
+  "area": "malformed AI responses",
+  "file": "modules/lexi/engine.js; modules/ai-coach/core.js",
+  "line": "engine.js 129-140 (normalize), ai-coach/core.js 10-18 (request)",
+  "evidence": "14 mocked Worker answers: plain text, HTML page, JSON array, null, {}, wrong field types, reply_nl number, odd correction object, 9 MB body, 500 HTML, 429 with garbage fields, __proto__ keys, <script>/<img onerror>/<svg onload> in reply. Results: non-JSON/invalid shapes -> 'Lexi відповів незрозуміло' (format) with retry; markup shown as text; no page errors; no prototype pollution; 9 MB reply cut to 600 chars (UI responsive after ~4 s). The lesson-conversation AI check validates results (core.js applyAi -> validateAi) and renders via textContent. Note: r.json() reads the whole body without a size cap.",
+  "reproduction": "node scripts/malformed-ai.cjs -> /tmp/claude-0/s/250827116256/scratchpad/t54/sec-evidence/ai-malformed-result.json and ai-malformed-*.png.",
+  "verified": "yes-offline-repro",
+  "recommendation": "Optional: reject responses whose Content-Length exceeds ~64 KB before parsing."
+ },
+ {
+  "title": "Secrets in client code: only public identifiers (negative result)",
+  "severity": "info",
+  "area": "secrets",
+  "file": "app.js; reviews.js; index.html; wrangler.toml",
+  "line": "app.js 4395 (Firebase apiKey, VAPID public key), 6063 (reCAPTCHA Enterprise site key); reviews.js 6, 8; index.html 1460 (Cloudflare Web Analytics token); wrangler.toml (account_id, KV namespace id)",
+  "evidence": "Pattern scan of the tree (AIza, sk-ant-, sk-, ghp_, xox*, Telegram bot tokens, PEM private keys, service-account JSON) found only the Firebase web API key AIzaSyA-v4mk... (public by design; access is governed by firestore.rules), the reCAPTCHA Enterprise site key, the VAPID public key and the Cloudflare beacon token - all meant to be public. Anthropic/Gemini keys, VAPID private key, Firebase service account and Cloudflare API token are referenced only as Worker secrets / GitHub Actions secrets. git log -p over the available (shallow, 720-commit) history found no private keys or tokens.",
+  "reproduction": "grep -rnoE 'AIza[0-9A-Za-z_-]{35}|sk-ant-...|BEGIN .*PRIVATE KEY|...' and git log --all -p -G ... (see summary).",
+  "verified": "code-review-only",
+  "recommendation": "Confirm in Google Cloud Console that the browser API key is restricted by HTTP referrer (lerenbe.com) and to the Firebase APIs actually used (not verifiable from the repo)."
+ },
+ {
+  "title": "Third-party requests on first load: only Cloudflare Web Analytics (negative result)",
+  "severity": "info",
+  "area": "privacy / third parties",
+  "file": "index.html",
+  "line": "1460",
+  "evidence": "Offline Playwright first load of index.html with every non-localhost request aborted and logged: the only external request was https://static.cloudflareinsights.com/beacon.min.js (it would then post to cloudflareinsights.com). Fonts and images are self-hosted. Firebase SDK (www.gstatic.com) and App Check/reCAPTCHA load only after sign-in (leren_acct), reminders or on reviews.html; the AI Worker only after explicit AI consent (18+). The learner's preferred name is sanitised (guided/core.js cleanName) and kept device-only (SYNC_SKIP), never sent to the AI (engine.profile whitelist). Note: leren_ai_consent18 is a synced key, so consent given on one device (or restored from a backup file) applies on all devices of the account.",
+  "reproduction": "node scripts/probe1.cjs (request log printed; screenshot /tmp/claude-0/s/250827116256/scratchpad/t54/sec-evidence/first-load.png).",
+  "verified": "yes-offline-repro",
+  "recommendation": "None. Optionally keep the AI consent device-local (add to SYNC_SKIP) if consent per device is intended."
+ },
+ {
+  "title": "Sign-out leaves the account e-mail, AI notes and synced progress on the device",
+  "severity": "P3",
+  "area": "privacy / shared devices",
+  "file": "app.js",
+  "line": "6268 (acctSignOut)",
+  "evidence": "acctSignOut removes only leren_sync_at, leren_sync_base, leren_del_pending, leren_del_after_link. leren_acct_email (the e-mail address), leren_ai_memory (AI notes that may contain name/town), leren_learner_name and all progress stay in localStorage. On a shared device the next person sees the previous user's progress and, if they sign in and accept the 'merge' prompt, it is merged into their account. privacy.html states that device data stays after account deletion, but does not describe sign-out.",
+  "reproduction": "Code review only.",
+  "verified": "code-review-only",
+  "recommendation": "Offer 'Sign out and remove this account's data from this device' (clear syncable keys after a final successful sync, plus leren_acct_email and leren_ai_memory)."
+ }
+]
