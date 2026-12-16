@@ -55,11 +55,125 @@
   function pickCourse(level){if(level===model.course)return true;if(bridge.setLevel&&bridge.setLevel(level)===false)return false;model.setCourse(level);mapLevel=level;return true}
   function begin(l,direct=false){if(chapter(l).level!==model.course&&!pickCourse(chapter(l).level))return;const s=model.state.session;if(s?.kind==='lesson'&&s.lesson===l.id&&(s.phase<2||s.index<s.ids.length)){go('lesson');return}model.begin(l.id);go(direct?'lesson':'intro')} // direct: the home's main button opens the lesson itself (TEST-019)
   // ---- TEST-050 «Фокус»: on these screens the header, the dock and the footer are hidden (modules/focus-lesson).
-  const FL=globalThis.LerenFocusLesson,FOCUS_SCREENS=new Set(['lesson','intro','talk','placement','guided']);
+  const FL=globalThis.LerenFocusLesson,FOCUS_SCREENS=new Set(['lesson','intro','talk','placement','guided','vragen']);
   const focusOn=()=>!!FL&&FOCUS_SCREENS.has(screen);
-  function exitFocus(){stepView?.cancel?.();stepView=null;go('home')}
+  // Optional A1.1 practice. Keep the active curriculum session and XP intact.
+  const vragen=(()=>{
+   const pairs=[
+    ['Noor werkt |in de keuken|.','Waar werkt Noor?','In de keuken werkt Noor.'],
+    ['|Amir| wacht buiten.','Wie wacht buiten?'],
+    ['Ik woon |in Mechelen|.','Waar woon je?','In Mechelen woon ik.'],
+    ['Dat is |een fiets|.','Wat is dat?'],
+    ['Ik heet |Lina|.','Hoe heet je?'],
+    ['|Omar| zit beneden.','Wie zit beneden?'],
+    ['Ik vertrek |op vrijdag|.','Wanneer vertrek je?','Op vrijdag vertrek ik.'],
+    ['Sara staat |bij de halte|.','Waar staat Sara?','Bij de halte staat Sara.'],
+    ['Hij koopt |een brood|.','Wat koopt hij?'],
+    ['We verhuizen |in juni|.','Wanneer verhuizen jullie?','In juni verhuizen we.'],
+    ['Wij leren |Frans|.','Welke taal leren jullie?'],
+    ['|Emma| woont in Leuven.','Wie woont in Leuven?'],
+    ['De buren drinken |koffie|.','Wat drinken de buren?'],
+    ['Ze is |in mei| jarig.','Wanneer is ze jarig?','In mei is ze jarig.'],
+    ['Ik reis |met de trein|.','Hoe reis je?','Met de trein reis ik.']
+   ];
+   const copy={
+    uk:['Питання й відповіді','Заміни підкреслену частину питальним словом. Далі постав дієслово, потім підмет.','Wie вже означає «хто». Коли питаєш, хто виконує дію, після wie одразу став дієслово.','У відповіді почни з того, хто виконує дію, потім постав дієслово. Коли відповідаєш за себе, je стає ik, а jullie — we або wij.','Скласти запитання','Скласти відповідь','Обери потрібні слова по черзі. Щоб прибрати слово, натисни його ще раз.','Правильно!','Далі','З першої спроби','До навчання','де','хто','що','як','коли','яку мову','Ім’я запитуємо так','Перед je відкидай додане -t (je werkt → werk je). У heet літера t належить до основи й залишається.'],
+    en:['Questions and answers','Replace the underlined part with a question word, then put the verb before the subject.','When wie asks who performs the action, it is the subject. Put the verb right after it.','Start with the subject, then the verb. Answer for yourself with ik instead of je, or we or wij for jullie.','Build a question','Build an answer','Tap words in order. Tap a chosen word to remove it.','Correct!','Next','On the first try','Back to learning','where','who','what','how','when','which language','To ask a name, say','Drop the added -t before je. Keep the t in heet because it belongs to the stem.'],
+    fr:['Questions et réponses','Remplace la partie soulignée par un mot interrogatif, puis place le verbe avant le sujet.','Quand wie demande qui fait l’action, il est le sujet. Le verbe vient juste après.','Commence par le sujet, puis le verbe. Pour répondre, je devient ik et jullie devient we ou wij.','Former une question','Former une réponse','Touche les mots dans l’ordre. Retouche un mot choisi pour le retirer.','Bravo !','Suite','Du premier coup','Retour au cours','où','qui','quoi','comment','quand','quelle langue','Pour demander le prénom','Devant je, retire le -t ajouté. Le t de heet fait partie du radical et reste.'],
+    ar:['أسئلة وأجوبة','استبدل الجزء المسطر بأداة استفهام، ثم ضع الفعل قبل الفاعل.','إذا كان السؤال عن الفاعل فإن wie هي الفاعل ويأتي الفعل بعدها مباشرة.','ابدأ بالفاعل ثم الفعل. عند الإجابة عن نفسك استبدل je بـ ik وjullie بـ we أو wij.','كوّن سؤالاً','كوّن جواباً','اختر الكلمات بالترتيب. اضغط على كلمة مختارة لإزالتها.','صحيح!','التالي','من المحاولة الأولى','العودة إلى الدروس','أين','من','ماذا','كيف','متى','أي لغة','للسؤال عن الاسم','احذف حرف t المضاف إذا جاءت je بعد الفعل. يبقى حرف t في heet لأنه جزء من الجذر.']
+   };
+   const words=['Waar','Wie','Wat','Hoe','Wanneer','Welke taal'];
+   const nl=(text,cls='')=>{
+    const el=node('div','vq-nl '+cls);el.dir='ltr';el.lang='nl';
+    text.split('|').forEach((part,i)=>el.append(node(i===1?'u':'span','',part)));
+    return el;
+   };
+   let index,answer,score,tiles,needed,chosen,errors,solved;
+   const tr=()=>copy[lang]||copy.uk;
+   const normalize=s=>s.replace(/[.?!|]/g,'').toLowerCase();
+   function step(i,reverse=answer){
+    index=i;answer=reverse;errors=0;chosen=[];solved=false;
+    if(i===0)score=0;
+    if(i>=0&&i<pairs.length){
+     const target=pairs[i][reverse?0:1].replace(/[.?!|]/g,'');
+     tiles=target.split(' ');
+     if(!['Noor','Amir','Omar','Sara','Emma'].includes(tiles[0]))tiles[0]=tiles[0].toLowerCase();
+     if(!reverse&&tiles[0]==='welke')tiles.splice(0,2,'welke taal');
+     needed=tiles.length;
+     if(!reverse){
+      const n=words.findIndex(w=>w.toLowerCase()===tiles[0]);
+      for(const offset of [1,3])tiles.push(words[(n+offset)%words.length].toLowerCase());
+     }
+     for(let j=tiles.length-1;j>0;j--){
+      const k=Math.floor(Math.random()*(j+1));[tiles[j],tiles[k]]=[tiles[k],tiles[j]];
+     }
+     if(normalize(tiles.slice(0,needed).join(' '))===normalize(target))tiles.push(tiles.shift());
+    }
+    go('vragen');
+   }
+   function draw(){
+    const c=tr(),box=node('section','vq'),title=node('h2','',c[index<0||index===pairs.length?0:answer?5:4]);
+    root.appendChild(box);box.append(title);
+    const modes=()=>box.append(button(c[4],()=>step(0,false),true),button(c[5],()=>step(0,true)));
+    if(index<0){
+     const tags=node('div','vq-tags');
+     words.forEach((w,i)=>{const chip=node('span');chip.append(node('bdi','',w),' · '+c[11+i]);tags.append(chip)});
+     box.append(node('p','',c[1]),tags,nl('Je werkt |in Brugge|. → Waar werk je?'),node('p','',c[18]),nl('Ik heet |Lou|. → Hoe heet je?'),
+      node('p','',c[2]),nl('|Sam| kookt. → Wie kookt?'),node('p','',c[3]),nl('Waar werk je? → Ik werk in Brugge.'));
+     modes();return;
+    }
+    if(index===pairs.length){
+     box.append(node('p','',c[9]+' · '+score+' / '+pairs.length),button(c[10],exitFocus,true),button(c[answer?4:5],()=>step(0,!answer)),button(t('retry'),()=>step(0,answer)));return;
+    }
+    const [a,q,alt]=pairs[index],prompt=answer?q:a,expected=answer?a:q;
+    const line=nl('','vq-line'),bank=nl('','vq-bank'),status=node('div','vq-feedback');
+    status.setAttribute('role','status');
+    const check=button(t('check'),verify,true);
+    box.append(nl(prompt,'vq-prompt'),node('p','lp-caption',c[6]),line,bank,status,check);
+    function paint(){
+     line.replaceChildren();bank.replaceChildren();
+     const tile=i=>button(tiles[i],()=>{
+      if(solved)return;
+      if(chosen.includes(i))chosen=chosen.filter(j=>j!==i);else chosen.push(i);
+      status.replaceChildren();paint();
+      (chosen.length===needed?check:bank.querySelector('button:enabled'))?.focus({preventScroll:true});
+     });
+     chosen.forEach(i=>line.append(tile(i)));
+     tiles.forEach((_,i)=>{
+      const b=tile(i);b.disabled=chosen.includes(i)||chosen.length===needed;
+      if(chosen.includes(i))b.style.visibility='hidden';
+      bank.append(b);
+     });
+     line.append(node('span','',answer?'.':'?'));check.disabled=chosen.length!==needed;check.textContent=t('check')+' · '+chosen.length+' / '+needed;
+    }
+    function verify(){
+     if(solved||chosen.length!==needed)return;
+     const built=chosen.map(i=>tiles[i]).join(' ');
+     const correct=[expected,...(answer&&alt?[alt]:[])].find(s=>normalize(s)===normalize(built));
+     if(!correct){
+      errors++;chosen=[];paint();
+      const w=words.findIndex(word=>q.startsWith(word+' '));
+      const hint=answer?c[3]:q.startsWith('Hoe heet')?c[17]:w===1?c[2]:c[1];
+      status.replaceChildren(node('strong','',t('retry')),node('p','',hint));
+      if(!answer)status.append(nl(q.startsWith('Hoe heet')?'Hoe heet …?':words[w]+' …?'));
+      if(errors>=2)status.append(nl(expected.replaceAll('|','')));
+      bank.firstElementChild.focus({preventScroll:true});return;
+     }
+     solved=true;if(!errors)score++;
+     const text=correct.replaceAll('|','');
+     line.replaceChildren(node('strong','',text));bank.remove();
+     status.replaceChildren(node('strong','',c[7]),listenButton(text));
+     check.textContent=c[8];check.onclick=()=>step(index+1);check.focus();
+    }
+    paint();
+   }
+   return {draw,entry:()=>{const b=button(tr()[0],()=>step(-1,false));b.classList.add('vq-entry');return b},
+    bar:()=>({label:tr()[0],index:Math.max(0,index),total:index<0?0:pairs.length})};
+  })();
+  function exitFocus(){if(screen==='vragen')return openMap(mapChapter);stepView?.cancel?.();stepView=null;go('home')}
   function focusBar(){
    const s=model.state.session,base={lang,xp:bridge.xp?.(),onExit:exitFocus};
+   if(screen==='vragen')return FL.bar({...base,...vragen.bar()});
    if(screen==='talk')return FL.bar({...base,kind:'talk',index:Math.min(conversation?.state.index||0,conversation?.turns().length||3),total:conversation?.turns().length||3}) // release 292: the dialogue's real length;
    if(screen==='placement'){const p=model.state.placement;return FL.bar({...base,kind:'placement',index:p?.index||0,total:p?.ids?.length||12})}
    if(screen==='guided'){const st=G&&todayState();return FL.bar({...base,kind:'session',index:st?st.steps.filter(x=>x.done).length:0,total:st?st.steps.length:1})}
@@ -299,8 +413,8 @@
   function courseMap(){
    if(guidedOn()&&!mapChapter)learnHub();
    const f=LerenFocus.tr(lang),head=node('div','fh-map-heading');head.append(node('p','fh-eyebrow',f.course+' '+((mapChapter?course.chapters.find(c=>c.id===mapChapter)?.level:mapLevel)==='A2'?'A2.1':'A1')),node('h2','',mapChapter?title(course.chapters.find(c=>c.id===mapChapter)):f.map),node('p','lp-caption',f.mapHint));root.appendChild(head);
-   if(!mapChapter){const levels=node('div','fh-levels');levels.setAttribute('aria-label',f.levelHint);for(const level of model.levels){const b=LerenFocus.button(level,()=>{if(pickCourse(level))render()},'fh-level');b.setAttribute('aria-pressed',String(mapLevel===level));levels.appendChild(b)}root.appendChild(levels);const grid=node('div','fh-topic-grid');for(const ch of course.chapters.filter(c=>c.level===mapLevel))grid.appendChild(topicTile(ch));root.appendChild(grid);root.appendChild(LerenFocus.button(f.newPlace,()=>{model.place();go('placement')}));return}
-   const ch=course.chapters.find(c=>c.id===mapChapter),st=model.stats(ch.id),summary=node('div','fh-chapter-summary');summary.append(LerenFocus.meter(st.done,st.total,title(ch)),node('span','lp-caption',st.done+' / '+st.total+' '+f.lessons));root.appendChild(summary);
+   if(!mapChapter){const levels=node('div','fh-levels');levels.setAttribute('aria-label',f.levelHint);for(const level of model.levels){const b=LerenFocus.button(level,()=>{if(pickCourse(level))render()},'fh-level');b.setAttribute('aria-pressed',String(mapLevel===level));levels.appendChild(b)}root.appendChild(levels);if(mapLevel==='A1.1')root.appendChild(vragen.entry());const grid=node('div','fh-topic-grid');for(const ch of course.chapters.filter(c=>c.level===mapLevel))grid.appendChild(topicTile(ch));root.appendChild(grid);root.appendChild(LerenFocus.button(f.newPlace,()=>{model.place();go('placement')}));return}
+   const ch=course.chapters.find(c=>c.id===mapChapter),st=model.stats(ch.id),summary=node('div','fh-chapter-summary');summary.append(LerenFocus.meter(st.done,st.total,title(ch)),node('span','lp-caption',st.done+' / '+st.total+' '+f.lessons));root.appendChild(summary);if(ch.id==='comm')root.appendChild(vragen.entry());
    const list=node('ol','fh-lesson-list');for(const l of ch.lessons){const done=Object.hasOwn(model.state.completed,l.id),active=model.recommended()?.id===l.id,state=done?'done':active?'current':'ahead',li=node('li','is-'+state),b=button('',()=>begin(l));b.className='fh-lesson-row';const label=node('span','fh-lesson-copy');label.append(node('strong','',lessonTitle(l)),node('small','',done&&!model.mastered(l.id)?t('review'):f[state]));b.append(node('span','fh-lesson-marker',done?'✓':String(ch.lessons.indexOf(l)+1)),label,node('span','fh-lesson-end',done?'✓':active?'→':f.time));if(active)b.setAttribute('aria-current','step');li.appendChild(b);list.appendChild(li)}root.appendChild(list);
    if(talkOk&&st.done){const last=[...ch.lessons].reverse().find(l=>Object.hasOwn(model.state.completed,l.id));if(last&&talkReady(last.id))root.appendChild(button('💬 '+talkText('talk'),()=>beginTalk(last.id)))}
    writeBlock(ch.id);
@@ -482,7 +596,7 @@
   function soundGate(st){const old=root.querySelector('.lp-sound-gate');if(!st||!st.blocked||screen!=='lesson'){old?.remove();return}if(old)return;
    const g=node('div','lp-sound-gate'),[label,hint]=GATE[lang]||GATE.uk,b=button(label,()=>{bridge.audio?.()?.unlock();g.remove()},true);g.setAttribute('role','status');g.append(node('p','',hint),b);root.prepend(g)}
   bridge.audio?.()?.subscribe?.(soundGate);
-  function render(){talkView.cancel();bridge.stop();lang=languages.includes(lang)?lang:'uk';syncCourse();if(screen!=='map'||!mapChapter)mapLevel=model.course;shell();if(screen==='home')hero();else if(screen==='guided'){screen='home';shell();hero()}else if(screen==='intro')intro();else if(screen==='placement')placement();else if(screen==='map')courseMap();else if(screen==='talk'&&talkOk){if(focusOn()&&conversation.state.stage==='question'&&!conversation.state.hint)root.appendChild(FL.lexi(conversation.state.index===0?FL.tr(lang).talkIntro:FL.tr(lang).talkNext));talkView.render(root,lang);if(focusOn())FL.toTask()}else exercises();globalThis.LerenEmoji?.enhance(root)}
+  function render(){talkView.cancel();bridge.stop();lang=languages.includes(lang)?lang:'uk';syncCourse();if(screen!=='map'||!mapChapter)mapLevel=model.course;shell();if(screen==='vragen')vragen.draw();else if(screen==='home')hero();else if(screen==='guided'){screen='home';shell();hero()}else if(screen==='intro')intro();else if(screen==='placement')placement();else if(screen==='map')courseMap();else if(screen==='talk'&&talkOk){if(focusOn()&&conversation.state.stage==='question'&&!conversation.state.hint)root.appendChild(FL.lexi(conversation.state.index===0?FL.tr(lang).talkIntro:FL.tr(lang).talkNext));talkView.render(root,lang);if(focusOn())FL.toTask()}else exercises();globalThis.LerenEmoji?.enhance(root)}
   // TEST-019: first run → the real first lesson (no detour through the home screen), or the optional starting check.
   function startFirst(){if(!pickCourse('A1.1'))return false;if(!model.state.started)model.start();const l=model.recommended();if(!l)return false;model.begin(l.id);go('lesson');return true}
   function startPlacement(){if(!pickCourse('A1.1'))return false;model.place();go('placement');return true}
