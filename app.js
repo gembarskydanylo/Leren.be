@@ -299,7 +299,7 @@ const DATA={
  kaartjes:KT([
   ["kt_1","Ik heb 2 ___ om te ademen.","longen","lungs","poumons","легені","الرئتان","longen","lijf","У мене 2 легені, щоб дихати."],
   ["kt_2","Ik heb 2 ___ om te kijken.","ogen","eyes","yeux","очі","العينان","ogen","lijf","У мене 2 ока, щоб дивитися."],
-  ["kt_3","Sigaretten zijn niet gezond: ze zijn slecht voor de ___.","gezondheid","health","santé","здоров’я","الصحة","sigaret","lijf","Сигарети шкідливі: вони погані для здоров’я."],
+  ["kt_3","Sigaretten zijn niet gezond: ze zijn slecht voor de ___.","gezondheid","health","santé","здоров’я","الصحة","sigaret",["ziekte","dokter","apotheek"],"Сигарети шкідливі: вони погані для здоров’я."],
   ["kt_4","Ik heb pijn aan mijn ___.","hand","hand","main","кисть руки","اليد","hand","lijf","У мене болить кисть руки."],
   ["kt_5","Ik heb pijn ___ mijn knie.","aan","(pain) in / at","à (mal au …)","прийменник: pijn aan","في (ألم في …)","knie",["op","met","van"],"У мене болить коліно."],
   ["kt_6","Hij heeft pijn aan zijn ___.","neus","nose","nez","ніс","الأنف","neus","lijf","У нього болить ніс."],
@@ -315,7 +315,7 @@ const DATA={
   ["kt_16","Ik hoest en ik nies = Ik ben ___.","verkouden","have a cold","enrhumé","застуджений","مصاب بالزكام","verkouden","pijn","Я кашляю і чхаю = я застудився."],
   ["kt_17","Ik ben te ___.","moe","tired","fatigué","втомлений","متعب","moe","pijn","Я занадто втомлений."],
   ["kt_18","Een infectie van de keel = ___.","de keelontsteking","throat infection","l'angine","запалення горла","التهاب الحلق","keelontsteking","dokter","Інфекція горла = запалення горла."],
-  ["kt_19","Moet ik dit medicijn voor of ___ de maaltijd nemen?","na","after","après","після","بعد","maaltijd",["tijdens","met","zonder"],"Мені приймати ці ліки до чи після їжі?"],
+  ["kt_19","Moet ik dit medicijn voor of ___ de maaltijd nemen?","na","after","après","після","بعد","maaltijd",["door","om","uit"],"Мені приймати ці ліки до чи після їжі?"],
   ["kt_20","U moet de neusspray 4 ___ per dag nemen.","keer","times","fois","рази","مرات","spray",["uur","dagen","weken"],"Вам треба брати спрей для носа 4 рази на день."],
   ["kt_21","Je moet het voorschrift aan de ___ geven.","apotheker","pharmacist","pharmacien","фармацевт (аптекар)","الصيدلي","apotheker","dokter","Рецепт треба віддати фармацевту."],
   ["kt_22","Dit papier geef je aan de apotheker: ___.","het voorschrift","prescription","l'ordonnance","рецепт","الوصفة الطبية","voorschrift","dokter","Цей папір ви даєте фармацевту: рецепт."],
@@ -724,7 +724,7 @@ Object.assign(DATA,{
  ]),
  ex11:R([
   ["course_ex11_1","het bestek","cutlery","les couverts","столові прибори","أدوات المائدة","🍴","Het bestek ligt op tafel.","Прибори лежать на столі."],
-  ["course_ex11_2","het mes – de messen","knife","le couteau","ніж","السكين","🔪","Ik snij het brood met een mes.","Я ріжу хліб ножем."],
+  ["course_ex11_2","het mes – de messen","knife","le couteau","ніж","السكين","🔪","Ik snijd het brood met een mes.","Я ріжу хліб ножем."],
   ["course_ex11_3","de lepel – de lepels","spoon","la cuillère","ложка","الملعقة","🥄","Ik eet soep met een lepel.","Я їм суп ложкою."],
   ["course_ex11_4","de vork – de vorken","fork","la fourchette","виделка","الشوكة","🍴","Waar is mijn vork?","Де моя виделка?"],
   ["course_ex11_5","het servies","dishes, crockery","la vaisselle","посуд (тарілки, чашки)","أطباق المائدة","🍽️","Het servies is wit.","Посуд білий."],
@@ -736,8 +736,8 @@ Object.assign(DATA,{
   ["course_ex11_11","het avondeten","dinner","le dîner","вечеря","العشاء","🍲","Het avondeten is om 18 uur.","Вечеря о 18:00."],
   ["course_ex11_12","lunchen","to have lunch","déjeuner","обідати","يتناول الغداء","🥗","’s Middags lunch ik op het werk.","Удень я обідаю на роботі."],
   ["course_ex11_13","de voeding","food, nutrition","l'alimentation","харчування","التغذية","🥦","Gezonde voeding is belangrijk.","Здорове харчування — це важливо."],
-  ["course_ex11_14","het zoet beleg","sweet spread","la garniture sucrée","солодка начинка для бутерброда","الحشوة الحلوة","🍓","Ik eet ’s morgens een boterham met zoet beleg.","Уранці я їм бутерброд із солодкою начинкою."],
-  ["course_ex11_15","het hartig beleg","savoury filling","la garniture salée","солона начинка для бутерброда","الحشوة المالحة","🧀","Ik eet ’s middags een boterham met hartig beleg.","Удень я їм бутерброд із солоною начинкою."],
+  ["course_ex11_14","het zoete beleg","sweet spread","la garniture sucrée","солодка начинка для бутерброда","الحشوة الحلوة","🍓","Ik eet ’s morgens een boterham met zoet beleg.","Уранці я їм бутерброд із солодкою начинкою."],
+  ["course_ex11_15","het hartige beleg","savoury filling","la garniture salée","солона начинка для бутерброда","الحشوة المالحة","🧀","Ik eet ’s middags een boterham met hartig beleg.","Удень я їм бутерброд із солоною начинкою."],
   ["course_ex11_16","de confituur","jam","la confiture","варення, джем","المربى","🍓","Ik eet brood met confituur.","Я їм хліб із варенням."],
   ["course_ex11_17","de choco","chocolate spread","la pâte à tartiner","шоколадна паста","معجون الشوكولاتة","🍫","De kinderen eten graag choco.","Діти люблять шоколадну пасту."],
   ["course_ex11_18","de hesp","ham (BE)","le jambon","шинка","لحم الخنزير المدخن","🥓","Een broodje met kaas en hesp, alstublieft.","Булочку з сиром і шинкою, будь ласка."],
@@ -751,7 +751,7 @@ Object.assign(DATA,{
   ["course_ex11_26","de havermout","oatmeal","les flocons d'avoine","вівсянка","الشوفان","🥣","Ik eet havermout als ontbijt.","На сніданок я їм вівсянку."],
   ["course_ex11_27","de muesli","muesli","le muesli","мюслі","الموسلي","🥣","Muesli met yoghurt is gezond.","Мюслі з йогуртом — корисні."],
   ["course_ex11_28","het volkorenbrood","wholemeal bread","le pain complet","цільнозерновий хліб","خبز القمح الكامل","🍞","Volkorenbrood is gezond.","Цільнозерновий хліб корисний."],
-  ["course_ex11_29","het wit brood","white bread","le pain blanc","білий хліб","الخبز الأبيض","🍞","Ik vind wit brood lekker.","Мені смакує білий хліб."],
+  ["course_ex11_29","het witte brood","white bread","le pain blanc","білий хліб","الخبز الأبيض","🍞","Ik vind wit brood lekker.","Мені смакує білий хліб."],
   ["course_ex11_30","de boterham – de boterhammen","slice of bread, sandwich","la tartine","скибка хліба, бутерброд","شريحة خبز","🥪","Ik neem twee boterhammen mee naar het werk.","Я беру на роботу два бутерброди."],
   ["course_ex11_31","het broodje – de broodjes","bread roll","le petit pain","булочка","الخبز الصغير","🥖","Mag ik een broodje met kaas?","Можна булочку з сиром?"],
   ["course_ex11_32","de drank – de dranken","drink","la boisson","напій","المشروب","🥤","Welke dranken zijn gezond?","Які напої корисні?"],
@@ -863,7 +863,7 @@ werk:R([
   ["wk_3", "de baas / chef", "boss", "le patron", "бос / начальник", "المدير", "👔", "Mijn baas is streng.", "Мій бос суворий."],
   ["wk_4", "de vergadering", "meeting", "la réunion", "нарада / зустріч", "الاجتماع", "🗓️", "We hebben een vergadering om 10 uur.", "У нас нарада о 10."],
   ["wk_5", "de computer", "computer", "l'ordinateur", "комп’ютер", "الحاسوب", "💻", "Ik werk op de computer.", "Я працюю за комп’ютером."],
-  ["wk_6", "de email", "email", "l'e-mail", "електронна пошта", "البريد الإلكتروني", "📧", "Ik stuur een email.", "Я надсилаю email."],
+  ["wk_6", "de e-mail", "email", "l'e-mail", "електронний лист", "البريد الإلكتروني", "📧", "Ik stuur een e-mail.", "Я надсилаю електронного листа."],
   ["wk_7", "het salaris / loon", "salary", "le salaire", "зарплата", "الراتب", "💰", "Ik krijg mijn salaris op het einde van de maand.", "Я отримую зарплату в кінці місяця."],
   ["wk_8", "de bank", "bank", "la banque", "банк", "البنك", "🏦", "Ik ga naar de bank.", "Я йду в банк."],
   ["wk_9", "de rekening", "account / bill", "le compte / la facture", "рахунок", "الحساب", "💳", "Wat is het nummer van je rekening?", "Який номер твого рахунку?"],
@@ -950,7 +950,7 @@ DATA.verbs.items.push(...R([
   ["vx_48", "uitleggen", "to explain", "expliquer", "пояснювати", "يشرح", "💬", "Kunt u dat uitleggen?", "Чи можете це пояснити?"],
   ["vx_49", "vertellen", "to tell", "raconter / dire", "розповідати", "يروي", "🗣️", "Vertel me over je werk.", "Розкажи мені про свою роботу."],
   ["vx_50", "ontmoeten", "to meet", "rencontrer", "зустрічати", "يلتقي", "🤝", "Leuk je te ontmoeten!", "Приємно познайомитися!"],
-  ["vx_51", "afspreken", "to make an appointment", "prendre rendez-vous", "домовлятися", "يتفق على موعد", "📅", "Kunnen we afspreken morgen?", "Можемо домовитися на завтра?"]
+  ["vx_51", "afspreken", "to make an appointment", "prendre rendez-vous", "домовлятися", "يتفق على موعد", "📅", "Kunnen we morgen afspreken?", "Можемо домовитися на завтра?"]
 
 
 ]).items);
@@ -1218,6 +1218,11 @@ function loadStore(){try{const v=JSON.parse(localStorage.getItem("poly_progress"
 
 let targetLang=validStored("poly_target",LANGS,"nl"),uiLang=validStored("poly_ui",UI_LANGS,"uk");
 if(targetLang===uiLang)uiLang="uk";
+// TEST-055B (QA-054-005, owner decision): «the language I learn» is the course (LerenCourses, as in onboarding). The old mode
+// «English / French» = the Dutch topics with English / French answers is not offered any more; a saved one opens that course.
+if(targetLang!=="nl"){try{const R=window.LerenCourses;if(R)R.choose(localStorage,targetLang);localStorage.setItem("poly_target","nl")}catch(e){}targetLang="nl"}
+// …and a course in the interface language never runs with that interface (QA-054-023: no French explained in French).
+try{const c=window.LerenCourses&&LerenCourses.current(localStorage);if(c&&c!=="nl"&&c===uiLang)uiLang="uk"}catch(e){}
 
 let currentCat=validStored("poly_cat",CATEGORIES.map(c=>c.id),"comm");
 let tab=validStored("poly_tab",["all",...CATEGORIES.flatMap(c=>c.tabs)],"questions");
@@ -1250,6 +1255,9 @@ function xpMineNote(x,key){const g=key&&Object.hasOwn(x.g,key);if(g){xpMine.g[ke
 // memory can hold points whose write was refused, and absorbing them would turn them into unkeyed «base» points.
 const xpStored=()=>xpFrom(lsGet("leren_xp_v2",null),loadNumber("poly_score",0));
 xpInit();
+// TEST-055B (QA-054-004): the level the learner had open before the reload (read before any fallback). If the host restores it
+// (here or later, e.g. book 2's saved chapter), the learning path keeps it; if not (locked, missing), the host follows the main route.
+const levelAtStart=validStored("poly_level",LEVELS.map(l=>l.id),"");
 let curLevel=validStored("poly_level",LEVELS.map(l=>l.id),"a11");
 if(tab!=="all"&&levelUnlocked(catLevel(currentCat)))curLevel=catLevel(currentCat);
 if(!levelUnlocked(curLevel))curLevel="a11";
@@ -1259,8 +1267,14 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==u
 const tgt=e=>{e.lang=targetLang;e.dir="ltr";return e};
 const iconBox=ic=>{const d=el("div","icon-box"+(ic.includes("kt-img")||ic.includes("card-3d")?" kt":""));d.setAttribute("aria-hidden","true");if(ic.startsWith("<"))d.innerHTML=ic;else d.textContent=ic;return d};
 function questionPicture(it,context={}){
- const label=String(it?.nl||it?.sentence||it?.q?.uk||it?.q?.en||"Ілюстрація до питання");
- const sceneFile=globalThis.LerenScenes?.[String(it?.id||"")];
+ // TEST-055B (QA-054-019): the picture of a gap sentence must not read out the answer to a screen reader.
+ const gapLabel={uk:"Ілюстрація до речення",en:"Illustration for the sentence",fr:"Illustration de la phrase",ar:"رسم توضيحي للجملة"};
+ const label=it?.gap?(gapLabel[uiLang]||gapLabel.en):String(it?.nl||it?.sentence||it?.q?.uk||it?.q?.en||"Ілюстрація до питання");
+ // TEST-055B: the hiding rule (LerenPictureCheck «incorrect» → picture "none") comes BEFORE the scene picture. On 298 the scene was
+ // looked up first, so course_kt_31 «mond» and k1_pen «pen» still showed the scene the picture audit had marked as wrong.
+ const hiddenId=String(it?.id||"");
+ if(it?.picture==="none"||(hiddenId&&globalThis.LerenPictureCheck?.status?.(hiddenId)==="incorrect")){const n=el("span","question-picture-none");n.hidden=true;return n}
+ const sceneFile=globalThis.LerenScenes?.[hiddenId];
  if(sceneFile){const box=el("div","question-picture scene-3d");box.setAttribute("role","img");box.setAttribute("aria-label",label);const img=el("img");img.src=`./img/scenes/${sceneFile}`;img.alt=label;box.appendChild(img);return box}
  // Our own drawing first (the card's SVG, or the drawing for this emoji), then the bundled emoji pack.
  const drawn=ic=>{
@@ -1396,8 +1410,15 @@ function itemsFor(k=tab){
  return (DATA[k]&&DATA[k].items)||[];
 }
 
+// TEST-055B (QA-054-005): four separate languages — the interface (uiLang: menus, buttons, hints), the language the learner
+// studies (the course: learnLang), the explanation language (translations of words and sentences, examples, the dictionary and
+// Lexi's explanations; «auto» = the interface) and the microphone language (Lexi: leren_lexi_mic_v1). Explanations are never in
+// the studied language itself (English explained in English): then they use the interface, or Ukrainian.
+const EXPLAIN_KEY="leren_explain_lang";
+const learnLang=()=>{try{return window.LerenCourses?LerenCourses.current(localStorage):"nl"}catch(e){return "nl"}};
+function explainLang(){let l=validStored(EXPLAIN_KEY,UI_LANGS,"")||uiLang;const s=learnLang();if(l===s)l=uiLang!==s?uiLang:"uk";return l}
 const labelFor=(it,lang=targetLang)=>String(it[lang]??it.nl??"");
-const meaningFor=it=>String(it[uiLang]??it.uk??it.nl??"");
+const meaningFor=it=>String(it[explainLang()]??it.uk??it.nl??"");
 const artOf=it=>tab!=="dehet"?"":targetLang==="nl"?(it.art_nl||""):targetLang==="fr"?(it.art_fr||""):"";
 const shown=it=>(artOf(it)?artOf(it)+" ":"")+labelFor(it);
 
@@ -1705,7 +1726,7 @@ function renderLevelNav(){
 // The selected course (A1.1 / A1.2) is shared by lessons, games, tests, the learning path and the AI tutor.
 function switchCourse(id){
  const L=levelById(id);if(!L||!levelUnlocked(id))return false;if(curLevel===id)return true;
- curLevel=id;const c=levelCats()[0];currentCat=c.id;tab=c.tabs.find(tabVisible)||"all";if(mode==="toets")mode=lessonMode;saveStore();
+ globalThis.LerenAudio?.stop();curLevel=id;const c=levelCats()[0];currentCat=c.id;tab=c.tabs.find(tabVisible)||"all";if(mode==="toets")mode=lessonMode;saveStore();
  if(typeof learningPath!=="undefined"&&learningPath&&view!=="path")learningPath.refresh();return true;
 }
 function showLevelLocked(L){
@@ -1780,8 +1801,7 @@ function updateHeader(){
  $("lblCat").textContent=u.lCat;
  $("lblSub").textContent=u.lSub;
  $("lblMode").textContent=u.lMode;
- $("targetLangPicker").value=targetLang;
- $("uiLangPicker").value=uiLang;
+ renderLangRows(); // TEST-055B (QA-054-005): four language rows
  const headerUiPicker=$("headerUiLangPicker");
  if(headerUiPicker)headerUiPicker.value=uiLang;
  const headerFlag=$("headerLangFlag"),headerCode=$("headerLangCode"); // TEST-044: flag drawn in CSS + two-letter code (emoji flags are replaced by bundled art, and SA has none)
@@ -1963,6 +1983,7 @@ function bindNavSlider(navId,sliderId,labelKey){
 }
 
 function afterLangChange(){
+ globalThis.LerenAudio?.stop();
  if(view==="path"&&targetLang!=="nl")view="lesson";
  if(mode==="build"&&targetLang!=="nl")mode="quiz";
  if(lessonMode==="build"&&targetLang!=="nl")lessonMode="quiz";
@@ -1974,7 +1995,44 @@ function afterLangChange(){
  saveStore();updateHeader();buildNav();newRound();
  if(typeof acctRender==="function")acctRender();if(typeof renderPushRow==="function")renderPushRow(); // blocks built once at start
 }
-function changeTargetLang(l){if(!LANGS.includes(l))return;targetLang=l;if(targetLang===uiLang)uiLang=targetLang==="en"?"uk":"en";afterLangChange()}
+// TEST-055B (QA-054-005): «Мова, яку вчу» → English / Français opens that course (Beta), exactly as the onboarding does; Dutch
+// closes it. It no longer turns the Dutch cards into English / French answers. A course in the interface language is refused
+// (QA-054-023: English explained in English): its option is disabled in Settings.
+function changeTargetLang(l){
+ if(!LANGS.includes(l))return;const R=window.LerenCourses,P=window.LerenCoursePlayer;targetLang="nl";
+ if(l!=="nl"&&(l===uiLang||!R||!P||!R.choose(localStorage,l))){renderLangRows();return}
+ if(l==="nl"){if(R)R.choose(localStorage,"nl");document.querySelector(".cp-stage")?.remove();document.documentElement.classList.remove("cp-open")}
+ afterLangChange();renderLangRows();if(typeof learningPath!=="undefined"&&learningPath)learningPath.refresh();
+ if(l==="nl")return;
+ closeSheet("settingsSheet");setView("path");
+ setTimeout(()=>{if(!learningPath)initLearningPath();if(learningPath)learningPath.refresh();renderDock();P.open(l,uiLang,{start:false,onClose:()=>{if(learningPath)learningPath.refresh()}})},60);
+}
+const LANG_ROWS={
+ uk:{ui:"Мова інтерфейсу",uiHint:"Меню, кнопки й підказки",learn:"Мова, яку вчу",explain:"Мова пояснень",explainHint:"Переклади слів і речень, приклади, словник, пояснення Lexi",auto:"Як інтерфейс",micChat:"Мікрофон у розмові з Lexi",micAsk:"Мікрофон у запитаннях до Lexi",micTarget:"Мова, яку вчу",micExplain:"Мова пояснень",full:"повний курс A1.1–A2",beta:"Beta",soon:"Незабаром",sameAsUi:"не може збігатися з мовою інтерфейсу"},
+ en:{ui:"Interface language",uiHint:"Menus, buttons and hints",learn:"Language I learn",explain:"Explanation language",explainHint:"Translations of words and sentences, examples, dictionary, Lexi's explanations",auto:"Same as interface",micChat:"Microphone in conversations with Lexi",micAsk:"Microphone in questions to Lexi",micTarget:"Language I learn",micExplain:"Explanation language",full:"full course A1.1–A2",beta:"Beta",soon:"Coming soon",sameAsUi:"cannot be the interface language"},
+ fr:{ui:"Langue de l’interface",uiHint:"Menus, boutons et aides",learn:"Langue que j’apprends",explain:"Langue des explications",explainHint:"Traductions des mots et des phrases, exemples, dictionnaire, explications de Lexi",auto:"Comme l’interface",micChat:"Micro dans les conversations avec Lexi",micAsk:"Micro dans les questions à Lexi",micTarget:"Langue que j’apprends",micExplain:"Langue des explications",full:"cours complet A1.1–A2",beta:"Bêta",soon:"Bientôt",sameAsUi:"ne peut pas être la langue de l’interface"},
+ ar:{ui:"لغة الواجهة",uiHint:"القوائم والأزرار والتلميحات",learn:"اللغة التي أتعلّمها",explain:"لغة الشرح",explainHint:"ترجمة الكلمات والجمل، الأمثلة، القاموس، شروح Lexi",auto:"مثل الواجهة",micChat:"الميكروفون في المحادثة مع Lexi",micAsk:"الميكروفون في الأسئلة إلى Lexi",micTarget:"اللغة التي أتعلّمها",micExplain:"لغة الشرح",full:"دورة كاملة A1.1–A2",beta:"تجريبي",soon:"قريبًا",sameAsUi:"لا يمكن أن تكون لغة الواجهة"}};
+// Settings: the four language rows, their values and the state of each course (full / Beta / Coming soon), kept in step.
+function renderLangRows(){
+ const T=LANG_ROWS[uiLang]||LANG_ROWS.uk,R=window.LerenCourses,cur=learnLang(),set=(id,v)=>{const e=$(id);if(e)e.textContent=v};
+ set("uiLabel",T.ui);set("uiHint",T.uiHint);set("targetLabel",T.learn);set("explainLabel",T.explain);set("explainHint",T.explainHint);
+ set("micChatLabel",T.micChat);set("micAskLabel",T.micAsk);
+ const tp=$("targetLangPicker");
+ if(tp){const avail=new Set(R?R.available(localStorage).map(c=>c.id):["nl"]);
+  for(const o of tp.options){const id=o.value,info=R&&R.COURSES&&R.COURSES[id],flag=info?info.flag:"",name=R?R.name(id,uiLang):id;
+   const state=id==="nl"?"":avail.has(id)&&(id==="en"||id==="fr")?" · "+T.beta:" · "+T.soon;
+   o.textContent=(id==="nl"?"🇧🇪":flag)+" "+name+state;o.disabled=id!=="nl"&&(!avail.has(id)||id===uiLang);o.title=id===uiLang?T.sameAsUi:""}
+  tp.value=cur}
+ const st=$("targetHint");if(st){let txt=T.full;if(cur!=="nl"){try{const s=window.LerenCoursePlayer&&LerenCoursePlayer.status(cur,uiLang);txt=T.beta+(s?" · "+LerenToday.tr(uiLang).betaChip(s.total,s.levels):"")}catch(e){txt=T.beta}}st.textContent=(R?R.name(cur,uiLang):cur)+" — "+txt}
+ const up=$("uiLangPicker");if(up){up.value=uiLang;for(const o of up.options){o.disabled=o.value!=="uk"&&o.value===cur;o.title=o.disabled?T.sameAsUi:""}}
+ const ep=$("explainLangPicker");if(ep){for(const o of ep.options)o.textContent=o.value==="auto"?T.auto+" ("+uiLang.toUpperCase()+")":(LANG_NAMES[o.value]||o.value);
+  for(const o of ep.options)o.disabled=o.value===cur;ep.value=validStored(EXPLAIN_KEY,UI_LANGS,"")||"auto"}
+ const mic=lexiMicLang(),mc=$("micChatPicker"),ma=$("micAskPicker");
+ for(const [sel,v] of [[mc,mic.chat],[ma,mic.ask]])if(sel){sel.options[0].textContent=T.micTarget+" · "+(R?R.name(cur,uiLang):cur);sel.options[1].textContent=T.micExplain+" · "+(LANG_NAMES[explainLang()]||explainLang());sel.value=v}
+ if(typeof syncFlagFaces==="function")syncFlagFaces();
+}
+function changeExplainLang(v){try{if(v==="auto"||!UI_LANGS.includes(v))localStorage.removeItem(EXPLAIN_KEY);else localStorage.setItem(EXPLAIN_KEY,v)}catch(e){}afterLangChange();renderLangRows();if(typeof learningPath!=="undefined"&&learningPath)learningPath.refresh()}
+function changeMicLang(kind,v){const m=lexiMicLang();m[kind]=v==="explain"?"explain":"target";lsSet("leren_lexi_mic_v1",m);renderLangRows()}
 function changeUiLang(l){if(!UI_LANGS.includes(l))return;uiLang=l;if(targetLang===uiLang)targetLang=uiLang==="en"?"nl":"en";afterLangChange()}
 
 let autoSpeech=lsGet("leren_auto_speech",true);
@@ -2036,14 +2094,17 @@ function useRecorded(){return targetLang==="nl"&&!lsGet("leren_voice_force_tts",
 // TEST-051: every lesson sound goes through the shared audio manager (modules/audio-manager/audio.js): one sound at a
 // time, one reused <audio> element (iOS), «autoplay blocked» → an «enable sound» button, speeds, microphone lock.
 // app.js only says which clip a text has and which device voice to use.
-function recordedClip(text){
- if(!useRecorded())return null;const h=audioHash(text),pref=recVoice(),alt=pref==="f"?"m":"f";
+function recordedClip(text,speaker){
+ if(!useRecorded())return null;const h=audioHash(text),pref=speaker==="B"?(recVoice()==="f"?"m":"f"):recVoice(),alt=pref==="f"?"m":"f";
  const k=audioSets[pref].has(h)?pref:audioSets[alt].has(h)?alt:null;return k?recordedAudioUrl(k,h):null;
 }
 function playRecorded(text,button,onDone){if(!recordedClip(text))return false;say(text,button,onDone);return true}
+let sayRequest=0;
 let sayRate=1; // release 292: speed of one call (guided conversation: 0.7 / 0.85 / 1), 1 everywhere else
-function say(text,button,onDone,rate,auto=false,kind="word"){
- const go=()=>LerenAudio.play(text,{lang:targetLang,button,onDone:onDone?()=>onDone():null,rate:[0.7,0.85,1].includes(rate)?rate:1,auto,kind});
+function say(text,button,onDone,rate,auto=false,kind="word",speaker){
+ if(gameVoiceOff()){if(onDone)queueMicrotask(onDone);return Promise.resolve("off")}
+ const request=++sayRequest, generation=LerenAudio.generation, lang=targetLang;
+ const go=()=>request!==sayRequest||generation!==LerenAudio.generation||lang!==targetLang?"stopped":LerenAudio.play(text,{lang:targetLang,button,onDone:onDone?()=>onDone():null,rate:[0.7,0.85,1].includes(rate)?rate:1,auto,kind,speaker});
  if(targetLang==="nl"&&useRecorded()&&audioManifestP&&!audioManifestDone)return Promise.race([audioManifestP,new Promise(r=>setTimeout(r,1500))]).then(go);
  return go();
 }
@@ -2051,6 +2112,7 @@ function say(text,button,onDone,rate,auto=false,kind="word"){
 const TTS={tok:0,keep:null};
 const ttsAllowed=()=>LerenAudio.unlocked;
 function ttsSpeak(list,retried){
+ if(gameVoiceOff())return false;
  const s=window.speechSynthesis;if(!s||!list.length||!ttsAllowed())return false;
  if(!retried)LerenAudio.stop(); // one sound at a time, whoever started it
  const tok=++TTS.tok;
@@ -2069,7 +2131,7 @@ const TTS_FEMALE_RX=/\b(female|vrouw|ellen|claire|colette|fenna|dena|laura|lotte
 // The device voice for an utterance: the saved one, else the teacher's gender for Dutch, else any voice of the language.
 // false = the device lists voices but none speaks this language (the learner gets the install help instead).
 const ttsLangOf=l=>(window.LerenCourses&&LerenCourses.VOICE&&LerenCourses.VOICE[l])||({nl:"nl-BE",en:"en-GB",fr:"fr-BE"})[l]||speechLang();
-function pickVoice(u,lang){
+function pickVoice(u,lang,speaker){
  const L=lang||targetLang,voices=speechVoices.length?speechVoices:(refreshSpeechVoices(),speechVoices);u.lang=ttsLangOf(L);const pre=u.lang.toLowerCase().split("-")[0];
  const saved=lsGet("leren_voice_"+L,"");
  const byLang=voices.filter(x=>x.lang.toLowerCase().startsWith(pre)),exact=byLang.filter(x=>x.lang.toLowerCase()===u.lang.toLowerCase());
@@ -2078,13 +2140,19 @@ function pickVoice(u,lang){
  const chosen=voices.find(x=>speechVoiceKey(x)===saved);
  const v=chosen||(L==="nl"&&(pickG(exact)||pickG(byLang)))||exact[0]||byLang[0];
  if(voices.length&&!v)return false;
+ if(speaker==="B"&&L==="nl"){
+  const other=byLang.find(x=>x!==v&&gOf(x)&&(!v||gOf(x)!==gOf(v)))||byLang.find(x=>x!==v);
+  if(other){u.voice=other;u.lang=other.lang;return true}
+  if(v){u.voice=v;u.lang=v.lang}
+  u.pitch=wantF?.8:1.2;return true
+ }
  if(v){u.voice=v;u.lang=v.lang}
  // The teacher's voice must differ even on devices with one Dutch voice: nudge the pitch unless a voice of the right gender was found.
  if(L==="nl"&&!chosen&&(!v||gOf(v)!==(wantF?"f":"m")))u.pitch=wantF?1.25:.8;
  return true;
 }
 function sayTTS(text,button,onDone){say(text,button,onDone)} // kept for old callers: the manager picks clip or voice
-LerenAudio.configure({recorded:(text,lang)=>lang==="nl"?recordedClip(text):null,voice:(u,l)=>pickVoice(u,l),ttsLang:l=>ttsLangOf(l),noVoice:stuck=>showSpeechNote(stuck),
+LerenAudio.configure({recorded:(text,lang,speaker)=>lang==="nl"?recordedClip(text,speaker):null,voice:pickVoice,ttsLang:l=>ttsLangOf(l),noVoice:stuck=>showSpeechNote(stuck),
  clipFailed:url=>{const m=/\/([0-9a-f]{8})\.m4a$/.exec(url);if(m)for(const k in audioSets)audioSets[k].delete(m[1])}});
 LerenAudio.subscribe(st=>{updateSpeechState(st.status==="playing",st.button);autoSpeech=LerenAudio.prefs.autoAudio});
 // Automatic sounds (a new card, the answer): they follow «Автоматична вимова», wait while the microphone listens and are
@@ -2203,6 +2271,7 @@ function showInteractiveClock(){
  if(bar){bar.style.width="0%";bar.parentElement.setAttribute("aria-valuenow","0")}
 }
 function newRound(){
+ globalThis.LerenAudio?.stop();
  if(mode!=="toets"){$("card").classList.remove("test-library");$("card").removeAttribute("dir");}
  if(syncDiphthongsLesson())return;
  if(view==="lesson"&&tab==="clock"&&targetLang==="nl"){showInteractiveClock();return;}
@@ -2238,7 +2307,12 @@ function makeOptions(cur){
  // TEST-052: synonyms and Belgian/Netherlands variants (de vestiaire = de garderobe, de boete = de bekeuring = de bon)
  // are never offered as a wrong answer: they are linked (book words «=id») or mean the same once «(BE)», «(NL)» … are dropped.
  const bare=v=>String(v||"").toLowerCase().replace(/\([^)]*\)/g,"").replace(/\s+/g," ").trim();
- const same=(a,b)=>a.pair===b.id||b.pair===a.id||(a.pair&&a.pair===b.pair)||bare(meaningFor(a))===bare(meaningFor(b))||bare(labelFor(a))===bare(labelFor(b));
+ // TEST-055B (QA-054-002): a word that shares a whole meaning with the asked one (het afval «сміття, відходи» / het vuilnis «сміття»,
+ // de balie «стійка, віконце» / het loket «віконце / каса») is a right answer too. Brackets stay part of the meaning
+ // («рука (кисть)» and «рука (від плеча)» differ), so only true synonyms are left out.
+ const whole=v=>String(v||"").toLowerCase().replace(/\([^)]*\)/g,m=>m.replace(/[\/,;]/g," ")).split(/[\/,;]|\s[–-]\s/).map(z=>z.replace(/\s+/g," ").trim()).filter(Boolean);
+ const mine=new Set(whole(meaningFor(cur))),shares=x=>whole(meaningFor(x)).some(z=>mine.has(z));
+ const same=(a,b)=>a.pair===b.id||b.pair===a.id||(a.pair&&a.pair===b.pair)||bare(meaningFor(a))===bare(meaningFor(b))||bare(labelFor(a))===bare(labelFor(b))||shares(a);
  const cp=new Set(parts(correct)),clash=v=>parts(v).some(z=>cp.has(z)),pool=shuffle(itemsFor().filter(x=>x.id!==cur.id&&!x.gap&&g(x)!==g(cur)&&!same(x,cur)));
  for(const pass of [0,1])for(const x of pool){
   if(out.length>=3)break;
@@ -2281,6 +2355,7 @@ function renderClockFace(nlText){
 function revealNext(){setTimeout(()=>{const nx=$("nx");if(!nx||nx.closest("[hidden]"))return;const dock=$("modeButtons"),limit=(dock&&getComputedStyle(dock).position==="fixed"?dock.getBoundingClientRect().top:innerHeight)-14,r=nx.getBoundingClientRect();if(r.bottom>limit)window.scrollBy({top:r.bottom-limit,behavior:"smooth"})},120)}
 function cardToTop(){const c=$("card");if(c&&c.getBoundingClientRect().top<0)c.scrollIntoView({block:"start",behavior:"smooth"})}
 function nextQuestion(){
+ ++sayRequest;globalThis.LerenAudio?.stop();
  if(window.LerenAudio)LerenAudio.cancelAdvance(); // TEST-053: a manual «Далі» cancels the automatic move (no double move)
  cardToTop();
  if(!deck.length){endRound();return}
@@ -2345,6 +2420,7 @@ function nextQuestion(){
 function wordNote(fb){const t=targetLang==="nl"&&window.LerenBookWords?LerenBookWords.note(item,uiLang):"";if(!t)return;const p=el("p","word-note",t);fb.appendChild(p)}
 // Study: speak the new word immediately after rendering it.
 function studyNext(){
+ ++sayRequest;
  try{if(LerenAudio.state.status!=="idle"){++speechToken;LerenAudio.stop()}const s=window.speechSynthesis;if(s&&(s.speaking||s.pending)){++speechToken;s.cancel();updateSpeechState(false)}}catch(e){}
  nextQuestion(); // the next card says its word itself (nextQuestion)
 }
@@ -2353,7 +2429,7 @@ function renderStudyControls(card){
  fb.appendChild(el("strong","",u.meaning+": "+meaningFor(item)));
  wordNote(fb);
  if(item["ex_"+targetLang])fb.appendChild(tgt(el("p","example",item["ex_"+targetLang])));
- if(item["ex_"+uiLang])fb.appendChild(el("p","",item["ex_"+uiLang]));
+ if(item["ex_"+explainLang()])fb.appendChild(el("p","",item["ex_"+explainLang()]));
  card.appendChild(fb);
  const row=el("div","row study-row");
  const hear=el("button","btn listen",u.repeat||u.listen);hear.type="button";hear.onclick=()=>say(spoken(),hear);row.appendChild(hear);
@@ -2387,7 +2463,7 @@ function answer(ok,btn){
  fb.appendChild(tgt(el("p","",shown(item))));
  fb.appendChild(el("p","",meaningFor(item)));
  wordNote(fb);
- const exK="ex_"+targetLang,trK="ex_"+uiLang;
+ const exK="ex_"+targetLang,trK="ex_"+explainLang();
  if(item[exK])fb.appendChild(tgt(el("p","example",item[exK])));
  if(item[trK])fb.appendChild(el("p","",item[trK]));
  if(gain===2)fb.appendChild(el("p","xp-note",pgU().easyXp));
@@ -3639,6 +3715,9 @@ function updateModeButtons(){
 
 $("targetLangPicker").addEventListener("change",e=>changeTargetLang(e.target.value));
 $("uiLangPicker").addEventListener("change",e=>changeUiLang(e.target.value));
+$("explainLangPicker")?.addEventListener("change",e=>changeExplainLang(e.target.value));
+$("micChatPicker")?.addEventListener("change",e=>changeMicLang("chat",e.target.value));
+$("micAskPicker")?.addEventListener("change",e=>changeMicLang("ask",e.target.value));
 $("headerUiLangPicker").addEventListener("change",e=>changeUiLang(e.target.value));
 
 // --- Mini translator / word search ---
@@ -3833,7 +3912,7 @@ DICT_UI.ar=Object.assign({},DICT_UI.en,{pos:{n:"اسم",v:"فعل",adj:"صفة",
  filters:[["","الكل"],["n","أسماء"],["v","أفعال"],["adj","صفات"],["phr","عبارات"]],wod:"كلمة اليوم",recent:"عمليات البحث الأخيرة",mine:"كلماتي",mineEmpty:"اضغط ☆ بجانب الكلمة لحفظها هنا.",tryT:"جرّب:",listen:"استمع",ex:"مثال",fromLessons:"من الدروس"});
 const dU=()=>DICT_UI[uiLang]||DICT_UI.en;
 const DICT={ix:null,loading:null,offline:false,retryAt:0,fails:0,pos:"",open:-1,corpus:null};
-function dictTr(e){return uiLang==="uk"?e.uk:uiLang==="fr"?(e.fr||e.en):uiLang==="ar"?(e.ar||e.en):e.en}
+function dictTr(e){const l=explainLang();return l==="uk"?e.uk:l==="fr"?(e.fr||e.en):l==="ar"?(e.ar||e.en):e.en}
 function dictMerge(list){
  const key=(w,p)=>w.toLowerCase()+"|"+p,byKey=new Map(),byW=new Map(),byPl=new Map();
  list.forEach(e=>{byKey.set(key(e.w,e.p),e);if(!byW.has(e.w.toLowerCase()))byW.set(e.w.toLowerCase(),e);if(e.pl)byPl.set(e.pl.toLowerCase(),e)});
@@ -4066,7 +4145,7 @@ function applyView(){
 }
 function setView(v){
  delete document.querySelector("main").dataset.ghome;const prev=view;if(v==="path"&&targetLang!=="nl")v="lesson";view=v;if(learningPath)learningPath.pauseSpeech();if(typeof gStop==="function")gStop();
- try{LerenAudio.cancelAdvance();if(prev!==v&&LerenAudio.state.status==="blocked")LerenAudio.stop();$("soundGate")?.remove()}catch(e){} // TEST-053: no sound or move left over from the previous screen
+ try{LerenAudio.cancelAdvance();if(prev!==v){++sayRequest;++TTS.tok;LerenAudio.stop()};$("soundGate")?.remove()}catch(e){} // TEST-053: no sound or move left over from the previous screen
  if(prev==="games"&&v!=="games"){if(gState&&gState.chat)aiRemember(gState);gState=null;}
  const wasGames=cardOwner==="games";{const c=$("card");if(c)c.classList.remove("ai-chat-card","lexi-b")} // TEST-033
  if(v==="path"){if(learningPath)learningPath.open();updateModeButtons()}
@@ -4107,7 +4186,9 @@ function guidedCourses(){
  let list=["nl"];try{if(R)list=R.available(localStorage).map(c=>c.id).filter(id=>id==="nl"||(window.LerenCourseData&&window.LerenCourseData[id])||(R.FILES&&R.FILES[id]))}catch(e){}
  // TEST-050 RC: English and French are honest about their size (counted from the course data, never hard-coded).
  const sub=id=>{if(id==="nl")return "A1.1 – A2";try{const st=window.LerenCoursePlayer.status(id,uiLang);return LerenToday.tr(uiLang).betaChip(st.total,st.levels)}catch(e){return ""}};
- return list.map(id=>[id,R?R.name(id,uiLang):id,sub(id)]);
+ // TEST-055B (QA-054-023): no course in the interface language itself (English explained in English showed Ukrainian translations);
+ // Settings already refuse that pair (changeTargetLang / changeUiLang).
+ return list.filter(id=>id!==uiLang).map(id=>[id,R?R.name(id,uiLang):id,sub(id)]);
 }
 function startGuidedOnboarding(){
  const G=LerenGuided;
@@ -4199,7 +4280,7 @@ function renderShellText(){
  const sb=$("settingsBtn");sb.replaceChildren(ico("settings"));sb.title=n.settings;sb.setAttribute("aria-label",n.settings);
  $("settingsTitle").textContent=n.settings;$("topicsTitle").textContent=n.topics;$("lblLevel").textContent=n.level;
  document.querySelectorAll(".sheet-x").forEach(x=>{x.replaceChildren(ico("close"));x.setAttribute("aria-label",n.close)});
- $("targetLabel").textContent=n.learn;$("uiLabel").textContent=n.expl;
+ renderLangRows();
  $("voiceRowLabel").textContent=n.voice;
  const saved=lsGet("leren_voice_"+targetLang,""),ru=getUI();
  $("voiceRowValue").textContent=recordedAvailable()&&useRecorded()?String((recVoice()==="f"?ru.voiceRecordedF:ru.voiceRecorded)||"").replace(/^🎙\s*/,""):saved?(""+saved).split("|")[1]||saved:n.voiceDevice;
@@ -4294,10 +4375,10 @@ function welcomeScreen(then,onTour){
 }
 // TEST-019 · First run: language + goal, «How much Dutch?», a short check or the basics (never forced); zero → first A1.1 lesson.
 const ONB_UI={
- uk:{lang:"Мова пояснень",next:"Далі",back:"‹ Назад",q:"Скільки нідерландської ти вже знаєш?",qHint:"Ніякого іспиту. Відповідь лише допоможе вибрати, з чого почати.",zero:"Починаю з нуля",zeroS:"Одразу відкриємо перший урок: привітання й знайомство",words:"Знаю кілька слів",wordsS:"Наприклад: hallo, dank je, ja, nee",speak:"Можу трохи говорити",speakS:"Можу сказати кілька простих речень",how:"Як почнемо?",howHint:"Обидва шляхи ведуть до уроків. Перевірку можна пройти й пізніше або не проходити зовсім.",check:"Пройти коротку перевірку",checkS:"12 коротких питань · приблизно 3 хв · це не іспит",basics:"Почати з основ",basicsS:"Перший урок: привітання й знайомство"},
- en:{lang:"Explanation language",next:"Next",back:"‹ Back",q:"How much Dutch do you already know?",qHint:"No exam. Your answer only helps us choose where to start.",zero:"Starting from zero",zeroS:"We open the first lesson right away: greetings and introductions",words:"I know a few words",wordsS:"For example: hallo, dank je, ja, nee",speak:"I can speak a little",speakS:"I can say a few simple sentences",how:"How shall we start?",howHint:"Both ways lead to the lessons. You can take the check later, or not at all.",check:"Take a short check",checkS:"12 short questions · about 3 min · not an exam",basics:"Start with the basics",basicsS:"First lesson: greetings and introductions"},
- fr:{lang:"Langue des explications",next:"Suivant",back:"‹ Retour",q:"Quel est ton niveau de néerlandais ?",qHint:"Pas d’examen. Ta réponse nous aide seulement à choisir par où commencer.",zero:"Je pars de zéro",zeroS:"On ouvre tout de suite la première leçon : saluer et se présenter",words:"Je connais quelques mots",wordsS:"Par exemple : hallo, dank je, ja, nee",speak:"Je parle un peu",speakS:"Je peux dire quelques phrases simples",how:"Comment commencer ?",howHint:"Les deux chemins mènent aux leçons. Tu peux faire le bilan plus tard, ou pas du tout.",check:"Faire un court bilan",checkS:"12 questions courtes · environ 3 min · pas un examen",basics:"Commencer par les bases",basicsS:"Première leçon : saluer et se présenter"},
- ar:{lang:"لغة الشرح",next:"التالي",back:"عودة ›",q:"كم تعرف من الهولندية؟",qHint:"لا يوجد امتحان. إجابتك تساعدنا فقط في اختيار نقطة البداية.",zero:"أبدأ من الصفر",zeroS:"نفتح الدرس الأول فوراً: التحية والتعارف",words:"أعرف بعض الكلمات",wordsS:"مثلاً: hallo، dank je، ja، nee",speak:"أستطيع التحدث قليلاً",speakS:"أستطيع قول بعض الجمل البسيطة",how:"كيف نبدأ؟",howHint:"كلا الطريقين يقود إلى الدروس. يمكنك إجراء الاختبار لاحقاً أو عدم إجرائه.",check:"إجراء اختبار قصير",checkS:"١٢ سؤالاً قصيراً · نحو ٣ دقائق · ليس امتحاناً",basics:"البدء بالأساسيات",basicsS:"الدرس الأول: التحية والتعارف"}
+ uk:{lang:"Мова інтерфейсу й пояснень",next:"Далі",back:"‹ Назад",q:"Скільки нідерландської ти вже знаєш?",qHint:"Ніякого іспиту. Відповідь лише допоможе вибрати, з чого почати.",zero:"Починаю з нуля",zeroS:"Одразу відкриємо перший урок: привітання й знайомство",words:"Знаю кілька слів",wordsS:"Наприклад: hallo, dank je, ja, nee",speak:"Можу трохи говорити",speakS:"Можу сказати кілька простих речень",how:"Як почнемо?",howHint:"Обидва шляхи ведуть до уроків. Перевірку можна пройти й пізніше або не проходити зовсім.",check:"Пройти коротку перевірку",checkS:"12 коротких питань · приблизно 3 хв · це не іспит",basics:"Почати з основ",basicsS:"Перший урок: привітання й знайомство"},
+ en:{lang:"Interface and explanation language",next:"Next",back:"‹ Back",q:"How much Dutch do you already know?",qHint:"No exam. Your answer only helps us choose where to start.",zero:"Starting from zero",zeroS:"We open the first lesson right away: greetings and introductions",words:"I know a few words",wordsS:"For example: hallo, dank je, ja, nee",speak:"I can speak a little",speakS:"I can say a few simple sentences",how:"How shall we start?",howHint:"Both ways lead to the lessons. You can take the check later, or not at all.",check:"Take a short check",checkS:"12 short questions · about 3 min · not an exam",basics:"Start with the basics",basicsS:"First lesson: greetings and introductions"},
+ fr:{lang:"Langue de l’interface et des explications",next:"Suivant",back:"‹ Retour",q:"Quel est ton niveau de néerlandais ?",qHint:"Pas d’examen. Ta réponse nous aide seulement à choisir par où commencer.",zero:"Je pars de zéro",zeroS:"On ouvre tout de suite la première leçon : saluer et se présenter",words:"Je connais quelques mots",wordsS:"Par exemple : hallo, dank je, ja, nee",speak:"Je parle un peu",speakS:"Je peux dire quelques phrases simples",how:"Comment commencer ?",howHint:"Les deux chemins mènent aux leçons. Tu peux faire le bilan plus tard, ou pas du tout.",check:"Faire un court bilan",checkS:"12 questions courtes · environ 3 min · pas un examen",basics:"Commencer par les bases",basicsS:"Première leçon : saluer et se présenter"},
+ ar:{lang:"لغة الواجهة والشرح",next:"التالي",back:"عودة ›",q:"كم تعرف من الهولندية؟",qHint:"لا يوجد امتحان. إجابتك تساعدنا فقط في اختيار نقطة البداية.",zero:"أبدأ من الصفر",zeroS:"نفتح الدرس الأول فوراً: التحية والتعارف",words:"أعرف بعض الكلمات",wordsS:"مثلاً: hallo، dank je، ja، nee",speak:"أستطيع التحدث قليلاً",speakS:"أستطيع قول بعض الجمل البسيطة",how:"كيف نبدأ؟",howHint:"كلا الطريقين يقود إلى الدروس. يمكنك إجراء الاختبار لاحقاً أو عدم إجرائه.",check:"إجراء اختبار قصير",checkS:"١٢ سؤالاً قصيراً · نحو ٣ دقائق · ليس امتحاناً",basics:"البدء بالأساسيات",basicsS:"الدرس الأول: التحية والتعارف"}
 };
 const LANG_NAMES={uk:"Українська",en:"English",fr:"Français",ar:"العربية"};
 const START_KEY="leren_start_known_v1"; // zero | words | speak — the answer to the first-run question (no progress is changed)
@@ -4714,19 +4795,53 @@ function gameDone(id,xp){
  lsSet("leren_week",w);
  saveStore();updateStats();
 }
-function gHead(title,sub,keep){
+// Typical single round, in minutes. Difficulty describes the exercise, not the language level.
+const gameInfo={story:[2,6],ai:[2,5],ask:[3,5],dlg:[2,3],rp:[2,4],sp:[3,4],bl:[2,1],mm:[1,3],dc:[3,4],md:[2,4],om:[3,4],ks:[2,4],wb:[1,3],kamer:[1,5],kamer1:[1,5],afval:[2,4]};
+const gameCopy=()=>({
+ uk:["хв","Легко","Середньо","Складно","Озвучування гри","Переклад","Ти"],
+ en:["min","Easy","Medium","Hard","Game speech","Translation","You"],
+ fr:["min","Facile","Moyen","Difficile","Voix du jeu","Traduction","Toi"],
+ ar:["د","سهل","متوسط","صعب","صوت اللعبة","الترجمة","أنت"]
+}[uiLang]);
+function gameEstimate(id){
+ const [level,min]=gameInfo[id],t=gameCopy();
+ return t[level]+" · ≈ "+min+" "+t[0];
+}
+let gameMuted=false;
+function gameVoiceOff(){return gameMuted&&view==="games"&&!!document.querySelector("#card .g-voice:not(.g-room-voice)")}
+function gameToolbar(top,id,title){
+ const art=el("img","g-mini");art.src=gameArt(id);art.alt="";art.width=72;art.height=48;
+ const body=el("div","g-center"),meter=el("progress","g-meter");
+ meter.max=100;meter.value=0;meter.setAttribute("aria-label",title);
+ body.append(el("small","",gameEstimate(id)),meter);
+ const sound=el("button","g-voice");sound.type="button";sound.setAttribute("aria-label",gameCopy()[4]);
+ // The room stage has its own full-screen controls and persistent voice choice.
+ const room=id==="kamer"||id==="kamer1";
+ if(room)sound.classList.add("g-room-voice");
+ const muted=()=>room?lsGet("leren_kamer_mute",0)===1:gameMuted;
+ const sync=()=>{sound.setAttribute("aria-pressed",String(!muted()));sound.textContent=muted()?"🔇":"🔊"};
+ sound.onclick=()=>{
+  if(room)lsSet("leren_kamer_mute",muted()?0:1);else gameMuted=!gameMuted;
+  if(muted())LerenLessonWidgets.stop();sync()
+ };sync();
+ top.append(art,body,sound);
+}
+function gHead(id,title,sub,keep){
  if(!keep)gStop();cardOwner="games";delete document.querySelector("main").dataset.ghome;
  document.querySelector("main").dataset.gplay=gState&&(gState.chat||gState.lexiRetry)?"lexi":"game";
  $("prog").textContent=title;$("rnd").textContent=sub||"";gBar(0);
  const card=$("card");card.classList.remove("ai-chat-card","lexi-b");card.replaceChildren(); // TEST-033: screen classes never leak to the next game
- const top=el("div","g-top");const examBack=gState&&gState.fromExam?window[gState.fromExam===true?"EXAM11":gState.fromExam]:null,fromExam=!!examBack;const back=el("button","g-back",fromExam?({uk:"← Іспит",fr:"← Examen",ar:"→ الامتحان"}[uiLang]||"← Exam"):gU().back);back.type="button";back.onclick=()=>{if(examBack){if(gState.chat)aiRemember(gState);gStop();examBack.open()}else renderGamesHome()};top.appendChild(back);card.appendChild(top);
+ const top=el("div","g-top");const examBack=gState&&gState.fromExam?window[gState.fromExam===true?"EXAM11":gState.fromExam]:null,fromExam=!!examBack;const back=el("button","g-back",fromExam?({uk:"← Іспит",fr:"← Examen",ar:"→ الامتحان"}[uiLang]||"← Exam"):gU().back);back.type="button";back.onclick=()=>{LerenLessonWidgets.stop();if(examBack){if(gState.chat)aiRemember(gState);gStop();examBack.open()}else renderGamesHome()};top.appendChild(back);if(!fromExam)gameToolbar(top,id,title);card.appendChild(top);
  return card;
 }
-function gBar(p){const value=String(Math.round(Math.max(0,Math.min(1,p))*100));$("barfill").style.width=value+"%";$("barfill").parentElement.setAttribute("aria-valuenow",value)}
+function gBar(p){const value=String(Math.round(Math.max(0,Math.min(1,p))*100));$("barfill").style.width=value+"%";$("barfill").parentElement.setAttribute("aria-valuenow",value);const meter=$("card").querySelector(".g-meter");if(meter)meter.value=Number(value)}
 function speakSeq(lines,i=0){ // dialogue with two voices
  try{const s=window.speechSynthesis;if(!s)return;LerenAudio.stop();
   const voices=s.getVoices().filter(v=>v.lang.toLowerCase().startsWith("nl"));
-  ttsSpeak(lines.map(([who,t])=>{const u=new SpeechSynthesisUtterance(t);u.lang="nl-BE";u.rate=.8;
+  const bubbles=$("card").querySelectorAll(".rp-thread .g-bub");
+  ttsSpeak(lines.map(([who,t],index)=>{const u=new SpeechSynthesisUtterance(t);u.lang="nl-BE";u.rate=.8;
+   const b=bubbles[index];
+   if(b){u.onstart=()=>{if(b.isConnected){updateSpeechState(true,b);b.scrollIntoView({block:"nearest"})}};u.onend=u.onerror=()=>{if(b.classList.contains("is-speaking"))updateSpeechState(false)}}
    if(voices.length>1)u.voice=voices[who==="A"?0:1];else{const v=voices[0];if(v)u.voice=v;u.pitch=who==="A"?1.15:.8}
    return u}));
  }catch(e){}
@@ -4858,7 +4973,7 @@ function wbStart(){
  if(!window.LerenWordBuilder){toast(gU().nlOnly);return}
  if(window.LerenLazy)LerenLazy.gate($("card"),"word-builder"); // release 283: the game's stylesheet loads with the game
  gState={wb:1};
- LerenWordBuilder.start({lang:()=>uiLang,words:()=>wbCourseWords(),picture:icon=>{if(String(icon).startsWith('<')){const d=el("div","wb-emoji");d.innerHTML=icon;return d}return window.LerenEmoji?LerenEmoji.make(icon,'wb-emoji'):null},head:(t,s)=>gHead(t,s,true),bar:gBar,say:t=>say(t),mistake:t=>logMistake(t,"wb"),
+ LerenWordBuilder.start({lang:()=>uiLang,words:()=>wbCourseWords(),picture:icon=>{if(String(icon).startsWith('<')){const d=el("div","wb-emoji");d.innerHTML=icon;return d}return window.LerenEmoji?LerenEmoji.make(icon,'wb-emoji'):null},head:(t,s)=>gHead("wb",t,s,true),bar:gBar,say:t=>say(t),mistake:t=>logMistake(t,"wb"),
   done:xp=>{if(xp)toast(gU().pts(xp));gameDone("wb",xp)},home:renderGamesHome});
 }
 // --- 13. Kamer van Pieter: CSS-3D room (A2, modules/kamer) ---
@@ -4866,14 +4981,14 @@ function kamer1Start(){
  if(!window.LerenKamer){toast(gU().nlOnly);return}
  if(window.LerenLazy)LerenLazy.gate($("card"),"kamer"); // release 283: the game's stylesheet loads with the game
  gState={kamer1:1};
- LerenKamer.startA1({lang:()=>uiLang,head:(t,s)=>gHead(t,s,true),bar:gBar,say:t=>say(t),icon:e=>window.LerenEmoji?LerenEmoji.make(e,"k-pic"):null,mistake:t=>logMistake(t,"kamer1"),
+ LerenKamer.startA1({lang:()=>uiLang,head:(t,s)=>gHead("kamer1",t,s,true),bar:gBar,say:t=>say(t),icon:e=>window.LerenEmoji?LerenEmoji.make(e,"k-pic"):null,mistake:t=>logMistake(t,"kamer1"),
   done:xp=>{if(xp)toast(gU().pts(xp));gameDone("kamer1",xp)},home:renderGamesHome});
 }
 function kamerStart(){
  if(!window.LerenKamer){toast(gU().nlOnly);return}
  if(window.LerenLazy)LerenLazy.gate($("card"),"kamer"); // release 283: the game's stylesheet loads with the game
  gState={kamer:1};
- LerenKamer.start({lang:()=>uiLang,head:(t,s)=>gHead(t,s,true),bar:gBar,say:t=>say(t),icon:e=>window.LerenEmoji?LerenEmoji.make(e,"k-pic"):null,mistake:t=>logMistake(t,"kamer"),
+ LerenKamer.start({lang:()=>uiLang,head:(t,s)=>gHead("kamer",t,s,true),bar:gBar,say:t=>say(t),icon:e=>window.LerenEmoji?LerenEmoji.make(e,"k-pic"):null,mistake:t=>logMistake(t,"kamer"),
   done:xp=>{if(xp)toast(gU().pts(xp));gameDone("kamer",xp)},home:renderGamesHome});
 }
 // --- 14. «In welke bak?»: sort Belgian waste (modules/afval). The game and its pictures load only when it is opened. ---
@@ -4884,7 +4999,7 @@ function afvalStart(){
  const open=()=>{
   if(!window.LerenAfval||!window.LerenAfvalArt){toast(AFVAL_FAIL[uiLang]||AFVAL_FAIL.en);return}
   gState={afval:1};
-  LerenAfval.start({lang:()=>uiLang,head:(t,s)=>gHead(t,s,true),bar:gBar,say:(t,o)=>{if(o&&o.auto&&!autoSpeech)return;say(t)},mistake:t=>logMistake(t,"afval"),
+  LerenAfval.start({lang:()=>uiLang,head:(t,s)=>gHead("afval",t,s,true),bar:gBar,say:(t,o)=>{if(o&&o.auto&&!autoSpeech)return;say(t)},mistake:t=>logMistake(t,"afval"),
    done:xp=>{if(xp)toast(gU().pts(xp));gameDone("afval",xp)},home:renderGamesHome});
  };
  if(window.LerenLazy)LerenLazy.gate($("card"),"afval");
@@ -4922,7 +5037,7 @@ function ksScheme(rows){ // mini visual: how the sheet is laid out and folded
  const w=el("div","ks-scroll");w.appendChild(t);return w;
 }
 function ksStart(){
- const u=ksU(),card=gHead(u.title,"");
+ const u=ksU(),card=gHead("ks",u.title,"");
  const hero=el("div","ks-hero");hero.append(el("h2","",u.hook),el("p","",u.hookS),el("div","ks-formula",u.formula));card.appendChild(hero);
  const st=el("ol","ks-steps");u.steps.forEach(([ic,t,d])=>{const li=el("li");li.append(el("span","ks-ic",ic),el("strong","",t),el("p","",d));st.appendChild(li)});card.appendChild(st);
  card.appendChild(el("h3","ks-h",u.scheme));
@@ -4945,7 +5060,7 @@ function ksStart(){
  gBar(0);
 }
 function ksRender(){
- const u=ksU(),s=gState,card=gHead(u.title,s.round===1?u.r1:u.r2);
+ const u=ksU(),s=gState,card=gHead("ks",u.title,s.round===1?u.r1:u.r2);
  card.appendChild(el("p","g-hint",s.round===1?u.r1h:u.r2h));
  const t=el("table","ks-tab ks-train");
  const h=el("tr");[u.cInf,u.cIk,u.cPast,u.cPerf].forEach((x,i)=>h.appendChild(el("th",(s.round===1?i:!i)?"hid":"",x)));t.appendChild(h);
@@ -4978,7 +5093,7 @@ function ksNext(){
  else ksRender();
 }
 function ksEnd(){
- const u=ksU(),s=gState,card=gHead(u.title,u.done);
+ const u=ksU(),s=gState,card=gHead("ks",u.title,u.done);
  const ok=Object.values(s.res).filter(Boolean).length,all=s.rows.length*2;
  const bad=s.rows.filter((_,i)=>s.res["a"+i]===false||s.res["b"+i]===false);
  bad.forEach(r=>logMistake(r.w+": "+r.ik+" · "+r.past+" · "+r.perf,"ks"));
@@ -5030,9 +5145,9 @@ function wbCourseWords(lv=curLevel){
  return levelItems(lv).flatMap(x=>{const m=/^(de|het) ([a-zë]{3,11})$/.exec(String(x.nl||""));const pic=String(x.icon||""),verified=(pic.startsWith('<img class="card-3d"')||!!(window.LerenCard3D&&LerenCard3D[pic]))&&(!window.LerenPictureCheck||x.picture==="ok");if(!m||seen.has(m[2])||!verified)return [];seen.add(m[2]);return [[m[2],m[1],"",x.uk,x.en,x.fr,x.ar,x.icon]]});
 }
 const gameStart=id=>({story:storyMap,ai:aiStart,ask:askStart,dlg:dlgPick,rp:rpPick,sp:spStart,bl:blStart,mm:mmStart,dc:dcStart,md:mdStart,om:omStart,ks:ksStart,wb:wbStart,kamer:kamerStart,kamer1:kamer1Start,afval:afvalStart})[id];
-const gameArt=id=>id==="wb"?"./img/games/wb-v114.webp":id==="kamer"?"./img/games/kamer-v186.webp":id==="kamer1"?"./img/games/kamer1-v196.jpg":id==="afval"?"./img/games/afval-v295.webp":"./img/games/"+id+"-v111.webp";
+const gameArt=id=>id==="wb"?"./img/games/wb-v114.webp":id==="kamer"?"./img/games/kamer-v186.webp":id==="kamer1"?"./img/games/kamer1-v196.jpg":id==="afval"?"./img/games/afval-v295.webp?v=301":"./img/games/"+id+"-v111.webp";
 // Games of the current level that open right now (not the AI chat: the home page has its own «Meet Lexi» block).
-function gameCards(){const g=gU();return GAMES.filter(([id,,nl])=>id!=="ai"&&gameForLevel(id)&&!(nl&&targetLang!=="nl")&&!(id==="ask"&&!AI_ENDPOINT)).map(([id])=>({id,title:g[id],text:g[id+"S"]||"",art:gameArt(id)}))}
+function gameCards(){const g=gU();return GAMES.filter(([id,,nl])=>id!=="ai"&&gameForLevel(id)&&!(nl&&targetLang!=="nl")&&!(id==="ask"&&!AI_ENDPOINT)).map(([id])=>({id,title:g[id],text:(g[id+"S"]||"")+" · "+gameEstimate(id),art:gameArt(id)}))}
 function renderGamesHome(){
  // Release 283: the two games with their own stylesheet get it now, so they open without waiting.
  if(window.LerenLazy){LerenLazy.style("kamer");LerenLazy.style("word-builder")}
@@ -5050,12 +5165,13 @@ function renderGamesHome(){
   const best={bl:rec.bl!=null?g.best+": "+rec.bl:"",mm:rec.mm!=null?g.best+": "+rec.mm+" "+g.moves.toLowerCase():""}[id]||"";
   const art=el("img","g-art");art.src=gameArt(id);art.alt=altU().game(id==="ai"?aiTitle():g[id]);art.width=600;art.height=400;art.decoding="async";art.loading=["story","ai","ask"].includes(id)?"eager":"lazy";
   b.append(art,el("strong","",id==="ai"?aiTitle():g[id]),el("span","g-s",g[id+"S"]));b.setAttribute("aria-label",(id==="ai"?aiTitle():g[id])+". "+(g[id+"S"]||""));
+  const info=gameEstimate(id);b.appendChild(el("span","g-estimate",info));b.setAttribute("aria-label",b.getAttribute("aria-label")+". "+info);
   if(best)b.appendChild(el("span","g-best",best));
   if(w.played.includes(id))b.classList.add("played");
   if(nl&&targetLang!=="nl")b.classList.add("off");
   if((id==="ai"||id==="ask")&&!AI_ENDPOINT)return;
   if(id==="story")b.classList.add("wide");
-  b.onclick=()=>{if(nl&&targetLang!=="nl"){toast(g.nlOnly);return}gameStart(id)()};
+  b.onclick=()=>{if(nl&&targetLang!=="nl"){toast(g.nlOnly);return}window.scrollTo({top:0,behavior:"instant"});gameStart(id)()};
   grid.appendChild(b);
  });
  card.appendChild(grid);
@@ -5134,10 +5250,10 @@ const OM_UI={
   alt:"يقال هذا أيضًا في بلجيكا. في الدرس يُعلَّم عادةً: ",pickConj:"أي أداة ربط تناسب؟",ruleWant:"want → الفعل في المكان الثاني كالمعتاد",ruleOmdat:"omdat → الفعل في النهاية",
   ok:"صحيح!",no:"ليس تمامًا.",listen:"🔊 استمع",score:"من المحاولة الأولى",again:"مرة أخرى",other:"تمارين أخرى"}};
 const omU=()=>OM_UI[uiLang]||OM_UI.uk;
-const omTr=it=>it[uiLang]||it.en;
+const omTr=it=>it[explainLang()]||it.en;
 const omCount=8;
 function omStart(){
- const g=gU(),o=omU(),card=gHead(g.om,o.menu);
+ const g=gU(),o=omU(),card=gHead("om",g.om,o.menu);
  card.appendChild(el("p","om-rule",o.rule));
  const list=el("div","g-list");
  [["one","🎯"],["wo","⇄"],["two","🎯🎯"]].forEach(([m,ic])=>{const b=el("button","opt g-pick");b.type="button";
@@ -5168,7 +5284,7 @@ function omFlip(before,mover){ // FLIP: every word glides to its new place, the 
 }
 function omChip(it,k,cls){const c=el("span","om-chip"+(cls?" "+cls:""),it.w[k]);c.dataset.k=k;return tgt(c)}
 function omRender(){
- const s=gState,g=gU(),o=omU(),it=s.cur,card=gHead(g.om,(s.i+1)+" / "+s.deck.length,true);gBar(s.i/s.deck.length);
+ const s=gState,g=gU(),o=omU(),it=s.cur,card=gHead("om",g.om,(s.i+1)+" / "+s.deck.length,true);gBar(s.i/s.deck.length);
  const hint=el("p","om-hint"+(s.msg?" bad":""),s.msg||(s.step==="verb"?(it.two?o.tapVerb2:o.tapVerb):s.step==="gap"?o.tapGap:s.step==="pick"?o.pickConj:""));hint.id="omHint";s.msg="";
  if(s.step==="done"&&s.om!=="wo"){hint.textContent="✓ "+o.ruleOmdat;hint.classList.add("good")}
  if(s.step!=="done"||s.om!=="wo")card.appendChild(hint);
@@ -5224,7 +5340,7 @@ function omGap(p,b){
   const h=$("omHint");if(h){h.textContent=p===it.vi?o.sameGap:it.two?o.wrongGap2:o.wrongGap;h.classList.add("bad")}return}
  const before=omRects();s.alt=it.two&&p===L;s.order=omOrder(it,s.alt);s.step="done";
  const pts=s.tries?1:3;if(!s.tries)s.score++;s.xp+=pts;slipLog("omdat",!s.tries);
- omRender();omFlip(before,String(it.vi));setTimeout(()=>say(omSay()),omReduce()?0:650);
+ omRender();omFlip(before,String(it.vi));setTimeout(()=>{if(view==="games"&&gState===s&&s.cur===it&&s.step==="done")say(omSay())},omReduce()?0:650);
 }
 function omAnswer(c){
  const s=gState;if(s.step!=="pick")return;s.ans=c;
@@ -5232,7 +5348,7 @@ function omAnswer(c){
  s.step="done";omRender();say(omSay());
 }
 function omEnd(){
- const s=gState,g=gU(),o=omU(),card=gHead(g.om,o[s.om]);gBar(1);
+ const s=gState,g=gU(),o=omU(),card=gHead("om",g.om,o[s.om]);gBar(1);
  card.append(el("p","g-big","⭐ "+s.score+" / "+s.deck.length),el("p","g-done",o.score+" · "+g.pts(s.xp)));
  const row=el("div","row");const again=el("button","btn primary",o.again);again.type="button";again.id="nx";again.onclick=()=>omPlay(s.om);
  const other=el("button","btn",o.other);other.type="button";other.onclick=omStart;row.append(again,other);card.appendChild(row);
@@ -5241,20 +5357,20 @@ function omEnd(){
 
 // --- 1. dialogue puzzle ---
 function dlgPick(){
- const g=gU(),card=gHead(g.dlg,g.pick);
+ const g=gU(),card=gHead("dlg",g.dlg,g.pick);
  const list=el("div","g-list");
  DIALOGUES.filter(d=>(d.lvl||"a11")===curLevel).forEach(d=>{const b=el("button","opt g-pick");b.type="button";b.append(el("span","g-ic",d.icon),el("span","",gTr(d.title)));b.onclick=()=>dlgStart(d);list.appendChild(b)});
  card.appendChild(list);
 }
 function dlgStart(d){gState={d,order:shuffle(d.lines.map((_,i)=>i)),placed:[],locked:[],tries:0,done:false};while(gState.order.every((v,i)=>v===i))gState.order=shuffle(gState.order);dlgRender()}
 function dlgRender(){
- const g=gU(),s=gState,d=s.d,card=gHead(g.dlg,gTr(d.title));
+ const g=gU(),s=gState,d=s.d,card=gHead("dlg",g.dlg,gTr(d.title));
  card.appendChild(el("p","g-hint",s.done?g.solved:g.order));
  const seq=el("div","g-seq");
  s.placed.forEach((li,pos)=>{const l=d.lines[li];const b=el("button","g-line "+(l[0]==="A"?"a":"b")+(s.locked.includes(pos)||s.done?" ok":""));b.type="button";
   b.append(el("small","",(l[0]==="A"?d.a:d.b)),tgt(el("span","",l[1])));
   if(s.done)b.appendChild(el("em","",dlgLineTr(l)));
-  b.onclick=()=>{if(s.done){say(l[1],b);return}if(s.locked.includes(pos))return;s.placed.splice(pos);s.locked=s.locked.filter(x=>x<pos);dlgRender()};
+  b.onclick=()=>{if(s.done){say(l[1],b,null,1,false,"phrase",l[0]);return}if(s.locked.includes(pos))return;s.placed.splice(pos);s.locked=s.locked.filter(x=>x<pos);dlgRender()};
   seq.appendChild(b)});
  card.appendChild(seq);
  if(!s.done){
@@ -5281,7 +5397,7 @@ const RP_ROLES={Apotheker:{uk:"фармацевт",en:"pharmacist",fr:"pharmacie
  "Patiënt":{uk:"пацієнт",en:"patient",fr:"patient",ar:"مريض"},Reiziger:{uk:"пасажир",en:"passenger",fr:"voyageur",ar:"مسافر"},Chauffeur:{uk:"водій",en:"driver",fr:"chauffeur",ar:"سائق"}};
 const rpRoleName=n=>(RP_ROLES[n]&&(RP_ROLES[n][uiLang]||RP_ROLES[n].en))||n; // people's names stay as they are
 function rpPick(){
- const g=gU(),card=gHead(g.rp,g.pick);
+ const g=gU(),card=gHead("rp",g.rp,g.pick);
  const opts=el("div","g-opts-row");
  const lvl=lsGet("leren_rp_level",1),role=lsGet("leren_rp_role","B");
  const mk=(label,vals,cur,key)=>{const w=el("div","g-seg");w.appendChild(el("small","",label));vals.forEach(([v,t])=>{const b=el("button","seg-btn");b.type="button";b.setAttribute("aria-pressed",String(v===cur));b.textContent=t;b.onclick=()=>{lsSet(key,v);rpPick()};w.appendChild(b)});return w};
@@ -5291,19 +5407,49 @@ function rpPick(){
  DIALOGUES.filter(d=>(d.lvl||"a11")===curLevel).forEach(d=>{const b=el("button","opt g-pick");b.type="button";b.append(el("span","g-ic",d.icon),el("span","",gTr(d.title)+" · "+rpRoleName(role==="A"?d.a:d.b)));b.onclick=()=>rpStart(d,role,lvl);list.appendChild(b)});
  card.appendChild(list);
 }
+function rpMessage(chat,s,i){
+ const [who,text]=s.d.lines[i],name=who==="A"?s.d.a:s.d.b,mine=who===s.role;
+ const b=el("button","g-bub listen "+(mine?"me":"them"));b.type="button";
+ const avatar=el("img","rp-avatar");avatar.alt="";avatar.width=36;avatar.height=36;
+ const portrait={Alex:"468",Sam:"469-200d-1f9b0",Tom:"468",Eric:"9d1",Ivan:"468",Peter:"468",Sanne:"469",Olena:"469-200d-1f9b0",Juf:"469",Mama:"469",Assistente:"9d1-200d-2695",Milan:"466",Suzana:"469",Sina:"469-200d-1f9b0",Apotheker:"9d1-200d-2695",Praktijk:"9d1-200d-2695",Bakker:"9d1-200d-1f373",Chauffeur:"468"}[name]||"9d1";
+ avatar.src="./img/emoji/card-1f"+portrait+".png";
+ const translated=el("em","",dlgLineTr(s.d.lines[i]));translated.hidden=!!s.hideTranslation;
+ const label=rpRoleName(name)+(mine?" · "+gameCopy()[6]:"");
+ b.append(avatar,el("small","",label),tgt(el("span","",text)),translated);
+ b.onclick=()=>say(text,b,null,1,false,"phrase",who);
+ chat.appendChild(b);
+ return b;
+}
+// Keep the newest reply in view when Chrome resizes its address bar or rotates.
+window.addEventListener("resize",()=>{
+ const chat=document.querySelector("#card .rp-thread");
+ if(chat)chat.scrollTop=chat.scrollHeight;
+});
+function rpChat(card,s){
+ const tools=el("div","rp-tools"),toggle=el("button","rp-translation",gameCopy()[5]);
+ toggle.type="button";toggle.setAttribute("aria-pressed",String(!s.hideTranslation));
+ tools.append(el("strong","",gTr(s.d.title)),toggle);
+ const chat=el("div","g-chat rp-thread");chat.tabIndex=0;chat.setAttribute("role","log");chat.setAttribute("aria-label",gTr(s.d.title));
+ const follow=()=>{chat.scrollTop=chat.scrollHeight};
+ toggle.onclick=()=>{
+  s.hideTranslation=!s.hideTranslation;
+  toggle.setAttribute("aria-pressed",String(!s.hideTranslation));
+  chat.querySelectorAll("em").forEach(e=>e.hidden=s.hideTranslation);follow();
+ };
+ if(s.d.hint)chat.appendChild(el("p","g-hint",s.d.hint));
+ s.log.forEach(i=>rpMessage(chat,s,i));card.append(tools,chat);
+ requestAnimationFrame(follow);return chat;
+}
 function rpStart(d,role,lvl){gState={d,role,lvl,i:0,log:[],ok:0,tiles:null,placed:[]};rpStep()}
-function rpStep(){
+function rpStep(voice=true){
  const s=gState,d=s.d;
  while(s.i<d.lines.length&&d.lines[s.i][0]!==s.role){s.log.push(s.i);s.i++}
  rpRender();
- const last=s.log[s.log.length-1];if(last!=null&&d.lines[last][0]!==s.role)say(d.lines[last][1]);
+ const last=s.log[s.log.length-1];if(voice&&last!=null&&d.lines[last][0]!==s.role)say(d.lines[last][1],$("card").querySelector(".rp-thread .g-bub:last-child"),null,1,false,"phrase",d.lines[last][0]);
 }
 function rpRender(){
- const g=gU(),s=gState,d=s.d,card=gHead(g.rp,gTr(d.title));
- card.appendChild(el("p","g-hint",d.hint));
- const chat=el("div","g-chat");
- s.log.forEach(i=>{const l=d.lines[i],mine=l[0]===s.role;const b=el("div","g-bub "+(mine?"me":"them"));b.append(el("small","",mine?(l[0]==="A"?d.a:d.b)+" (jij)":(l[0]==="A"?d.a:d.b)),tgt(el("span","",l[1])),el("em","",dlgLineTr(l)));b.onclick=()=>say(l[1]);chat.appendChild(b)});
- card.appendChild(chat);gBar(s.log.length/d.lines.length);
+ const g=gU(),s=gState,d=s.d,card=gHead("rp",g.rp,gTr(d.title));
+ const chat=rpChat(card,s);gBar(s.log.length/d.lines.length);
  if(s.i>=d.lines.length){
   const xp=s.ok*5+10;card.appendChild(el("p","g-done",g.wellDone+" "+g.pts(xp)));
   const row=el("div","row");const pl=el("button","btn",g.play);pl.type="button";pl.onclick=()=>speakSeq(d.lines);const nx=el("button","btn primary",g.again);nx.type="button";nx.id="nx";nx.onclick=rpPick;row.append(pl,nx);card.appendChild(row);
@@ -5312,7 +5458,19 @@ function rpRender(){
  const line=d.lines[s.i],target=line[1];
  const turn=el("div","g-turn");turn.append(el("strong","",g.yourTurn+" "),el("span","",dlgLineTr(line)));card.appendChild(turn);
  let answered=false;
- const done=()=>{if(answered||gState!==s||view!=="games"||!turn.isConnected)return;answered=true;s.ok++;s.log.push(s.i);s.i++;s.tiles=null;s.placed=[];say(target);setTimeout(()=>{if(gState===s&&view==="games"&&turn.isConnected)rpStep()},Math.min(4200,900+target.length*55))};
+ const done=()=>{if(answered||gState!==s||view!=="games"||!turn.isConnected)return;answered=true;s.ok++;s.log.push(s.i);s.i++;s.tiles=null;s.placed=[];
+  // Wait for the clip or device voice. Recover if the browser never reports completion.
+  let advanced=false;
+  const advance=status=>{
+   if(advanced)return;
+   advanced=true;clearTimeout(watchdog);
+   if(gState===s&&view==="games"&&turn.isConnected)rpStep(status==="ended"||status==="failed");
+  };
+  const watchdog=setTimeout(()=>advance("timeout"),30000);
+  const bubble=rpMessage(chat,s,s.i-1);chat.scrollTop=chat.scrollHeight;
+  for(const control of card.querySelectorAll(".g-list button,.g-built button,.bank button"))control.disabled=true;
+  try{Promise.resolve(say(target,bubble,null,1,false,"phrase",s.role)).then(advance,()=>advance("failed"))}catch(e){advance("failed")}
+ };
  if(s.lvl===1){
   const others=DIALOGUES.flatMap(x=>x.lines.map(l=>l[1])).filter(t=>t!==target);
   const opts=shuffle([target,...shuffle(others).slice(0,2)]);
@@ -5350,7 +5508,7 @@ function spCheck(qd,alts){
 }
 function spStart(){gState={list:shuffle(SPEAK_Q.filter(q=>(q.lvl||"a11")===curLevel)).slice(0,6),i:0,ok:0};spRender()}
 function spRender(res){
- const g=gU(),s=gState,card=gHead(g.sp,g.spQ+" "+Math.min(s.i+1,s.list.length)+" / "+s.list.length);gBar(s.i/s.list.length);
+ const g=gU(),s=gState,card=gHead("sp",g.sp,g.spQ+" "+Math.min(s.i+1,s.list.length)+" / "+s.list.length);gBar(s.i/s.list.length);
  if(s.i>=s.list.length){const xp=s.ok*10+10;card.appendChild(el("p","g-done",s.ok+" / "+s.list.length+" · "+g.pts(xp)));const row=el("div","row");const nx=el("button","btn primary",g.again);nx.type="button";nx.id="nx";nx.onclick=spStart;row.appendChild(nx);card.appendChild(row);if(!s.awarded){s.awarded=true;gameDone("sp",xp)}return}
  const qd=s.list[s.i];
  const top=el("div","q");top.appendChild(el("small","",g.spS));const h=el("h2","g-bubble",qd.q);tgt(h);top.appendChild(h);top.appendChild(el("p","g-tr",qd[uiLang]||qd.en));
@@ -5385,7 +5543,7 @@ function blNext(){
  const shape=v=>{const x=String(v).trim(),n=x.split(/\s+/).length;return /[.?!]$/.test(x)||n>3?"s":n>1?"p":"w"},want=shape(right);
  const others=shuffle(s.pool.filter(x=>meaningFor(x)!==right)).map(meaningFor);
  const wrong=[...new Set([...others.filter(v=>shape(v)===want),...others.filter(v=>shape(v)!=="s"||want==="s"),...others])].slice(0,3);
- const card=gHead(g.bl,"",true);$("rnd").textContent=g.score+": "+s.score;gBar(s.left/60);
+ const card=gHead("bl",g.bl,"",true);$("rnd").textContent=g.score+": "+s.score;gBar(s.left/60);
  const top=el("div","g-blitz");top.append(el("span","g-time",""),el("strong","g-score","⭐ "+s.score));top.firstChild.id="gTime";top.firstChild.textContent=s.left+"s";card.appendChild(top);
  const w=el("h2","g-word",shown(s.cur));tgt(w);card.appendChild(w);
  const opts=el("div","opts");shuffle([right,...wrong]).forEach(t=>{const b=el("button","opt",t);b.type="button";b.onclick=()=>{if(s.end)return;if(t===right){s.score++;blNext()}else{b.classList.add("incorrect");b.disabled=true;s.left=Math.max(0,s.left-2)}};opts.appendChild(b)});card.appendChild(opts);
@@ -5393,7 +5551,7 @@ function blNext(){
 function blEnd(){
  const s=gState,g=gU();s.end=true;clearInterval(gTimer);gTimer=0;
  const rec=gSetRecord("bl",s.score);const xp=s.score*2;
- const card=gHead(g.bl,g.time);gBar(1);
+ const card=gHead("bl",g.bl,g.time);gBar(1);
  card.append(el("p","g-big","⭐ "+s.score),el("p","g-done",(rec?"🏅 "+g.best+"! ":"")+g.pts(xp)));
  const row=el("div","row");const nx=el("button","btn primary",g.again);nx.type="button";nx.id="nx";nx.onclick=blStart;row.appendChild(nx);card.appendChild(row);
  gameDone("bl",xp);
@@ -5406,7 +5564,7 @@ function mmStart(){
  gState={cards,open:[],found:new Set(),moves:0,busy:false};mmRender();
 }
 function mmRender(){
- const g=gU(),s=gState,card=gHead(g.mm,g.moves+": "+s.moves);gBar(s.found.size/6);
+ const g=gU(),s=gState,card=gHead("mm",g.mm,g.moves+": "+s.moves);gBar(s.found.size/6);
  const grid=el("div","g-mem");
  s.cards.forEach((c,i)=>{const open=s.open.includes(i)||s.found.has(c.p.id);const b=el("button","g-mc"+(open?" open":"")+(s.found.has(c.p.id)?" found":""));b.type="button";
   if(open){const t=el("span","",c.nl?shown(c.p):meaningFor(c.p));if(c.nl)tgt(t);b.appendChild(t)}else b.appendChild(el("span","g-q","?"));
@@ -5427,13 +5585,13 @@ function mmEnd(){
 
 // --- 6. dictation ---
 function dcStart(){
- const pool=gPool();const sents=pool.filter(x=>x.ex_nl&&targetLang==="nl"&&x.ex_nl.split(" ").length<=8).map(x=>({t:x.ex_nl,tr:x["ex_"+uiLang]||x.ex_uk||""}));
+ const pool=gPool();const sents=pool.filter(x=>x.ex_nl&&targetLang==="nl"&&x.ex_nl.split(" ").length<=8).map(x=>({t:x.ex_nl,tr:x["ex_"+explainLang()]||x.ex_uk||""}));
  const words=pool.map(x=>({t:shown(x),tr:meaningFor(x)}));
  const uniq=a=>{const seen=new Set();return a.filter(x=>x.t&&!seen.has(x.t.toLowerCase())&&seen.add(x.t.toLowerCase()))};
  const list=shuffle(uniq(sents).length>=6?uniq(sents):uniq(words)).slice(0,6);gState={list,i:0,ok:0};dcRender();
 }
 function dcRender(res){
- const g=gU(),s=gState,card=gHead(g.dc,(Math.min(s.i+1,s.list.length))+" / "+s.list.length);gBar(s.i/s.list.length);
+ const g=gU(),s=gState,card=gHead("dc",g.dc,(Math.min(s.i+1,s.list.length))+" / "+s.list.length);gBar(s.i/s.list.length);
  if(s.i>=s.list.length){const xp=s.ok*10;card.appendChild(el("p","g-done",s.ok+" / "+s.list.length+" · "+g.pts(xp)));const row=el("div","row");const nx=el("button","btn primary",g.again);nx.type="button";nx.id="nx";nx.onclick=dcStart;row.appendChild(nx);card.appendChild(row);if(!s.awarded){s.awarded=true;gameDone("dc",xp)}return}
  const it=s.list[s.i];
  const top=el("div","q");top.appendChild(el("small","",g.write)); // the yellow buttons already say "listen"; no extra big icon
@@ -5442,7 +5600,7 @@ function dcRender(res){
   const form=el("form","g-type");const inp=el("input");inp.type="text";inp.autocomplete="off";inp.setAttribute("autocapitalize","off");inp.setAttribute("spellcheck","false");inp.lang="nl";inp.setAttribute("aria-label",g.write);
   const ok=el("button","btn primary",g.check);ok.type="submit";form.append(inp,ok);
   form.onsubmit=e=>{e.preventDefault();if(!inp.value.trim())return;const a=gNorm(inp.value),b=gNorm(it.t);const good=a===b;if(good)s.ok++;skillLog("schrijven",good);dcRender({good,typed:inp.value})};
-  card.appendChild(form);if(!s.played){s.played=true;setTimeout(()=>say(it.t),300)}return;
+  card.appendChild(form);if(!s.played){s.played=true;setTimeout(()=>{if(view==="games"&&gState===s&&form.isConnected)say(it.t)},300)}return;
  }
  const fb=el("div","feedback");fb.id="feedback";fb.appendChild(el("strong","",res.good?g.ok:g.correctIs));
  const want=it.t.split(" "),typed=gNorm(res.typed).split(" ");const p=el("p","g-diff");tgt(p);
@@ -5455,7 +5613,7 @@ function dcRender(res){
 function mdStart(){gState={i:0,picked:null,tiles:null,placed:[],done:[]};mdRender()}
 function mdSentence(st,t){const [h,m]=t;return ["Om "+nlTime(h,m),st.v,"ik",...st.rest]}
 function mdRender(){
- const g=gU(),s=gState,card=gHead(g.md,(Math.min(s.i+1,MYDAY.length))+" / "+MYDAY.length);gBar(s.i/MYDAY.length);
+ const g=gU(),s=gState,card=gHead("md",g.md,(Math.min(s.i+1,MYDAY.length))+" / "+MYDAY.length);gBar(s.i/MYDAY.length);
  if(s.i>=MYDAY.length){
   const text=s.done.join(" ");const box=el("div","g-story");box.appendChild(el("h3","","🗓️ "+g.mdAll));s.done.forEach(t=>{const p=el("p","",t);tgt(p);p.onclick=()=>say(t);box.appendChild(p)});card.appendChild(box);
   card.appendChild(el("p","g-done",g.pts(40)));
@@ -5629,7 +5787,7 @@ const stU=()=>cxDeep(ST_UI[uiLang]||ST_UI.en);
 function storyState(){return lsGet("leren_story",{done:[],best:{}})}
 function logMistake(nl,why){const m=lsGet("leren_mistakes",[]).filter(x=>x.nl!==nl);m.unshift({nl,why,d:dayStr()});lsSet("leren_mistakes",m.slice(0,30))}
 function storyMap(){
- const st=storyState(),card=gHead("Een dag in België","");
+ const st=storyState(),card=gHead("story","Een dag in België","");
  const head=el("div","st-head");const av=el("div","st-av");av.setAttribute("aria-hidden","true");av.innerHTML=charSvg("happy");head.append(av,el("div","st-say",stU().hello));card.appendChild(head);
  const grid=el("div","st-map");
  SCENES.forEach((sc,i)=>{const open=i===0||st.done.includes(SCENES[i-1].id),done=st.done.includes(sc.id);
@@ -5640,9 +5798,9 @@ function storyMap(){
   b.onclick=()=>{if(!open){toast(stU().locked);return}storyStart(sc)};grid.appendChild(b)});
  card.appendChild(grid);gBar(st.done.length/SCENES.length);
 }
-function storyStart(sc){sc=cxDeep(sc);gState={sc,i:0,miss:0,fb:null,tried:[],order:null,mood:"happy"};storyRender();setTimeout(()=>say(sc.turns[0][0]),250)}
+function storyStart(sc){sc=cxDeep(sc);gState={sc,i:0,miss:0,fb:null,tried:[],order:null,mood:"happy"};storyRender();setTimeout(()=>{if(view==="games"&&gState?.sc===sc&&gState.i===0&&!gState.fb)say(sc.turns[0][0])},250)}
 function storyRender(){
- const g=gU(),s=gState,sc=s.sc,card=gHead(sc.icon+" "+sceneTr(sc),Math.min(s.i+1,sc.turns.length)+" / "+sc.turns.length);
+ const g=gU(),s=gState,sc=s.sc,card=gHead("story",sc.icon+" "+sceneTr(sc),Math.min(s.i+1,sc.turns.length)+" / "+sc.turns.length);
  card.querySelector(".g-back").onclick=storyMap;gBar(s.i/sc.turns.length);
  const banner=el("div","st-banner");banner.innerHTML=sceneArt(sc.id);card.appendChild(banner);
  if(s.i>=sc.turns.length){
@@ -5708,12 +5866,12 @@ function lexiCtx(s,extra){return {ui:s&&s.lang||uiLang,target:s&&s.target||targe
 // Lexi's approved picture (TEST-030, img/lexi/lexi.webp — same bytes as design-lab/test-030/assets/lexi-master-proposal.webp).
 const lexiAv=()=>'<img class="lexi-av" src="./img/lexi/lexi.webp" alt="" width="64" height="64" decoding="async" style="width:100%;height:100%;object-fit:contain">';
 // Lexi cannot run here (beta snapshot, no endpoint, offline at start): a clear card instead of a chat that fails.
-function lexiBlocked(title){const L=lexi(),a=L?L.availability():{ok:false,code:"unavailable"};if(a.ok)return false;const card=gHead(title,"");const h=el("div","st-head lexi-off");const av=el("div","st-av");av.innerHTML=lexiAv();h.append(av,el("div","st-say",L?L.message(a.code,uiLang):"Lexi …"));h.setAttribute("role","status");card.appendChild(h);
+function lexiBlocked(title){const L=lexi(),a=L?L.availability():{ok:false,code:"unavailable"};if(a.ok)return false;const card=gHead("ai",title,"");const h=el("div","st-head lexi-off");const av=el("div","st-av");av.innerHTML=lexiAv();h.append(av,el("div","st-say",L?L.message(a.code,uiLang):"Lexi …"));h.setAttribute("role","status");card.appendChild(h);
  if(a.code==="offline"){const r=el("button","btn primary",({uk:"Спробувати ще раз",en:"Try again",fr:"Réessayer",ar:"حاول مرة أخرى"})[uiLang]||"Try again");r.type="button";r.onclick=()=>{if(gState&&gState.lexiRetry)gState.lexiRetry()};card.appendChild(r)}
  return true}
 // Opens Lexi from anywhere (UI contract): scenario free | grammar | roleplay | lesson | speaking; ctx: {topic, lesson, question, answer, scene, send}.
 // (details: docs/APP-JS-NOTES.md)
-const LEXI_V="298";
+const LEXI_V="301";
 const LEXI_SCENE={super:"shop",huisarts:"doctor",station:"transport",gemeente:"municipality",werk:"work",school:"school"}; // worker id → chat id
 const LEXI_OLD_SCENES={cafe:{uk:"Кафе",en:"Café",fr:"Café",ar:"مقهى"},apotheek:{uk:"Аптека",en:"Pharmacy",fr:"Pharmacie",ar:"صيدلية"},buren:{uk:"Сусіди",en:"Neighbours",fr:"Voisins",ar:"الجيران"}};
 const LEXI_PRIVACY={uk:"Повідомлення надсилаються до AI через сервер lerenbe.com і не зберігаються. Голос розпізнає браузер; запис не зберігається.",en:"Messages go to the AI through the lerenbe.com server and are not stored. Your browser recognises speech; no recording is kept.",fr:"Les messages passent par le serveur lerenbe.com vers l’IA et ne sont pas conservés. Le navigateur reconnaît la voix ; rien n’est enregistré.",ar:"تُرسل الرسائل إلى الذكاء الاصطناعي عبر خادم lerenbe.com ولا تُحفظ. يتعرّف المتصفح على الصوت؛ لا يُحفظ أي تسجيل."};
@@ -5727,13 +5885,14 @@ function lexiOpen(scenario,ctx){const L=lexi(),sc=L?L.scenario(scenario):"free",
   if(!ready){if(view!=="games"){lexiReturn=view;setView("games")}gState={lexiRetry:()=>lexiOpen(scenario,ctx)};if(lexiBlocked(title))return;if(!aiConsent(title,()=>lexiOpen(scenario,ctx),sc==="grammar"||sc==="lesson"))return}}
  lexiMount(sc,c)}
 window.lexiOpen=lexiOpen;
-function lexiClose(fromHistory){const v=lexiView;if(!v)return;lexiView=null;
+function lexiClose(fromHistory){const v=lexiView;if(!v)return;lexiView=null;LerenAudio.stop();if(v.memo)aiRemember(v.memo);
  if(v.chat){
   const {ui,target,level,scenario,scene,messages,pending,busy,state,error,until}=v.chat.getState();
   // A request that was interrupted by closing the dialog can be retried explicitly.
   const restoredError=busy&&pending?{code:"network"}:error;
   lexiResume={key:v.key,initial:{ui,target,level,scenario,scene,messages,pending,
-   state:restoredError?(busy?"error":state):messages.length?"idle":"welcome",error:restoredError,until}};
+   state:restoredError?(busy?"error":state):messages.length?"idle":"welcome",error:restoredError,until},
+   memo:v.memo?{memoFrom:v.memo.memoFrom||0,memoAt:v.memo.memoAt||0}:null}; // TEST-055B: the notes already written for this conversation
  }
  try{v.chat&&v.chat.destroy()}catch(e){}try{gRec&&gRec.abort()}catch(e){}
  v.host.remove();v.inert.forEach(n=>{n.inert=false});document.documentElement.classList.remove("lexi-open");removeEventListener("keydown",v.esc,true);
@@ -5765,12 +5924,12 @@ async function lexiMount(scenario,ctx){
  catch(e){if(lexiView===v){lexiClose(false);toast(L?L.message(navigator.onLine===false?"offline":"network",uiLang):"Lexi …")}return}
  if(lexiView!==v)return;
  const engine=demo?{...mock.createDemoEngine(),voice:()=>L?L.voice():{listen:false,speak:false}}:L;
- const g=aiU(),memo={msgs:[],memoFrom:0,memoAt:0},lang=k=>LEXI_OLD_SCENES[k]&&(LEXI_OLD_SCENES[k][uiLang]||LEXI_OLD_SCENES[k].en);
+ const rm=lexiResume?.key===key?lexiResume.memo:null,g=aiU(),memo=v.memo={msgs:[],memoFrom:rm?.memoFrom||0,memoAt:rm?.memoAt||0},lang=k=>LEXI_OLD_SCENES[k]&&(LEXI_OLD_SCENES[k][uiLang]||LEXI_OLD_SCENES[k].en);
  const resume=lexiResume?.key===key?lexiResume.initial:null;
  lexiResume=null;
  v.chat=mod.mountLexiChat(root,{engine,demo,scope:host,
   assets:{avatar:"./img/lexi/lexi.webp",review:null},
-  initial:{ui:uiLang,target:targetLang,level,scenario,scene,...resume,theme:document.documentElement.dataset.theme==="dark"?"dark":"light",draft:!resume&&typeof ctx.send==="string"?ctx.send.slice(0,600):"",style:["talk","teacher","slow"].includes(lsGet("leren_ai_style",""))?lsGet("leren_ai_style",""):"talk",autoVoice:lsGet("leren_lexi_autovoice",true)!==false,micLang:lexiMicLang()},
+  initial:{ui:uiLang,explain:explainLang(),target:targetLang,level,scenario,scene,...resume,theme:document.documentElement.dataset.theme==="dark"?"dark":"light",draft:!resume&&typeof ctx.send==="string"?ctx.send.slice(0,600):"",style:["talk","teacher","slow"].includes(lsGet("leren_ai_style",""))?lsGet("leren_ai_style",""):"talk",autoVoice:lsGet("leren_lexi_autovoice",true)!==false,micLang:lexiMicLang()},
   context:{topic:ctx.topic||"",lesson:ctx.lesson||"",question:ctx.question||"",answer:ctx.answer||""},
   privacy:demo?null:LEXI_PRIVACY[uiLang]||LEXI_PRIVACY.en,
   sceneLabels:Object.fromEntries(Object.keys(LEXI_OLD_SCENES).map(k=>[k,lang(k)])),
@@ -5799,7 +5958,8 @@ function lexiAfterReply(out,info,memo){
  const c=out.correction;if(c&&(info.scenario!=="free"||info.style&&info.style!=="talk"||c.severity==="major")&&gNorm(c.corrected)!==gNorm(info.user)&&info.target==="nl")logMistake(c.corrected,c.explanation);
  if(uc===5)gameDone("ai",30);
  if(uc<memo.memoAt){memo.memoAt=0;memo.memoFrom=0}memo.msgs=info.messages;memo.lang=info.ui;memo.target=info.target;
- if(uc>=2&&uc%3===2)aiRemember(memo);
+ // TEST-055B (UX-054-05): no notes request in the middle of a conversation (it cost every 3rd message of the daily limit);
+ // the notes are written once, when the conversation is closed (lexiClose / leaving the chat), see aiRemember.
 }
 window.lexiOpen=lexiOpen;
 const AI_TITLE={nl:"Praat met Lexi · AI",en:"Talk to Lexi · AI",fr:"Parle avec {N} · IA"};
@@ -5854,9 +6014,14 @@ const aiMemory=()=>String(lsGet("leren_ai_memory","")||"");
 // forgetting are no longer used to write notes (only what is said after it).
 const aiMemRev=()=>Number(lsGet("leren_ai_memrev",0))||0;
 function aiForget(){lsSet("leren_ai_memory","");lsSet("leren_ai_memrev",aiMemRev()+1);if(gState&&Array.isArray(gState.msgs)){gState.memoFrom=gState.msgs.length;gState.memoAt=gState.msgs.filter(m=>m.role==="user").length}}
+// TEST-055B (UX-054-05, owner: AI only where it is needed; the Worker counts a notes request like a reply): the notes are asked
+// for once per conversation, when it is closed, only with the learner's memory consent (without it the answer was thrown
+// away) and only after at least 3 new messages of the learner (a short chat has nothing new to note).
+const AI_MEMO_MIN=3;
 async function aiRemember(s){
+ if(!s||!Array.isArray(s.msgs))return;
  const msgs=s.msgs.slice(s.memoFrom||0),uc=s.msgs.filter(m=>m.role==="user").length;
- if(s.memoBusy||uc<=(s.memoAt||0)||!AI_ENDPOINT||!msgs.some(m=>m.role==="user"))return;
+ if(s.memoBusy||uc-(s.memoAt||0)<AI_MEMO_MIN||!AI_ENDPOINT||!lsGet("leren_ai_consent18",false)||!msgs.some(m=>m.role==="user"))return;
  s.memoBusy=true;s.memoAt=uc;const rev=aiMemRev();
  const mem=await lexi().memo(lexiCtx(s),msgs,aiMemory());if(typeof mem==="string"&&lsGet("leren_ai_consent18",false)&&rev===aiMemRev())lsSet("leren_ai_memory",mem);
  s.memoBusy=false;
@@ -5870,7 +6035,7 @@ function aiMemoryBox(rerender){
 const aiMsgs=msgs=>msgs.slice(-12).map(m=>({role:m.role,content:m.alts&&m.alts.length>1?m.content+"\n[spoken; other possible transcriptions: "+m.alts.slice(1,4).join(" | ")+"]":m.content}));
 function aiConsent(title,go,ask){
  if(lsGet("leren_ai_consent18",false))return true; // AI chat is for adults: consent includes 18+
- {const g=aiU(),card=gHead(title,"");const h=el("div","st-head");const av=el("div","st-av");av.innerHTML=lexiAv();h.append(av,el("div","st-say",ask&&g.askIntro?g.askIntro:g.intro));card.appendChild(h);
+ {const g=aiU(),card=gHead("ai",title,"");const h=el("div","st-head");const av=el("div","st-av");av.innerHTML=lexiAv();h.append(av,el("div","st-say",ask&&g.askIntro?g.askIntro:g.intro));card.appendChild(h);
   const box=el("div","ai-consent");box.append(el("h3","",g.consentT),el("p","",g.consent));const age=el("label","ai-age");const cb=el("input");cb.type="checkbox";age.append(cb,el("span","",g.adult));box.appendChild(age);const ok=el("button","btn primary",g.agree);ok.disabled=true;cb.onchange=()=>{ok.disabled=!cb.checked};ok.onclick=()=>{if(!cb.checked)return;lsSet("leren_ai_consent18",true);go()};box.appendChild(ok);card.appendChild(box);return false}
 }
 function aiStart(scene,scenario){ // TEST-032: conversations open the Lexi chat; the A1.1 mock speaking exam keeps its own screen
@@ -5889,7 +6054,7 @@ function aiStartExam(scene,scenario){
  aiRender();aiSend(null);
 }
 function aiRender(){
- const g=aiU(),s=gState;if(!aiCurrent(s))return;const card=gHead(aiTitle(),g.sub[targetLang]||g.sub.nl);card.classList.add("ai-chat-card");if(s.exam)card.classList.add("lexi-b"); // TEST-033: AI exam in the Concept B look
+ const g=aiU(),s=gState;if(!aiCurrent(s))return;const card=gHead("ai",aiTitle(),g.sub[targetLang]||g.sub.nl);card.classList.add("ai-chat-card");if(s.exam)card.classList.add("lexi-b"); // TEST-033: AI exam in the Concept B look
  if(s.scene&&SCENE_ART[s.scene]){const b=el("div","st-banner sm");b.innerHTML=sceneArt(s.scene);card.appendChild(b)}
  if(s.exam){const ex=s.exam,n=ex.list.length,cur=ex.list[Math.min(ex.i,n-1)];const p=el("p","ex-progress",ex.done?(uiLang==="uk"?"✅ Пробний іспит завершено":"✅ Mock exam finished"):(uiLang==="uk"?"Тема ":"Topic ")+cur.ti+"/6 · "+cur.tn+" · "+(uiLang==="uk"?"питання ":"question ")+(ex.i+1)+"/"+n);if(!ex.done&&s.msgs.length>2){const rs=el("button","ex-restart",uiLang==="uk"?"↺ Почати заново":"↺ Start over");rs.type="button";rs.onclick=()=>aiStart({id:"exam11",fromExam:true,fresh:true});p.appendChild(rs)}card.appendChild(p);$("barfill").style.width=Math.round((ex.done?n:ex.i)/n*100)+"%"}
  if(!s.exam){
@@ -5919,7 +6084,7 @@ function aiRender(){
  if(s.busy){const row=el("div","ai-row lexi-thinking");row.setAttribute("role","status");row.setAttribute("aria-label",({uk:"Lexi думає…",en:"Lexi is thinking…",fr:"Lexi réfléchit…",ar:"Lexi يفكّر…"})[uiLang]||"Lexi is thinking…");const av=el("div","st-av xs");av.innerHTML=lexiAv();row.append(av,el("div","g-bub them ai-typing","• • •"));chat.appendChild(row)}
  {const mb0=aiMemoryBox(aiRender);if(mb0)card.appendChild(mb0)}card.appendChild(chat);
  if(s.err)card.appendChild(el("p","st-fb bad",s.err));
- if(!(s.exam&&s.exam.done))LerenAICoach.tools(card,s,{lang:uiLang,target:targetLang,limit:s.limitText||g.limit,message:code=>["offline","beta","unavailable","refusal","off","tooLong","format"].includes(code)?lexi().message(code,uiLang):"",retry:()=>aiSend(null),
+ if(!(s.exam&&s.exam.done))LerenAICoach.tools(card,s,{lang:uiLang,target:targetLang,limit:s.limitText||g.limit,message:code=>["offline","beta","unavailable","refusal","off","tooLong","format","server"].includes(code)?lexi().message(code,uiLang):"",retry:()=>aiSend(null),
   edit:()=>{if(s.pendingUser&&s.msgs.at(-1)===s.pendingUser){s.msgs.pop();s.draft=s.pendingUser.content;s.pendingUser=null}s.failed=false;s.errorCode="";aiRender()},
   help:corrected=>aiHelp(corrected),use:text=>{s.draft=text;s.practice=null;s.help=null;aiRender()},close:()=>{s.practice=null;s.help=null;aiRender()}});
  if(s.exam&&s.exam.done){const row=el("div","row");const a=el("button","btn primary",uiLang==="uk"?"🔁 Пройти ще раз":"🔁 Again");a.type="button";a.onclick=()=>aiStart({id:"exam11",fromExam:true,fresh:true});const h=el("button","btn",uiLang==="uk"?"← Іспит":"← Exam");h.type="button";h.onclick=()=>{aiRemember(s);gStop();EXAM11.open()};row.append(a,h);card.appendChild(row);return}
@@ -5989,11 +6154,12 @@ async function aiSend(text,alts){
   if(s.exam&&lastUser){const ex=s.exam,err=!!(j.correction&&j.correction.has_error);if(err&&ex.tries<1)ex.tries++;else{ex.i++;ex.tries=0;if(ex.i>=ex.list.length)ex.done=true}}
   s.msgs.push({role:"assistant",content:reply,tr:j.translation,verdict:j.verdict});s.pendingUser=null;s.busy=false;aiExamSave(s);aiRender();say(reply);
   const uc=s.msgs.filter(m=>m.role==="user").length;if(uc===5)gameDone("ai",30);
-  if(uc>=2&&uc%3===2)aiRemember(s);
+  // TEST-055B (UX-054-05): notes only when the learner leaves the chat (setView / g-back), not every 3rd message.
  }catch(e){s.busy=false;if(!aiCurrent(s))return;s.failed=true;s.errorCode=e.code||"network";s.limitText=e.code==="limit"||e.code==="slow"?aiLimitText(e):"";s.limitDaily=e.code==="limit";aiRender()}
 }
 // ========== ASK {N}: questions about Dutch, English or French, answered in the interface language ==========
 function sayIn(text,lang,auto=false){ // examples may be in another language than the one being studied
+ if(gameVoiceOff())return Promise.resolve("off");
  if(lang===targetLang)return say(text,null,null,1,auto,"lexi");
  // TEST-053: through the audio manager too (one sound at a time, recorded clip first, the device voice of THAT language)
  return LerenAudio.play(text,{lang,auto,kind:"lexi"});
@@ -6007,7 +6173,7 @@ function askStartExam(opts){
  if(opts&&opts.send)askSend(opts.send);
 }
 function askRender(){
- const g=aiU(),s=gState,card=gHead(g.askTitle,g.askSub);if(s.fromExam)card.classList.add("lexi-b"); // TEST-033: exam writing check in the Concept B look
+ const g=aiU(),s=gState,card=gHead("ask",g.askTitle,g.askSub);if(s.fromExam)card.classList.add("lexi-b"); // TEST-033: exam writing check in the Concept B look
  const chat=el("div","g-chat ai-chat");
  const intro=el("div","ai-row");const av0=el("div","st-av xs");av0.innerHTML=lexiAv();intro.append(av0,el("div","g-bub them ai-ans",g.askIntro));chat.appendChild(intro);
  s.msgs.forEach(m=>{
@@ -6110,7 +6276,7 @@ function syncLine(){const u=acctU(),st=syncStatus(),at=Number(lsGet("leren_sync_
 // Per-device keys never leave the device. The AI memory stays on this device only (see privacy.html).
 const SYNC_SKIP=new Set(["leren_banner_last","leren_device_id","leren_epoch_v1","leren_sync_uid","leren_backup_at","leren_persist_asked","leren_ai_endpoint","leren_ai_device","leren_push","leren_rate","leren_twa","leren_voice_force_tts","leren_sync_at","leren_acct","leren_acct_email",
  "leren_sync_base","leren_sync_backup","leren_ai_memory","leren_ai_memrev","leren_del_pending","leren_del_after_link","leren_path_talk_v1",
- "leren_learner_name","leren_today_v1"]); // TEST-050: the learner's name stays on this device (not in the account, not in backups)
+ "leren_lexi_mic_v1","leren_learner_name","leren_today_v1"]); // TEST-050: the learner's name stays on this device (not in the account, not in backups)
 const syncable=k=>/^(poly_|leren_)/.test(k)&&!SYNC_SKIP.has(k)&&!k.startsWith("leren_voice_"); // voices and push are per device
 function syncSnapshot(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(syncable(k))o[k]=localStorage.getItem(k)}return o}
 // Three-way merge (base = last agreed copy): an unchanged side takes the other's change; both changed → objects per field,
@@ -6218,7 +6384,11 @@ async function syncPullNow(tries=0){
  if(syncPaused()||tries>3)return;
  let r;try{r=await fsUserDoc("GET")}catch(e){syncFail(navigator.onLine===false?"offline":"network");return}
  let cloud={},cloudKeys=0;
- if(r.status===404)acct.rev="";
+ if(r.status===404){
+  // A device which already synced this account must never recreate its missing document.
+  if(lsGet("leren_sync_uid","")===acct.user.uid){syncFail("denied");return}
+  acct.rev="";
+ }
  else{if(!r.ok){syncFail(r.status===401||r.status===403?"denied":r.status===429?"busy":"server");return}const d=await r.json();acct.rev=d.updateTime||"";
   try{const o=JSON.parse(d.fields.blob.stringValue);if(syncObj(o)){cloudKeys=Object.keys(o).length;Object.entries(o).forEach(([k,v])=>{if(syncable(k)&&typeof v==="string")cloud[k]=v})}}catch(e){}}
  // Another account's progress on this device is not merged into this account without asking (shared devices).
@@ -6312,12 +6482,12 @@ function acctInit(){
 function initLearningPath(){
  const root=$("learningPath");if(!root||learningPath)return;
  learningPath=LerenLearningPath.mount(root,{
-  data:DATA,curriculum:LerenCurriculum,language:()=>uiLang,
-  level:()=>levelById(curLevel)?.name,setLevel:name=>{const L=LEVELS.find(l=>l.name===name);return !!L&&switchCourse(L.id)},
+  data:DATA,curriculum:LerenCurriculum,language:()=>uiLang,explain:()=>explainLang(),
+  level:()=>levelById(curLevel)?.name,levelRestored:()=>!!levelAtStart&&curLevel===levelAtStart,setLevel:name=>{const L=LEVELS.find(l=>l.name===name);return !!L&&switchCourse(L.id)},
   lessonLabel:(id,lang)=>(UI[lang]||UI.uk).tabs[id],
   setLanguage:lang=>{uiLang=lang;saveStore();updateHeader()},
   dark:()=>document.documentElement.dataset.theme==="dark",
-  speak:(text,button,onDone,rate)=>window.LerenLessonWidgets.speak(text,false,button,onDone,rate),autoSpeak:(text,button,kind)=>window.LerenLessonWidgets.speak(text,true,button,undefined,undefined,kind),audio:()=>window.LerenAudio||null,stop:()=>window.LerenLessonWidgets.stop(),
+  speak:(text,button,onDone,rate,speaker)=>speaker&&targetLang==="nl"?say(text,button,onDone,rate,false,"phrase",speaker):window.LerenLessonWidgets.speak(text,false,button,onDone,rate),autoSpeak:(text,button,kind)=>view==="path"&&window.LerenLessonWidgets.speak(text,true,button,undefined,undefined,kind),audio:()=>window.LerenAudio||null,stop:()=>window.LerenLessonWidgets.stop(),
   free:()=>openFree(true),
   games:()=>setView("games"),
   gameCards:()=>gameCards(),
@@ -6473,6 +6643,7 @@ function start(){
  }catch(e){document.documentElement.dataset.theme="light"}
  const nav=$("modeButtons"),head=document.querySelector("main > header");if(nav&&head){head.after(nav);nav.setAttribute("role","navigation")}
  absorbLifeXP();rewardCheck();askPersist();goalCheck();updateHeader();buildNav();loadAudioManifest();if(view!=="path")newRound();initLearningPath();applyView();pushSync();acctInit();textGapsWatch();
+ try{firstVisit()}catch(e){reportError(e)} // TEST-055B: the onboarding opens with the first drawing of the home
  // Desktop header (≥1024px): reminders bell and account. Language is also available directly in the shared header.
  if(window.LerenDesktop){const focusRow=(row,ctl)=>setTimeout(()=>{$(row)?.scrollIntoView({block:"center"});$(ctl)?.focus({preventScroll:true})},150);
   LerenDesktop.mount({language:()=>uiLang,setLanguage:l=>changeUiLang(l),user:()=>acct.user,canRemind:()=>{const r=$("remindRow");return !!r&&!r.hidden},
@@ -6494,7 +6665,7 @@ const UPD_UI={uk:{t:"Вийшла нова версія застосунку",ve
  ar:{t:"يتوفر إصدار جديد من التطبيق",ver:"الإصدار",go:"تحديث",done:"✓ تم تحديث التطبيق إلى الإصدار "}};
 const updU=()=>UPD_UI[uiLang]||UPD_UI.uk;
 // Keep the announcement available after updating, including users who already installed v87.
-const RELEASE_VERSION="300";
+const RELEASE_VERSION="301";
 // The release whose notes RELEASE_UI describes. A small update keeps the notes of the last bigger one: whoever already
 // saw those notes is not shown them again.
 const RELEASE_NOTES_VERSION="176";
@@ -6701,4 +6872,11 @@ $("helpBtn").addEventListener("click",()=>{closeSheet("settingsSheet");setTimeou
 function updateHelpBtn(){}
 if(targetLang!=="nl")setTimeout(firstRun,600);
 // The Dutch route has its own home (next lesson, "I already know some Dutch"), so brand-new learners only get the welcome screen: no level question, no legacy tour.
-else setTimeout(()=>{if(lsGet("leren_welcome_seen",false)||lsGet("leren_tour_done",false)||hasLearningHistory())return;if(guidedOn())startGuidedOnboarding();else welcomeNl(1)},600);
+// TEST-055B (deferred onboarding): it used to open 600 ms after start-up, while «Почати навчання» was already on screen for 0.6–0.9 s
+// (emulated phone): a quick tap started a lesson and skipped the onboarding for good, a slightly later one landed on a course chip
+// of the opening dialog (French instead of the tap on «Почати навчання»). A new learner now gets the dialog at the end of start(),
+// in the same task that first draws the home, so the home is never painted without it (600 ms stays only as a safety net).
+function firstVisit(){if(firstVisit.done)return;firstVisit.done=true;
+ if(lsGet("leren_welcome_seen",false)||lsGet("leren_tour_done",false)||hasLearningHistory()||document.querySelector("dialog[open]"))return;
+ if(guidedOn())startGuidedOnboarding();else welcomeNl(1)}
+setTimeout(()=>{try{firstVisit()}catch(e){reportError(e)}},600);

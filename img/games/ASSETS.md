@@ -31,4 +31,6 @@ Inside the game, the42 existing SVG object cues were reviewed together. Their cl
 
 ## «In welke bak?» cover — candidate 295, 7 December 2026
 
-`afval-v295.webp` (600×400, 14 KB, no text): four bins (PMD blue bag, GFT, papier-karton, restafval) and a yoghurt pot flying into the blue bag. Built by `tools/afval/tile.cjs` from the game's own pictures in `modules/afval/art.js`, which come from the owner's game «In welke bak? — Afval sorteren» (Google AI Studio export sent by the owner on 7 December 2026): 37 item drawings and 8 bins, copied unchanged except prefixed gradient ids and the «PMD» lettering removed from the blue bag. No photographs, no brands, no text in the pictures.
+`afval-v295.webp?v=299` (600×400): orange kitten sorting a bottle, generated with OpenAI using wb-v114.webp as reference.
+
+Previous artwork, reproducible as `afval-legacy.webp` (600×400, 14 KB, no text): four bins (PMD blue bag, GFT, papier-karton, restafval) and a yoghurt pot flying into the blue bag. Built by `tools/afval/tile.cjs` from the game's own pictures in `modules/afval/art.js`, which come from the owner's game «In welke bak? — Afval sorteren» (Google AI Studio export sent by the owner on 7 December 2026): 37 item drawings and 8 bins, copied unchanged except prefixed gradient ids and the «PMD» lettering removed from the blue bag. No photographs, no brands, no text in the pictures.

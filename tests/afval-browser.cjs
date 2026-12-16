@@ -32,7 +32,7 @@ for (const f of ['modules/afval/game.js', 'modules/afval/art.js', 'modules/afval
 const html = read('index.html'), sw = read('sw.js');
 assert(!/<script[^>]+afval/.test(html), 'the game is not on the first screen');
 assert.match(html, /href="\.\/modules\/afval\/style\.css\?v=297" data-lazy="afval" disabled/);
-for (const f of ['./modules/afval/game.js?v=297', './modules/afval/art.js?v=297', './modules/afval/style.css?v=297', './img/games/afval-v295.webp']) assert(sw.includes('"' + f + '"'), 'offline: ' + f);
+for (const f of ['./modules/afval/game.js?v=297', './modules/afval/art.js?v=297', './modules/afval/style.css?v=297', './img/games/afval-v295.webp?v=301']) assert(sw.includes('"' + f + '"'), 'offline: ' + f);
 console.log('PASS: afval data — 37 items in 3 levels, uk/en/fr/ar names and explanations, 2021 blue-bag rule, Dutch sentences, offline files, not on the first screen');
 // ---- 2. the real app
 const {start} = require('./lib/local-app.cjs');
@@ -43,7 +43,7 @@ const {start} = require('./lib/local-app.cjs');
  assert.equal(await loaded(), 0, 'not loaded before it is opened');
  await p.evaluate(() => { window.__said = []; window.say = t => window.__said.push(t); curLevel = 'a11'; setView('games'); renderGamesHome() });
  const tile = p.locator('[data-game="afval"]'); assert.equal(await tile.count(), 1, 'tile in the games list');
- assert.equal(await tile.locator('img').getAttribute('src'), './img/games/afval-v295.webp');
+ assert.equal(await tile.locator('img').getAttribute('src'), './img/games/afval-v295.webp?v=301');
  const xp0 = await p.evaluate(() => score);
  await tile.click(); await p.waitForSelector('#card .afv-levels'); assert.equal(await loaded(), 2, 'two scripts loaded on open');
  assert.equal(await p.locator('.afv-level').count(), 3);

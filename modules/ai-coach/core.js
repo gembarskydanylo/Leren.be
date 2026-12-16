@@ -13,7 +13,8 @@
   try{return await Promise.race([(async()=>{
    const r=await (options.fetch||fetch)(url,{method:'POST',headers:headers(),body:JSON.stringify(body),signal:controller.signal});
    const data=await r.json().catch(()=>null);
-   if(!r.ok){const e=new Error('request');e.code=r.status===429?'limit':'network';e.data=data;e.wait=r.status===429?wait(data):null;throw e}
+   // TEST-055B (QA-054-021): a 5xx is the server's fault, not the learner's connection.
+   if(!r.ok){const e=new Error('request');e.code=r.status===429?'limit':r.status>=500?'server':'network';e.data=data;e.wait=r.status===429?wait(data):null;throw e}
    if(!data||typeof data!=='object'||Array.isArray(data)){const e=new Error('format');e.code='format';throw e}return data;
   })(),timeout])}finally{clearTimeout(timer)}
  }

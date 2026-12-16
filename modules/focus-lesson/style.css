@@ -42,6 +42,28 @@ html.lp-focus #learningPath .fl-task{background:var(--lb-surface,#fff);border:1p
 html.lp-focus #learningPath .lp-word-art{margin:0;width:88px;height:88px;min-height:0;display:flex;align-items:center;justify-content:center;background:transparent;padding:0}
 html.lp-focus #learningPath .lp-word-art img,html.lp-focus #learningPath .lp-word-art svg{max-width:88px;max-height:88px;width:auto;height:auto}
 html.lp-focus #learningPath .lp-word-art.lp-drawn{font-size:0}
+/* Scale only study illustrations. Photos, feedback and listening use their own sizing. */
+html.lp-focus #learningPath .fl-task .lp-word-art:not(.lp-photo):not(.lp-neutral){
+ --art-size:clamp(88px,calc(40vh - 134px),180px);
+ --art-size:clamp(88px,calc(40svh - 134px),180px);
+ width:min(100%,var(--art-size));height:var(--art-size)
+}
+html.lp-focus #learningPath .fl-task .lp-word-art:not(.lp-photo)>:is(img,svg){
+ width:100%;height:100%;max-width:100%;max-height:100%;padding:0;object-fit:contain
+}
+html.lp-focus #learningPath .fl-task .lp-neutral{display:none}
+html.lp-focus #learningPath .fl-task .fh-word-row{max-width:100%}
+html.lp-focus #learningPath .fl-task .fh-say{
+ display:flex;align-items:center;justify-content:center;gap:10px;width:auto;max-width:100%;height:auto;
+ background:transparent;color:inherit;border:0;box-shadow:none;animation:none;font-family:inherit
+}
+html.lp-focus #learningPath .fl-task .fh-say .lp-word{min-width:0;overflow-wrap:anywhere;text-wrap:balance}
+html.lp-focus #learningPath .fl-speaker{
+ display:grid;place-items:center;flex:0 0 44px;height:44px;background:var(--lb-subtle);border-radius:50%
+}
+html.lp-focus #learningPath .fh-say:is(:active,.is-speaking) .fl-speaker{background:#ffcf47}
+html.lp-focus #learningPath .fl-task details.fh-example{padding:0}
+html.lp-focus #learningPath .fl-task details.fh-example[open]{padding-bottom:6px}
 html.lp-focus #learningPath .fh-word-row{display:flex;align-items:center;justify-content:center;gap:10px;margin:0}
 html.lp-focus #learningPath .lp-word{font-size:clamp(1.6rem,8vw,2.1rem);line-height:1.15;margin:0}
 html.lp-focus #learningPath .lp-meaning{font-size:1.15rem;margin:0;color:var(--lb-muted)}
@@ -135,3 +157,54 @@ html.lp-focus #learningPath .td-step-done,html.lp-focus #learningPath .td-result
  .fl-bar{min-height:44px}
 }
 @media (prefers-reduced-motion:reduce){.fl-seg i{transition:none}}
+
+/* A flexible gap keeps the answers in reach without pinning them over long prompts. */
+html.lp-focus #learningPath:has(.fl-question){padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}
+html.lp-focus #learningPath .fl-question{
+ display:flex;flex-direction:column;min-height:calc(100dvh - 78px - env(safe-area-inset-bottom,0px) - env(safe-area-inset-top,0px))
+}
+html.lp-focus #learningPath .fl-question:has(.lesson-help-row){min-height:calc(100dvh - 144px - env(safe-area-inset-bottom,0px) - env(safe-area-inset-top,0px))}
+html.lp-focus #learningPath .fl-question>.lp-options{margin:0;padding-top:12px;gap:clamp(7px,1.3vh,12px)}
+html.lp-focus #learningPath .fl-question>.lp-options::before{content:none}
+html.lp-focus #learningPath .fl-question>.lp-listen-row{margin-block:auto;justify-content:center}
+html.lp-focus #learningPath .fl-question>.lp-check-row .lp-word{font-size:clamp(1.45rem,6vw,2rem);overflow-wrap:anywhere}
+html.lp-focus #learningPath .fl-question>.lp-options .lp-button{min-height:clamp(48px,8vh,66px);font-size:1.125rem;padding:10px 16px;line-height:1.25;overflow-wrap:anywhere}
+html.lp-focus #learningPath .fl-question .lp-options button:active{background:var(--lb-brand-soft)}
+.fl-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.fl-audio,.fl-links{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap}
+.fl-audio{margin-block:4px}
+html.lp-focus #learningPath .fl-audio>*{width:auto;min-width:72px;min-height:44px;padding:4px 12px;border-radius:22px;border:1px solid var(--lb-line,#ccd6d1);background:var(--lb-surface,#fff);color:var(--lb-ink);font:inherit;font-weight:800;cursor:pointer;margin:0}
+html.lp-focus #learningPath :is(.fl-task,.fl-question,.lp-feedback):has(.listen.is-speaking) .fl-replay{background:#ffcf47;color:#173c34}
+html.lp-focus #learningPath .listen.is-speaking{outline:2px solid var(--lb-brand);outline-offset:2px}
+html.lp-focus #learningPath .fl-summary{display:flex;flex-direction:column;align-items:center;text-align:center;padding:12px;border-radius:22px;background:var(--lb-surface,#fff);color:var(--lb-ink);border:1px solid var(--lb-line);gap:6px;margin:0 0 12px}
+.fl-celebrate{position:relative}
+.fl-celebrate img{display:block;object-fit:contain;height:clamp(70px,14vh,124px);width:auto}
+.fl-celebrate::before,.fl-celebrate::after{content:"✦";position:absolute;color:#eaa419;top:15%;left:-24px;font-size:26px}
+.fl-celebrate::after{top:48%;left:auto;right:-20px;color:#44a781}
+html.lp-focus #learningPath .fl-summary h2{margin:0;font-size:1.4rem;line-height:1.2}
+html.lp-focus #learningPath .fl-summary .lp-result{font-size:2rem;color:var(--lb-success,#26704c);margin:0;line-height:1.1}
+.fl-caption{color:var(--lb-muted);font-size:.92rem}
+.fl-metrics,.fl-goal{display:flex;width:100%;gap:6px;justify-content:space-between;font-size:.92rem;font-weight:800;flex-wrap:wrap}
+.fl-metrics{margin:6px 0;padding:10px 0;border-block:1px solid var(--lb-line);justify-content:space-around}
+html.lp-focus #learningPath .fl-metrics>span{display:flex;align-items:center;gap:4px;font:inherit;color:inherit;margin:0}
+.fl-meter{width:100%;height:12px;appearance:none;border:0;border-radius:10px;background:var(--lb-subtle);accent-color:var(--lb-brand);overflow:hidden}
+.fl-meter::-webkit-progress-bar{background:var(--lb-subtle)}
+.fl-meter::-webkit-progress-value{background:var(--lb-brand);border-radius:8px}
+html.lp-focus #learningPath .fl-finish>.lp-primary{width:100%;min-height:52px;margin:0}
+html.lp-focus #learningPath .fl-links button{width:auto;min-height:44px;margin:0;padding:6px;background:transparent;color:var(--lb-brand);border:none;box-shadow:none;font-size:.95rem;text-decoration:underline}
+.fl-extra summary{min-height:44px;padding:10px;cursor:pointer;text-align:center}
+.fl-extra button{width:100%}
+@media (prefers-reduced-motion:no-preference){
+ .lp-focus .lp-feedback.lp-correct .fl-answer,.lp-focus .fl-celebrate{animation:lb-rise .22s ease-out}
+ .lp-focus .lp-feedback.lp-wrong .fl-answer{animation:lb-nudge .24s ease-out}
+ .lp-focus .fl-replay{transition:background-color .15s}
+}
+@keyframes lb-rise{from{transform:translateY(5px);opacity:.6}}
+@keyframes lb-nudge{25%{transform:translateX(-3px)}75%{transform:translateX(2px)}}
+@media(min-height:660px) and (max-width:900px){
+ html.lp-focus #learningPath .fl-question>.lp-check-row{
+  flex-direction:column;gap:12px;padding:clamp(16px,3vh,28px) 14px;border:1px solid var(--lb-line);border-radius:22px
+ }
+ html.lp-focus #learningPath .fl-question>.lp-check-row .lp-lexi-pic{height:clamp(84px,14vh,130px);max-width:130px;width:auto;flex:none}
+ html.lp-focus #learningPath .fl-question>.lp-check-row .lp-word{text-align:center;text-wrap:balance;font-size:clamp(1.45rem,6.6vw,2rem)}
+}

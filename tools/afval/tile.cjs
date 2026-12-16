@@ -1,4 +1,4 @@
-// Builds img/games/afval-v295.webp (600×400, no text) for the games list from the game's own pictures (modules/afval/art.js).
+// Builds img/games/afval-legacy.webp (600×400, no text) for the games list from the game's own pictures (modules/afval/art.js).
 // Run: node tools/afval/tile.cjs
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const root = path.resolve(__dirname, '../..'), ctx = {globalThis: {}};
@@ -23,6 +23,6 @@ ${put(ART.diaper, 520, 120, 70, 70)}
  const {chromium} = require('playwright'); const b = await chromium.launch(); const p = await b.newPage();
  const url = await p.evaluate(async svg => { const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); await img.decode();
   const c = document.createElement('canvas'); c.width = 600; c.height = 400; c.getContext('2d').drawImage(img, 0, 0); return c.toDataURL('image/webp', .86) }, scene);
- const out = path.join(root, 'img/games/afval-v295.webp'); fs.writeFileSync(out, Buffer.from(url.split(',')[1], 'base64')); await b.close();
+ const out = path.join(root, 'img/games/afval-legacy.webp'); fs.writeFileSync(out, Buffer.from(url.split(',')[1], 'base64')); await b.close();
  console.log(out, fs.statSync(out).size, 'bytes');
 })();

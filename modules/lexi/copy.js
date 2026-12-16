@@ -30,4 +30,4 @@ micErrors:(({uk:{'no-speech':'Я нічого не почув ({lang}). Гово
 export const scenarioIds=['free','speaking','roleplay','grammar','lesson'];
 export const sceneIds=['shop','school','work','doctor','transport','municipality'];
 export const states=['welcome','listening','thinking','speaking','correct','incorrect','offline','error','idle'];
-export const errorPolicy={offline:true,beta:false,unavailable:false,timeout:true,network:true,slow:true,limit:false,refusal:false,off:false,format:true,tooLong:false,empty:false};
+export const errorPolicy={offline:true,server:true,beta:false,unavailable:false,timeout:true,network:true,slow:true,limit:false,refusal:false,off:false,format:true,tooLong:false,empty:false};

@@ -14,7 +14,7 @@ const now=page=>page.evaluate(()=>({index:learningPath.model.state.session.index
  let browser;try{browser=await chromium.launch()}catch(e){console.log('SKIP: no Chromium');server.close();return}
  try{
   const ctx=await browser.newContext({viewport:{width:360,height:740},serviceWorkers:'block'}),page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/,r=>r.abort());
-  await page.addInitScript(r=>{if(sessionStorage.getItem('seeded'))return;localStorage.clear();for(const [k,v] of Object.entries({leren_release_seen:JSON.stringify(r),poly_ui:'uk',leren_home_v1:'path'}))localStorage.setItem(k,v);sessionStorage.setItem('seeded','1')},release);
+  await page.addInitScript(r=>{if(sessionStorage.getItem('seeded'))return;localStorage.clear();for(const [k,v] of Object.entries({leren_release_seen:JSON.stringify(r),poly_ui:'uk',leren_home_v1:'path',leren_welcome_seen:'true'/* TEST-055B: past the onboarding, which now opens with the first frame */}))localStorage.setItem(k,v);sessionStorage.setItem('seeded','1')},release);
   await page.goto(base);await page.waitForFunction(()=>window.learningPath);
   // A lesson in the listening step (answers to choose), opened the way the learner does.
   await page.evaluate(()=>{setView('path');const m=learningPath.model,l=LerenLearningPath.catalog(DATA,LerenCurriculum).lessons.find(x=>x.chapter==='opening');m.begin(l.id);m.state.session.phase=1;m.save();learningPath.open()});

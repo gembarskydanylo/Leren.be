@@ -59,7 +59,7 @@ const root = path.join(__dirname, '..');
    assert(f.focus && f.dockHidden && f.headHidden && f.bar, label + tag + ': focus mode (header and dock hidden, ✕ shown)');
    assert(!f.hscroll, label + tag + ': no sideways scroll');
    assert(f.scroll <= 2, label + tag + ': fits the screen without scrolling (overflow ' + f.scroll + 'px)');
-   if (tag === 'listen' || tag === 'check') { assert(f.nOpts === 4 && f.opts, label + tag + ': all four answers visible'); assert(f.lexi, label + tag + ': Lexi explains the task') }
+   if (tag === 'listen' || tag === 'check') { assert(f.nOpts === 4 && f.opts, label + tag + ': all four answers visible'); assert.equal(!!f.lexi,st.index===0,label+tag+': Lexi introduces the task only once'); if(st.index)assert(await p.locator('#learningPath .fl-question .fl-sr').innerText(), 'instruction remains accessible') }
    else assert(f.main, label + tag + ': main action visible');
    }
    if (tag === 'feedback' || tag === 'stepdone' || tag === 'study') { await tapMain(p); continue }
@@ -203,7 +203,7 @@ const root = path.join(__dirname, '..');
   // ---- 8 offline: the focus mode, Lexi and a lesson from the Service Worker cache
   {
    const {ctx, page, errors} = await open({w: 360, h: 780, seed: EXISTING, sw: true});
-   await page.waitForFunction(async () => { const ks = await caches.keys(); if (!ks.length) return false; const c = await caches.open(ks[0]); return !!(await c.match('./modules/focus-lesson/style.css?v=1')) && !!(await c.match('./modules/focus-lesson/ui.js?v=300')) }, null, {timeout: 60000});
+   await page.waitForFunction(async () => { const ks = await caches.keys(); if (!ks.length) return false; const c = await caches.open(ks[0]); return !!(await c.match('./modules/focus-lesson/style.css?v=2')) && !!(await c.match('./modules/focus-lesson/ui.js?v=301')) }, null, {timeout: 60000});
    await page.reload(); await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, {timeout: 20000});
    offline = true; await ctx.setOffline(true); await page.reload(); await page.waitForFunction(() => window.learningPath && window.LerenFocusLesson, null, {timeout: 20000});
    await page.click('.td-start'); await waitScreen(page, 'lesson');

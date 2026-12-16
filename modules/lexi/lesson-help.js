@@ -27,7 +27,7 @@
      answer: text(h, '.opt.incorrect') || (answered ? text(h, '.opt.correct') : ''), expected: answered ? text(h, '#feedback strong + p') : ''};
    }},
   {id: 'path',
-   find: d => { const b = q(d, '.lp-exercise'); return b && (q(b, '.lp-options') || q(b, '.fh-study-actions, .fl-task') || q(b, '.lp-feedback')) ? b : null },
+   find: d => { const b = q(d, '.lp-exercise:not(.lp-check-phase)'); return b && (q(b, '.lp-options') || q(b, '.fh-study-actions, .fl-task') || q(b, '.lp-feedback')) ? b : null },
    read: h => {
     const study = !!q(h, '.fh-study-actions, .fl-task'), /* TEST-050 focus lesson: the study card */ listen = !!q(h, '.lp-listen-head') && !q(h, '.lp-check-row'), word = text(h, '.lp-word');
     if (word) last.path = word;

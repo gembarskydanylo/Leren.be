@@ -33,13 +33,18 @@ const limiter = () => ({async limit() { return {success: true} }});
  const realFetch = globalThis.fetch;
  globalThis.fetch = async (url, opt) => { if (!String(url).includes('api.anthropic.com')) return realFetch(url, opt);
   const b = JSON.parse(opt.body); sent.push(b); const schema = JSON.stringify(b.output_config?.format?.schema || {});
-  const out = /"memory"/.test(schema) ? {memory: ''} : cur.turns++ === 0 ? cur.s.model : {answer_type: 'other', answer: 'Підказка / hint.', examples: [{lang: cur.s.target, text: 'Ik woon in Gent.', translation: '—'}, {lang: cur.s.target, text: 'Ik werk in Gent.', translation: '—'}]};
+  const out = /"memory"/.test(schema) ? {memory: ''} : cur.turns++ === 0 ? cur.s.model : {answer_type: 'other', answer: 'Підказка / hint.', examples: [{lang: cur.studied, text: 'Ik woon in Gent.', translation: '—'}, {lang: cur.studied, text: 'Ik werk in Gent.', translation: '—'}]};
   return {ok: true, status: 200, json: async () => ({stop_reason: 'end_turn', usage: {}, content: [{type: 'text', text: JSON.stringify(out)}]})} };
  const {chromium} = require('playwright'), br = await chromium.launch(); const bad = [], done = {actions: {}, legacy: 0, lesson: 0};
  try {
   for (const s of S) {
    const fail = m => bad.push(s.id + ': ' + m);
-   cur = {s, turns: 0}; sent = []; const app = [];
+   // TEST-055B (QA-054-005, owner decision): the Dutch app always studies Dutch; English and French are separate courses (the
+   // course player, which has no Lexi yet). A scenario seeded with poly_target en/fr is now an old save: it moves to that course
+   // and the app's Lexi keeps teaching Dutch, explained in the interface language. The Worker's English / French prompt branches
+   // stay covered by lexi-worker, lexi-engine and lexi-explain-041.
+   const studied = 'nl';
+   cur = {s, turns: 0, studied}; sent = []; const app = [];
    const ctx = await br.newContext({viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true, serviceWorkers: 'block'});
    await ctx.route('**/*', async r => { const u = r.request().url(); if (!u.includes('/mock-ai/')) return u.startsWith(B.base) ? r.continue() : r.abort();
     if (r.request().method() !== 'POST') return r.fulfill({status: 204});
@@ -61,11 +66,11 @@ const limiter = () => ({async limit() { return {success: true} }});
    // the request the app sent and the prompt the Worker built
    const main = app.find(b => b.mode !== 'memo');
    if (!main) { fail('no AI request'); await ctx.close(); continue }
-   if (main.lang !== s.ui || (main.target || 'nl') !== s.target || main.level !== s.level) fail(`request ui/target/level ${main.lang}/${main.target}/${main.level}`);
+   if (main.lang !== s.ui || (main.target || 'nl') !== studied || main.level !== s.level) fail(`request ui/target/level ${main.lang}/${main.target}/${main.level}`);
    if (!s.legacy) {
     const sys = (sent.find(b => !/"memory"/.test(JSON.stringify(b.output_config || {}))) || {system: []}).system.map(x => x.text).join('');
     if (!sys.includes(LNAME[s.ui])) fail('prompt without the interface language ' + LNAME[s.ui]);
-    if (!sys.includes(TNAME[s.target])) fail('prompt without the studied language ' + TNAME[s.target]);
+    if (!sys.includes(TNAME[studied])) fail('prompt without the studied language ' + TNAME[studied]);
     if (!sys.includes(LEVEL[s.level])) fail('prompt without the level ' + LEVEL[s.level]);
     const rule = /has NOT answered this exercise yet/.test(sys);
     if (!!s.expect.noSolution !== rule) fail('Lesson Help «no solution» rule ' + (rule ? 'present' : 'missing'));

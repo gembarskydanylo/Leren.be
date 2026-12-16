@@ -21,7 +21,7 @@ const setup=chapter=>{setView('path');const m=learningPath.model,cat=LerenLearni
  try{
   const open=async(lang,theme='light')=>{const ctx=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'}),page=await ctx.newPage(),errors=[];
    page.on('pageerror',e=>errors.push(e.message));await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/,r=>r.abort());
-   await page.addInitScript(([r,l,t])=>{if(sessionStorage.getItem('seeded'))return;localStorage.clear();for(const [k,v] of Object.entries({leren_release_seen:JSON.stringify(r),poly_ui:l,poly_theme:t,leren_home_v1:'path'}))localStorage.setItem(k,v);sessionStorage.setItem('seeded','1')},[release,lang,theme]);
+   await page.addInitScript(([r,l,t])=>{if(sessionStorage.getItem('seeded'))return;localStorage.clear();for(const [k,v] of Object.entries({leren_release_seen:JSON.stringify(r),poly_ui:l,poly_theme:t,leren_home_v1:'path',leren_welcome_seen:'true'/* TEST-055B: past the onboarding, which now opens with the first frame */}))localStorage.setItem(k,v);sessionStorage.setItem('seeded','1')},[release,lang,theme]);
    await page.goto(base);await page.waitForFunction(()=>window.learningPath);return{ctx,page,errors}};
   // Answer the last question right and open the result screen.
   // TEST-050: the home is «Сьогодні з Lexi»; a lesson chosen on the map (outside today's session) keeps the classic result card.
@@ -41,7 +41,7 @@ const setup=chapter=>{setView('path');const m=learningPath.model,cat=LerenLearni
     inView:c.getBoundingClientRect().bottom<=innerHeight+400,btnH:c.querySelector('button').getBoundingClientRect().height}));
    for(const s of [head,topic,next])assert(r.text.includes(s),`${lang}: card shows «${s}»: ${r.text}`);
    assert.equal(r.btn,btn);assert.equal(r.next,'dag');assert(r.top,'card comes right after the lesson header, before the score: '+JSON.stringify(r.before));assert(r.btnH>=44,'big button');
-   assert.equal(await page.locator('#learningPath button',{hasText:lang==='uk'?'До наступного уроку':'zzz'}).count(),0,'no second "next lesson" button');
+   assert.equal(await page.locator('#learningPath button',{hasText:lang==='uk'?'Продовжити навчання':'zzz'}).count(),0,'no second "next lesson" button');
    assert.equal(await page.locator('#learningPath h3',{hasText:lang==='uk'?'Урок пройдено!':'zzz'}).count(),0,'no extra «Урок пройдено!» heading');
    // The button opens the first lesson of the next topic.
    await card.locator('button').click();await page.waitForTimeout(300);
@@ -51,7 +51,7 @@ const setup=chapter=>{setView('path');const m=learningPath.model,cat=LerenLearni
   // Repeating a lesson of a topic that is already complete: the normal result, no card.
   {const {ctx,page,errors}=await open('uk');await page.evaluate(setup,'forms');await page.evaluate(()=>{const m=learningPath.model;const id=m.state.session.lesson;m.state.completed[id]=1;m.save()});
    await finishLast(page);assert.equal(await page.locator('#learningPath .lp-topic-done').count(),0,'no card for a topic that was already complete');
-   assert(await page.locator('#learningPath button',{hasText:'До наступного уроку'}).count(),'normal next-lesson button');assert.deepEqual(errors,[]);await ctx.close();report.push('repeat')}
+   assert(await page.locator('#learningPath button',{hasText:'Продовжити навчання'}).count(),'normal next-lesson button');assert.deepEqual(errors,[]);await ctx.close();report.push('repeat')}
   // Last topic of a level: «Блок пройдено!».
   {const {ctx,page,errors}=await open('uk');
    const lastCh=await page.evaluate(()=>{const cat=LerenLearningPath.catalog(DATA,LerenCurriculum),m=learningPath.model,lvl=cat.chapters.find(c=>c.id==='forms').level,chs=cat.chapters.filter(c=>c.level===lvl);

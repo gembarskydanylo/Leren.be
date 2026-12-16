@@ -92,9 +92,11 @@ const T = {'.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascr
   // help the learner does get is the «Translate» button of the A1.1 mock exam; the Worker's same-language branch (very
   // simple French) is checked with a direct request, as a future «explain in» choice would send it.
   { const {ctx, page, errors} = await open('fr', {poly_target: 'fr'}, '?multilang=1');
-   assert.deepEqual(await page.evaluate(() => [uiLang, targetLang]), ['uk', 'fr'], 'French course: the interface is not French');
+   // TEST-055B (QA-054-005, owner decision): an old poly_target=fr save is the French course now (LerenCourses), the Dutch app
+   // keeps Dutch, and the interface still is not French. The app's Lexi teaches Dutch, explained in Ukrainian.
+   assert.deepEqual(await page.evaluate(() => [uiLang, targetLang, LerenCourses.current(localStorage)]), ['uk', 'nl', 'fr'], 'French course: the interface is not French');
    await page.evaluate(() => lexiOpen('grammar', {})); await page.waitForSelector(S + '#draft');
-   const c = await send(page, 'Pourquoi « je suis » ?'); assert.equal(c.app.target, 'fr'); assert.equal(c.app.lang, 'uk'); assert.doesNotMatch(c.system, /SAME LANGUAGE/);
+   const c = await send(page, 'Pourquoi « je suis » ?'); assert.equal(c.app.target, 'nl'); assert.equal(c.app.lang, 'uk'); assert.doesNotMatch(c.system, /SAME LANGUAGE/);
    assert.deepEqual(errors, []); await ctx.close(); }
   { const {ctx, page, errors} = await open('uk');
    await page.evaluate(() => { setView('games'); aiStart({id: 'exam11', fresh: true}, 'teacher') }); await page.waitForSelector('#card .ai-tr', {timeout: 20000});

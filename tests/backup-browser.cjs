@@ -29,7 +29,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
     if(step==='done')break;
    }
    const box=page.locator('#learningPath .lp-done');await box.waitFor();const text=await box.innerText();
-   assert.match(text,/✓ Урок завершено!/);assert.match(text,/Мета дня: 4 з 10 хв\. Урок зараховано/);
+   assert.match(text,/Чудова робота!|Урок завершено/);assert.match(text,/Денна мета · 4 \/ 10 хв/);assert.equal(await box.locator('progress').evaluate(el=>el.position),0.4);
    const after=await page.evaluate(()=>({streak:streakState().n,done:Object.keys(learningPath.model.state.completed).length}));
    assert.equal(after.done,1,'lesson saved');assert.equal(after.streak,0,'goal not reached: no streak day, no penalty');
    await page.screenshot({path:path.join(SHOTS,'lesson-done-before-goal.png')});assert.deepEqual(errors,[]);await ctx.close();}

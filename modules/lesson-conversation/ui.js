@@ -71,8 +71,8 @@
    cancel();const t=k=>tr(k,lang),li=api.langs.indexOf(lang),state=model.state,turns=model.turns(),turn=model.current(),token=model.token(),dlg=model.dialog?.()||{};
    const rerender=()=>bridge.render();
    const button=(text,fn,cls='')=>{const b=node('button','lp-button'+(cls?' '+cls:''),text);b.type='button';b.onclick=fn;return b};
-   const prefs=state.prefs||{auto:false,rate:1},speak=text=>{cancel();bridge.speak(text,undefined,undefined,prefs.rate)};
-   const listenBtn=text=>{const b=button('🔊',()=>speak(text),'lc-icon');b.setAttribute('aria-label',t('listen'));b.title=t('listen');return b};
+   const prefs=state.prefs||{auto:false,rate:1},speak=(text,button,who)=>{cancel();bridge.speak(text,button,undefined,prefs.rate,who)};
+   const listenBtn=(text,who='B')=>{const b=button('🔊',()=>speak(text,b,who),'lc-icon');b.classList.add('listen');b.setAttribute('aria-label',t('listen'));b.title=t('listen');return b};
    const box=node('div','lp-card lc-card lc-v2'),person=bridge.person();
    const coach=node('div','lc-coach'),img=node('img');img.src=person.image;img.alt=person.name;img.width=48;img.height=48;
    const heading=node('div');heading.append(node('span','lp-eyebrow',t(dlg.own===false?'chapterReview':'guided')+(turns.length?' · '+Math.min(state.index+1,turns.length)+' / '+turns.length:'')),node('h2','',t('with')+' '+person.name));coach.append(img,heading);
@@ -85,7 +85,7 @@
     const sp=node('span','lc-speed');sp.setAttribute('role','group');sp.setAttribute('aria-label',t('speed'));for(const r of [0.7,0.85,1]){const b=button(String(r).replace(/^0/,'0')+'×',()=>{model.setPrefs({rate:r});rerender()},'lc-chip lc-rate');b.setAttribute('aria-pressed',String(prefs.rate===r));sp.appendChild(b)}pr.appendChild(sp);box.appendChild(pr)}
    // History: coach lines and the learner's own answers.
    const chat=node('ol','lc-chat');chat.setAttribute('aria-live','polite');
-   const coachMsg=(tt,i,current)=>{const m=node('li','lc-msg lc-msg-coach'+(current?' lc-bubble':''));if(tt.scene?.[lang])m.appendChild(node('small','lc-msg-scene',tt.scene[lang]));const row=node('div','lc-msg-row');row.append(nl(node('p','lp-word',tt.q)),listenBtn(tt.q));m.appendChild(row);if(current&&state.hint>=3)m.appendChild(node('small','lc-msg-tr',tt.translations?.[lang]?.q||''));return m};
+   const coachMsg=(tt,i,current)=>{const m=node('li','lc-msg lc-msg-coach'+(current?' lc-bubble':''));if(tt.scene?.[lang])m.appendChild(node('small','lc-msg-scene',tt.scene[lang]));const row=node('div','lc-msg-row');row.append(nl(node('p','lp-word',tt.q)),listenBtn(tt.q,'A'));m.appendChild(row);if(current&&state.hint>=3)m.appendChild(node('small','lc-msg-tr',tt.translations?.[lang]?.q||''));return m};
    const myMsg=(text,status,extra)=>{const m=node('li','lc-msg lc-msg-me lc-'+(status||'draft'));const p=nl(node('p','',text));m.appendChild(p);if(status){const s=node('span','lc-status',ICON[status]||'');s.setAttribute('aria-hidden','true');m.appendChild(s)}if(extra)m.appendChild(extra);return m};
    turns.slice(0,state.index).forEach((tt,i)=>{const r=state.replies[i];chat.appendChild(coachMsg(tt,i,false));chat.appendChild(r.skipped?myMsg(t('skippedItem'),null):myMsg(r.text,r.status))});
    if(turn&&state.stage!=='summary'){chat.appendChild(coachMsg(turn,state.index,true));if(state.stage==='feedback'&&state.pending)chat.appendChild(myMsg(state.pending.original,state.pending.status))}
@@ -97,7 +97,7 @@
    if(model.lastSaved!==null)root.appendChild(node('p','lp-caption lc-saved',t(model.lastSaved?'saved':'memory')));
    // Keep the newest message (or the feedback) in view; read the new coach line aloud when the learner asked for it.
    const gen=generation;setTimeout(()=>{if(gen!==generation)return;const el=box.querySelector?.('.lc-feedback')||box.querySelector?.('.lc-bubble')||box.querySelector?.('.lc-summary');if(state.index>0||state.stage!=='question')el?.scrollIntoView?.({block:'center',behavior:'smooth'});
-    if(prefs.auto&&turn&&state.stage==='question'&&spoken!==token){spoken=token;bridge.speak(turn.q,undefined,undefined,prefs.rate)}},0);
+    if(prefs.auto&&turn&&state.stage==='question'&&spoken!==token){spoken=token;bridge.speak(turn.q,box.querySelector('.lc-bubble .lc-icon'),undefined,prefs.rate,'A')}},0);
    function question(){
     const hints=node('div','lc-hints');
     for(let i=1;i<=3;i++){const b=button(t('hint'+i),()=>{model.hint(i);message='';rerender()},'lc-chip');b.setAttribute('aria-expanded',String(state.hint>=i));hints.appendChild(b)}

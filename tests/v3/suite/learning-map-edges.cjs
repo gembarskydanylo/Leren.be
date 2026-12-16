@@ -38,7 +38,7 @@ const repo = path.join(__dirname, '..'), root = path.join(repo, 'app'), read = f
  // Marks lessons as finished through the engine's own state (as finish() does), then redraws «Навчання».
  const finish = async (page, pick) => { await page.evaluate(pick => { const m = learningPath.model, c = LerenLearningPath.catalog(DATA, LerenCurriculum); if (!m.state.started) m.start();
   for (const l of (f => c.lessons.filter(l => f(l, c)))(new Function('l', 'c', 'return ' + pick))) m.state.completed[l.id] = l.ids.length; m.state.session = null; m.save(); learningPath.home() }, pick); await learn(page) };
- const pick = async (page, level) => { await page.click('#learningPath .hv-pick-btn'); await page.click(`.hv-pick-panel .hv-level[data-level="${level}"]`); await page.waitForFunction(l => learningPath.model.course === l, level); await learn(page) };
+ const pick = async (page, level) => { await page.click('#learningPath .hv-pick-btn'); await page.click(`.hv-pick-panel .hv-level[data-level="${level}"]`); await page.locator('[data-confirm-level] button').first().click(); /* TEST-055B: confirmed change of the main level */ await page.waitForFunction(l => learningPath.model.course === l, level); await learn(page) };
  const report = [];
  try {
   // 1 · new user
