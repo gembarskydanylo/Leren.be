@@ -201,3 +201,20 @@
 .ex-skills{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px;text-align:start}.ex-skills li{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}.ex-skills li .ex-bar{grid-column:1/-1}
 .ex-mistake{padding:10px 0;border-top:1px solid var(--line,#eadbc8)}.ex-mistake p{margin:2px 0}.ex-mq{font-weight:800}.ex-your{color:#a32b14}.ex-right{color:#1d7a45;font-weight:700}.ex-why{font-size:14px;color:var(--ink-2,#6b5a48)}
 :root[data-theme="dark"] .ex-model{background:#123d26}
+
+/* A1.1 question practice */
+.learning-path .vq-entry{margin:0 0 14px;min-height:44px}
+.vq{width:min(100%,620px);margin:0 auto;padding:10px 4px 36px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;line-height:1.45;overflow-wrap:anywhere}
+.vq p,.learning-path .vq h2{margin:0}
+.vq-tags,.vq-bank,.vq-line,.vq-feedback{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.vq-tags span,.vq-nl{border-radius:14px;background:var(--surface-2);padding:10px 12px}
+.vq-tags span{padding:5px 10px;font-size:15px}
+.vq-nl{font-weight:750;text-align:left}
+.vq-nl u{text-decoration:underline 3px var(--oranje);text-underline-offset:4px}
+.vq-prompt{font-size:clamp(21px,5vw,28px);padding:18px 14px}
+.vq-line{min-height:76px;border:2px dashed var(--line);background:var(--surface)}
+.vq-bank{background:transparent;padding:4px 0}
+.vq-nl .lp-button{min-height:46px;min-width:44px;padding:8px 13px;font-size:18px;max-width:100%}
+.vq-feedback{justify-content:space-between}
+.vq-feedback:empty,.vq-bank:empty{display:none}
+.vq-feedback .vq-nl{width:100%}

@@ -79,7 +79,7 @@
   let label;
   if(o.kind==='lesson'){const ph=Math.max(0,Math.min(2,o.phase|0));for(let i=0;i<3;i++){const s=node('span','fl-seg');const f=node('i');f.style.width=(i<ph?100:i===ph?Math.round(idx/total*100):0)+'%';s.appendChild(f);segs.appendChild(s)}
    label=t.phases[ph]+' · '+t.of(Math.min(idx+1,total),total);segs.setAttribute('role','progressbar');segs.setAttribute('aria-valuemin','0');segs.setAttribute('aria-valuemax','3');segs.setAttribute('aria-valuenow',String(ph));segs.setAttribute('aria-valuetext',label)}
-  else{const s=node('span','fl-seg fl-seg-one');const f=node('i');f.style.width=Math.round(idx/total*100)+'%';s.appendChild(f);segs.appendChild(s);label=(t[o.kind]||t.session)+(o.total?' · '+t.of(Math.min(idx+1,total),total):'');segs.setAttribute('aria-label',label)}
+  else{const s=node('span','fl-seg fl-seg-one');const f=node('i');f.style.width=Math.round(idx/total*100)+'%';s.appendChild(f);segs.appendChild(s);label=(o.label||t[o.kind]||t.session)+(o.total?' · '+t.of(Math.min(idx+1,total),total):'');segs.setAttribute('aria-label',label)}
   const lab=node('p','fl-label',label);
   const mid=node('div','fl-mid');mid.append(segs,lab);
   b.append(exit,mid);
