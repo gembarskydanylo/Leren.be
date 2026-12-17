@@ -13,8 +13,14 @@ const {start}=require('./lib/local-app.cjs');
     id,lesson:c.lessons.find(l=>l.ids.includes(id)).id,src:LerenPictureCheck.studySrc(id)
    }));
   });
-  assert.equal(rows.length,136);
-  assert.equal(new Set(rows.map(r=>r.src)).size,126);
+  assert.equal(rows.length,136+309);
+  const byId=new Map(rows.map(r=>[r.id,r.src]));
+  assert.equal(byId.get('bw_lavabo'),byId.get('bw_wastafel'));
+  assert.equal(byId.get('bw_vaatdoen'),byId.get('b_afwassen'));
+  for(const id of ['bw_instappen','bw_uitstappen','bw_conducteur','bw_machinist','bw_passagier']){
+   assert.equal(byId.get(id),'./img/study-302/'+id+'.webp');
+  }
+  assert.equal(new Set(rows.map(r=>r.src)).size,126+272);
   for(const row of rows){
    await p.evaluate(async ({id,lesson,src})=>{
     const m=learningPath.model;
@@ -34,6 +40,6 @@ const {start}=require('./lib/local-app.cjs');
     }
    },row);
   }
-  console.log('PASS 136 lesson illustrations, classic study and hidden answers');
+  console.log('PASS 445 lesson illustrations, classic study and hidden answers');
  }finally{await app.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
