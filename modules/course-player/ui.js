@@ -38,6 +38,12 @@
   ar:['لم تُحفظ النتيجة','تعذّر على المتصفح حفظ الدرس. لم تُحتسب النقاط حتى لا يضيع شيء. حرّر مساحة في المتصفح وحاول مجدداً.','حاول مجدداً']};
  const REC={};
  const REC_P={},REC_DONE={};
+ let request=0;
+ globalThis.addEventListener?.('online',()=>{
+  for(const lang of Object.keys(REC))if(REC_DONE[lang]&&!REC[lang].size){
+   delete REC[lang];REC_DONE[lang]=false;recLoad(lang);
+  }
+ });
  function recLoad(lang){if(REC[lang])return REC[lang];const set=REC[lang]=new Set();
   try{REC_P[lang]=fetch('audio/'+lang+'/manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(a=>{if(Array.isArray(a))a.forEach(h=>set.add(h))}).catch(()=>{}).then(()=>{REC_DONE[lang]=true})}catch{REC_DONE[lang]=true}return set}
  // TEST-051: sounds go through the shared audio manager (one sound at a time, autoplay unlock, speeds, microphone lock).
@@ -48,7 +54,10 @@
  function speak(text,lang,auto=false,kind='word'){
   const A=globalThis.LerenAudio;recLoad(lang);
   if(A){A.source(lang,t=>clip(t,lang));
-   const go=()=>{const url=clip(text,lang);if(url)globalThis.__cpRecorded=(globalThis.__cpRecorded||[]).concat(url.split('/').pop().slice(0,8));globalThis.__cpSaid=(globalThis.__cpSaid||[]).concat(text);return A.play(text,{lang,auto,kind,recRate:.9,ttsRate:.9})};
+   const id=++request,generation=A.generation;
+   const go=()=>{
+    if(id!==request||generation!==A.generation)return;
+    const url=clip(text,lang);if(url)globalThis.__cpRecorded=(globalThis.__cpRecorded||[]).concat(url.split('/').pop().slice(0,8));globalThis.__cpSaid=(globalThis.__cpSaid||[]).concat(text);return A.play(text,{lang,auto,kind,recRate:.9,ttsRate:.9})};
    if(!REC_DONE[lang])Promise.race([REC_P[lang],new Promise(r=>setTimeout(r,1500))]).then(go);else go();return true}
   return tts(text,lang);
  }
@@ -66,6 +75,7 @@
  function open(lang,ui='uk',opts={}){
   const R=globalThis.LerenCourses,C=COPY[ui]||COPY.uk,info=R?.COURSES?.[lang];if(!info)return null;
   recLoad(lang); // TEST-053: the list of English / French recordings loads with the course, before the first word is said
+  if(document.querySelector('.cp-stage'))globalThis.LerenAudio?.stop?.();
   document.querySelector('.cp-stage')?.remove();
   const stage=node('section','cp-stage');stage.setAttribute('role','dialog');stage.setAttribute('aria-modal','true');stage.dir=ui==='ar'?'rtl':'ltr';stage.lang=ui;stage.dataset.lang=lang;
   const head=node('div','cp-head'),title=node('h2','cp-title',info.flag+' '+R.name(lang,ui)+' '+info.levels[0]),close=button('✕',()=>{try{globalThis.speechSynthesis?.cancel()}catch{}try{globalThis.LerenAudio?.cancelAdvance?.();globalThis.LerenAudio?.stop()}catch{}stage.remove();document.documentElement.classList.remove('cp-open');try{opts.onClose?.()}catch{}},'cp-close');
@@ -91,6 +101,7 @@
   const nextLesson=()=>model.recommended()||levels.map(lv=>lv===model.state.course?null:model.recommended(lv)).find(Boolean)||null;
 
   function home(){
+   ++request;globalThis.LerenAudio?.stop?.();
    body.replaceChildren();feedback=null;
    // The one main action first (on the first screen), then the chapters: the current one open, the others folded with
    // their progress (36 lessons would otherwise push the button far below the screen).
@@ -129,6 +140,7 @@
   // TEST-050: the main action of each lesson screen is marked (.cp-main) and fixed at the bottom by the focus styles.
   function lesson(){drawLesson();const m=body.querySelector(':scope>.cp-primary');if(m)m.classList.add('cp-main')}
   function drawLesson(){
+   ++request;globalThis.LerenAudio?.stop?.();
    body.replaceChildren();const s=model.state.session;if(!s){home();return}
    const l=course.lessons.find(x=>x.id===s.lesson),steps=node('ol','cp-steps');
    STEPS.forEach((k,i)=>{const li=node('li',i===s.phase?'is-active':i<s.phase?'is-done':'',(i<s.phase?'✓ ':(i+1)+'. ')+C[k]);steps.appendChild(li)});

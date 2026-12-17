@@ -2086,7 +2086,7 @@ let audioSets={m:new Set(),f:new Set()};
 // TEST-053: the list of recordings arrives a moment after the page; a word said before it would use the device voice even though
 // a recording exists. say() waits for the list (at most 1.5 s) the first time.
 let audioManifestP=null,audioManifestDone=false;
-function loadAudioManifest(){if(audioManifestP)return audioManifestP;const all=[];for(const k in AUDIO_DIRS){try{all.push(fetch(AUDIO_DIRS[k]+"manifest.json",{cache:"no-cache"}).then(r=>r.ok?r.json():[]).then(a=>{if(Array.isArray(a))audioSets[k]=new Set(a)}).catch(()=>{}))}catch(e){}}
+function loadAudioManifest(){if(audioManifestP)return audioManifestP;const all=[];for(const k in AUDIO_DIRS){try{all.push(fetch(AUDIO_DIRS[k]+"manifest.json",{cache:"no-cache"}).then(r=>r.ok?r.json():[]).then(a=>{if(Array.isArray(a)&&a.length)audioSets[k]=new Set(a)}).catch(()=>{}))}catch(e){}}
  audioManifestP=Promise.all(all).then(()=>{audioManifestDone=true});return audioManifestP}
 const REC_VOICE="__recorded",REC_VOICE_F="__recorded_f";
 const REC_RATE=.85; // (the audio manager's recRate) recordings are made at -10%; played at 0.85 they are about 0.77 of normal speed (device voices use rate .75)
@@ -2159,7 +2159,13 @@ function pickVoice(u,lang,speaker){
 }
 function sayTTS(text,button,onDone){say(text,button,onDone)} // kept for old callers: the manager picks clip or voice
 LerenAudio.configure({recorded:(text,lang,speaker)=>lang==="nl"?recordedClip(text,speaker):null,voice:pickVoice,ttsLang:l=>ttsLangOf(l),noVoice:stuck=>showSpeechNote(stuck),
- clipFailed:url=>{const m=/\/([0-9a-f]{8})\.m4a$/.exec(url);if(m)for(const k in audioSets)audioSets[k].delete(m[1])}});
+ // A transport failure is transient. Do not remove either voice from the manifest.
+ clipFailed:()=>{}});
+window.addEventListener("online",()=>{
+ if(audioManifestDone&&(!audioSets.m.size||!audioSets.f.size)){
+  audioManifestP=null;audioManifestDone=false;loadAudioManifest();
+ }
+});
 LerenAudio.subscribe(st=>{updateSpeechState(st.status==="playing",st.button);autoSpeech=LerenAudio.prefs.autoAudio});
 // Automatic sounds (a new card, the answer): they follow «Автоматична вимова», wait while the microphone listens and are
 // said once even when two screens ask for the same word (TEST-053).

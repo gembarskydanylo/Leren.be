@@ -93,6 +93,22 @@ const CLIPS = {hallo: 'audio/nl/f9473f67.m4a', dag: 'audio/nl/aa.m4a'};
   p = A.play('Tot ziens'); assert.equal(w.timers[0].ms, 2500); w.timers[0].f();
   assert.equal(w.log.filter(x => x[0] === 'tts').length, 2, 'spoken once more'); w.timers[1].f(); assert.equal(stuck, true); assert.equal(await p, 'failed');
 
+  // Network hangs and current-request AbortError must settle, superseded requests must stay silent.
+  for(const reason of ['hang','abort','cancel']){
+    w=world();
+    w.Audio.prototype.play=function(){
+      if(reason==='abort')return Promise.reject(Object.assign(new Error(),{name:'AbortError'}));
+      return new Promise(()=>{});
+    };
+    A=create({global:w.g,storage:w.storage,recorded:()=>CLIPS.hallo});
+    p=A.play('hallo');await tick();
+    if(reason==='cancel')A.stop();
+    if(reason!=='abort')w.timers.find(t=>t.ms===5000).f();
+    assert.equal(w.synth.queue.length,reason==='cancel'?0:1);
+    w.synth.finish();
+    assert.equal(await p,reason==='cancel'?'stopped':'ended');
+  }
+
   // 7. a missing clip falls back to the device voice and the host forgets it
   w = world(); let forgot = null; A = create({global: w.g, storage: w.storage, recorded: () => 'audio/nl/missing.m4a', clipFailed: u => forgot = u});
   p = A.play('kat'); await tick(); w.Audio.last.onerror();

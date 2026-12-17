@@ -156,13 +156,13 @@
           done(err === 'interrupted' || err === 'canceled' ? 'stopped' : 'failed');
         };
         try { s.resume && s.resume() } catch (e) {}
-        s.speak(u);
+        try { s.speak(u) } catch { host.noVoice(false); done('failed'); return }
         if (typeof g.setTimeout === 'function') g.setTimeout(() => {
-          if (started || t !== ttsTok || my !== token) return;
+          if (started || item.finished || t !== ttsTok || my !== token) return;
           u.onerror = u.onend = u.onstart = null; // the cancelled try must not end the sound
           try { s.cancel() } catch (e) {}
           if (retried) { host.noVoice(true); done('failed'); return }
-          const again = make(); if (again) speak(again, true);
+          const again = make(); if (again) speak(again, true); else { host.noVoice(false); done('failed') }
         }, 2500);
       };
       if (s.speaking || s.pending) { try { s.cancel() } catch (e) {} g.setTimeout(() => { if (t === ttsTok && my === token) speak(first, false) }, 120) }
@@ -171,26 +171,30 @@
 
     function clip(item, url, my, done) {
       const a = element(); if (!a) { tts(item, my, done); return }
-      a.onplaying = () => { if (my === token) emit({status: 'playing', text: item.text, kind: item.kind, button: item.button}) };
+      let started=false;
+      a.onplaying = () => { started=true; if (my === token) emit({status: 'playing', text: item.text, kind: item.kind, button: item.button}) };
       a.onended = () => { if (my === token) done('ended') };
       let fallbackStarted = false;
       const fallback = () => {
         if (my !== token || fallbackStarted || item.finished) return;
         fallbackStarted = true;
         a.onplaying = a.onended = a.onerror = null;
+        try { a.pause() } catch {}
         host.clipFailed(url);
         tts(item, my, done);
       };
       a.onerror = fallback;
+      // A stalled media request may never reject play(). Never restart a cancelled card.
+      g.setTimeout?.(()=>{if(!started)fallback()},5000);
       try { a.src = url; a.playbackRate = (item.recRate || host.recRate) * prefs.rate * (item.rate || 1) } catch (e) {}
       let p; try { p = a.play() } catch (e) { p = Promise.reject(e) }
       if (p && p.then) p.then(() => {
         if (my !== token || fallbackStarted) return;
-        blocked = false; unlocked = true;
+        started=true;blocked = false; unlocked = true;
       }, err => {
         if (my !== token || fallbackStarted) return;
         if (err && err.name === 'NotAllowedError') markBlocked(item);
-        else if (err && err.name === 'AbortError') {} // a newer sound took over
+        // A superseded request already returned at the token check above.
         else fallback();
       });
     }

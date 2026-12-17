@@ -10,8 +10,8 @@
 <link rel="preload" as="script" href="./modules/insights/core.js?v=176">
 <link rel="preload" as="script" href="./modules/courses/registry.js?v=301">
 <link rel="preload" as="script" href="./modules/learning-path/core.js?v=301">
-<link rel="preload" as="script" href="./modules/audio-manager/audio.js?v=301">
-<link rel="preload" as="script" href="./modules/course-player/ui.js?v=298">
+<link rel="preload" as="script" href="./modules/audio-manager/audio.js?v=302">
+<link rel="preload" as="script" href="./modules/course-player/ui.js?v=302">
 <link rel="preload" as="script" href="./modules/rewards/core.js?v=174">
 <link rel="preload" as="script" href="./modules/companion/ui.js?v=297">
 <link rel="preload" as="script" href="./modules/scenes/map.js?v=165">
@@ -1415,8 +1415,8 @@ header .hdr-btn{min-width:44px;min-height:44px}main>header .hdr-stats .streak-pi
 <script src="./modules/insights/core.js?v=176"></script>
 <script src="./modules/courses/registry.js?v=301"></script>
 <script src="./modules/learning-path/core.js?v=301"></script>
-<script src="./modules/audio-manager/audio.js?v=301"></script>
-<script src="./modules/course-player/ui.js?v=298"></script>
+<script src="./modules/audio-manager/audio.js?v=302"></script>
+<script src="./modules/course-player/ui.js?v=302"></script>
 <script src="./modules/rewards/core.js?v=174"></script>
 <script src="./modules/companion/ui.js?v=297"></script>
 <script src="./modules/scenes/map.js?v=165"></script>

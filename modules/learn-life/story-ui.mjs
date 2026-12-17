@@ -30,27 +30,41 @@ const RATE = {learn: .85, practice: .95, real: 1};
 // (the learner's answer → the character's reaction → the next line) are queued so none cuts another off.
 // Leaving a scene stops all sound and empties the queue. A missing or broken recording falls back to the device
 // voice once (only if it is still the current line), so the story never waits for audio.
-let audio = null, queue = [];
-function stopAudio() { queue = []; try { globalThis.speechSynthesis?.cancel() } catch {} try { audio?.pause() } catch {} audio = null }
-const busy = () => !!audio && !audio.paused && !audio.ended;
+let audio = null, utterance = null, queue = [];
+function stopAudio() { queue = []; utterance = null; try { globalThis.speechSynthesis?.cancel() } catch {} try { audio?.pause() } catch {} audio = null }
+const busy = () => !!utterance || !!audio;
 function playNext() { const n = queue.shift(); if (n) say(n[0], n[1], false, true) }
 function tts(text, rate) {
- try { const s = globalThis.speechSynthesis; if (!s || !globalThis.SpeechSynthesisUtterance) return;
+ try { const s = globalThis.speechSynthesis; if (!s || !globalThis.SpeechSynthesisUtterance) return playNext();
   const u = new SpeechSynthesisUtterance(text); u.lang = 'nl-BE'; u.rate = rate;
   const v = s.getVoices(); u.voice = v.find(x => x.lang?.toLowerCase() === 'nl-be') || v.find(x => x.lang?.toLowerCase().startsWith('nl')) || null;
-  s.cancel(); s.speak(u) } catch {}
+  utterance = u;
+  u.onend = u.onerror = () => {
+   if (utterance !== u) return;
+   utterance = null;
+   playNext();
+  };
+  s.speak(u);
+ } catch { utterance = null; playNext() }
 }
 function say(text, voice = 'm', slow = false, queued = false) {
  const h = hash(text), other = voice === 'f' ? 'm' : 'f', k = REC[voice].has(h) ? voice : REC[other].has(h) ? other : null;
  const rate = slow ? .7 : RATE[session.state.mode];
  globalThis.__lsSaid = (globalThis.__lsSaid || []).concat(text);
  globalThis.__lsVoices = (globalThis.__lsVoices || []).concat(k || 'tts');
- if (queued) { try { globalThis.speechSynthesis?.cancel() } catch {} try { audio?.pause() } catch {} audio = null } else stopAudio();
- if (!k) { tts(text, rate * .9); return playNext() }
+ if (!queued) stopAudio();
+ if (!k) return tts(text, rate * .9);
  try { const a = new Audio(DIRS[k] + h + '.m4a'); audio = a; a.preservesPitch = true; a.playbackRate = rate;
   a.onended = () => { if (audio === a) { audio = null; playNext() } };
-  a.onerror = () => { if (audio === a) { audio = null; queue = []; tts(text, rate * .9) } };
-  const p = a.play(); if (p?.catch) p.catch(() => { if (audio === a && a.paused) { audio = null; playNext() } }) } catch { audio = null; tts(text, rate) }
+  const fallback = () => {
+   if (audio !== a) return;
+   audio = null;
+   try { a.pause() } catch {}
+   tts(text, rate * .9);
+  };
+  a.onerror = fallback;
+  a.play()?.catch(fallback);
+ } catch { audio = null; tts(text, rate * .9) }
 }
 // A line of the story: after whatever the story is already saying.
 function sayInTurn(text, voice) { if (busy() || queue.length) queue.push([text, voice]); else say(text, voice) }
