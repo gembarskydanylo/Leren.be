@@ -15,5 +15,24 @@
   if(BAD.has(i.id)||(i.icon&&!drawable(i.icon))){if(i.icon){i.icon='';n++}i.picture='none'}else i.picture=OK.has(i.id)?'ok':(i.icon?'hint':'none')}return n}
  // A course's topics ({topic:{items}}): the Dutch DATA at start-up, an English or French pack when it is loaded.
  function applyData(data){let n=0;if(!data||data.__pictureCheck)return 0;for(const t of Object.values(data))n+=apply(t&&t.items);try{Object.defineProperty(data,'__pictureCheck',{value:true})}catch(e){}return n}
- root.LerenPictureCheck={status,apply,applyData,size:{bad:BAD.size,ok:OK.size}};
+ // Study-only replacements. Keep rejected icons blocked for quizzes and stale cards.
+ const studyIds=new Set('adj_23 adj_25 b_afwassen b_geenmeer b_kosten b_niemand b_niets b_uitgang b_voicemail b_waarborg bod_20 bw_bevallen bw_bevalling bw_bovenbeen bw_hiel bw_kuit bw_onderbeen bw_zool cit_8 course_a2bank_7 course_a2brief_1 course_a2brief_8 course_a2contract_5 course_a2contract_8 course_a2feesten_2 course_a2fonds_6 course_a2fonds_8 course_a2huur_5 course_a2klacht_4 course_a2nieuwsw_3 course_a2nieuwsw_4 course_a2nieuwsw_5 course_a2nieuwsw_7 course_a2regels_4 course_a2rekening_8 course_a2specialist_1 course_a2specialist_2 course_a2specialist_3 course_a2specialist_4 course_a2specialist_5 course_a2vrijwilliger_1 course_a2weer_2 course_a2weer_3 course_a2weer_8 course_a2zoeken_4 course_a2zoeken_8 course_apotheek_1 course_apotheek_3 course_apotheek_6 course_chores_1 course_chores_3 course_chores_6 course_ex10_2 course_ex10_20 course_ex10_4 course_ex10_8 course_ex11_18 course_ex11_19 course_ex11_20 course_ex11_25 course_ex11_35 course_ex11_39 course_ex8_4 course_ex9_1 course_ex9_13 course_gevoelens_2 course_gevoelens_4 course_gevoelens_7 course_kt_31 course_ordinal_1 course_ordinal_10 course_ordinal_11 course_ordinal_12 course_ordinal_2 course_ordinal_3 course_ordinal_4 course_ordinal_5 course_ordinal_6 course_ordinal_7 course_ordinal_8 course_ordinal_9 course_orientatie_4 course_orientatie_5 course_orientatie_6 course_orientatie_8 course_pt_healthy_14 course_pt_healthy_19 course_pt_healthy_8 course_pt_plurals_12 course_schoolwoorden_3 course_schoolwoorden_4 course_tijdwoorden_7 course_werkplek_2 course_werkplek_3 course_woning_1 course_woning_3 course_woning_6 course_woning_7 course_woning_8 doc_4 gem_11 gem_7 gem_8 gr_stofzuigen gr_strijken gr_was hom_10 hom_13 hom_2 job_4 job_5 mv_11 mv_17 mv_7 mv_9 pro_u sh_2 sh_suiker tim_11 tim_2 tr_15 wk_12 wk_19 wk_3 wk_4'.split(' '));
+ const shared={
+  "gr_afwassen": "b_afwassen",
+  "course_ex8_18": "gr_was",
+  "course_ex8_19": "gr_stofzuigen",
+  "course_ex8_20": "gr_strijken",
+  "course_pt_plurals_1": "course_ex10_4",
+  "b_appartement": "hom_13",
+  "course_a2huur_4": "course_woning_1",
+  "course_a2huur_7": "course_woning_7",
+  "course_a2loket_1": "gem_11",
+  "course_a2regels_3": "course_schoolwoorden_3"
+};
+ function studySrc(id){
+  if(id==='hom_9')return './img/emoji/animal-06.png';
+  const key=shared[id]||id;
+  return studyIds.has(key)?'./img/study-302/'+key+'.webp':'';
+ }
+ root.LerenPictureCheck={studySrc,status,apply,applyData,size:{bad:BAD.size,ok:OK.size}};
 })(typeof window!=='undefined'?window:globalThis);

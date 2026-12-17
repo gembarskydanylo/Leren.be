@@ -1273,7 +1273,13 @@ function questionPicture(it,context={}){
  // TEST-055B: the hiding rule (LerenPictureCheck «incorrect» → picture "none") comes BEFORE the scene picture. On 298 the scene was
  // looked up first, so course_kt_31 «mond» and k1_pen «pen» still showed the scene the picture audit had marked as wrong.
  const hiddenId=String(it?.id||"");
- if(it?.picture==="none"||(hiddenId&&globalThis.LerenPictureCheck?.status?.(hiddenId)==="incorrect")){const n=el("span","question-picture-none");n.hidden=true;return n}
+ const studySrc=globalThis.LerenPictureCheck?.studySrc?.(hiddenId);
+ if(studySrc && context.study===true){
+  const box=el("div","question-picture scene-3d"),img=el("img");
+  img.alt=label;img.style.objectFit="contain";img.onerror=()=>box.remove();
+  img.src=studySrc;box.appendChild(img);return box;
+ }
+ if(studySrc||it?.picture==="none"||(hiddenId&&globalThis.LerenPictureCheck?.status?.(hiddenId)==="incorrect")){const n=el("span","question-picture-none");n.hidden=true;return n}
  const sceneFile=globalThis.LerenScenes?.[hiddenId];
  if(sceneFile){const box=el("div","question-picture scene-3d");box.setAttribute("role","img");box.setAttribute("aria-label",label);const img=el("img");img.src=`./img/scenes/${sceneFile}`;img.alt=label;box.appendChild(img);return box}
  // Our own drawing first (the card's SVG, or the drawing for this emoji), then the bundled emoji pack.
@@ -2375,13 +2381,13 @@ function nextQuestion(){
  top.appendChild(el("small","",mode==="audio"?u.audioSub:mode==="study"?u.studySub:mode==="review"&&!item.gap?(u.reviewSub||subLabel):subLabel));
  
  if(mode==="audio"){
-  top.appendChild(afterAnswer(questionPicture(item)));
+  top.appendChild(afterAnswer(questionPicture(item,{study:true})));
  }else{
   if(tab==="clock" && mode!=="study"){
    top.appendChild(renderClockFace(item.nl));
    top.appendChild(el("p","",meaningFor(item)));
   } else {
-   const qp=questionPicture(item);top.appendChild(mode==="review"&&!item.gap?afterAnswer(qp):qp);
+   const qp=questionPicture(item,{study:mode==="study"||mode==="review"&&!item.gap});top.appendChild(mode==="review"&&!item.gap?afterAnswer(qp):qp);
    if(item.gap&&mode!=="study"){
     const [a,b]=item.gap.replace(/(.) — /g,"$1\n— ").split("___"),h=el("h2","vh-sent kt-sent");tgt(h);
     h.append(a,el("span","vh-gap active","…"),b);top.appendChild(h);
@@ -6665,7 +6671,7 @@ const UPD_UI={uk:{t:"Вийшла нова версія застосунку",ve
  ar:{t:"يتوفر إصدار جديد من التطبيق",ver:"الإصدار",go:"تحديث",done:"✓ تم تحديث التطبيق إلى الإصدار "}};
 const updU=()=>UPD_UI[uiLang]||UPD_UI.uk;
 // Keep the announcement available after updating, including users who already installed v87.
-const RELEASE_VERSION="301";
+const RELEASE_VERSION="302";
 // The release whose notes RELEASE_UI describes. A small update keeps the notes of the last bigger one: whoever already
 // saw those notes is not shown them again.
 const RELEASE_NOTES_VERSION="176";

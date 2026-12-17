@@ -483,6 +483,12 @@
   function illustration(w){
    const ph=photo(w);if(ph)return ph;
    const figure=node('figure','lp-word-art');figure.dataset.word=w.id;
+   const src=globalThis.LerenPictureCheck?.studySrc?.(w.id);
+   if(src){
+    const img=node('img');img.alt=w.nl;img.style.objectFit='contain';
+    img.addEventListener('error',()=>{img.remove();figure.classList.add('lp-neutral');figure.setAttribute('aria-hidden','true')},{once:true});
+    img.src=src;figure.appendChild(img);return figure;
+   }
    if(w.id==='b_wakker'||w.nl==='wakker worden'){
     const img=node('img');img.src='./img/learning-path/wake-cat-v1-656.webp';img.alt='Кіт прокидається і потягується біля будильника';figure.appendChild(img);
    }else if(!w.icon){
