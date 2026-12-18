@@ -109,6 +109,11 @@ const CLIPS = {hallo: 'audio/nl/f9473f67.m4a', dag: 'audio/nl/aa.m4a'};
     assert.equal(await p,reason==='cancel'?'stopped':'ended');
   }
 
+  w=world(); A=create({global:w.g,storage:w.storage});
+  p=A.play('jij / je, 1/5');
+  assert.equal(w.synth.queue[0].text,'jij, je, 1/5');
+  w.synth.finish();assert.equal(await p,'ended');
+
   // 7. a missing clip falls back to the device voice and the host forgets it
   w = world(); let forgot = null; A = create({global: w.g, storage: w.storage, recorded: () => 'audio/nl/missing.m4a', clipFailed: u => forgot = u});
   p = A.play('kat'); await tick(); w.Audio.last.onerror();

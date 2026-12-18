@@ -137,7 +137,8 @@
       if (!s || !U) { host.noVoice(false); done('failed'); return }
       if (!activated()) { markBlocked(item); return }
       const make = () => {
-        const u = new U(String(item.text || ''));
+        // Space-delimited alternatives need a pause. Keep dates and fractions intact.
+        const u = new U(item.lang === 'nl' ? item.text.replace(/\s+\/\s+/g, ', ') : item.text);
         u.lang = host.ttsLang(item.lang); u.rate = (item.ttsRate || host.ttsRate) * prefs.rate * (item.rate || 1); u.volume = 1;
         if (host.voice) { const ok = host.voice(u, item.lang, item.speaker); if (ok === false) return null }
         return u;

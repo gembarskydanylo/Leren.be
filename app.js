@@ -2081,7 +2081,11 @@ function audioHash(t){let h=0x811c9dc5;const s=audioNorm(t);for(let i=0;i<s.leng
 const AUDIO_DIRS={m:"audio/nl/",f:"audio/nl-f/"};
 // Versioned repairs bypass cached clips, retaining each teacher and text hash.
 const AUDIO_PRONUNCIATION_FIXES=new Set(["7dc692a9","c79493aa"]);
-function recordedAudioUrl(k,h){return AUDIO_DIRS[k]+(AUDIO_PRONUNCIATION_FIXES.has(h)?"pronunciation-v105/":"")+h+".m4a";}
+// These variant lists formerly read the separator aloud ("slash").
+const AUDIO_VARIANTS=new Set(["9cc0187b", "2c45b64c", "f1c989ac", "a503db00", "bbe38d53", "4e368975", "68a0e942", "d54c9064", "e0cc73f5", "305d0330", "7aaf2a77", "85e970b8", "da829c52", "e8ee8eee"]);
+function recordedAudioUrl(k,h){
+ const folder=AUDIO_PRONUNCIATION_FIXES.has(h)?"pronunciation-v105/":AUDIO_VARIANTS.has(h)?"pronunciation-v302/":"";
+ return AUDIO_DIRS[k]+folder+h+".m4a";}
 let audioSets={m:new Set(),f:new Set()};
 // TEST-053: the list of recordings arrives a moment after the page; a word said before it would use the device voice even though
 // a recording exists. say() waits for the list (at most 1.5 s) the first time.
