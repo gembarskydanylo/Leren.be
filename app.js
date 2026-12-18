@@ -6712,7 +6712,11 @@ function announceRelease(){
  const list=el("ul","release-list");
  for(const item of u.slice(2))list.appendChild(el("li","",item));
  details.append(summary,el("strong","",u[0]),list);
- box.append(details,close);header.after(box);
+ box.append(details,close);
+ // Short phones (e.g. 320×640): above Today it pushed «Почати навчання» out of the first screen; there it goes right after the Today
+ // screen. It is still marked as seen only once it is on screen (below).
+ const home=innerHeight<=700&&document.querySelector('#learningPath .td-home');
+ if(home&&home.getClientRects().length)home.after(box);else header.after(box);
  const mark=()=>{if(Number(lsGet("leren_release_seen",0))<Number(RELEASE_VERSION))lsSet("leren_release_seen",RELEASE_VERSION)};
  close.onclick=()=>{mark();box.remove()};
  details.ontoggle=mark;
@@ -6742,7 +6746,8 @@ async function swVersion(){
  try{const t=await (await fetch("sw.js?version-check="+Date.now(),{cache:"no-store"})).text();return (t.match(/leren-be-v(\d+)/)||[])[1]||""}catch(e){return ""}}
 async function showUpdateBar(){
  if($("updBar"))return;const u=updU(),v=await swVersion();
- if($("updBar")||Number(v)<=Number(RELEASE_VERSION))return;
+ // A different running version, newer or an emergency rollback to an older one, needs the bar; the same one (stale edge) does not.
+ if($("updBar")||v===RELEASE_VERSION)return;
  const bar=el("div","upd-bar");bar.id="updBar";bar.setAttribute("role","status");
  const go=el("button","btn primary",u.go);go.type="button";go.onclick=()=>{lsSet("leren_upd_done",v||"1");location.reload()};
  const x=el("button","upd-x","✕");x.type="button";x.setAttribute("aria-label",(RELEASE_UI[uiLang]||RELEASE_UI.uk)[1]);x.onclick=()=>bar.remove();

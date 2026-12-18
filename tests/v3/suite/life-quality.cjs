@@ -73,7 +73,8 @@ const A = 'assets/lerenbe-life/';
     else this._t = setTimeout(() => { if (!this.paused) { this.paused = true; this.ended = true; this.fire('ended') } }, window.__dur || 400);
     return Promise.resolve() }
    pause() { if (!this.paused) { this.paused = true; clearTimeout(this._t); this.fire('pause') } } };
-  Object.defineProperty(window, 'speechSynthesis', {value: {speak: u => window.__tts.push(u.text), cancel() {}, getVoices: () => []}, configurable: true});
+  // The device voice ends like a real one (release 302 waits for onend so that two voices never overlap); __ttsSilent: it never ends.
+  Object.defineProperty(window, 'speechSynthesis', {value: {speak: u => { window.__tts.push(u.text); if (!window.__ttsSilent) setTimeout(() => u.onend?.(), window.__dur || 400) }, cancel() {}, getVoices: () => []}, configurable: true});
  };
  async function open({w = 390, h = 844, stub = true, manifest = null, routes = null, init = null, zoom = null} = {}) {
   const ctx = await browser.newContext({viewport: {width: w, height: h}, serviceWorkers: 'block'}), page = await ctx.newPage(), errors = [];
@@ -144,6 +145,16 @@ const A = 'assets/lerenbe-life/';
    await page.click('.ls-hero .ls-primary'); await page.waitForTimeout(400);
    assert((await page.evaluate(() => window.__tts)).includes('Hallo! Ben jij Anastasia?'), 'no recordings → device voice');
    await playScene(page, 'station'); assert.deepEqual(errors, []); await ctx.close(); report.push('missing audio (stub + real Audio)');
+  }
+  // ---- release 302 + guard: a device voice that never says it ended (some phones) must not stop the dialogue
+  {
+   const {ctx, page, errors} = await open({init: () => { window.__dur = 300; window.__ttsSilent = true }});
+   await page.click('.ls-hero .ls-primary'); await page.waitForTimeout(100);
+   await playScene(page, 'station', {stopAt: 5}); await page.waitForTimeout(800); const n0 = await page.evaluate(() => window.__lsSaid.length);
+   await page.click(`.ls-option[data-option="0"]`); // Annick's reaction has no recording: device voice, silent here
+   await page.waitForFunction(n => window.__lsSaid.slice(n).includes('Heb je al een ticket voor de tram?'), n0, {timeout: 10000});
+   assert.deepEqual(await page.evaluate(n => window.__lsSaid.slice(n, n + 3), n0), ['Ja, maar ik ben een beetje moe.', 'Dat begrijp ik. We gaan snel naar huis.', 'Heb je al een ticket voor de tram?'], 'silent device voice: the next line still comes, in order');
+   assert.deepEqual(errors, []); await ctx.close(); report.push('device voice without an end event: dialogue continues');
   }
   // ---- voices, one at a time, queue order, replay
   {

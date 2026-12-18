@@ -155,7 +155,7 @@
   const card=node('section','td-today');card.setAttribute('aria-labelledby','tdSessionTitle');
   if(simple){
    const picture=node('img','td-scene');
-   picture.alt='';picture.decoding='async';
+   picture.alt='';picture.setAttribute('aria-hidden','true');picture.decoding='async'; // decorative: the topic is the heading right below
    picture.onerror=()=>picture.remove();
    picture.src=vm.art.replace('/topics/','/topics/scenes/').replace(/\.svg$/,'.webp');
    card.appendChild(picture);
