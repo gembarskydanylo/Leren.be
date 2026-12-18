@@ -1273,7 +1273,13 @@ function questionPicture(it,context={}){
  // TEST-055B: the hiding rule (LerenPictureCheck «incorrect» → picture "none") comes BEFORE the scene picture. On 298 the scene was
  // looked up first, so course_kt_31 «mond» and k1_pen «pen» still showed the scene the picture audit had marked as wrong.
  const hiddenId=String(it?.id||"");
- if(it?.picture==="none"||(hiddenId&&globalThis.LerenPictureCheck?.status?.(hiddenId)==="incorrect")){const n=el("span","question-picture-none");n.hidden=true;return n}
+ const studySrc=globalThis.LerenPictureCheck?.studySrc?.(hiddenId);
+ if(studySrc && context.study===true){
+  const box=el("div","question-picture scene-3d"),img=el("img");
+  img.alt=label;img.style.objectFit="contain";img.onerror=()=>box.remove();
+  img.src=studySrc;box.appendChild(img);return box;
+ }
+ if(studySrc||it?.picture==="none"||(hiddenId&&globalThis.LerenPictureCheck?.status?.(hiddenId)==="incorrect")){const n=el("span","question-picture-none");n.hidden=true;return n}
  const sceneFile=globalThis.LerenScenes?.[hiddenId];
  if(sceneFile){const box=el("div","question-picture scene-3d");box.setAttribute("role","img");box.setAttribute("aria-label",label);const img=el("img");img.src=`./img/scenes/${sceneFile}`;img.alt=label;box.appendChild(img);return box}
  // Our own drawing first (the card's SVG, or the drawing for this emoji), then the bundled emoji pack.
@@ -2075,12 +2081,16 @@ function audioHash(t){let h=0x811c9dc5;const s=audioNorm(t);for(let i=0;i<s.leng
 const AUDIO_DIRS={m:"audio/nl/",f:"audio/nl-f/"};
 // Versioned repairs bypass cached clips, retaining each teacher and text hash.
 const AUDIO_PRONUNCIATION_FIXES=new Set(["7dc692a9","c79493aa"]);
-function recordedAudioUrl(k,h){return AUDIO_DIRS[k]+(AUDIO_PRONUNCIATION_FIXES.has(h)?"pronunciation-v105/":"")+h+".m4a";}
+// These variant lists formerly read the separator aloud ("slash").
+const AUDIO_VARIANTS=new Set(["9cc0187b", "2c45b64c", "f1c989ac", "a503db00", "bbe38d53", "4e368975", "68a0e942", "d54c9064", "e0cc73f5", "305d0330", "7aaf2a77", "85e970b8", "da829c52", "e8ee8eee"]);
+function recordedAudioUrl(k,h){
+ const folder=AUDIO_PRONUNCIATION_FIXES.has(h)?"pronunciation-v105/":AUDIO_VARIANTS.has(h)?"pronunciation-v302/":"";
+ return AUDIO_DIRS[k]+folder+h+".m4a";}
 let audioSets={m:new Set(),f:new Set()};
 // TEST-053: the list of recordings arrives a moment after the page; a word said before it would use the device voice even though
 // a recording exists. say() waits for the list (at most 1.5 s) the first time.
 let audioManifestP=null,audioManifestDone=false;
-function loadAudioManifest(){if(audioManifestP)return audioManifestP;const all=[];for(const k in AUDIO_DIRS){try{all.push(fetch(AUDIO_DIRS[k]+"manifest.json",{cache:"no-cache"}).then(r=>r.ok?r.json():[]).then(a=>{if(Array.isArray(a))audioSets[k]=new Set(a)}).catch(()=>{}))}catch(e){}}
+function loadAudioManifest(){if(audioManifestP)return audioManifestP;const all=[];for(const k in AUDIO_DIRS){try{all.push(fetch(AUDIO_DIRS[k]+"manifest.json",{cache:"no-cache"}).then(r=>r.ok?r.json():[]).then(a=>{if(Array.isArray(a)&&a.length)audioSets[k]=new Set(a)}).catch(()=>{}))}catch(e){}}
  audioManifestP=Promise.all(all).then(()=>{audioManifestDone=true});return audioManifestP}
 const REC_VOICE="__recorded",REC_VOICE_F="__recorded_f";
 const REC_RATE=.85; // (the audio manager's recRate) recordings are made at -10%; played at 0.85 they are about 0.77 of normal speed (device voices use rate .75)
@@ -2153,7 +2163,13 @@ function pickVoice(u,lang,speaker){
 }
 function sayTTS(text,button,onDone){say(text,button,onDone)} // kept for old callers: the manager picks clip or voice
 LerenAudio.configure({recorded:(text,lang,speaker)=>lang==="nl"?recordedClip(text,speaker):null,voice:pickVoice,ttsLang:l=>ttsLangOf(l),noVoice:stuck=>showSpeechNote(stuck),
- clipFailed:url=>{const m=/\/([0-9a-f]{8})\.m4a$/.exec(url);if(m)for(const k in audioSets)audioSets[k].delete(m[1])}});
+ // A transport failure is transient. Do not remove either voice from the manifest.
+ clipFailed:()=>{}});
+window.addEventListener("online",()=>{
+ if(audioManifestDone&&(!audioSets.m.size||!audioSets.f.size)){
+  audioManifestP=null;audioManifestDone=false;loadAudioManifest();
+ }
+});
 LerenAudio.subscribe(st=>{updateSpeechState(st.status==="playing",st.button);autoSpeech=LerenAudio.prefs.autoAudio});
 // Automatic sounds (a new card, the answer): they follow «Автоматична вимова», wait while the microphone listens and are
 // said once even when two screens ask for the same word (TEST-053).
@@ -2375,13 +2391,13 @@ function nextQuestion(){
  top.appendChild(el("small","",mode==="audio"?u.audioSub:mode==="study"?u.studySub:mode==="review"&&!item.gap?(u.reviewSub||subLabel):subLabel));
  
  if(mode==="audio"){
-  top.appendChild(afterAnswer(questionPicture(item)));
+  top.appendChild(afterAnswer(questionPicture(item,{study:true})));
  }else{
   if(tab==="clock" && mode!=="study"){
    top.appendChild(renderClockFace(item.nl));
    top.appendChild(el("p","",meaningFor(item)));
   } else {
-   const qp=questionPicture(item);top.appendChild(mode==="review"&&!item.gap?afterAnswer(qp):qp);
+   const qp=questionPicture(item,{study:mode==="study"||mode==="review"&&!item.gap});top.appendChild(mode==="review"&&!item.gap?afterAnswer(qp):qp);
    if(item.gap&&mode!=="study"){
     const [a,b]=item.gap.replace(/(.) — /g,"$1\n— ").split("___"),h=el("h2","vh-sent kt-sent");tgt(h);
     h.append(a,el("span","vh-gap active","…"),b);top.appendChild(h);
@@ -6275,7 +6291,7 @@ function syncLine(){const u=acctU(),st=syncStatus(),at=Number(lsGet("leren_sync_
  if(st==="pending")return u.pending;return u.synced+(at?" "+new Date(at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}):"")}
 // Per-device keys never leave the device. The AI memory stays on this device only (see privacy.html).
 const SYNC_SKIP=new Set(["leren_banner_last","leren_device_id","leren_epoch_v1","leren_sync_uid","leren_backup_at","leren_persist_asked","leren_ai_endpoint","leren_ai_device","leren_push","leren_rate","leren_twa","leren_voice_force_tts","leren_sync_at","leren_acct","leren_acct_email",
- "leren_sync_base","leren_sync_backup","leren_ai_memory","leren_ai_memrev","leren_del_pending","leren_del_after_link","leren_path_talk_v1",
+ "leren_release_seen","leren_upd_done","leren_sync_base","leren_sync_backup","leren_ai_memory","leren_ai_memrev","leren_del_pending","leren_del_after_link","leren_path_talk_v1",
  "leren_lexi_mic_v1","leren_learner_name","leren_today_v1"]); // TEST-050: the learner's name stays on this device (not in the account, not in backups)
 const syncable=k=>/^(poly_|leren_)/.test(k)&&!SYNC_SKIP.has(k)&&!k.startsWith("leren_voice_"); // voices and push are per device
 function syncSnapshot(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(syncable(k))o[k]=localStorage.getItem(k)}return o}
@@ -6510,7 +6526,15 @@ function initLearningPath(){
   ai:chapter=>{const ids={comm:"buren",people:"buren",nums:"super",travelTime:"station",forms:"gemeente",health:"huisarts",food:"cafe",shopping:"super",travel:"station",service:"super",wonen:"gemeente",contact:"gemeente",zorg:"huisarts",stad:"gemeente",openbaar:"station"};aiStart(SCENES.find(sc=>sc.id===(ids[chapter]||"buren")))},
   answer:(id,ok,final,listen)=>{skillLog(listen?"luisteren":"lezen",ok);if(!final&&!listen)return;const s=stateFor(id);s.seen++;LerenSRS.update(s,ok);saveStore();updateStats()},
   due:()=>dueItems(curLevel).map(x=>x.id),
-  stats:()=>({streak:streakState().n,min:minutesToday(),goal:goalMin(),points:score}),
+  stats:()=>{
+   const today=new Date(),minutes=LerenMerge.minutesView(minutesStore());
+   const week=Array.from({length:7},(_,i)=>{
+    const date=new Date(today);date.setDate(today.getDate()-(today.getDay()+6)%7+i);
+    const key=dayStr(date);
+    return {date,today:key===dayStr(today),min:LerenInsights.minutesOn(minutes,key)};
+   });
+   return {streak:streakState().n,min:LerenInsights.minutesOn(minutes,dayStr(today)),goal:goalMin(),points:score,week};
+  },
   goal:()=>{actStep();return {min:minutesToday(),goal:goalMin()}},goalText:g=>{const iu=LerenInsights.ui(uiLang);return {done:iu.lessonDone,goal:g.min>=g.goal?iu.goalMet:iu.goalLeft(g.min,g.goal)}},
   // Peter's first piece of advice for the home screen (not the review, the route's warm-up covers it).
   advice:()=>{const r=adviceFor();const it=r.items.find(x=>x.kind!=="due");return it?{text:LerenInsights.say(it,uiLang,r.strong),label:LerenInsights.label(it,uiLang),run:()=>runAdvice(it.action)}:null},
@@ -6664,52 +6688,72 @@ const UPD_UI={uk:{t:"Вийшла нова версія застосунку",ve
  fr:{t:"Une nouvelle version de l’application est disponible",ver:"version",go:"Mettre à jour",done:"✓ Application mise à jour vers la version "},
  ar:{t:"يتوفر إصدار جديد من التطبيق",ver:"الإصدار",go:"تحديث",done:"✓ تم تحديث التطبيق إلى الإصدار "}};
 const updU=()=>UPD_UI[uiLang]||UPD_UI.uk;
-// Keep the announcement available after updating, including users who already installed v87.
-const RELEASE_VERSION="301";
-// The release whose notes RELEASE_UI describes. A small update keeps the notes of the last bigger one: whoever already
-// saw those notes is not shown them again.
-const RELEASE_NOTES_VERSION="176";
-const RELEASE_UI={"uk": {"title": "Що нового в lerenbe.com", "intro": "Прогрес надійніше зберігається між телефоном і комп’ютером.", "items": ["Навчання на двох пристроях одночасно: вправи, хвилини й бали з обох пристроїв додаються без подвоєння.", "Нагорода за той самий рекорд (урок, тест, іспит) зараховується один раз, навіть якщо його побито на двох пристроях.", "Статус синхронізації: «синхронізовано» лише після підтвердження сервера, інакше — «очікує синхронізації» або «помилка» з причиною.", "Резервна копія з контрольною сумою: пошкоджений файл не змінює прогрес; старі копії більше не стирають новіших результатів.", "Компактніші вправи на телефоні: «Почуй» і «Перевір» без великих картинок, диктант без зайвої іконки, кнопки «назад» більші, слова не рвуться посередині.", "Краща доступність: картинки персонажів, тем та ігор мають описи для екранних читачів."], "hint": "Статус синхронізації видно в налаштуваннях акаунта й на екрані «Прогрес».", "ok": "Зрозуміло"}, "en": {"title": "What’s new in lerenbe.com", "intro": "Progress is kept more safely between your phone and computer.", "items": ["Studying on two devices at once: exercises, minutes and points from both devices add up without doubling.", "A reward for the same record (lesson, test, exam) counts once, even if you beat it on two devices.", "Sync status: “synced” only after the server confirms; otherwise “waiting to sync” or “sync error” with the reason.", "Backups carry a checksum: a damaged file changes nothing; old backups no longer erase newer results.", "More compact exercises on phones: smaller pictures in Listen and Check, a tidier dictation, bigger back buttons, no words broken in the middle.", "Better accessibility: pictures of characters, topics and games have descriptions for screen readers."], "hint": "The sync status is shown under your account and on the Progress screen.", "ok": "Got it"}, "fr": {"title": "Nouveautés de lerenbe.com", "intro": "La progression est mieux protégée entre téléphone et ordinateur.", "items": ["Apprendre sur deux appareils en même temps : exercices, minutes et points des deux appareils s’additionnent sans doublons.", "La récompense d’un même record (leçon, test, examen) compte une seule fois, même battu sur deux appareils.", "État de la synchronisation : « synchronisé » seulement après confirmation du serveur, sinon « en attente » ou « erreur » avec la raison.", "Sauvegardes avec somme de contrôle : un fichier endommagé ne change rien ; les anciennes sauvegardes n’effacent plus les résultats récents.", "Exercices plus compacts sur téléphone : petites images dans Écoute et Vérifie, dictée plus claire, boutons retour plus grands, mots jamais coupés au milieu.", "Meilleure accessibilité : les images des personnages, thèmes et jeux ont des descriptions pour les lecteurs d’écran."], "hint": "L’état de la synchronisation s’affiche sous ton compte et dans Progrès.", "ok": "Compris"}, "ar": {"title": "ما الجديد في lerenbe.com", "intro": "تقدّمك محفوظ بأمان أكبر بين الهاتف والحاسوب.", "items": ["التعلّم على جهازين في الوقت نفسه: التمارين والدقائق والنقاط من الجهازين تُجمع دون تكرار.", "مكافأة الرقم القياسي نفسه (درس، اختبار، امتحان) تُحسب مرة واحدة حتى لو حققته على جهازين.", "حالة المزامنة: «تمت المزامنة» فقط بعد تأكيد الخادم، وإلا «بانتظار المزامنة» أو «خطأ» مع السبب.", "النسخ الاحتياطية بمجموع تحقق: الملف التالف لا يغيّر شيئاً، والنسخ القديمة لم تعد تمحو النتائج الأحدث.", "تمارين أكثر إحكاماً على الهاتف: صور أصغر في الاستماع والتحقق، إملاء أوضح، أزرار رجوع أكبر، ولا تنقسم الكلمات في المنتصف.", "إتاحة أفضل: صور الشخصيات والمواضيع والألعاب لها أوصاف لقارئات الشاشة."], "hint": "تظهر حالة المزامنة تحت حسابك وفي شاشة «التقدّم».", "ok": "فهمت"}};
-function showReleaseNotes(){
- const u=RELEASE_UI[uiLang]||RELEASE_UI.uk;
- popup((panel,close)=>{
-  panel.setAttribute("aria-labelledby","releaseTitle");panel.dir=uiLang==="ar"?"rtl":"ltr";
-  const title=el("h2","goal-title",u.title);title.id="releaseTitle";
-  const list=el("ul","release-list");u.items.forEach(text=>list.appendChild(el("li","",text)));
-  const done=el("button","btn primary release-ok",u.ok);done.type="button";done.onclick=close;
-  panel.append(title,el("p","goal-hint",u.intro),list,el("p","goal-hint release-hint",u.hint),done);
- });
- lsSet("leren_release_seen",RELEASE_VERSION);
-}
-// Someone opening the app for the first time has nothing "new" to compare with: no release notes for them.
-const releaseFirstVisit=!lsGet("leren_release_seen","")&&!Number(lsGet("poly_score",0))&&!lsGet("leren_tour_done",false);
-if(releaseFirstVisit)lsSet("leren_release_seen",RELEASE_VERSION);
+const RELEASE_VERSION="302";
+const RELEASE_UI={
+ uk:["Що нового","Закрити","Нові ілюстрації до 445 карток.","Оновлено «Сьогодні» й прогрес на карті.","Виправлено озвучування слів і чергу реплік у діалогах."],
+ en:["What’s new","Close","New illustrations for 445 cards.","A refreshed Today screen and progress on the learning map.","Improved pronunciation and dialogue playback."],
+ fr:["Nouveautés","Fermer","De nouvelles illustrations pour 445 cartes.","L’écran Aujourd’hui et le suivi de la progression ont été revus.","Prononciation et lecture des dialogues améliorées."],
+ ar:["ما الجديد","إغلاق","رسوم جديدة لـ 445 بطاقة.","تحديث شاشة اليوم وعرض التقدم على خريطة التعلم.","تحسين النطق وترتيب تشغيل الحوار."]
+};
+// The running build, not the previous notes revision, determines what this device has seen.
 function announceRelease(){
- if(lsGet("leren_release_seen","")===RELEASE_VERSION)return;
- if(Number(lsGet("leren_release_seen","0"))>=Number(RELEASE_NOTES_VERSION)){lsSet("leren_release_seen",RELEASE_VERSION);return}
- if(releaseFirstVisit){lsSet("leren_release_seen",RELEASE_VERSION);return}
- // Wait for onboarding and other dialogs rather than replacing an active dialog.
- const busy=[...document.querySelectorAll('[role="dialog"]')].some(p=>p.getClientRects().length>0);
- if(busy||tourRoot){setTimeout(announceRelease,1500);return}
- showReleaseNotes();
+ const seen=lsGet("leren_release_seen","");
+ if(Number(seen)>=Number(RELEASE_VERSION)||$("releaseNotice"))return;
+ if(!seen&&!Number(lsGet("poly_score",0))&&!lsGet("leren_tour_done",false)){
+  lsSet("leren_release_seen",RELEASE_VERSION);return;
+ }
+ if(document.hidden)return;
+ const header=document.querySelector("main > header");
+ if(!header)return;
+ const u=RELEASE_UI[uiLang]||RELEASE_UI.uk,box=el("section","release-notice");
+ box.id="releaseNotice";box.dir=uiLang==="ar"?"rtl":"ltr";
+ const details=el("details"),summary=el("summary","",updU().done+RELEASE_VERSION);
+ const close=el("button","","✕");close.type="button";close.setAttribute("aria-label",u[1]);
+ const list=el("ul","release-list");
+ for(const item of u.slice(2))list.appendChild(el("li","",item));
+ details.append(summary,el("strong","",u[0]),list);
+ box.append(details,close);header.after(box);
+ const mark=()=>{if(Number(lsGet("leren_release_seen",0))<Number(RELEASE_VERSION))lsSet("leren_release_seen",RELEASE_VERSION)};
+ close.onclick=()=>{mark();box.remove()};
+ details.ontoggle=mark;
+ // A background upgrade or a hidden lesson header must not consume the notice.
+ if(typeof IntersectionObserver==="function"){
+  const observer=new IntersectionObserver(entries=>{
+   if(entries.some(e=>e.isIntersecting)&&!document.hidden){mark();observer.disconnect()}
+  });
+  observer.observe(summary);
+ }else mark();
 }
-setTimeout(announceRelease,1600);
-
-async function swVersion(){try{const t=await (await fetch("sw.js?version-check="+Date.now(),{cache:"no-store"})).text();return (t.match(/leren-be-v(\d+)/)||[])[1]||""}catch(e){return ""}}
+window.addEventListener("load",announceRelease);
+document.addEventListener("visibilitychange",announceRelease);
+async function swVersion(){
+ // Prefer the activated worker, including when a network check would hit a stale edge.
+ const controller=globalThis.navigator?.serviceWorker?.controller;
+ if(controller&&typeof MessageChannel==="function"){
+  const active=await new Promise(resolve=>{
+   const channel=new MessageChannel();
+   const finish=v=>{clearTimeout(timer);channel.port1.close();resolve(v)};
+   const timer=setTimeout(()=>finish(""),900);
+   channel.port1.onmessage=e=>finish(/^\d{2,5}$/.test(e.data)?String(e.data):"");
+   try{controller.postMessage("leren-release-version",[channel.port2])}catch{finish("")}
+  });
+  if(active)return active;
+ }
+ try{const t=await (await fetch("sw.js?version-check="+Date.now(),{cache:"no-store"})).text();return (t.match(/leren-be-v(\d+)/)||[])[1]||""}catch(e){return ""}}
 async function showUpdateBar(){
  if($("updBar"))return;const u=updU(),v=await swVersion();
- if(v===RELEASE_VERSION)return; // This page already contains the current release.
+ if($("updBar")||Number(v)<=Number(RELEASE_VERSION))return;
  const bar=el("div","upd-bar");bar.id="updBar";bar.setAttribute("role","status");
  const go=el("button","btn primary",u.go);go.type="button";go.onclick=()=>{lsSet("leren_upd_done",v||"1");location.reload()};
- const x=el("button","upd-x","✕");x.type="button";x.setAttribute("aria-label","✕");x.onclick=()=>bar.remove();
+ const x=el("button","upd-x","✕");x.type="button";x.setAttribute("aria-label",(RELEASE_UI[uiLang]||RELEASE_UI.uk)[1]);x.onclick=()=>bar.remove();
  bar.append(el("span","",u.t+(v?" ("+u.ver+" "+v+")":"")),go,x);document.body.appendChild(bar);
 }
 // 281 A-05: only "1" or a version number (written by «Update») shows the toast; any other value is dropped.
 (function(){let raw=null,v=null;try{raw=localStorage.getItem("leren_upd_done")}catch(e){}if(raw===null||raw==='""')return;lsSet("leren_upd_done","");
  try{v=JSON.parse(raw)}catch(e){}if(typeof v==="string"&&/^(1|\d{2,5})$/.test(v))setTimeout(()=>toast(updU().done+RELEASE_VERSION),600)})();
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-  const hadController = !!navigator.serviceWorker.controller; // first install is not an "update"
-  navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadController) showUpdateBar(); });
+  let hadController = !!navigator.serviceWorker.controller; // first install is not an "update"
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadController) showUpdateBar(); hadController=true; });
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js", {scope: "./"}).then(reg => {
       // apps stay open in the background for days: look for a new version whenever they come back, and every 30 min
