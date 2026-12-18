@@ -15,4 +15,10 @@ const old=element(),active=element(),state=vm.createContext({document:{querySele
 console.log('PASS: stable desktop/mobile answer navigation, preserved Auto setting, actual player button/callback forwarding and accessible speaking state');
 
 // First-time visitors must still load when browser storage is denied.
-const denied=vm.createContext({localStorage:{getItem(){throw Error('denied')}}});const start=source.indexOf('const releaseFirstVisit=');vm.runInContext(oneLine('lsGet')+'\n'+source.slice(start,source.indexOf('\n',start))+';globalThis.first=releaseFirstVisit',denied);assert.equal(denied.first,true);
+// Release 302 replaced the releaseFirstVisit flag with announceRelease(); the rule is the same: a first visit with denied storage loads
+// without an error and shows no «What's new» notice (there is nothing new for someone who has never been here).
+{const start=source.indexOf('function announceRelease(){'),end=source.indexOf('\n}\n',start)+2;assert(start>=0&&end>start,'announceRelease is in app.js');
+ const denied=vm.createContext({localStorage:{getItem(){throw Error('denied')},setItem(){throw Error('denied')}},storageFails:0,RELEASE_VERSION:'302',uiLang:'uk',
+  document:{hidden:false,querySelector(){throw Error('a first visit must not draw the notice')}},$:()=>null,window:{addEventListener(){}}});
+ vm.runInContext(oneLine('lsGet')+'\n'+oneLine('lsSet')+'\n'+source.slice(start,end),denied);assert.doesNotThrow(()=>denied.announceRelease(),'denied storage: first visit loads');
+ assert.equal(denied.storageFails,1,'the first visit tries to remember the release once and carries on when storage is denied')}
