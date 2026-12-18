@@ -6522,7 +6522,15 @@ function initLearningPath(){
   ai:chapter=>{const ids={comm:"buren",people:"buren",nums:"super",travelTime:"station",forms:"gemeente",health:"huisarts",food:"cafe",shopping:"super",travel:"station",service:"super",wonen:"gemeente",contact:"gemeente",zorg:"huisarts",stad:"gemeente",openbaar:"station"};aiStart(SCENES.find(sc=>sc.id===(ids[chapter]||"buren")))},
   answer:(id,ok,final,listen)=>{skillLog(listen?"luisteren":"lezen",ok);if(!final&&!listen)return;const s=stateFor(id);s.seen++;LerenSRS.update(s,ok);saveStore();updateStats()},
   due:()=>dueItems(curLevel).map(x=>x.id),
-  stats:()=>({streak:streakState().n,min:minutesToday(),goal:goalMin(),points:score}),
+  stats:()=>{
+   const today=new Date(),minutes=LerenMerge.minutesView(minutesStore());
+   const week=Array.from({length:7},(_,i)=>{
+    const date=new Date(today);date.setDate(today.getDate()-(today.getDay()+6)%7+i);
+    const key=dayStr(date);
+    return {date,today:key===dayStr(today),min:LerenInsights.minutesOn(minutes,key)};
+   });
+   return {streak:streakState().n,min:LerenInsights.minutesOn(minutes,dayStr(today)),goal:goalMin(),points:score,week};
+  },
   goal:()=>{actStep();return {min:minutesToday(),goal:goalMin()}},goalText:g=>{const iu=LerenInsights.ui(uiLang);return {done:iu.lessonDone,goal:g.min>=g.goal?iu.goalMet:iu.goalLeft(g.min,g.goal)}},
   // Peter's first piece of advice for the home screen (not the review, the route's warm-up covers it).
   advice:()=>{const r=adviceFor();const it=r.items.find(x=>x.kind!=="due");return it?{text:LerenInsights.say(it,uiLang,r.strong),label:LerenInsights.label(it,uiLang),run:()=>runAdvice(it.action)}:null},

@@ -117,7 +117,7 @@
  const LEXI_IMG='./img/lexi/lexi.webp';
  // Own stylesheet, loaded by this module (not render-blocking in index.html: the perf budget of blocking styles is 45 KB gzip).
  // It is in the Service Worker cache, so offline it comes from there. Until it is ready a new block stays invisible (no flash).
- const CSS_HREF='./modules/today/style.css?v=290';let cssOk=false;
+ const CSS_HREF='./modules/today/style.css?v=302';let cssOk=false;
  const cssReady=(()=>{try{let l=document.querySelector('link[data-td-css]');if(!l){l=document.createElement('link');l.rel='stylesheet';l.href=CSS_HREF;l.dataset.tdCss='1';document.head.appendChild(l)}
   return new Promise(r=>{const done=()=>{cssOk=true;r()};if(l.sheet){done();return}l.addEventListener('load',done,{once:true});l.addEventListener('error',done,{once:true});setTimeout(done,2000)})}catch{cssOk=true;return Promise.resolve()}})();
  const styled=el=>{if(!cssOk){el.style.visibility='hidden';cssReady.then(()=>{el.style.visibility=''})}return el};
@@ -136,18 +136,40 @@
  function doneLine(t,st){const min=+st?.min||0,goal=+st?.goal||0;return goal&&min<goal?t.planLeft(Math.max(1,Math.ceil(goal-min)),+st?.streak||0):t.planDone('')}
  function home(root,vm){
   const t=tr(vm.lang),wrap=styled(node('section','td-home'));wrap.lang=vm.lang;wrap.dir=dirOf(vm.lang);wrap.dataset.mode=vm.mode;
-  const head=node('div','td-head');head.append(node('h2','td-hi',t.hi(iso(vm.name))));if(vm.topic)head.append(node('p','td-sub',t.todayTopic(vm.topic)));wrap.appendChild(head);
-  if(vm.ask)wrap.appendChild(askCard(vm.lang,vm.ask));
+  const head=node('div','td-head'),hello=node('div','td-hello');
+  const simple=!!vm.art&&!vm.paused&&vm.mode==='start'&&vm.steps?.length===1;
+  const left=Math.max(0,(vm.stats?.goal||10)-(vm.stats?.min||0));
+  const copy={
+   uk:['Твій тиждень','До мети дня','Мету дня досягнуто'],
+   en:['Your week','To your daily goal','Daily goal reached'],
+   fr:['Ta semaine','Objectif du jour, il reste','Objectif atteint'],
+   ar:['أسبوعك','المتبقي لهدف اليوم','تحقق هدف اليوم']
+  }[vm.lang];
+  hello.append(node('h2','td-hi',t.hi(iso(vm.name))));
+  const sub=simple?(left?copy[1]+' · '+left+' '+t.min:copy[2]):vm.topic?t.todayTopic(vm.topic):'';
+  if(sub)hello.append(node('p','td-sub',sub));
+  const wave=avatar(72);
+  wave.onerror=()=>{wave.onerror=null;wave.src=LEXI_IMG};
+  wave.src='./img/lexi/states/greeting.webp';
+  head.append(hello,wave);wrap.appendChild(head);
   const card=node('section','td-today');card.setAttribute('aria-labelledby','tdSessionTitle');
-  const top=node('div','td-today-top'),h=node('h2','td-today-title',t.session);h.id='tdSessionTitle';top.append(h);if(vm.minutes&&vm.mode!=='allDone')top.append(node('span','td-min',t.about(vm.minutes)));card.appendChild(top);
+  if(simple){
+   const picture=node('img','td-scene');
+   picture.alt='';picture.decoding='async';
+   picture.onerror=()=>picture.remove();
+   picture.src=vm.art.replace('/topics/','/topics/scenes/').replace(/\.svg$/,'.webp');
+   card.appendChild(picture);
+  }
+  if(simple)card.classList.add('td-single');
+  const top=node('div','td-today-top'),h=node('h2','td-today-title',simple?vm.topic:t.session);h.id='tdSessionTitle';top.append(h);if(vm.minutes&&vm.mode!=='allDone')top.append(node('span','td-min',t.about(vm.minutes)));card.appendChild(top);
   // Element of C: Lexi says the plan in one local sentence (built on the device, no AI).
   const say=node('div','td-say');say.append(avatar(40));
   // the heading already greets by name: Lexi's line does not repeat it (no over-use of the name)
   const line=vm.mode==='resume'?t.planResume(''):vm.mode==='done'?doneLine(t,vm.stats):vm.mode==='placing'?t.planPlacing:vm.mode==='allDone'?t.allDone:vm.paused?t.planPaused('',vm.lessonLabel||''):t.plan('',vm.review,vm.lessonLabel||'');
-  const bubble=node('p','td-bubble',line);say.append(bubble);card.appendChild(say);
+  const bubble=node('p','td-bubble',line);say.append(bubble);if(!simple)card.appendChild(say);
   if(vm.note){const nt=node('p','td-note td-beta',vm.note);nt.dataset.note='beta';card.appendChild(nt)} // TEST-050 RC: an honest note for a course that is not complete yet
   if(vm.steps?.length&&vm.mode!=='placing'&&vm.mode!=='allDone'){const ol=node('ol','td-steps');vm.steps.forEach((s,i)=>{const li=node('li','td-step'+(s.done?' is-done':'')+(s.current?' is-current':''));li.dataset.kind=s.kind;
-    const mark=node('span','td-step-mark',s.done?'✓':String(i+1));mark.setAttribute('aria-hidden','true');li.append(mark,node('span','td-step-label',s.label),node('span','td-step-min',t.about(s.min)));if(s.current)li.setAttribute('aria-current','step');ol.appendChild(li)});card.appendChild(ol)}
+    const mark=node('span','td-step-mark',s.done?'✓':String(i+1));mark.setAttribute('aria-hidden','true');li.append(mark,node('span','td-step-label',simple?vm.lessonLabel:s.label),node('span','td-step-min',t.about(s.min)));if(s.current)li.setAttribute('aria-current','step');ol.appendChild(li)});card.appendChild(ol)}
   const label=vm.mode==='resume'?t.resume(vm.position.index+1,vm.position.total):vm.mode==='placing'?t.placing:vm.mode==='done'?t.again:vm.mode==='allDone'?t.pick:vm.paused?t.startPaused:t.start;
   const main=btn(label,vm.mode==='allDone'?vm.onLearn:vm.onStart,'td-btn td-primary td-start');main.dataset.action='start';card.appendChild(main);
   if(vm.mode!=='allDone'){const pick=btn(t.pick,vm.onLearn,'td-link');pick.dataset.action='learn';card.appendChild(pick)}
@@ -156,11 +178,26 @@
   const tile=(value,label,id)=>{const d=node('div','td-tile');d.setAttribute('role','listitem');d.dataset.tile=id;d.append(node('strong','',value),node('span','',label));return d};
   tiles.append(tile(t.days(s.streak||0),t.streak,'streak'),tile((s.min||0)+'/'+(s.goal||10)+' '+t.min,t.goal,'goal'),tile((s.pct||0)+'%',t.course(s.course||'A1.1'),'course'));
   tiles.children[1].querySelector('strong').dir='ltr';wrap.appendChild(tiles);
+  if(s.week?.length===7){
+   const week=node('section','td-week'),days=node('ol','td-days');
+   const fmt=new Intl.DateTimeFormat(vm.lang,{weekday:vm.lang==='ar'?'narrow':'short'});
+   week.append(node('h3','',copy[0]),days);
+   for(const day of s.week){
+    const cell=node('li',day.min?'td-practised':'');
+    if(day.today)cell.setAttribute('aria-current','date');
+    const date=day.date.toLocaleDateString(vm.lang,{weekday:'long',day:'numeric',month:'long'});
+    cell.title=date+' · '+day.min+' '+t.min;cell.setAttribute('aria-label',cell.title);
+    cell.append(node('span','',fmt.format(day.date)),node('b','',day.min?'✓':day.date.getDate()));
+    days.appendChild(cell);
+   }
+   wrap.appendChild(week);
+  }
   const lexi=node('section','td-lexi');lexi.setAttribute('aria-label','Lexi');lexi.append(avatar(64));const lx=node('div','td-lexi-text');lx.append(node('p','',t.lexiIntro));
   if(vm.lexi&&!vm.lexi.available)lx.append(node('p','td-note',t.lexiOff));
   // Lexi's advice from the learner's own results (local, no AI): one line and a button that opens the exercise.
   if(vm.advice?.text){const a=node('div','td-advice');a.append(node('p','',vm.advice.text));const go=btn(vm.advice.label,vm.advice.run,'td-btn td-ghost td-advice-btn');go.dataset.action='advice';a.append(go);lx.append(a)}
   const open=btn(t.lexiBtn,vm.lexi?.onOpen,'td-btn td-ghost');open.dataset.action='lexi';lx.append(open);lexi.append(lx);wrap.appendChild(lexi);
+  if(vm.ask)wrap.appendChild(askCard(vm.lang,vm.ask));
   root.appendChild(wrap);return wrap;
  }
  function askCard(lang,ask){
