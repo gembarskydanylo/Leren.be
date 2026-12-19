@@ -1,0 +1,1 @@
+PASS: real worker migrations and rollback, private keys kept local, XP and lessons preserved, offline lesson: 279→292 (XP 279 42 → 42, lessons 1, 19 keys); 284→292 (XP 284 42 → 42, lessons 1, 20 keys); 279→284→292 (XP 279 42 → 284 84 → 84, lessons 2, 19 keys); 292→291 rollback (XP now 42 → 42, lessons 1, 19 keys)

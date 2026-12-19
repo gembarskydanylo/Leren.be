@@ -1,0 +1,10 @@
+PASS lexi-memory-063.cjs 20s
+INFO: 40 cycles: nodes -0.05 / detached 0 / listeners 0 / heap 13.1 KB per cycle; documents 2→2; closed hosts alive after GC 0 of 43 (only the last: cycle -); pending intervals 4→4, timeouts 0→0, frames 0; model requests 59; before {"nodes":1633,"listeners":165,"documents":2,"heapKB":7625,"detached":148,"reachable":1485,"hostsAlive":0,"aliveIdx":"","hostsInDom":0,"intervals":4,"timeouts":0,"frames":0}; after {"nodes":1631,"listeners":165,"documents":2,"heapKB":8149,"detached":148,"reachable":1483,"hostsAlive":0,"aliveIdx":"","hostsInDom":0,"intervals":4,"timeouts":0,"frames":0}
+PASS: Lexi memory — 40 cycles: nodes -0.05 / detached 0 / listeners 0 / heap 13.1 KB per cycle; documents 2→2; closed hosts alive after GC 0 of 43 (only the last: cycle -); pending intervals 4→4, timeouts 0→0, frames 0; model requests 59; reopened chat works
+
+PASS perf-budget.cjs 0s
+INFO: render-blocking 729 KB gzip (44 scripts 665 KB, 13 styles 34 KB, html 30 KB); largest: ./app.js?v=298 284 KB, ./course-curriculum.js?v=297 120 KB, ./modules/learning-path/ui.js?v=298 29 KB
+PASS: first-screen budget — ≤ 760 KB gzip render-blocking, ≤ 45 KB styles, ≤ 50 blocking scripts, no external scripts/styles
+
+
+LerenBe 3.0 suite: 2 pass, 0 fail, 0 skip, 0 not run (listed above)
