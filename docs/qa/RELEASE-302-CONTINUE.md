@@ -32,13 +32,16 @@ Evidence (each a full run of the test, synthetic profiles, local server):
 - Removing 302's new `sw.js` parts (optional study art and audio, version message listener): still FAIL ⇒ not caused by #105.
 - `clients.claim()` before deleting old caches: still FAIL.
 - Bisect on the worker being upgraded *from*: removing `event.waitUntil(healCache())` from the pinned entry-page navigation
-  (added in 301, «Pin the entry page… including runtime repairs») ⇒ **PASS**. Keeping the heal but skipping it while a newer
-  worker installs / waits, or running it detached (no `waitUntil`) with a `caches.has` guard ⇒ still FAIL.
+  (added in 301, «Pin the entry page… including runtime repairs») gave one PASS, but **three repeats of the same change FAIL**
+  (20 Dec) — that PASS was chance, the heal is not the cause. Skipping the heal while a newer worker installs / waits, or running
+  it detached with a `caches.has` guard: FAIL. The change was not kept (it would also stop refilling art / audio on the home page).
+- Unexplained in the traces: right after the new release is active and the old cache is gone, a reload shows an *installing*
+  worker again and the old cache back with the old entry page. Next step: log install / activate / fetch inside the workers
+  (swReport) to see which worker serves that reload.
 
-Impact: rare path (an edge serving one file as an error during an update check, then a retry); the learner sees the old page
+Impact (root cause still open): rare path (an edge serving one file as an error during an update check, then a retry); the learner sees the old page
 once more, no data loss seen (XP and lessons unchanged in the test). Users already on 301 go through the 301 worker, which a
-302 change cannot alter. To protect 302 → 303 and later, the heal on the entry-page navigation needs a fix; removing it changes
-when optional art / audio holes get refilled (only on other pages), so it is a decision for Codex / the owner, not taken here.
+302 change cannot alter. It also happens 302 → 303, so a fix is still needed for later releases.
 
 ## Not checked
 Real device voices and recordings by ear, physical Samsung / iPhone, real installs. All checks here: Chromium headless, emulation.
