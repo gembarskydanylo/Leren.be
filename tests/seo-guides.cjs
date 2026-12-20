@@ -5,7 +5,8 @@
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const read=p=>fs.readFileSync(p,'utf8'),words=s=>s.replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/g,' ').replace(/<[^>]+>/g,' ').split(/\s+/).filter(w=>/\p{L}/u.test(w)).length;
 const sm=read('sitemap.xml'),guides=['niderlandska-dlia-ukraintsiv-belhiia.html','nt2-dlia-pochatkivtsiv.html','niderlandska-povsiakdenne-zhyttia.html','movna-pidhotovka-intehratsiia-belhiia.html',
- 'kotra-hodyna-niderlandskoiu.html','niderlandska-u-likaria-i-v-aptetsi.html','flamandska-chy-niderlandska.html','niderlandska-dlia-roboty-v-belhii.html']; // 20.12.2026: four more practical guides (time, doctor and pharmacy, Flemish words, work)
+ 'kotra-hodyna-niderlandskoiu.html','niderlandska-u-likaria-i-v-aptetsi.html','flamandska-chy-niderlandska.html','niderlandska-dlia-roboty-v-belhii.html',
+ 'niderlandska-dlia-budivnytstva-i-remontu.html','pidhotovka-do-nt2-a1.html','niderlandska-dlia-batkiv-shkoliariv.html','100-niderlandskykh-fraz.html','niderlandska-v-supermarketi.html','niderlandska-v-komuni.html','niderlandska-dlia-vodiiv.html','niderlandska-dlia-poshuku-zhytla.html']; // TEST-060: 16 guides // 20.12.2026: four more practical guides (time, doctor and pharmacy, Flemish words, work)
 const lang=read('guides/lang.js');assert(!/test version|version de test|تجريبية/i.test(lang),'no "test version" in the hub translations');
 for(const f of ['index.html',...guides]){
  const s=read('guides/'+f),head=s.slice(0,s.indexOf('</head>')),body=s.slice(s.indexOf('<body'));
