@@ -6,15 +6,38 @@
 const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
 const root = path.join(__dirname), files = [];
 (function walk(d) { for (const e of fs.readdirSync(d, {withFileTypes: true})) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (p.endsWith('.cjs') && p !== __filename) files.push(p) } })(root);
+// the whole first argument of waitForFunction(…), found by matching brackets (strings and template literals skipped)
+function firstArg(s, i) {
+ let depth = 0, q = null;
+ for (let j = i; j < s.length; j++) {
+  const c = s[j];
+  if (q) { if (c === '\\') j++; else if (c === q) q = null; continue }
+  if (c === '"' || c === "'" || c === '`') { q = c; continue }
+  if (c === '(' || c === '[' || c === '{') depth++;
+  else if (c === ')' || c === ']' || c === '}') { if (depth === 0) return s.slice(i, j); depth-- }
+  else if (c === ',' && depth === 0) return s.slice(i, j);
+ }
+ return s.slice(i, i + 400);
+}
+// async / promise predicates: async functions, .then(), Promise.*, fetch(), Cache Storage, Service Worker registration,
+// storage / locks / permissions APIs (all return Promises)
+const ASYNC = /^\s*async\b|\bawait\b|\.then\(|\bPromise\.|\bfetch\(|\bcaches\.|serviceWorker\.(getRegistrations?|ready)\b|navigator\.(storage|locks|permissions)\.|\bnew Promise\b/;
 const bad = [];
 for (const f of files) {
  const s = fs.readFileSync(f, 'utf8').replace(/^\s*\/\/.*$/gm, ''); let i = -1; // comments do not count
  while ((i = s.indexOf('waitForFunction(', i + 1)) >= 0) {
-  const head = s.slice(i + 16, i + 16 + 400), pred = head.slice(0, head.search(/,\s*(null|\[|\{|[\w.]+\s*,|[\w.]+\s*\))|\)\s*[;.]/) + 1 || 400);
-  if (/^\s*async\b/.test(pred) || /=>\s*[^,]*?\.then\(/.test(pred) || /=>\s*(caches\.|navigator\.(serviceWorker\.getRegistration|locks\.query)\(\))/.test(pred))
-   bad.push(path.relative(root, f) + ':' + (s.slice(0, i).split('\n').length) + ' ' + pred.slice(0, 90).replace(/\s+/g, ' '));
+  const pred = firstArg(s, i + 16);
+  if (ASYNC.test(pred)) bad.push(path.relative(root, f) + ':' + (s.slice(0, i).split('\n').length) + ' ' + pred.slice(0, 90).replace(/\s+/g, ' '));
  }
 }
+// the detector itself: these must all be caught, the plain ones must not
+const probe = t => ASYNC.test(firstArg(t, t.indexOf('waitForFunction(') + 16));
+for (const t of ['p.waitForFunction(() => Promise.resolve(false))', 'p.waitForFunction(() => fetch(x).then(r => r.ok))', 'p.waitForFunction(() => navigator.serviceWorker.getRegistrations().then(r => r.length))',
+  "p.waitForFunction(() => navigator.serviceWorker.getRegistration('./').then(r => !!r))", 'p.waitForFunction(() => navigator.storage.estimate().then(e => e.usage > 0))',
+  'p.waitForFunction(function () { return caches.keys().then(k => k.length) })', 'p.waitForFunction(async n => (await caches.keys()).includes(n), c)', 'p.waitForFunction(n=>caches.keys().then(k=>k.includes(n)),c,{timeout:1})'])
+ assert.equal(probe(t), true, 'detector catches: ' + t);
+for (const t of ["p.waitForFunction(() => typeof addXP === 'function' && window.learningPath, null, {timeout: 30000})", "p.waitForFunction(v => RELEASE_VERSION === v, '302')", "p.waitForFunction(() => document.querySelector('a[href=\"x(\"]'))"])
+ assert.equal(probe(t), false, 'detector leaves alone: ' + t);
 assert.deepEqual(bad, [], 'waitForFunction with an async / promise predicate (use tests/lib/wait-async.cjs):\n  ' + bad.join('\n  '));
 let note = 'Playwright not installed: behaviour not re-proved';
 (async () => {

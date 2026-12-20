@@ -66,7 +66,7 @@ for(const lang of ['uk','en','fr','ar']){
 assert(fs.readFileSync('modules/learning-path/ui.js','utf8').includes('LerenFocus.progressCard'));
 // Release 302 adds the week overview to the same bridge; minutes today are counted as before (minutesToday uses the same view).
 {const b=script.slice(script.indexOf('stats:()=>'),script.indexOf('goal:()=>',script.indexOf('stats:()=>')));assert(b.length>20,'stats bridge');
- for(const f of ['streak:streakState().n','goal:goalMin()','points:score','LerenInsights.minutesOn(minutes,dayStr(today))'])assert(b.includes(f),'stats bridge exposes '+f)}
+ for(const f of ['streak:streakState().n','min:LerenInsights.minutesOn(minutes,dayStr(today))','goal:goalMin()','points:score','week'])assert(b.includes(f),'stats bridge exposes '+f)}
 console.log('PASS: welcome screen in four languages shown once, then level question; home progress card with streak, goal, points and link to full progress');
 // 5. Banner: 12 messages in uk/nl/en, a new one on every visit (never the same twice in a row), stable within one page load.
 {
