@@ -7,6 +7,7 @@
 // The finished lessons are read from leren_path_v1 (the route model of release 226 only exists once the route is opened).
 // Profiles: new learner, half a course, a lot of progress (+ English / French course progress, badges with their dates),
 // damaged storage, learner who studied offline (French interface), learner back after a long break (Arabic interface).
+const {waitAsync} = require('./lib/wait-async.cjs'); // TEST-060: waitForFunction does not await a Promise
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http'), os = require('node:os'), assert = require('node:assert/strict'), {execSync} = require('node:child_process');
 const repo = path.join(__dirname, '..'), PREV = process.env.PREV || 'origin/main';
 const cacheOf = s => (s.match(/const CACHE_NAME = "(leren-be-v\d+)"/) || [])[1];
@@ -73,7 +74,7 @@ const CHANGES = /^(leren_release_seen|leren_upd_done|leren_sync_at|leren_sync_ba
    await ctx.route(/^https?:\/\/(?!localhost)/, r => r.abort());
    await page.addInitScript(s => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v) }, P.seed);
    await page.goto(B); await page.waitForFunction(() => navigator.serviceWorker.controller, null, {timeout: 60000}).catch(async () => { await page.reload(); await page.waitForFunction(() => navigator.serviceWorker.controller, null, {timeout: 60000}) });
-   await page.waitForFunction(n => caches.keys().then(k => k.includes(n)), prevCache, {timeout: 120000});
+   await waitAsync(page, n => caches.keys().then(k => k.includes(n)), prevCache, {timeout: 120000});
    // a returning learner: the page is already controlled by PREV's worker when it opens (only then is a new worker an «update»)
    await page.reload();
    await page.waitForFunction(() => typeof addXP === 'function' && typeof setView === 'function', null, {timeout: 30000});
@@ -99,7 +100,7 @@ const CHANGES = /^(leren_release_seen|leren_upd_done|leren_sync_at|leren_sync_ba
    // deploy this tree
    root = repo; const n0 = navs.length;
    await page.evaluate(() => navigator.serviceWorker.getRegistration().then(r => r.update()));
-   await page.waitForFunction(n => caches.keys().then(k => k.includes(n)), curCache, {timeout: 180000});
+   await waitAsync(page, n => caches.keys().then(k => k.includes(n)), curCache, {timeout: 180000});
    await page.waitForSelector('#updBar', {timeout: 60000}); assert.equal(navs.length, n0, name + ': no automatic reload');
    await page.click('#updBar .btn.primary'); await page.waitForLoadState('load');
    await page.waitForFunction(v => typeof RELEASE_VERSION === 'string' && RELEASE_VERSION === v, curCache.replace(/\D/g, ''), {timeout: 30000});
@@ -115,7 +116,7 @@ const CHANGES = /^(leren_release_seen|leren_upd_done|leren_sync_at|leren_sync_ba
    // the learner chose stays, and the story guide (leren_char) is kept
    if (P.voice) { assert.equal(await page.evaluate(() => recVoice()), P.voice, name + ': recorded voice after the upgrade'); assert.equal(after.leren_char, before.leren_char, name + ': story guide kept');
     await page.reload(); await page.waitForFunction(() => typeof recVoice === 'function', null, {timeout: 30000}); assert.equal(await page.evaluate(() => recVoice()), P.voice, name + ': voice stays after a reload') }
-   await page.waitForFunction(n => caches.keys().then(k => k.length === 1 && k[0] === n), curCache, {timeout: 30000});
+   await waitAsync(page, n => caches.keys().then(k => k.length === 1 && k[0] === n), curCache, {timeout: 30000});
    // TEST-050: the new interface is shown (Today), not a cached 264 home; old caches are gone (checked above)
    if (+curCache.replace(/\D/g, '') >= 271 && name !== 'new learner') {
     await page.evaluate(() => { setView('path'); learningPath.home() }); await page.waitForSelector('#learningPath .td-home .td-start', {timeout: 15000});

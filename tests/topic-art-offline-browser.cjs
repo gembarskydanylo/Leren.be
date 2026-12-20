@@ -1,4 +1,5 @@
 // Runtime-cached art survives an offline reload. An unvisited scene uses the shell's SVG.
+const {waitAsync} = require('./lib/wait-async.cjs'); // TEST-060: waitForFunction does not await a Promise
 const assert = require('node:assert/strict');
 const {start} = require('./lib/local-app.cjs');
 (async()=>{
@@ -24,7 +25,7 @@ const {start} = require('./lib/local-app.cjs');
   const source=()=>picture.evaluate(async img=>{await img.decode();return img.currentSrc});
   const visited=await source();
   assert.match(visited,/\.webp$/);
-  await page.waitForFunction(async url=>!!(await caches.match(url)),visited);
+  await waitAsync(page, async url=>!!(await caches.match(url)),visited);
   const cached=await page.evaluate(async()=>{const cache=await caches.open((await caches.keys()).find(k=>k.startsWith('leren-be-v')));return (await cache.keys()).filter(r=>r.url.includes('/topics/scenes/')).length});
   assert.ok(cached<38,'install must not download every illustration');
   await ctx.setOffline(true);

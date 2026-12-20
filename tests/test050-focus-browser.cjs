@@ -6,6 +6,7 @@
 // (viewport shrunk as resizes-content does), landscape, offline (Service Worker), resume, XP once, no LIFE call during
 // a lesson, male / female voice labels, uk/en/fr/ar + RTL, dark theme contrast, large system font. No AI requests.
 // Run: node tests/test050-focus-browser.cjs (skipped without Playwright). SHOTS=<dir> saves screenshots.
+const {waitAsync} = require('./lib/wait-async.cjs'); // TEST-060: waitForFunction does not await a Promise
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http'), assert = require('node:assert/strict');
 const root = path.join(__dirname, '..');
 (async () => {
@@ -203,7 +204,7 @@ const root = path.join(__dirname, '..');
   // ---- 8 offline: the focus mode, Lexi and a lesson from the Service Worker cache
   {
    const {ctx, page, errors} = await open({w: 360, h: 780, seed: EXISTING, sw: true});
-   await page.waitForFunction(async () => { const ks = await caches.keys(); if (!ks.length) return false; const c = await caches.open(ks[0]); return !!(await c.match('./modules/focus-lesson/style.css?v=2')) && !!(await c.match('./modules/focus-lesson/ui.js?v=301')) }, null, {timeout: 60000});
+   await waitAsync(page, async () => { const ks = await caches.keys(); if (!ks.length) return false; const c = await caches.open(ks[0]); return !!(await c.match('./modules/focus-lesson/style.css?v=2')) && !!(await c.match('./modules/focus-lesson/ui.js?v=301')) }, null, {timeout: 60000});
    await page.reload(); await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, {timeout: 20000});
    offline = true; await ctx.setOffline(true); await page.reload(); await page.waitForFunction(() => window.learningPath && window.LerenFocusLesson, null, {timeout: 20000});
    await page.click('.td-start'); await waitScreen(page, 'lesson');
