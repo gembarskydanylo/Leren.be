@@ -6453,9 +6453,20 @@ async function acctDelete(){
   await acctDeleteNow();
  }catch(e){toast(e&&/popup-closed|cancelled-popup|user-mismatch|user-cancelled/.test(e.code||"")?u.delCancel:u.err)}
 }
+// TEST-060 (QA-054-009 R2): a tombstone deleted/{uid} (time + TTL date only) makes Firestore Rules refuse a write of the
+// account document by another device that still holds a valid ID token. Best effort: without the new rules it is refused and
+// the deletion goes on as before.
+async function fsTombstone(){
+ try{
+  prodOnly();const t=await acct.user.getIdToken(),at=new Date(),exp=new Date(at.getTime()+2*864e5);
+  await fetchT("https://firestore.googleapis.com/v1/projects/"+PUSH_CONFIG.projectId+"/databases/(default)/documents/deleted?documentId="+encodeURIComponent(acct.user.uid),
+   {method:"POST",headers:await appCheckHeaders({Authorization:"Bearer "+t,"Content-Type":"application/json"}),body:JSON.stringify({fields:{at:{timestampValue:at.toISOString()},expireAt:{timestampValue:exp.toISOString()}}})});
+ }catch(e){}
+}
 async function acctDeleteNow(){
  const u=acctU();acct.deleting=true;lsSet("leren_del_pending",true);
  try{
+  await fsTombstone(); // TEST-060: best effort, before the document goes (QA-054-009 R2)
   const r=await fsUserDoc("DELETE");if(!r.ok&&r.status!==404)throw new Error("fs "+r.status);
   await acct.user.delete();
   localStorage.removeItem("leren_del_pending");await acctSignOut();toast(u.deleted,true);

@@ -33,12 +33,26 @@ service cloud.firestore {
       allow delete: if signedIn() && (mine() || unclaimed());
     }
     // Optional accounts: each signed-in user can read and write only their own document.
+    // TEST-060 (QA-054-009 R2): after «Delete account» a device that still holds a valid ID token (up to 1 hour) must not
+    // write the document back. Deleting leaves a tombstone deleted/{uid}; while it exists no create / update is allowed.
     match /users/{uid} {
       allow read, delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
+        && !exists(/databases/$(database)/documents/deleted/$(uid))
         && request.resource.data.keys().hasOnly(['blob','updated','v'])
         && request.resource.data.blob is string && request.resource.data.blob.size() < 900000
         && request.resource.data.updated is int;
+    }
+    // Tombstone of a deleted account: only the time of deletion and when Firestore TTL removes it (no personal data).
+    // Written by the account itself just before it is deleted; nobody can read, change or remove it from the app.
+    match /deleted/{uid} {
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['at','expireAt'])
+        && request.resource.data.at is timestamp && request.resource.data.expireAt is timestamp
+        && request.resource.data.at > request.time - duration.value(10, 'm')
+        && request.resource.data.at < request.time + duration.value(10, 'm')
+        && request.resource.data.expireAt == request.resource.data.at + duration.value(2, 'd');
+      allow read, update, delete: if false;
     }
     // Reviews need no email. A visitor may keep one pending review per Firebase identity.
     // Only the verified site owner can move a review into the public collection.
