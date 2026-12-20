@@ -34,24 +34,29 @@ service cloud.firestore {
     }
     // Optional accounts: each signed-in user can read and write only their own document.
     // TEST-060 (QA-054-009 R2): after «Delete account» a device that still holds a valid ID token (up to 1 hour) must not
-    // write the document back. Deleting leaves a tombstone deleted/{uid}; while it exists no create / update is allowed.
+    // write the document back. Deleting leaves a tombstone deleted/{uid}; for 2 hours after it (ID tokens live ≤ 1 hour) no
+    // create / update is allowed. Time-bounded on purpose: if the deletion itself fails, the account is not locked for good.
     match /users/{uid} {
+      function recentlyDeleted() {
+        return exists(/databases/$(database)/documents/deleted/$(uid))
+          && get(/databases/$(database)/documents/deleted/$(uid)).data.at > request.time - duration.value(2, 'h');
+      }
       allow read, delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
-        && !exists(/databases/$(database)/documents/deleted/$(uid))
+        && !recentlyDeleted()
         && request.resource.data.keys().hasOnly(['blob','updated','v'])
         && request.resource.data.blob is string && request.resource.data.blob.size() < 900000
         && request.resource.data.updated is int;
     }
-    // Tombstone of a deleted account: only the time of deletion and when Firestore TTL removes it (no personal data).
+    // Tombstone of a deleted account: its id is the (pseudonymous) uid; fields: server time of deletion and when TTL removes it.
     // Written by the account itself just before it is deleted; nobody can read, change or remove it from the app.
     match /deleted/{uid} {
       allow create: if request.auth != null && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['at','expireAt'])
-        && request.resource.data.at is timestamp && request.resource.data.expireAt is timestamp
-        && request.resource.data.at > request.time - duration.value(10, 'm')
-        && request.resource.data.at < request.time + duration.value(10, 'm')
-        && request.resource.data.expireAt == request.resource.data.at + duration.value(2, 'd');
+        && request.resource.data.at == request.time
+        && request.resource.data.expireAt is timestamp
+        && request.resource.data.expireAt > request.time
+        && request.resource.data.expireAt < request.time + duration.value(3, 'd');
       allow read, update, delete: if false;
     }
     // Reviews need no email. A visitor may keep one pending review per Firebase identity.
