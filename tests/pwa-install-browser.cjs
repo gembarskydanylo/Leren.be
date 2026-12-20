@@ -36,15 +36,16 @@ async function finishLesson(page) { // one finished lesson of the learning path,
   assert.equal(await barShown(page), true, 'offer after the first finished lesson');
   const box = await page.evaluate(() => { const b = document.getElementById('installBar').getBoundingClientRect(), d = document.querySelector('.modes-wrapper');
    const r = d && d.getClientRects().length ? d.getBoundingClientRect() : null;
-   return {text: document.getElementById('installBar').innerText, overDock: !!r && b.bottom > r.top && b.top < r.bottom, inside: b.left >= 0 && b.right <= innerWidth && b.bottom <= innerHeight,
+   return {dock: !!r, later: document.querySelector('#installBar .inst-later').getBoundingClientRect().height, text: document.getElementById('installBar').innerText, overDock: !!r && b.bottom > r.top && b.top < r.bottom, inside: b.left >= 0 && b.right <= innerWidth && b.bottom <= innerHeight,
     overflow: document.documentElement.scrollWidth > innerWidth, dialogs: document.querySelectorAll('dialog[open]').length} });
   assert.match(box.text, /Встанови lerenbe\.com на телефон/); assert.match(box.text, /Не зараз/);
+  assert.equal(box.dock, true, 'the bottom mode bar is shown (so «not over it» means something)'); assert(box.later >= 44, '«Not now» is a 44 px target');
   assert.equal(box.overDock, false, 'not over the bottom mode bar'); assert.equal(box.inside, true, 'inside the screen'); assert.equal(box.overflow, false);
   assert.equal(box.dialogs, 0, 'a bar, not a dialog');
   seen.push('bar after the first lesson (390 px, clear of the mode bar)');
   // 3 · a lesson opened from the home screen hides it
   await page.evaluate(() => document.documentElement.classList.add('lp-focus'));
-  await page.waitForSelector('#installBar', {state: 'detached', timeout: 9000});
+  await page.waitForSelector('#installBar', {state: 'detached', timeout: 1000}); // at once, not at the next tick
   await page.evaluate(() => document.documentElement.classList.remove('lp-focus'));
   assert.equal(await barShown(page, 9000), false, 'once a visit: not back after the lesson');
   seen.push('hidden during a lesson, once a visit');

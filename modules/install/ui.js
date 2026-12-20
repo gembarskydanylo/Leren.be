@@ -91,7 +91,10 @@
  function tick() { paintRow(); if (bar && !quietHome()) hide(); else if (!bar && eligible()) show() }
  function start() {
   const b = document.getElementById('installBtn'); if (b) b.addEventListener('click', install);
-  new MutationObserver(() => { paintRow(); if (bar) { hide(); shownThisVisit = false } }).observe(document.documentElement, {attributes: true, attributeFilter: ['lang']});
+  let lastLang = document.documentElement.lang;
+  // a new interface language redraws the offer; a lesson, Lexi or a dialog opening hides it at once (not at the next 4 s tick)
+  new MutationObserver(() => { const l = document.documentElement.lang; if (l !== lastLang) { lastLang = l; paintRow(); if (bar) { hide(); shownThisVisit = false } } else if (bar && !quietHome()) hide() })
+   .observe(document.documentElement, {attributes: true, attributeFilter: ['lang', 'class']});
   setTimeout(tick, 2500); setInterval(tick, 4000); document.addEventListener('visibilitychange', tick);
  }
  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

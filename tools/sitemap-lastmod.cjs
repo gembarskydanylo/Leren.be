@@ -3,11 +3,12 @@
 // change, so it does not move the date. Merge commits are compared with their first parent (the main side).
 //   node tools/sitemap-lastmod.cjs           → rewrite the dates in sitemap.xml
 //   node tools/sitemap-lastmod.cjs --check   → exit 1 if a date is out of date (needs the full git history)
+//   Release step: run it on main AFTER the merge (on a branch the dates are the branch commits; a merge moves them to the merge day).
 const fs = require('node:fs'), path = require('node:path'), cp = require('node:child_process');
 const root = path.join(__dirname, '..'), SITE = 'https://lerenbe.com/';
 const git = args => cp.execFileSync('git', args, {cwd: root, encoding: 'utf8', maxBuffer: 1 << 28});
 const fileOf = loc => { const p = loc.slice(SITE.length); return !p ? 'index.html' : p.endsWith('/') ? p + 'index.html' : p };
-const strip = s => s.replace(/\?v=\d+/g, '?v=');
+const strip = s => s.replace(/\?v=[\w.-]+/g, '?v='); // ?v=301, ?v=6-i18n …
 
 function contentDate(file) {
  // newest first; --first-parent keeps the dates of main (a merge brings a branch's pages in on the merge day)
