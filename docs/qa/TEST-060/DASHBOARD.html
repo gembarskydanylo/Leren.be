@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TEST-060 · Стан Leren.be</title>
+<style>
+/* VOICE work · IDEA release control board · PICTURE stacked status bars per area · COLOUR white/ink + green ok, amber partial, red open
+   TYPE system sans · LAYOUT finding + key figures on top, areas table, PR list, owner actions */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111416);--ink:light-dark(#15191c,#e8ecef);--mute:light-dark(#5b6670,#9aa6b1);--line:light-dark(#e3e7ea,#2a3036);
+ --ok:light-dark(#1f7a4d,#46c18a);--part:light-dark(#b46a00,#f0b14a);--bad:light-dark(#b3261e,#ff8a80);--card:light-dark(#f6f8f9,#181d21)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:28px max(5vw,16px) 48px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;letter-spacing:-.02em;margin:0 0 8px}
+.lead{color:var(--mute);max-width:70ch;margin:0 0 24px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:12px;margin-bottom:28px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi b{display:block;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--mute);font-size:14px}
+.ok{color:var(--ok)}.part{color:var(--part)}.bad{color:var(--bad)}
+h2{font-size:20px;margin:32px 0 12px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.d-ok{background:var(--ok)}.d-part{background:var(--part)}.d-bad{background:var(--bad)}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--ok)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+ol{padding-left:22px}li{margin:6px 0}
+code{font-size:13px;background:var(--card);padding:1px 5px;border-radius:4px}
+.note{font-size:14px;color:var(--mute)}
+@media(max-width:700px){.grid2{grid-template-columns:1fr}table{font-size:14px}th,td{padding:7px 5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Оновлення стабільне, швидкість першого запуску — ні</h1>
+<p class="lead">TEST-060, 20–21.12.2026. Production — 301, нічого не злито й не опубліковано. Причина «дефекту оновлення» знайдена в тестах; 60 прогонів поспіль проходять. LCP першого візиту на повільному мобільному інтернеті лишається близько 9 с.</p>
+
+<div class="kpis">
+ <div class="kpi"><b class="ok">30 / 30</b><span>оновлення 301 → 302 після збою</span></div>
+ <div class="kpi"><b class="ok">30 / 30</b><span>оновлення 302 → 303 після збою</span></div>
+ <div class="kpi"><b class="ok">171 / 172</b><span>основні тести (1 нестабільний)</span></div>
+ <div class="kpi"><b class="ok">41 / 0</b><span>v3: PASS / FAIL</span></div>
+ <div class="kpi"><b class="ok">2040</b><span>операцій із прогресом без порушень</span></div>
+ <div class="kpi"><b class="bad">9,0 с</b><span>LCP першого візиту (ціль 2,5)</span></div>
+</div>
+
+<div class="grid2">
+<section>
+<h2>Стан за напрямами</h2>
+<div class="scroll"><table>
+<thead><tr><th>Напрям</th><th>Стан</th></tr></thead>
+<tbody>
+<tr><td>Service Worker / оновлення</td><td><span class="dot d-ok"></span>першопричина в тестах, виправлено; перезапуск браузера посеред оновлення — PASS</td></tr>
+<tr><td>Прогрес, XP, синхронізація, вкладки</td><td><span class="dot d-ok"></span>PASS (2040 операцій, 150 записів із двох вкладок)</td></tr>
+<tr><td>Приватність (видалений акаунт)</td><td><span class="dot d-part"></span>захист готовий у #107, не розгорнуто</td></tr>
+<tr><td>Дефекти з відео (TEST-059)</td><td><span class="dot d-part"></span>відео немає; перевірено за кодом і даними</td></tr>
+<tr><td>SEO-посібники</td><td><span class="dot d-ok"></span>16 на хабі (#106), чекають злиття</td></tr>
+<tr><td>Швидкість першого запуску</td><td><span class="dot d-bad"></span>LCP 9,0–9,4 с, Lighthouse 55–61</td></tr>
+<tr><td>CLS / INP</td><td><span class="dot d-ok"></span>CLS 0 · INP ≈ 112–136 мс (емуляція)</td></tr>
+<tr><td>Google Play</td><td><span class="dot d-part"></span>технічно готово; опис і знімки застаріли</td></tr>
+</tbody></table></div>
+</section>
+<section>
+<h2>Перший візит, Slow 4G + CPU ×4</h2>
+<div class="scroll"><table>
+<thead><tr><th>Гілка</th><th>LCP</th><th>Готовність</th><th>КБ до готовності</th></tr></thead>
+<tbody>
+<tr><td>301 (production)</td><td>8,08 с</td><td>8,06 с</td><td>1506</td></tr>
+<tr><td>302</td><td>9,38 с</td><td>8,03 с</td><td>1568</td></tr>
+<tr><td>302 + WOFF2 (#110)</td><td>8,97 с</td><td>7,65 с</td><td>1479</td></tr>
+</tbody></table></div>
+<p class="note">Офлайн-копія першого візиту: 301 — 17,2 МБ, 302 — 23,7 МБ. Повторний запуск ≈ 1 с в усіх.</p>
+<div class="bar" title="LCP 9,0 с проти цілі 2,5 с"><i style="width:28%;background:var(--bad)"></i></div>
+<p class="note">Ціль LCP 2,5 с — 28 % від нинішнього значення.</p>
+</section>
+</div>
+
+<h2>Draft PR (нічого не злито)</h2>
+<div class="scroll"><table>
+<thead><tr><th>PR</th><th>Що</th><th>База</th><th>Примітка</th></tr></thead>
+<tbody>
+<tr><td>#108</td><td>302: першопричина SW у тестах, виправлення 302</td><td>#105 (Codex)</td><td>для рецензії Codex</td></tr>
+<tr><td>#106</td><td>12 нових посібників, хаб на 16</td><td>main</td><td>лише статичні сторінки</td></tr>
+<tr><td>#107</td><td>захист видаленого акаунта (Rules + надгробок)</td><td>main</td><td class="bad">злиття розгортає production-правила</td></tr>
+<tr><td>#109</td><td>промпт встановлення PWA, sitemap</td><td>main</td><td>потрібен rebase на реліз</td></tr>
+<tr><td>#110</td><td>шрифти WOFF2</td><td>#108</td><td>−0,4 с до готовності</td></tr>
+</tbody></table></div>
+
+<div class="grid2">
+<section>
+<h2>Що зробити тобі</h2>
+<ol>
+<li>Прочитати 2–3 посібники з #106; перевірити фрази з носієм мови.</li>
+<li>Вирішити, коли розгортати правила #107; налаштувати TTL <code>deleted.expireAt</code>.</li>
+<li>Play Console: статус, опис (Lexi замість Пітера), нові знімки, Data safety.</li>
+<li>Фізичний Samsung: оновлення з 301, урок офлайн, LIFE, мікрофон Lexi, видалення акаунта.</li>
+<li>Search Console: індексація нових посібників після злиття.</li>
+</ol>
+</section>
+<section>
+<h2>Що перевірити Codex після 22.12</h2>
+<ol>
+<li>Рецензія #108 і об'єднання з #105.</li>
+<li>Порядок релізу: #108 → #110 → #109 (rebase) → клієнт #107; <code>?v=</code> і назва кешу.</li>
+<li>Офлайн-кеш 302: ліниве кешування нових ілюстрацій.</li>
+<li>Відкласти модулі першого екрана (QA-054-031).</li>
+</ol>
+</section>
+</div>
+<p class="note">Усі перевірки — локальні, у Chromium-емуляції, на синтетичних профілях; без реального AI, без фізичних пристроїв, без production. Самоперевірка окремим агентом не замінює незалежної перевірки Codex. Деталі: FINAL-REPORT.md та інші звіти в цьому каталозі.</p>
+</div>
+</body>
+</html>
