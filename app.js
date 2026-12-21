@@ -6469,9 +6469,21 @@ async function acctDelete(){
   await acctDeleteNow();
  }catch(e){toast(e&&/popup-closed|cancelled-popup|user-mismatch|user-cancelled/.test(e.code||"")?u.delCancel:u.err)}
 }
+// TEST-060 (QA-054-009 R2): a tombstone deleted/{uid} (server time + TTL date) makes Firestore Rules refuse, for 2 hours, a write
+// of the account document by another device that still holds a valid ID token. Best effort: without the new rules it is refused
+// and the deletion goes on as before; if the deletion fails afterwards, sync resumes when the 2 hours are over.
+async function fsTombstone(){
+ try{
+  prodOnly();const t=await acct.user.getIdToken(),exp=new Date(Date.now()+2*864e5),base="projects/"+PUSH_CONFIG.projectId+"/databases/(default)/documents";
+  // the time is the server's (REQUEST_TIME), not this device's clock; create only (exists:false)
+  await fetchT("https://firestore.googleapis.com/v1/"+base+":commit",{method:"POST",headers:await appCheckHeaders({Authorization:"Bearer "+t,"Content-Type":"application/json"}),
+   body:JSON.stringify({writes:[{update:{name:base+"/deleted/"+acct.user.uid,fields:{expireAt:{timestampValue:exp.toISOString()}}},updateTransforms:[{fieldPath:"at",setToServerValue:"REQUEST_TIME"}],currentDocument:{exists:false}}]})});
+ }catch(e){}
+}
 async function acctDeleteNow(){
  const u=acctU();acct.deleting=true;lsSet("leren_del_pending",true);
  try{
+  await fsTombstone(); // TEST-060: best effort, before the document goes (QA-054-009 R2)
   const r=await fsUserDoc("DELETE");if(!r.ok&&r.status!==404)throw new Error("fs "+r.status);
   await acct.user.delete();
   localStorage.removeItem("leren_del_pending");await acctSignOut();toast(u.deleted,true);
