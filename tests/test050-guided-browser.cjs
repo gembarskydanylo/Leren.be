@@ -2,6 +2,7 @@
 // resume after reload; XP paid once; personalisation; offline (Service Worker); uk/en/fr/ar + RTL; phone widths.
 // Browser: Playwright Chromium with emulated phone sizes — NOT a physical Samsung. SHOTS=<dir> saves screenshots.
 // Run: node tests/test050-guided-browser.cjs (skipped without Playwright).
+const {waitAsync} = require('./lib/wait-async.cjs'); // TEST-060: waitForFunction does not await a Promise
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http'), assert = require('node:assert/strict');
 const root = path.join(__dirname, '..');
 (async () => {
@@ -243,7 +244,7 @@ const root = path.join(__dirname, '..');
    const {ctx, page, errors} = await open({sw: true, seed: EXISTING});
    await page.waitForFunction(() => navigator.serviceWorker.controller, null, {timeout: 60000}).catch(async () => { await page.reload(); await page.waitForFunction(() => navigator.serviceWorker.controller, null, {timeout: 60000}) });
    const cache = fs.readFileSync(path.join(root, 'sw.js'), 'utf8').match(/leren-be-v\d+/)[0];
-   await page.waitForFunction(n => caches.keys().then(k => k.includes(n)), cache, {timeout: 120000});
+   await waitAsync(page, n => caches.keys().then(k => k.includes(n)), cache, {timeout: 120000});
    offline = true; await ctx.setOffline(true);
    await page.reload(); await page.waitForFunction(() => window.learningPath && window.LerenGuided, null, {timeout: 30000});
    await page.waitForSelector('#learningPath .td-home'); await shot(page, '08-offline-home');

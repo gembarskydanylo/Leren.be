@@ -12,6 +12,7 @@
 // busy Mac say nothing.
 //   NODE_PATH=… node tests/diagnostics/perf-measure.cjs <tree> [runs] [--json out.json]
 // Diagnostic only (not part of tests/*.cjs): it measures, it does not judge. Chromium, localhost, synthetic learner. Not a real phone.
+const {waitAsync} = require('../lib/wait-async.cjs'); // TEST-060: waitForFunction does not await a Promise
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http'), zlib = require('node:zlib'), crypto = require('node:crypto');
 const args = process.argv.slice(2), root = path.resolve(args[0] || path.join(__dirname, '../..')), RUNS = +args[1] || 3;
 const jsonOut = args.includes('--json') ? args[args.indexOf('--json') + 1] : null;
@@ -87,7 +88,7 @@ async function openToReady(page, url) {
    out.initial.push({...m, bytesToReady: net.bytes, requestsToReady: net.requests, byType: net.byType, serverBytesToReady: log.bytes - b0, top: net.top.sort((a, b) => b[1] - a[1]).slice(0, 25)});
    // full: until the offline copy is complete (the worker's install fetches every shell file) and the network is quiet
    const cacheName = (fs.readFileSync(path.join(root, 'sw.js'), 'utf8').match(/leren-be-v\d+/) || [])[0];
-   await page.waitForFunction(n => caches.keys().then(k => k.includes(n)) && navigator.serviceWorker.controller, cacheName, {timeout: 600000, polling: 500});
+   await waitAsync(page, async n => (await caches.keys()).includes(n) && !!navigator.serviceWorker.controller, cacheName, {timeout: 600000, polling: 500});
    let quiet = log.bytes; for (let k = 0; k < 40; k++) { await page.waitForTimeout(500); if (log.bytes === quiet && k > 3) break; quiet = log.bytes }
    out.full.push({bytes: log.bytes - b0, requests: log.requests - r0});
    await page.close();

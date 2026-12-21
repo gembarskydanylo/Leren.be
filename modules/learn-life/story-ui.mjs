@@ -39,7 +39,20 @@ function tts(text, rate) {
   const u = new SpeechSynthesisUtterance(text); u.lang = 'nl-BE'; u.rate = rate;
   const v = s.getVoices(); u.voice = v.find(x => x.lang?.toLowerCase() === 'nl-be') || v.find(x => x.lang?.toLowerCase().startsWith('nl')) || null;
   utterance = u;
+  // Some phones never fire onend / onerror for the device voice: the queue must not wait forever (the next line would never come).
+  // A guard releases it after about the time the line takes (~75 ms a character at rate 1, plus a second, at most 15 s), counted
+  // from onstart; if the voice is still speaking then (slow voice, late start) it waits once more. No onstart at all: +3 s.
+  const est = Math.min(15000, 1000 + text.length * 75 / Math.max(rate, .3));
+  let guard = 0, rearmed = false;
+  const arm = ms => { clearTimeout(guard); guard = setTimeout(() => {
+   if (utterance !== u) return;
+   if (!rearmed) { let speaking = false; try { speaking = !!s.speaking } catch {} if (speaking) { rearmed = true; return arm(est) } }
+   u.onend();
+  }, ms) };
+  u.onstart = () => arm(est);
+  arm(est + 3000);
   u.onend = u.onerror = () => {
+   clearTimeout(guard);
    if (utterance !== u) return;
    utterance = null;
    playNext();

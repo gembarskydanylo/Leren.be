@@ -1,3 +1,4 @@
+const {waitAsync} = require('../../lib/wait-async.cjs'); // TEST-060: waitForFunction does not await a Promise
 const assert = require('node:assert/strict');
 const {start} = require('../../lib/local-app.cjs');
 
@@ -8,7 +9,7 @@ async function main() {
   for (const count of [2,5,10]) {
    const tabs=[];
    for(let i=0;i<count;i++) tabs.push(await app.tab());
-   await tabs[0].waitForFunction(n => navigator.locks.query().then(s=>s.held.filter(l=>l.name.startsWith('leren-xp-part-')).length===n),count);
+   await waitAsync(tabs[0], n => navigator.locks.query().then(s=>s.held.filter(l=>l.name.startsWith('leren-xp-part-')).length===n),count);
    const get = () => tabs[0].evaluate(()=>LerenMerge.xpTotal(xpStored()));
    const before=await get();
    const rounds=60;

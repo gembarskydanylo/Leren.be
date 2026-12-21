@@ -44,7 +44,12 @@ const HOOK = () => { window.__audio = []; const P = HTMLMediaElement.prototype.p
     assert.equal(await p.locator('.feedback.right').count(), 1, 'writing ignores case and spaces'); await p.waitForTimeout(2200);
     await p.locator('.opt').first().click(); await p.waitForTimeout(2400);
     assert.equal(await p.evaluate(() => window.__lesson.STEPS[window.__lesson.S.i].k), 'talk');
-    for (const re of [/goed, dank je/, /Ik heet Anna/, /^.?goedenacht$/]) { await p.locator('.opt').filter({hasText: re}).first().click(); await p.waitForTimeout(3500) }
+    // T060-17: wait for the next turn (or the end of the talk) to be shown, not a fixed 3.5 s: the next turn comes after the
+    // reply's clip, whose length and start delay vary, and a fixed sleep made the click land at random moments of the turn
+    for (const [k, re] of [/goed, dank je/, /Ik heet Anna/, /^.?goedenacht$/].entries()) {
+      await p.locator('.opt:not([disabled])').filter({hasText: re}).first().click();
+      await p.waitForFunction(k => document.querySelectorAll('.msg.me').length === k + 1 && (k === 2 || document.querySelectorAll('.opt:not([disabled])').length === 3), k);
+    }
     assert.equal(await p.locator('.msg.me').count(), 3, 'three replies in the conversation');
     await prim().click(); await p.waitForTimeout(600);
     const s = await p.evaluate(() => ({S: window.__lesson.S, keys: Object.keys(localStorage), over: document.documentElement.scrollWidth > innerWidth}));
@@ -53,6 +58,21 @@ const HOOK = () => { window.__audio = []; const P = HTMLMediaElement.prototype.p
     assert.equal(s.over, false, 'no horizontal scroll'); assert.deepEqual(errors, []);
     report.push(name); await ctx.close();
   }
+  // T060-17 regression: the learner answers each turn at once, before Lexi's own line starts (it waits 350 ms). That line
+  // used to cut the reply; a cut reply never called the next turn, so the conversation waited forever.
+  for (const delay of [0, 200]) {
+    const ctx = await browser.newContext({viewport: {width: 390, height: 844}}), p = await ctx.newPage(), errors = [];
+    p.on('pageerror', e => errors.push(e.message)); await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort()); await p.addInitScript(HOOK);
+    await p.goto(base); await p.waitForSelector('[data-primary]'); await p.locator('#bottom [data-primary]').click();
+    await p.evaluate(delay => { const L = window.__lesson, ok = [0, 1, 1]; let seen = -1;
+      new MutationObserver(() => { const n = L.S.talk.i, o = document.querySelectorAll('.opt'); if (L.STEPS[L.S.i].k !== 'talk' || n > 2 || n === seen || o.length !== 3 || o[0].disabled) return;
+        seen = n; setTimeout(() => o[ok[n]].click(), delay) }).observe(document.getElementById('stage'), {childList: true, subtree: true});
+      L.go(L.STEPS.findIndex(s => s.k === 'talk')) }, delay);
+    await p.waitForFunction(() => document.querySelectorAll('.msg.me').length === 3 && window.__lesson.S.talk.i === 3);
+    const said = await p.evaluate(() => window.__audio);
+    for (const line of ['Hoe heet je?', 'Goedenacht en slaap lekker.']) assert(!said.includes(clip(line.toLowerCase())), 'Lexi’s line of an answered turn is never said after the reply: ' + line);
+    assert.deepEqual(errors, []); report.push('fast reply ' + delay + ' ms'); await ctx.close();
+  }
   await browser.close(); server.close();
-  console.log('PASS test051-prototype: ' + report.join(', ') + ' — sound only after «Почати урок», new words and listening tasks speak by themselves, right answer said after a mistake (no auto move), right answer moves on, no picture in questions, writing tolerant, Lexi conversation, summary 7/8, real progress untouched, RTL + dark, no horizontal scroll, no errors');
+  console.log('PASS test051-prototype: ' + report.join(', ') + ' — sound only after «Почати урок», new words and listening tasks speak by themselves, right answer said after a mistake (no auto move), right answer moves on, no picture in questions, writing tolerant, Lexi conversation (also when the reply comes before Lexi’s line), summary 7/8, real progress untouched, RTL + dark, no horizontal scroll, no errors');
 })().catch(e => { console.error(e); process.exit(1) });
