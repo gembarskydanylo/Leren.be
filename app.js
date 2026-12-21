@@ -6880,3 +6880,8 @@ function firstVisit(){if(firstVisit.done)return;firstVisit.done=true;
  if(lsGet("leren_welcome_seen",false)||lsGet("leren_tour_done",false)||hasLearningHistory()||document.querySelector("dialog[open]"))return;
  if(guidedOn())startGuidedOnboarding();else welcomeNl(1)}
 setTimeout(()=>{try{firstVisit()}catch(e){reportError(e)}},600);
+// PWA install offer (modules/install/ui.js): the browser's install event is kept from the start; the offer itself is not
+// needed for the first screen, so its file loads a moment after the page (same ?v= as the service worker precache).
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__lerenBip=e});
+addEventListener("appinstalled",()=>{window.__lerenInstalled=true;window.__lerenBip=null});
+window.addEventListener("load",()=>setTimeout(()=>{if(window.LerenInstall||document.getElementById("instJs"))return;const s=document.createElement("script");s.id="instJs";s.src="./modules/install/ui.js?v=1";s.async=true;document.head.appendChild(s)},1200));

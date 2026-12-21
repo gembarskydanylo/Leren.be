@@ -102,6 +102,7 @@ async function finishLesson(page) { // one finished lesson of the learning path,
  }
  {// 8 · no install event and not iPhone Safari (Firefox, a browser that is not ready): nothing
   const page = await app.tab(); await page.evaluate(() => localStorage.removeItem('leren_install_v1'));
+  await page.waitForFunction(() => window.LerenInstall); // the module loads a moment after the page
   assert.equal(await page.evaluate(() => LerenInstall.mode()), ''); assert.equal(await barShown(page, 9000), false);
   assert.equal(await page.evaluate(() => document.getElementById('installRow').hidden), true);
   seen.push('no install event: nothing');

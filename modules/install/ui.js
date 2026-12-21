@@ -89,7 +89,22 @@
  addEventListener('appinstalled', () => { deferred = null; write({...read(), done: true}); hide(); paintRow() });
  addEventListener('resize', place);
  function tick() { paintRow(); if (bar && !quietHome()) hide(); else if (!bar && eligible()) show() }
+ // Not needed for the first screen: app.js loads this file after the page has loaded and keeps the browser's install event
+ // from the start (globalThis.__lerenBip / __lerenInstalled). The style and the Settings row come with the module.
+ const CSS = '.inst-bar{position:fixed;z-index:205;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(94vw,520px);display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:var(--r-md);background:var(--surface,#fff);color:var(--ink);border:2px solid var(--line);box-shadow:0 5px 0 var(--line),0 18px 40px -12px rgba(0,0,0,.35)}\n.inst-bar img{flex:none;width:40px;height:40px;border-radius:10px}\n.inst-bar .inst-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.3}.inst-bar .inst-txt b{font-size:15px}.inst-bar .inst-txt span{font-size:14px;color:var(--ink-2,inherit)}\n.inst-bar .inst-acts{flex:none;display:flex;flex-direction:column;gap:6px;align-items:stretch}.inst-bar .btn{min-height:40px;padding:6px 14px}\n.inst-bar .inst-later{background:none;border:0;color:inherit;font:700 13px var(--font-body,inherit);padding:6px 10px;cursor:pointer;opacity:.8;min-height:44px}\n@media (max-width:420px){.inst-bar{flex-wrap:wrap}.inst-bar .inst-acts{flex:1 1 100%;flex-direction:row}.inst-bar .inst-acts .btn{flex:1}}\n#installRow small{overflow-wrap:anywhere}';
+ function setup() {
+  if (!document.getElementById('instCss')) { const s = document.createElement('style'); s.id = 'instCss'; s.textContent = CSS; document.head.appendChild(s) }
+  if (!document.getElementById('installRow')) {
+   const after = document.getElementById('acctRow'); if (!after) return;
+   const row = document.createElement('div'); row.className = 'set-row'; row.id = 'installRow'; row.hidden = true;
+   row.innerHTML = '<span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg></span><span class="set-l"><span id="installLabel"></span><small id="installHint"></small></span><button class="set-btn" id="installBtn" type="button"></button>';
+   after.after(row);
+  }
+  if (globalThis.__lerenBip && !deferred) deferred = globalThis.__lerenBip;
+  if (globalThis.__lerenInstalled) { deferred = null; write({...read(), done: true}) }
+ }
  function start() {
+  setup(); paintRow();
   const b = document.getElementById('installBtn'); if (b) b.addEventListener('click', install);
   let lastLang = document.documentElement.lang;
   // a new interface language redraws the offer; a lesson, Lexi or a dialog opening hides it at once (not at the next 4 s tick)
