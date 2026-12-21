@@ -6292,7 +6292,7 @@ function syncLine(){const u=acctU(),st=syncStatus(),at=Number(lsGet("leren_sync_
 // Per-device keys never leave the device. The AI memory stays on this device only (see privacy.html).
 const SYNC_SKIP=new Set(["leren_banner_last","leren_device_id","leren_epoch_v1","leren_sync_uid","leren_backup_at","leren_persist_asked","leren_ai_endpoint","leren_ai_device","leren_push","leren_rate","leren_twa","leren_voice_force_tts","leren_sync_at","leren_acct","leren_acct_email",
  "leren_release_seen","leren_upd_done","leren_sync_base","leren_sync_backup","leren_ai_memory","leren_ai_memrev","leren_del_pending","leren_del_after_link","leren_path_talk_v1",
- "leren_lexi_mic_v1","leren_learner_name","leren_today_v1"]); // TEST-050: the learner's name stays on this device (not in the account, not in backups)
+ "leren_lexi_mic_v1","leren_learner_name","leren_today_v1","leren_install_v1"]); // TEST-050: the learner's name stays on this device (not in the account, not in backups); the install offer is per device too
 const syncable=k=>/^(poly_|leren_)/.test(k)&&!SYNC_SKIP.has(k)&&!k.startsWith("leren_voice_"); // voices and push are per device
 function syncSnapshot(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(syncable(k))o[k]=localStorage.getItem(k)}return o}
 // Three-way merge (base = last agreed copy): an unchanged side takes the other's change; both changed → objects per field,
