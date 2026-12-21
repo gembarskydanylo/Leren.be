@@ -70,3 +70,33 @@ globalThis.LerenLazy=(()=>{const css=new Map(),js=new Map(),held=new WeakMap();
    s.onload=()=>res(true);s.onerror=()=>{js.delete(src);s.remove();res(false)};document.head.appendChild(s)});
   js.set(src,p);return p}
  return {style,ready,gate,script}})();
+// 302 · the first screen before the app. On a phone with slow 4G the scripts take 6–8 s; until then there were only empty
+// frames. This draws a greeting, Lexi and «Почати навчання» at once (its picture is preloaded in index.html). It promises
+// nothing it does not know (no lesson, no numbers); a tap on the button is kept and starts the real session as soon as the
+// app is ready. Not over the first-run language screen (splash.js) and not in «Навчання без JavaScript» (.seo-shell).
+// Own class names (fs-*): nothing in the app or its tests can take it for the real home (.td-home).
+(()=>{const d=document,root=d.documentElement,path=d.getElementById("learningPath");
+ if(!path||root.classList.contains("splash-on")||window.top!==window.self)return;
+ const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+ const T={uk:["Привіт!","Готую твій урок…","Почати навчання","Відкриваю урок…","Інтернет повільний. Урок ще завантажується.","Оновити"],
+  en:["Hi!","Getting your lesson ready…","Start learning","Opening the lesson…","The connection is slow. Your lesson is still loading.","Reload"],
+  fr:["Salut !","Je prépare ta leçon…","Commencer","J’ouvre la leçon…","La connexion est lente. Ta leçon se charge encore.","Recharger"],
+  ar:["مرحباً!","أجهّز درسك…","ابدأ التعلّم","أفتح الدرس…","الاتصال بطيء. درسك ما زال يُحمَّل.","إعادة التحميل"]};
+ const lang=T[get("poly_ui")]?get("poly_ui"):"uk",t=T[lang],theme=get("poly_theme");
+ root.dataset.theme=theme==="dark"||theme==="glass"?"dark":"light"; // the same rule as start() in app.js
+ const css=d.createElement("style");css.textContent="main.fs-on>:not(header):not(#firstScreen){display:none!important}#firstScreen{width:min(100%,560px);margin:0 auto;padding:1.25rem 1rem;box-sizing:border-box;display:flex;flex-direction:column;gap:.6rem;text-align:center;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:1.45rem;font-family:var(--font-body)}#firstScreen h2{margin:0;font:900 1.5rem/1.2 var(--font-body)}#firstScreen p{margin:0;font-size:1rem;line-height:1.4}#firstScreen img{width:min(224px,60vw,34vh);height:auto;aspect-ratio:1;margin:0 auto}#firstScreen button{min-height:54px;border:0;border-radius:1rem;background:#ffd449;color:#143a33;font:900 1.2rem/1.2 var(--font-body);cursor:pointer}#firstScreen button[aria-disabled=true]{opacity:.75}#firstScreen .fs-re{background:none;color:inherit;font-size:1rem;text-decoration:underline;min-height:44px}";
+ const node=(tag,text)=>{const e=d.createElement(tag);if(text)e.textContent=text;return e};
+ const box=node("section"),img=node("img"),say=node("p",t[1]),go=node("button",t[2]);let wanted=false;
+ box.id="firstScreen";box.lang=lang;box.dir=lang==="ar"?"rtl":"ltr";say.setAttribute("role","status");
+ img.alt="";img.width=img.height=512;img.fetchPriority="high";img.src="./img/home/hero-cat-v196-512.webp";
+ go.type="button";go.onclick=()=>{wanted=true;go.setAttribute("aria-disabled","true");say.textContent=t[3]};
+ box.append(node("h2",t[0]),img,say,go);d.head.appendChild(css);path.before(box);path.parentNode.classList.add("fs-on");
+ const slow=setTimeout(()=>{const re=node("button",t[5]);re.type="button";re.className="fs-re";re.onclick=()=>location.reload();say.textContent=t[4];box.appendChild(re)},25000);
+ // DOMContentLoaded runs start() of app.js, also when it throws; the task after it takes this screen away.
+ d.addEventListener("DOMContentLoaded",()=>setTimeout(()=>{clearTimeout(slow);const focused=box.contains(d.activeElement);
+  // the app itself did not load (network): keep the message with «Reload» instead of an empty page
+  if(typeof setView!=="function"){say.textContent=t[4];if(!box.querySelector(".fs-re")){const re=node("button",t[5]);re.type="button";re.className="fs-re";re.onclick=()=>location.reload();box.appendChild(re)}go.remove();return}
+  box.remove();css.remove();path.parentNode.classList.remove("fs-on");
+  const real=d.querySelector("#learningPath [data-action=start]");if(!real||d.querySelector("dialog[open]"))return;
+  if(wanted)real.click();else if(focused)real.focus({preventScroll:true})},0));
+})();
