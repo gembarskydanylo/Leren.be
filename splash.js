@@ -12,7 +12,7 @@
  var key="leren_onboarding_language_v1";
  function storage(k){try{return localStorage.getItem(k)}catch(e){return null}}
  function save(k,v){try{localStorage.setItem(k,v)}catch(e){}}
- function remove(){document.documentElement.classList.remove("splash-on");if(box&&box.parentNode)box.remove();box=null}
+ function remove(){document.documentElement.classList.remove("splash-on");if(box&&box.parentNode)box.remove();box=null;if(window.LerenFirstScreen)window.LerenFirstScreen();document.dispatchEvent(new Event("leren:language-chosen"))} // 302: the app may still be loading (boot.js); the onboarding waits for this (app.js firstVisit)
  // Existing users already made a language choice in Settings. Respect it.
  // Automated browsers may bypass onboarding to keep unrelated regression tests deterministic.
  var skip=false;

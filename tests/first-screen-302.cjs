@@ -47,7 +47,20 @@ const LANGS = {uk: 'Почати навчання', en: 'Start learning', fr: 'C
    const {ctx, page, errors, release} = await open({first: true}); await page.waitForSelector('.onboard-card button');
    assert.equal(await page.locator('#firstScreen').count(), 0); assert.match(await page.locator('.onboard-cat').getAttribute('src'), /hero-cat-v196-512\.webp$/);
    const r = await page.locator('.onboard-cat').boundingBox(); assert(r.width >= 180 && Math.abs(r.width - r.height) < 2, 'one large Lexi, not stretched');
-   release(); await page.waitForSelector('#splash .onboard-card'); assert.deepEqual(errors, []); await ctx.close(); done.push('first visit: only the language screen');
+   // the learner picks French, the 4-second welcome ends, the app is still loading: the early screen in French, not empty frames
+   await page.locator('.onboard-options button').nth(2).click(); await page.waitForSelector('#firstScreen button', {timeout: 9000});
+   const v = await look(page); assert.equal(v.label, LANGS.fr); assert.deepEqual(v.frames, []); assert.equal(await page.locator('#splash').count(), 0);
+   release(); await page.waitForFunction(() => !document.getElementById('firstScreen')); await page.waitForSelector('dialog[open]');
+   assert.deepEqual(errors, []); await ctx.close(); done.push('first visit: only the language screen, then the early screen in the chosen language');
+  }
+  { // 5 · a normal first visit (also a defect of 301): the app is ready while the language screen is open. The onboarding must wait, then
+    //     open in the chosen language; «skip» goes to the lesson, and the language screen never comes back
+   const {ctx, page, errors, release} = await open({first: true}); release(); await page.waitForSelector('.onboard-card button'); await page.waitForFunction(() => typeof setView === 'function' && document.readyState === 'complete');
+   await page.waitForTimeout(1500); assert.equal(await page.locator('dialog[open]').count(), 0, 'no onboarding over the language screen');
+   await page.locator('.onboard-options button').nth(1).click(); await page.waitForFunction(() => !document.getElementById('splash'), null, {timeout: 9000});
+   assert.equal(await page.locator('#firstScreen').count(), 0); assert.equal(await page.evaluate(() => document.querySelector('main').classList.contains('fs-on')), false);
+   await page.waitForSelector('dialog.td-onb[open][lang="en"]'); await page.locator('dialog.td-onb button').last().click(); await page.waitForFunction(() => !document.querySelector('dialog[open]') && !!learningPath.model.state.session);
+   assert.equal(await page.evaluate(() => !!document.getElementById('splash')), false, 'the language screen does not come back'); assert.deepEqual(errors, []); await ctx.close(); done.push('first visit: language → onboarding in that language → lesson');
   }
   console.log('PASS: first screen before the app — ' + done.join('; '));
  } finally { await app.close() }

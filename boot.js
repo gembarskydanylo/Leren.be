@@ -73,10 +73,13 @@ globalThis.LerenLazy=(()=>{const css=new Map(),js=new Map(),held=new WeakMap();
 // 302 · the first screen before the app. On a phone with slow 4G the scripts take 6–8 s; until then there were only empty
 // frames. This draws a greeting, Lexi and «Почати навчання» at once (its picture is preloaded in index.html). It promises
 // nothing it does not know (no lesson, no numbers); a tap on the button is kept and starts the real session as soon as the
-// app is ready. Not over the first-run language screen (splash.js) and not in «Навчання без JavaScript» (.seo-shell).
+// app is ready. On a first run it comes after the language screen (splash.js calls LerenFirstScreen when it closes), only if
+// the app is still loading by then. Not in «Навчання без JavaScript» (.seo-shell).
 // Own class names (fs-*): nothing in the app or its tests can take it for the real home (.td-home).
-(()=>{const d=document,root=d.documentElement,path=d.getElementById("learningPath");
- if(!path||root.classList.contains("splash-on")||window.top!==window.self)return;
+(()=>{const d=document,root=d.documentElement,path=d.getElementById("learningPath");let started=false;
+ if(!path||window.top!==window.self)return;
+ d.addEventListener("DOMContentLoaded",()=>{started=true});
+ const draw=()=>{if(started||d.getElementById("firstScreen"))return;
  const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
  const T={uk:["Привіт!","Готую твій урок…","Почати навчання","Відкриваю урок…","Інтернет повільний. Урок ще завантажується.","Оновити"],
   en:["Hi!","Getting your lesson ready…","Start learning","Opening the lesson…","The connection is slow. Your lesson is still loading.","Reload"],
@@ -99,6 +102,8 @@ globalThis.LerenLazy=(()=>{const css=new Map(),js=new Map(),held=new WeakMap();
   // the app itself did not load (network): keep the message with «Reload» instead of an empty page
   if(typeof setView!=="function"){go.remove();trouble();return}
   const focused=box.contains(d.activeElement);box.remove();css.remove();path.parentNode.classList.remove("fs-on");
-  setTimeout(()=>{const real=d.querySelector("#learningPath [data-action=start]");if(!real||d.querySelector("dialog[open]"))return;
+  setTimeout(()=>{const real=d.querySelector("#learningPath [data-action=start]");if(!real||!real.getClientRects().length||d.querySelector("dialog[open]"))return;
    if(wanted)real.click();else if(focused)real.focus({preventScroll:true})},0)});
+};
+ if(root.classList.contains("splash-on"))window.LerenFirstScreen=draw;else draw();
 })();

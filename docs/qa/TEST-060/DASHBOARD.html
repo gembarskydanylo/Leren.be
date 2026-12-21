@@ -38,17 +38,35 @@ code{font-size:13px;background:var(--card);padding:1px 5px;border-radius:4px}
 </head>
 <body>
 <div class="wrap">
-<h1>Оновлення стабільне, швидкість першого запуску — ні</h1>
-<p class="lead">TEST-060, 20–21.12.2026. Production — 301, нічого не злито й не опубліковано. Причина «дефекту оновлення» знайдена в тестах; 60 прогонів поспіль проходять. LCP першого візиту на повільному мобільному інтернеті лишається близько 9 с.</p>
+<h1>Перший екран за 1,9 с замість 9,2 с. Нові відвідувачі досі бачать дефект</h1>
+<p class="lead">TEST-060B, 21.12.2026. Production — 301, нічого не злито й не опубліковано. Усе нижче — у Draft PR. Найтерміновіше: у production екран вибору мови закриває новому відвідувачу його перший урок.</p>
 
 <div class="kpis">
- <div class="kpi"><b class="ok">30 / 30</b><span>оновлення 301 → 302 після збою</span></div>
- <div class="kpi"><b class="ok">30 / 30</b><span>оновлення 302 → 303 після збою</span></div>
- <div class="kpi"><b class="ok">171 / 172</b><span>основні тести (1 нестабільний)</span></div>
- <div class="kpi"><b class="ok">41 / 0</b><span>v3: PASS / FAIL</span></div>
- <div class="kpi"><b class="ok">2040</b><span>операцій із прогресом без порушень</span></div>
- <div class="kpi"><b class="bad">9,0 с</b><span>LCP першого візиту (ціль 2,5)</span></div>
+ <div class="kpi"><b class="bad">#112</b><span>термінове виправлення першого візиту, чекає дозволу</span></div>
+ <div class="kpi"><b class="ok">1,9 с</b><span>LCP першого запуску (було 9,2; ціль 2,5)</span></div>
+ <div class="kpi"><b class="part">7,0 с</b><span>застосунок готовий (було 7,9)</span></div>
+ <div class="kpi"><b class="bad">64</b><span>Lighthouse Mobile (було 56; ціль 90)</span></div>
+ <div class="kpi"><b class="ok">20 / 20</b><span>перервані оновлення 302 → 303 на новому коді</span></div>
+ <div class="kpi"><b class="ok">176 / 176</b><span>основні тести нової гілки</span></div>
 </div>
+
+<h2>Перший запуск на повільному мобільному інтернеті</h2>
+<style>
+.ba{display:grid;grid-template-columns:minmax(7.5em,auto) minmax(0,1fr) auto;gap:8px 12px;align-items:center;font-size:15px}
+.ba i{display:block;height:20px;border-radius:4px;background:var(--mute)}.ba i.now{background:var(--ok)}.ba b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ba .t{grid-column:1/-1;font-weight:600;margin-top:10px}
+</style>
+<div class="ba">
+ <span class="t">Перший екран (LCP)</span>
+ <span>301, зараз</span><i style="width:81%"></i><b>8,13 с</b>
+ <span>302 «до»</span><i style="width:92%"></i><b>9,18 с</b>
+ <span>302 «після»</span><i class="now" style="width:19%"></i><b class="ok">1,89 с</b>
+ <span class="t">Застосунок готовий</span>
+ <span>301, зараз</span><i style="width:81%"></i><b>8,11 с</b>
+ <span>302 «до»</span><i style="width:79%"></i><b>7,87 с</b>
+ <span>302 «після»</span><i class="now" style="width:70%"></i><b class="ok">7,00 с</b>
+</div>
+<p class="note">Медіана 5 однакових прогонів: емульований телефон, Slow 4G, CPU ×4. Не польові дані. До готовності дотик по «Почати навчання» запам'ятовується. Повторний запуск ≈ 1 с і офлайн не погіршились.</p>
 
 <div class="grid2">
 <section>
@@ -56,64 +74,66 @@ code{font-size:13px;background:var(--card);padding:1px 5px;border-radius:4px}
 <div class="scroll"><table>
 <thead><tr><th>Напрям</th><th>Стан</th></tr></thead>
 <tbody>
-<tr><td>Service Worker / оновлення</td><td><span class="dot d-ok"></span>першопричина в тестах, виправлено; перезапуск браузера посеред оновлення — PASS</td></tr>
-<tr><td>Прогрес, XP, синхронізація, вкладки</td><td><span class="dot d-ok"></span>PASS (2040 операцій, 150 записів із двох вкладок)</td></tr>
-<tr><td>Приватність (видалений акаунт)</td><td><span class="dot d-part"></span>захист готовий у #107, не розгорнуто</td></tr>
-<tr><td>Дефекти з відео (TEST-059)</td><td><span class="dot d-part"></span>відео немає; перевірено за кодом і даними</td></tr>
-<tr><td>SEO-посібники</td><td><span class="dot d-ok"></span>16 на хабі (#106), чекають злиття</td></tr>
-<tr><td>Швидкість першого запуску</td><td><span class="dot d-bad"></span>LCP 9,0–9,4 с, Lighthouse 55–61</td></tr>
-<tr><td>CLS / INP</td><td><span class="dot d-ok"></span>CLS 0 · INP ≈ 112–136 мс (емуляція)</td></tr>
-<tr><td>Google Play</td><td><span class="dot d-part"></span>технічно готово; опис і знімки застаріли</td></tr>
+<tr><td>Перший візит нового учня</td><td><span class="dot d-bad"></span>дефект у production; виправлення готове (#112, #111)</td></tr>
+<tr><td>Швидкість першого екрана</td><td><span class="dot d-ok"></span>LCP 1,9 с у нашому замірі</td></tr>
+<tr><td>Lighthouse Mobile ≥ 90</td><td><span class="dot d-bad"></span>64; заважає обсяг JavaScript (873 КБ)</td></tr>
+<tr><td>CLS / INP</td><td><span class="dot d-ok"></span>0,001 · ≈ 120 мс (лабораторна оцінка)</td></tr>
+<tr><td>Перерване оновлення 302 → 303</td><td><span class="dot d-ok"></span>причина була в тестах; 50 серійних прогонів PASS. Телефон не перевірявся</td></tr>
+<tr><td>Прототип TEST-051 (T060-17)</td><td><span class="dot d-ok"></span>точну причину знайдено, виправлено</td></tr>
+<tr><td>Прогрес, XP, синхронізація</td><td><span class="dot d-ok"></span>PASS</td></tr>
+<tr><td>16 посібників</td><td><span class="dot d-ok"></span>765 макетів 320–1920 px без вад; CI зелений</td></tr>
+<tr><td>Приватність видаленого акаунта</td><td><span class="dot d-part"></span>готово у #107, не розгорнуто</td></tr>
+<tr><td>Google Play</td><td><span class="dot d-part"></span>опис і знімки застаріли</td></tr>
 </tbody></table></div>
 </section>
 <section>
-<h2>Перший візит, Slow 4G + CPU ×4</h2>
-<div class="scroll"><table>
-<thead><tr><th>Гілка</th><th>LCP</th><th>Готовність</th><th>КБ до готовності</th></tr></thead>
-<tbody>
-<tr><td>301 (production)</td><td>8,08 с</td><td>8,06 с</td><td>1506</td></tr>
-<tr><td>302</td><td>9,38 с</td><td>8,03 с</td><td>1568</td></tr>
-<tr><td>302 + WOFF2 (#110)</td><td>8,97 с</td><td>7,65 с</td><td>1479</td></tr>
-</tbody></table></div>
-<p class="note">Офлайн-копія першого візиту: 301 — 17,2 МБ, 302 — 23,7 МБ. Повторний запуск ≈ 1 с в усіх.</p>
-<div class="bar" title="LCP 9,0 с проти цілі 2,5 с"><i style="width:28%;background:var(--bad)"></i></div>
-<p class="note">Ціль LCP 2,5 с — 28 % від нинішнього значення.</p>
+<h2>Знайдено й виправлено цього разу</h2>
+<ol>
+<li><b>Production:</b> вибір мови повертався й закривав урок новому учневі.</li>
+<li>302: «Що нового» ховало «Почати навчання» під нижньою панеллю.</li>
+<li>Маршрут вважав «de bank» неправильною відповіддю на «диван».</li>
+<li>Прототип: швидка відповідь зупиняла розмову назавжди.</li>
+<li>Посібники: при тексті 200 % сторінка їздила вбік.</li>
+<li>Мої власні помилки в гілках PWA, приватності та нового екрана (T060-25, 26, 29).</li>
+</ol>
 </section>
 </div>
 
 <h2>Draft PR (нічого не злито)</h2>
 <div class="scroll"><table>
-<thead><tr><th>PR</th><th>Що</th><th>База</th><th>Примітка</th></tr></thead>
+<thead><tr><th>PR</th><th>Що</th><th>Стан CI</th></tr></thead>
 <tbody>
-<tr><td>#108</td><td>302: першопричина SW у тестах, виправлення 302</td><td>#105 (Codex)</td><td>для рецензії Codex</td></tr>
-<tr><td>#106</td><td>12 нових посібників, хаб на 16</td><td>main</td><td>лише статичні сторінки</td></tr>
-<tr><td>#107</td><td>захист видаленого акаунта (Rules + надгробок)</td><td>main</td><td class="bad">злиття розгортає production-правила</td></tr>
-<tr><td>#109</td><td>промпт встановлення PWA, sitemap</td><td>main</td><td>потрібен rebase на реліз</td></tr>
-<tr><td>#110</td><td>шрифти WOFF2</td><td>#108</td><td>−0,4 с до готовності</td></tr>
+<tr><td><b>#112</b></td><td>термінове: перший візит</td><td>червоний лише через номер релізу</td></tr>
+<tr><td><b>#111</b></td><td>швидкий перший екран + усе нижче разом</td><td>@@CI@@</td></tr>
+<tr><td>#110</td><td>шрифти WOFF2 + виправлення 302</td><td class="ok">зелений, повний набір</td></tr>
+<tr><td>#109</td><td>встановлення PWA, sitemap</td><td>червоний лише через номер релізу</td></tr>
+<tr><td>#108</td><td>виправлення 302 для Codex</td><td>червоний лише через базу #105</td></tr>
+<tr><td>#107</td><td>захист видаленого акаунта</td><td>червоний лише через номер релізу. <span class="bad">Злиття розгортає production-правила</span></td></tr>
+<tr><td>#106</td><td>12 посібників</td><td class="ok">зелений, можна зливати окремо</td></tr>
 </tbody></table></div>
 
 <div class="grid2">
 <section>
-<h2>Що зробити тобі</h2>
+<h2>Що вирішити тобі</h2>
 <ol>
-<li>Прочитати 2–3 посібники з #106; перевірити фрази з носієм мови.</li>
-<li>Вирішити, коли розгортати правила #107; налаштувати TTL <code>deleted.expireAt</code>.</li>
-<li>Play Console: статус, опис (Lexi замість Пітера), нові знімки, Data safety.</li>
-<li>Фізичний Samsung: оновлення з 301, урок офлайн, LIFE, мікрофон Lexi, видалення акаунта.</li>
-<li>Search Console: індексація нових посібників після злиття.</li>
+<li>Чи випускати #112 окремим релізом до 22.12.</li>
+<li>Чи зливати #106 (посібники): релізу застосунку не потребує.</li>
+<li>Коли розгортати правила #107.</li>
+<li>Перевірити 302 на справжньому Samsung.</li>
+<li>Play Console: опис (Lexi замість Пітера), нові знімки.</li>
 </ol>
 </section>
 <section>
 <h2>Що перевірити Codex після 22.12</h2>
 <ol>
-<li>Рецензія #108 і об'єднання з #105.</li>
-<li>Порядок релізу: #108 → #110 → #109 (rebase) → клієнт #107; <code>?v=</code> і назва кешу.</li>
-<li>Офлайн-кеш 302: ліниве кешування нових ілюстрацій.</li>
-<li>Відкласти модулі першого екрана (QA-054-031).</li>
+<li>#111: <code>boot.js</code>, збережений дотик, порядок запуску.</li>
+<li>Тести зі зміненим очікуванням — список у <code>CODEX-REVIEW-HANDOFF.md</code>.</li>
+<li>Поділ <code>app.js</code>: без нього Lighthouse 90 недосяжний.</li>
+<li>Офлайн-копія 302: +6,5 МБ.</li>
 </ol>
 </section>
 </div>
-<p class="note">Усі перевірки — локальні, у Chromium-емуляції, на синтетичних профілях; без реального AI, без фізичних пристроїв, без production. Самоперевірка окремим агентом не замінює незалежної перевірки Codex. Деталі: FINAL-REPORT.md та інші звіти в цьому каталозі.</p>
+<p class="note">Усі перевірки — у Chromium-емуляції на синтетичних профілях; без фізичних пристроїв, Safari та реального AI. Самоперевірка не замінює рецензії Codex.</p>
 </div>
 </body>
 </html>
