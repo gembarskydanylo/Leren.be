@@ -19,9 +19,9 @@ assert.match(sw,/app\.js\?v=302/);
 console.log('PASS: initial Ukrainian, visible language switcher, persistence path and updated offline asset versions');
 
 const splash=fs.readFileSync('splash.js','utf8');
-assert.match(html,/splash\.js\?v=206/);
+assert.match(html,/splash\.js\?v=207/);
 assert.match(sw,/leren-be-v302/);
-assert.match(sw,/splash\.js\?v=206/);
+assert.match(sw,/splash\.js\?v=207/);
 assert.match(splash,/leren_onboarding_language_v1/);
 assert.match(splash,/localStorage\.getItem\(k\)/);
 assert.match(splash,/setTimeout\(finish,4000\)/);
