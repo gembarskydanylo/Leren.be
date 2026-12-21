@@ -6713,10 +6713,15 @@ function announceRelease(){
  for(const item of u.slice(2))list.appendChild(el("li","",item));
  details.append(summary,el("strong","",u[0]),list);
  box.append(details,close);
- // Short phones (e.g. 320×640): above Today it pushed «Почати навчання» out of the first screen; there it goes right after the
- // learning path block — outside it, because the path re-renders its own children. Still marked as seen only once on screen (below).
- const path=innerHeight<=700&&document.getElementById('learningPath');
- if(path&&path.getClientRects().length)path.after(box);else header.after(box);
+ // Above Today when there is room. If it would push «Почати навчання» under the bottom bar or out of the first screen (short
+ // phones, 360×780 with wide system fonts, large text), it goes right after the learning path block instead — outside it,
+ // because the path re-renders its own children. Still marked as seen only once it is on screen (below).
+ header.after(box);
+ const path=document.getElementById('learningPath'),go=path&&path.querySelector('[data-action=start]');
+ if(go&&go.getClientRects().length){
+  const dock=document.querySelector('.td-dock'),limit=dock&&dock.getClientRects().length?dock.getBoundingClientRect().top:innerHeight;
+  if(go.getBoundingClientRect().bottom+scrollY>limit)path.after(box); // its place in the first screen, wherever the page is scrolled
+ }
  const mark=()=>{if(Number(lsGet("leren_release_seen",0))<Number(RELEASE_VERSION))lsSet("leren_release_seen",RELEASE_VERSION)};
  close.onclick=()=>{mark();box.remove()};
  details.ontoggle=mark;
