@@ -3,7 +3,7 @@
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http');
 const assert = require('node:assert/strict'), {chromium} = require('playwright');
 const repo = path.resolve(__dirname, '..'), read = f => fs.readFileSync(path.join(repo, f), 'utf8');
-const versions = {tokens:2, /* TEST-050 palette A, brighter */ foundation:2, /* TEST-044 header */ home:2, /* owner test 2026-11-22: hero progress footer */ learning:298, /* TEST-053: speed choice, «enable sound» bar; TEST-051: Lexi in questions, sound settings; book words: .word-note */ /* TEST-050 control outlines */ /* LerenBe 3.0 integration: phone listening-step fix */  engagement:3, /* audit 3.0: Arabic dictionary width */ life:282, /* release 276: «Швидка фраза» link contrast in the dark theme; release 282 (D-3): LIFE badge contrast */  guides:1};
+const versions = {tokens:2, /* TEST-050 palette A, brighter */ foundation:2, /* TEST-044 header */ home:2, /* owner test 2026-11-22: hero progress footer */ learning:298, /* TEST-053: speed choice, «enable sound» bar; TEST-051: Lexi in questions, sound settings; book words: .word-note */ /* TEST-050 control outlines */ /* LerenBe 3.0 integration: phone listening-step fix */  engagement:3, /* audit 3.0: Arabic dictionary width */ life:282, /* release 276: «Швидка фраза» link contrast in the dark theme; release 282 (D-3): LIFE badge contrast */  guides:2 /* TEST-060B: headings wrap at 200 % text */};
 const css = name => 'design-system/' + name + '.css?v=' + versions[name];
 const html = read('app/index.html'), sw = read('app/sw.js');
 for (const name of Object.keys(versions)) {
@@ -13,7 +13,7 @@ for (const name of Object.keys(versions)) {
 for (const name of ['tokens', 'foundation', 'home', 'learning', 'engagement']) assert(html.includes(css(name)));
 for (const file of ['app/learn-life.html', 'app/learn-life-story.html', 'life/learn-life-story.html']) assert(read(file).includes(css('life')), file + ' uses the cached LIFE theme');
 for (const file of fs.readdirSync(path.join(repo, 'app/guides')).filter(f => f.endsWith('.html'))) {
- const s = read('app/guides/' + file); assert(!s.includes('noindex') && s.includes('rel="canonical"'), file + ' is indexable with a canonical URL (owner decision 26.11.2026, PR #72)'); assert(s.includes('design-system/tokens.css?v=2') && s.includes('design-system/guides.css?v=1'));
+ const s = read('app/guides/' + file); assert(!s.includes('noindex') && s.includes('rel="canonical"'), file + ' is indexable with a canonical URL (owner decision 26.11.2026, PR #72)'); assert(s.includes('design-system/tokens.css?v=2') && s.includes('design-system/guides.css?v=2'));
 }
 assert.equal(sw.match(/leren-be-v(\d+)/)[1], read('app/app.js').match(/RELEASE_VERSION="(\d+)"/)[1]);
 console.log('PASS design foundation: shared styles, offline references, no remote assets, robots and release');

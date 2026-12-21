@@ -91,12 +91,14 @@ globalThis.LerenLazy=(()=>{const css=new Map(),js=new Map(),held=new WeakMap();
  img.alt="";img.width=img.height=512;img.fetchPriority="high";img.src="./img/home/hero-cat-v196-512.webp";
  go.type="button";go.onclick=()=>{wanted=true;go.setAttribute("aria-disabled","true");say.textContent=t[3]};
  box.append(node("h2",t[0]),img,say,go);d.head.appendChild(css);path.before(box);path.parentNode.classList.add("fs-on");
- const slow=setTimeout(()=>{const re=node("button",t[5]);re.type="button";re.className="fs-re";re.onclick=()=>location.reload();say.textContent=t[4];box.appendChild(re)},25000);
- // DOMContentLoaded runs start() of app.js, also when it throws; the task after it takes this screen away.
- d.addEventListener("DOMContentLoaded",()=>setTimeout(()=>{clearTimeout(slow);const focused=box.contains(d.activeElement);
+ const trouble=()=>{say.textContent=t[4];if(box.querySelector(".fs-re"))return;const re=node("button",t[5]);re.type="button";re.className="fs-re";re.onclick=()=>location.reload();box.appendChild(re)};
+ const slow=setTimeout(trouble,25000);
+ // This listener is registered before app.js's own, so the screen is gone and #learningPath is laid out again when start() runs
+ // (the home reads its own layout), and nothing is painted in between.
+ d.addEventListener("DOMContentLoaded",()=>{clearTimeout(slow);
   // the app itself did not load (network): keep the message with «Reload» instead of an empty page
-  if(typeof setView!=="function"){say.textContent=t[4];if(!box.querySelector(".fs-re")){const re=node("button",t[5]);re.type="button";re.className="fs-re";re.onclick=()=>location.reload();box.appendChild(re)}go.remove();return}
-  box.remove();css.remove();path.parentNode.classList.remove("fs-on");
-  const real=d.querySelector("#learningPath [data-action=start]");if(!real||d.querySelector("dialog[open]"))return;
-  if(wanted)real.click();else if(focused)real.focus({preventScroll:true})},0));
+  if(typeof setView!=="function"){go.remove();trouble();return}
+  const focused=box.contains(d.activeElement);box.remove();css.remove();path.parentNode.classList.remove("fs-on");
+  setTimeout(()=>{const real=d.querySelector("#learningPath [data-action=start]");if(!real||d.querySelector("dialog[open]"))return;
+   if(wanted)real.click();else if(focused)real.focus({preventScroll:true})},0)});
 })();
