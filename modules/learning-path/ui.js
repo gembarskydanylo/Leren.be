@@ -514,6 +514,7 @@
   const mix=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
   // The same exercise keeps its order when the screen is drawn again (language change, focus, resize).
   let optMemo={key:'',ids:null};
+  const textIdx=new Map();let textN=0; // per shown-text key: bare text → cards (rebuilt when the course grows)
   function options(w,listen){
    const key=listen?xl():'nl',value=w[key]||w.uk,session=screen==='placement'?null:model.state.session,lesson=session?.lesson&&model.lesson(session.lesson),chapterWords=lesson?chapter(lesson).lessons.flatMap(l=>l.ids):[],nearby=[...new Set([...(session?.ids||[]),...chapterWords])].map(word),pool=[...mix(nearby.filter(Boolean)),...mix([...course.cards.values()])],seen=new Set([value]),opts=[{text:value,ok:true,id:w.id}];
    const optKey=w.id+'|'+(listen?1:0)+'|'+(session?.index??'')+'|'+(session?.phase??'')+'|'+screen;if(optKey===optMemo.key&&optMemo.ids){const again=optMemo.ids.map(id=>{const x=id===w.id?w:word(id);return {text:(x&&(x[key]||x.uk))||'',ok:id===w.id}});if(again.every(o=>o.text))return again}
@@ -528,9 +529,14 @@
    const whole=v=>String(v||'').toLowerCase().replace(/\([^)]*\)/g,m=>m.replace(/[\/,;]/g,' ')).split(/[\/,;]|\s[–-]\s/).map(z=>z.replace(/\s+/g,' ').trim()).filter(Boolean);
    const xe=xl(),mineUk=new Set(whole(w.uk)),mineL=new Set(whole(w[xe])),shares=x=>whole(x.uk).some(z=>mineUk.has(z))||xe!=='uk'&&whole(x[xe]).some(z=>mineL.has(z));
    const bare=v=>String(v||'').toLowerCase().replace(/\([^)]*\)/g,'').replace(/\s+/g,' ').trim(),same=x=>x.pair===w.id||w.pair===x.id||(w.pair&&x.pair===w.pair)||bare(x.uk)===bare(w.uk)||bare(x[lang])===bare(w[lang])&&!!bare(w[lang])||bare(x.nl)===bare(w.nl)||shares(x);
+   // T060: a homonym is a right answer too — «de bank» is «банк» (cit_10) and «диван» (bw_bank): asked «диван», it must not be
+   // offered as wrong. A shown text is excluded when any card with that same text shares the asked meaning.
+   if(textN!==course.cards.size){textIdx.clear();textN=course.cards.size}
+   if(!textIdx.has(key)){const m=new Map();for(const y of course.cards.values()){const k=bare(y[key]||y.uk);m.has(k)?m.get(k).push(y):m.set(k,[y])}textIdx.set(key,m)}
+   const twin=x=>(textIdx.get(key).get(bare(x[key]||x.uk))||[]).some(y=>y!==x&&y!==w&&same(y));
    const tiers=[x=>learned.has(x.id)&&shape(x[key]||x.uk)===want,x=>shape(x[key]||x.uk)===want,x=>shape(x[key]||x.uk)!=='s'||want==='s',()=>true];
-   for(const fit of tiers){for(const x of pool){if(opts.length===4)break;const text=x[key]||x.uk;if(!seen.has(text)&&x.id!==w.id&&!same(x)&&!close(x)&&fit(x)){seen.add(text);opts.push({text,ok:false,id:x.id})}}if(opts.length===4)break}
-   for(const x of pool){if(opts.length===4)break;const text=x[key]||x.uk;if(!seen.has(text)&&x.id!==w.id&&!same(x)){seen.add(text);opts.push({text,ok:false,id:x.id})}}
+   for(const fit of tiers){for(const x of pool){if(opts.length===4)break;const text=x[key]||x.uk;if(!seen.has(text)&&x.id!==w.id&&!same(x)&&!close(x)&&fit(x)&&!twin(x)){seen.add(text);opts.push({text,ok:false,id:x.id})}}if(opts.length===4)break}
+   for(const x of pool){if(opts.length===4)break;const text=x[key]||x.uk;if(!seen.has(text)&&x.id!==w.id&&!same(x)&&!twin(x)){seen.add(text);opts.push({text,ok:false,id:x.id})}}
    const out=mix(opts);optMemo={key:optKey,ids:out.map(o=>o.id)};return out.map(({text,ok})=>({text,ok}));
   }
   function audioTools(host,play){
