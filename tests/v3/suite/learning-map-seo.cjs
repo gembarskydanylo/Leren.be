@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const root=path.join(__dirname,'../app');
 (async()=>{
  const dir=path.join(root,'guides'),files=fs.readdirSync(dir).filter(f=>f.endsWith('.html')&&f!=='index.html');
- assert.equal(files.length,4);const titles=new Set(),descriptions=new Set(),headings=new Set();
+ assert.equal(files.length,16);const titles=new Set(),descriptions=new Set(),headings=new Set();
  for(const file of files){const s=fs.readFileSync(path.join(dir,file),'utf8');
   titles.add(s.match(/<title>(.*?)<\/title>/)[1]);descriptions.add(s.match(/name="description" content="([^"]+)"/)[1]);headings.add(s.match(/<h1>(.*?)<\/h1>/)[1]);
   assert.equal((s.match(/<h1>/g)||[]).length,1);assert(!s.includes('noindex')&&s.includes('rel="canonical"'),'indexable with canonical (PR #72): '+file);
@@ -11,8 +11,8 @@ const root=path.join(__dirname,'../app');
   assert(s.replace(/<[^>]+>/g,' ').split(/\s+/).length>250,'useful content: '+file);
   assert(!/<script|AggregateRating|Review"/.test(s),'no heavy scripts or fabricated reviews');
  }
- assert.equal(titles.size,4);assert.equal(descriptions.size,4);assert.equal(headings.size,4);
- console.log('PASS: four unique static SEO drafts with exercises, Dutch phrases and noindex');
+ assert.equal(titles.size,16);assert.equal(descriptions.size,16);assert.equal(headings.size,16);
+ console.log('PASS: 16 unique static guides with exercises, Dutch phrases and noindex');
  // Audit regressions (TEST-020 Learning review): one register, correct rules, every phrase translated, links resolve.
  const release=fs.readFileSync(path.join(root,'app.js'),'utf8').match(/RELEASE_VERSION="(\d+)"/)[1];
  const all=[...files,'index.html'];
@@ -26,7 +26,7 @@ const root=path.join(__dirname,'../app');
   if(file!=='index.html')assert((s.split('<div class="reading">')[1].match(/<p>(?:(?!<\/p>).)*<i lang="nl">/gs)||[]).length>=2,file+': Dutch inside Ukrainian paragraphs is marked lang=nl');
  }
  const index=fs.readFileSync(path.join(dir,'index.html'),'utf8');for(const file of files)assert(index.includes('href="'+file+'"'),'guides index lists '+file);
- console.log('PASS: guides — one register, rules for -t and half, every phrase translated, internal links resolve, index lists all four');
+ console.log('PASS: guides — one register, rules for -t and half, every phrase translated, internal links resolve, index lists all 16');
  let chromium;try{({chromium}=require('playwright'))}catch{console.log('SKIP: Playwright not installed');return}
  const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.woff':'font/woff','.m4a':'audio/mp4'};
  const server=http.createServer((q,r)=>{let f=path.join(root,new URL(q.url,'http://x').pathname);if(fs.existsSync(f)&&fs.statSync(f).isDirectory())f=path.join(f,'index.html');if(!f.startsWith(root)||!fs.existsSync(f)){r.statusCode=404;return r.end()}r.setHeader('content-type',types[path.extname(f)]||'application/octet-stream');fs.createReadStream(f).pipe(r)});
