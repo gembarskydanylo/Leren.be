@@ -4,7 +4,7 @@
 const fs = require('node:fs'), path = require('node:path'), cp = require('node:child_process');
 const V = process.argv[2], root = path.join(__dirname, '..'); if (!/^\d{3}$/.test(V || '')) { console.error('usage: node tools/bump-assets.cjs 305'); process.exit(1) }
 const git = f => { const r = cp.spawnSync('git', ['-C', root, 'show', 'origin/main:' + f], {maxBuffer: 1 << 28}); return r.status ? null : r.stdout };
-const read = f => fs.readFileSync(path.join(root, f), 'utf8'), list = cp.execFileSync('git', ['-C', root, 'ls-files', '-co', '--exclude-standard', '*.js', '*.mjs', '*.html'], {encoding: 'utf8'}).split('\n').filter(f => f && !/^(tests|docs|tools|proto|graphify-out|guides)\//.test(f) && f !== 'offline-shell.txt');
+const read = f => fs.readFileSync(path.join(root, f), 'utf8'), list = cp.execFileSync('git', ['-C', root, 'ls-files', '-co', '--exclude-standard', '*.js', '*.mjs', '*.html'], {encoding: 'utf8'}).split('\n').filter(f => f && !/^(tests|docs|tools|proto|graphify-out)\//.test(f) && f !== 'offline-shell.txt');
 const RE = /((?:\.{1,2}\/)[\w./-]+\.(?:js|mjs|css|json|webp|png|svg|woff2?))\?v=([\w.-]+)/g;
 let sw = read('sw.js').replace(/leren-be-v\d+/, 'leren-be-v' + V); fs.writeFileSync(path.join(root, 'sw.js'), sw);
 fs.writeFileSync(path.join(root, 'app.js'), read('app.js').replace(/const RELEASE_VERSION="\d+"/, 'const RELEASE_VERSION="' + V + '"'));
