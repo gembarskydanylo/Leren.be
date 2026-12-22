@@ -38,13 +38,13 @@ code{font-size:13px;background:var(--card);padding:1px 5px;border-radius:4px}
 </head>
 <body>
 <div class="wrap">
-<h1>Перший екран за 1,9 с замість 9,2 с. Нові відвідувачі досі бачать дефект</h1>
-<p class="lead">TEST-060B, 21.12.2026. Production — 301, нічого не злито й не опубліковано. Усе нижче — у Draft PR. Найтерміновіше: у production екран вибору мови закриває новому відвідувачу його перший урок.</p>
+<h1>Реліз 303 у production: перший візит виправлено</h1>
+<p class="lead">22.12.2026. Опубліковано #112 (реліз 303, <code>a96550c8</code>) і #106 (16 посібників). Прогрес старих учнів при оновленні зберігається. Швидкий перший екран готовий у #111 і чекає рецензії Codex.</p>
 
 <div class="kpis">
- <div class="kpi"><b class="bad">#112</b><span>термінове виправлення першого візиту, чекає дозволу</span></div>
- <div class="kpi"><b class="ok">1,9 с</b><span>LCP першого запуску (було 9,2; ціль 2,5)</span></div>
- <div class="kpi"><b class="part">7,0 с</b><span>застосунок готовий (було 7,9)</span></div>
+ <div class="kpi"><b class="ok">303</b><span>у production; перший візит: 8 / 8 шляхів, 4 мови</span></div>
+ <div class="kpi"><b class="ok">1,9 с</b><span>LCP у #111, ще не в production (302 «до»: 9,2)</span></div>
+ <div class="kpi"><b class="part">7,0 с</b><span>застосунок готовий у #111 (було 7,9)</span></div>
  <div class="kpi"><b class="bad">64</b><span>Lighthouse Mobile (було 56; ціль 90)</span></div>
  <div class="kpi"><b class="ok">20 / 20</b><span>перервані оновлення 302 → 303 на новому коді</span></div>
  <div class="kpi"><b class="ok">176 / 176</b><span>основні тести нової гілки</span></div>
@@ -58,11 +58,11 @@ code{font-size:13px;background:var(--card);padding:1px 5px;border-radius:4px}
 </style>
 <div class="ba">
  <span class="t">Перший екран (LCP)</span>
- <span>301, зараз</span><i style="width:81%"></i><b>8,13 с</b>
+ <span>301</span><i style="width:81%"></i><b>8,13 с</b>
  <span>302 «до»</span><i style="width:92%"></i><b>9,18 с</b>
  <span>302 «після»</span><i class="now" style="width:19%"></i><b class="ok">1,89 с</b>
  <span class="t">Застосунок готовий</span>
- <span>301, зараз</span><i style="width:81%"></i><b>8,11 с</b>
+ <span>301</span><i style="width:81%"></i><b>8,11 с</b>
  <span>302 «до»</span><i style="width:79%"></i><b>7,87 с</b>
  <span>302 «після»</span><i class="now" style="width:70%"></i><b class="ok">7,00 с</b>
 </div>
@@ -74,14 +74,14 @@ code{font-size:13px;background:var(--card);padding:1px 5px;border-radius:4px}
 <div class="scroll"><table>
 <thead><tr><th>Напрям</th><th>Стан</th></tr></thead>
 <tbody>
-<tr><td>Перший візит нового учня</td><td><span class="dot d-bad"></span>дефект у production; виправлення готове (#112, #111)</td></tr>
+<tr><td>Перший візит нового учня</td><td><span class="dot d-ok"></span>виправлено в production (303)</td></tr>
 <tr><td>Швидкість першого екрана</td><td><span class="dot d-ok"></span>LCP 1,9 с у нашому замірі</td></tr>
 <tr><td>Lighthouse Mobile ≥ 90</td><td><span class="dot d-bad"></span>64; заважає обсяг JavaScript (873 КБ)</td></tr>
 <tr><td>CLS / INP</td><td><span class="dot d-ok"></span>0,001 · ≈ 120 мс (лабораторна оцінка)</td></tr>
 <tr><td>Перерване оновлення 302 → 303</td><td><span class="dot d-ok"></span>причина була в тестах; 50 серійних прогонів PASS. Телефон не перевірявся</td></tr>
 <tr><td>Прототип TEST-051 (T060-17)</td><td><span class="dot d-ok"></span>точну причину знайдено, виправлено</td></tr>
 <tr><td>Прогрес, XP, синхронізація</td><td><span class="dot d-ok"></span>PASS</td></tr>
-<tr><td>16 посібників</td><td><span class="dot d-ok"></span>765 макетів 320–1920 px без вад; CI зелений</td></tr>
+<tr><td>16 посібників</td><td><span class="dot d-ok"></span>опубліковано; живі 16 / 16 доступні</td></tr>
 <tr><td>Приватність видаленого акаунта</td><td><span class="dot d-part"></span>готово у #107, не розгорнуто</td></tr>
 <tr><td>Google Play</td><td><span class="dot d-part"></span>опис і знімки застаріли</td></tr>
 </tbody></table></div>
@@ -99,25 +99,25 @@ code{font-size:13px;background:var(--card);padding:1px 5px;border-radius:4px}
 </section>
 </div>
 
-<h2>Draft PR (нічого не злито)</h2>
+<h2>PR: злито #106 і #112, решта — чорновики</h2>
 <div class="scroll"><table>
 <thead><tr><th>PR</th><th>Що</th><th>Стан CI</th></tr></thead>
 <tbody>
-<tr><td><b>#112</b></td><td>термінове: перший візит</td><td>червоний лише через номер релізу</td></tr>
-<tr><td><b>#111</b></td><td>швидкий перший екран + усе нижче разом</td><td>повний прогін запущено, результат — у PR</td></tr>
+<tr><td><b>#112</b></td><td>термінове: перший візит</td><td class="ok">злито, реліз 303</td></tr>
+<tr><td><b>#111</b></td><td>швидкий перший екран + усе нижче разом</td><td>був зелений проти 301; тепер конфлікт з 303, потрібен номер 304</td></tr>
 <tr><td>#110</td><td>шрифти WOFF2 + виправлення 302</td><td class="ok">зелений, повний набір</td></tr>
 <tr><td>#109</td><td>встановлення PWA, sitemap</td><td>червоний лише через номер релізу</td></tr>
 <tr><td>#108</td><td>виправлення 302 для Codex</td><td>червоний лише через базу #105</td></tr>
 <tr><td>#107</td><td>захист видаленого акаунта</td><td>червоний лише через номер релізу. <span class="bad">Злиття розгортає production-правила</span></td></tr>
-<tr><td>#106</td><td>12 посібників</td><td class="ok">зелений, можна зливати окремо</td></tr>
+<tr><td>#106</td><td>12 посібників</td><td class="ok">злито й опубліковано</td></tr>
 </tbody></table></div>
 
 <div class="grid2">
 <section>
 <h2>Що вирішити тобі</h2>
 <ol>
-<li>Чи випускати #112 окремим релізом до 22.12.</li>
-<li>Чи зливати #106 (посібники): релізу застосунку не потребує.</li>
+<li>Надіслати нові адреси в Search Console (<code>docs/qa/RELEASE-303.md</code>).</li>
+<li>Відкрити 303 на своєму телефоні: «Оновити», урок, офлайн.</li>
 <li>Коли розгортати правила #107.</li>
 <li>Перевірити 302 на справжньому Samsung.</li>
 <li>Play Console: опис (Lexi замість Пітера), нові знімки.</li>
@@ -126,6 +126,7 @@ code{font-size:13px;background:var(--card);padding:1px 5px;border-radius:4px}
 <section>
 <h2>Що перевірити Codex після 22.12</h2>
 <ol>
+<li>Перенести #105 / #111 з 302 на 304 і об'єднати з 303.</li>
 <li>#111: <code>boot.js</code>, збережений дотик, порядок запуску.</li>
 <li>Тести зі зміненим очікуванням — список у <code>CODEX-REVIEW-HANDOFF.md</code>.</li>
 <li>Поділ <code>app.js</code>: без нього Lighthouse 90 недосяжний.</li>
