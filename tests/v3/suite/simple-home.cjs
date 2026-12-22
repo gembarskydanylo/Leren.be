@@ -23,7 +23,7 @@ const repo = path.join(__dirname, '..'), root = path.join(repo, 'app');
   const ctx = await browser.newContext({viewport: {width: w, height: h}, serviceWorkers: 'block'}), page = await ctx.newPage(), errors = [];
   page.on('pageerror', e => errors.push(e.message)); page.on('request', q => { if (!q.url().startsWith('http://127.0.0.1')) external.push(q.url()) }); await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
   await page.goto(B); await page.waitForSelector('dialog.td-onb [data-action=skip]'); await page.click('dialog.td-onb [data-action=skip]');
-  await page.waitForFunction(() => window.learningPath && !document.querySelector('dialog[open]')); await page.waitForTimeout(300); await page.evaluate(() => openToday()); await page.waitForSelector('.td-home'); await page.waitForTimeout(300);
+  await page.waitForFunction(() => typeof learningPath !== 'undefined' && learningPath?.model?.state.session && !document.querySelector('dialog[open]') && document.querySelector('#learningPath .fl-exit')); /* the app opens the first lesson 60 ms after the onboarding: wait for it, not for a time */ await page.evaluate(() => openToday()); await page.waitForSelector('.td-home'); await page.waitForTimeout(300);
   return {ctx, page, errors};
  }
  const home = page => page.evaluate(() => { const lp = document.querySelector('#learningPath'), r = e => e.getBoundingClientRect();
