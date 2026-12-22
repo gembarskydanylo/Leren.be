@@ -19,13 +19,14 @@ for(const lang of ['nl','nl-f','en','fr']){
 }
 async function simulate(fail,{evict=null}={}){
  const handlers={},added=new Set(),opened=[],deleted=[];
- let waiting=0,claimed=0,installed=false;
+ let waiting=0,claimed=0,installed=false,away=2;const pauses=[];
  const old=['leren-be-v167','unrelated-cache',CACHE];
  const cache={
   async put(file,response){assert.equal(response.status,200);await this.add(file)},
   async addAll(){throw Error('install must check every shell file itself (cache.add per file)')},
   async add(file){
    if(typeof fail==='string'&&fail.startsWith('shell:')&&file===fail.slice(6))throw Error('HTTP 503');
+   if(typeof fail==='string'&&fail.startsWith('flaky:')&&file===fail.slice(6)&&away-->0)throw Error('HTTP 503'); // away twice, then back
    if(fail==='optional'&&file.includes('img/'))throw Error('optional image unavailable');
    if(fail==='quota'&&added.size>=600){const e=Error('The quota has been exceeded.');e.name='QuotaExceededError';throw e}
    if(fail==='slow')await new Promise(r=>setTimeout(r,1));
@@ -35,12 +36,13 @@ async function simulate(fail,{evict=null}={}){
  };
  const caches={open:async name=>{opened.push(name);return cache},keys:async()=>old,delete:async key=>{deleted.push(key);return true}};
  const self={addEventListener:(type,fn)=>handlers[type]=fn,skipWaiting:async()=>{waiting++},clients:{claim:async()=>{claimed++}},location:{origin:'http://x',hostname:'x'}};
- const ctx=vm.createContext({self,caches,Promise,URL,Response,console,setTimeout,fetch:async(file,opts)=>{assert.match(opts.integrity,/^sha256-/);const type=file.includes(".css")?"text/css":/\.m?js(?:\?|$)/.test(file)?"text/javascript":file.endsWith(".webmanifest")?"application/manifest+json":"text/html";return new Response("fixture",{headers:{"Content-Type":type}})}});
+ const ctx=vm.createContext({self,caches,Promise,URL,Response,console,setTimeout:(f,ms)=>{pauses.push(ms);return setTimeout(f,1)}, // FIX-061C: the pauses between the tries are recorded, not waited
+  fetch:async(file,opts)=>{assert.match(opts.integrity,/^sha256-/);const type=file.includes(".css")?"text/css":/\.m?js(?:\?|$)/.test(file)?"text/javascript":file.endsWith(".webmanifest")?"application/manifest+json":"text/html";return new Response("fixture",{headers:{"Content-Type":type}})}});
  vm.runInContext(source,ctx,{timeout:2000});
  let install;handlers.install({waitUntil:p=>install=p});
  let error=null;try{await install}catch(e){error=e}
  if(typeof fail==='string'&&fail.startsWith('shell:')){
-  assert(error,'a missing shell file must reject the installation: '+fail);assert.equal(waiting,0,'no skipWaiting: '+fail);
+  assert.deepEqual(pauses,[1000,3000,8000],'three more tries, then the installation is refused');assert(error,'a missing shell file must reject the installation: '+fail);assert.equal(waiting,0,'no skipWaiting: '+fail);
   return;
  }
  assert.equal(error,null);assert.equal(waiting,1);
@@ -58,6 +60,7 @@ async function simulate(fail,{evict=null}={}){
 (async()=>{
  // The shell: every script and stylesheet the release has, the pages and the manifest; media is not in it.
  assert(SHELL.length>=100,'shell lists the scripts and stylesheets ('+SHELL.length+')');
+ for(const f of ['./app.js?v=305','./boot.js?v=305','./modules/focus-lesson/style.css?v=2'])await simulate('flaky:'+f); // a file that comes back does not cost the whole update
  for(const f of ['./','./index.html','./manifest.webmanifest','./app.js?v=305','./modules/learning-path/core.js?v=301','./modules/guided/core.js?v=281','./modules/focus-lesson/style.css?v=2'])assert(SHELL.includes(f),'in the shell: '+f);
  assert(!SHELL.some(f=>/\.(png|webp|jpg|m4a|json|woff2?)(\?|$)/.test(f)),'no media in the shell');
  const html=fs.readFileSync('index.html','utf8');
