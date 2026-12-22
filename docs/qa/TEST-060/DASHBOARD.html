@@ -38,18 +38,20 @@ code{font-size:13px;background:var(--card);padding:1px 5px;border-radius:4px}
 </head>
 <body>
 <div class="wrap">
-<h1>Реліз 303 у production: перший візит виправлено</h1>
+<h1>Кандидат 305 чекає аудиту, у production — 303</h1>
 <p class="lead">22.12.2026. Опубліковано #112 (реліз 303, <code>a96550c8</code>) і #106 (16 посібників). Прогрес старих учнів при оновленні зберігається. Швидкий перший екран готовий у #111 і чекає рецензії Codex.</p>
 
 <div class="kpis">
  <div class="kpi"><b class="ok">303</b><span>у production; перший візит: 8 / 8 шляхів, 4 мови</span></div>
- <div class="kpi"><b class="ok">1,9 с</b><span>LCP у #111, ще не в production (302 «до»: 9,2)</span></div>
- <div class="kpi"><b class="part">7,0 с</b><span>застосунок готовий у #111 (було 7,9)</span></div>
- <div class="kpi"><b class="bad">64</b><span>Lighthouse Mobile (було 56; ціль 90)</span></div>
- <div class="kpi"><b class="ok">20 / 20</b><span>перервані оновлення 302 → 303 на новому коді</span></div>
+ <div class="kpi"><b class="ok">1,9 с</b><span>LCP кандидата 305 (303: 8,2; ціль 2,5), контейнер, медіана 5</span></div>
+ <div class="kpi"><b class="part">7,1 с</b><span>застосунок готовий у 305 (303: 8,1)</span></div>
+ <div class="kpi"><b class="ok">92–97</b><span>Lighthouse Mobile 13.9.1, 3 прогони в контейнері (303: 62–68; ціль 90)</span></div>
+ <div class="kpi"><b class="part">0</b><span>захист видалених акаунтів у production: правила ще не розгорнуто</span></div>
  <div class="kpi"><b class="ok">176 / 176</b><span>основні тести нової гілки</span></div>
 </div>
 
+<h2>FIX-061C</h2>
+<p>#114 (чорновик) збирає #111 і #113. Виправлено повтор невдалого оновлення, ранній дотик нового учня й видалення акаунта однією операцією; емулятор Firestore став обов'язковим у CI. Далі: аудит Codex на точному SHA, потім два окремі дозволи — на реліз 305 і на правила Firestore.</p>
 <h2>Перший запуск на повільному мобільному інтернеті</h2>
 <style>
 .ba{display:grid;grid-template-columns:minmax(7.5em,auto) minmax(0,1fr) auto;gap:8px 12px;align-items:center;font-size:15px}

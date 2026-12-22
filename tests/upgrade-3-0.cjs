@@ -8,6 +8,7 @@
 // Profiles: new learner, half a course, a lot of progress (+ English / French course progress, badges with their dates),
 // damaged storage, learner who studied offline (French interface), learner back after a long break (Arabic interface).
 const {waitAsync} = require('./lib/wait-async.cjs'); // TEST-060: waitForFunction does not await a Promise
+const {minutesGrew, minutesHealed} = require('./lib/minutes.cjs'); // FIX-061C: the time counter ticks every 5 s of the test
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http'), os = require('node:os'), assert = require('node:assert/strict'), {execSync} = require('node:child_process');
 const repo = path.join(__dirname, '..'), PREV = process.env.PREV || 'origin/main';
 const cacheOf = s => (s.match(/const CACHE_NAME = "(leren-be-v\d+)"/) || [])[1];
@@ -91,7 +92,7 @@ const CHANGES = /^(leren_release_seen|leren_upd_done|leren_sync_at|leren_sync_ba
    }
    assert.equal(await page.locator('dialog.td-onb[open]').count(), 0, name + ': PREV onboarding finished');
    if (P.offline) { await ctx.setOffline(false); offline = false }
-   const before = await snap(page), vb = await visible(page);
+   const t0 = Date.now(), before = await snap(page), vb = await visible(page);
    // the profile really holds what must survive: English / French course progress, dated badges, interface language
    if (name === 'a lot of progress') { for (const k of ['leren_path_v1@en', 'leren_path_v1@fr']) assert.ok(Object.keys(JSON.parse(before[k] || '{}').completed || JSON.parse(before[k] || '{}').state?.completed || {}).length || /completed/.test(before[k] || ''), name + ': ' + k + ' has progress before the upgrade');
     assert.match(before.leren_achievements_v1, /"xp-100":"2026-09-02T08:15:00.000Z","xp-250":"2026-09-10T19:40:00.000Z"/, name + ': dated badge before the upgrade') }
@@ -107,9 +108,9 @@ const CHANGES = /^(leren_release_seen|leren_upd_done|leren_sync_at|leren_sync_ba
    await page.waitForFunction(() => typeof score === 'number' && typeof setView === 'function', null, {timeout: 30000}); await page.waitForTimeout(800);
    const after = await snap(page), va = await visible(page);
    // earned badges may only grow: every badge earned before keeps its date; a badge the progress already deserved may be added
-   const grows = k => { if (k !== 'leren_achievements_v1') return false; try { const a = JSON.parse(before[k]).earned || {}, b = JSON.parse(after[k]).earned || {}; return Object.entries(a).every(([id, d]) => b[id] === d) } catch { return false } };
+   const grows = k => { if (k === 'leren_minutes_v2') return minutesGrew(before[k], after[k], Date.now() - t0) || minutesHealed(before[k], after[k], Date.now() - t0); if (k !== 'leren_achievements_v1') return false; try { const a = JSON.parse(before[k]).earned || {}, b = JSON.parse(after[k]).earned || {}; return Object.entries(a).every(([id, d]) => b[id] === d) } catch { return false } };
    const changed = Object.keys(before).filter(k => !CHANGES.test(k) && before[k] !== after[k] && !grows(k));
-   const added = Object.keys(before).filter(grows).filter(k => before[k] !== after[k]); if (added.length) notes.push(name + ': new badges ' + Object.keys(JSON.parse(after.leren_achievements_v1).earned).filter(id => !(id in (JSON.parse(before.leren_achievements_v1).earned || {}))).join(','));
+   const added = ['leren_achievements_v1'].filter(k => k in before).filter(grows).filter(k => before[k] !== after[k]); if (added.length) notes.push(name + ': new badges ' + Object.keys(JSON.parse(after.leren_achievements_v1).earned).filter(id => !(id in (JSON.parse(before.leren_achievements_v1).earned || {}))).join(','));
    assert.deepEqual(changed.map(k => k + ': ' + String(before[k]).slice(0, 80) + ' → ' + String(after[k]).slice(0, 80)), [], name + ': learner data unchanged by the upgrade');
    assert.deepEqual(va, vb, name + ': XP, finished lessons and LIFE XP unchanged');
    // release 264: the AI teacher is always Lexi; the old teacher choice becomes the voice once (Dafna → female voice), a voice

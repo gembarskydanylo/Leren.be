@@ -6467,9 +6467,8 @@ async function acctDelete(){
  }catch(e){toast(e&&/popup-closed|cancelled-popup|user-mismatch|user-cancelled/.test(e.code||"")?u.delCancel:u.err)}
 }
 // FIX-061C: the account copy and its marker deleted/{uid} change in ONE commit, and only the server's answer counts: a failed or
-// unanswered request leaves the copy as it was, the deletion stays pending and success is never shown. While the marker exists the
-// Rules accept no new copy for this uid (old clients, queued writes, another device); a new registration has a new uid.
-// 403 = the project still runs the Rules without the marker: the plain deletion those Rules know (newer Rules refuse it).
+// unanswered request leaves the copy as it was, the deletion stays pending and success is never shown. A new registration has a new
+// uid. 403 → the plain deletion of the own copy (tests/firestore-account-deletion.cjs covers both sets of Rules).
 const fsRoot=()=>"projects/"+PUSH_CONFIG.projectId+"/databases/(default)/documents";
 async function fsErase(){
  prodOnly();const t=await acct.user.getIdToken(),base=fsRoot(),uid=acct.user.uid;

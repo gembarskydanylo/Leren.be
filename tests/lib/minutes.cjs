@@ -14,3 +14,12 @@ module.exports.minutesGrew = (before, after, elapsedMs) => {
   return grown <= elapsedMs / 1000 + 6; // + one tick already running when the first copy was taken
  } catch { return false }
 };
+// A damaged counter (not a {v, dev} object, so there is no time in it to lose) may be replaced by a correct new one that starts from zero:
+// one device, only today (or the day midnight just passed from), no more time than really passed. Any readable counter must use minutesGrew.
+module.exports.minutesHealed = (before, after, elapsedMs) => {
+ try { const a = JSON.parse(before); if (a && typeof a === 'object') return false } catch {}
+ try {
+  const b = JSON.parse(after), devs = Object.values(b.dev), days = Object.entries(devs[0]), iso = t => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') }, now = Date.now(), ok = [iso(now), iso(now - elapsedMs - 6000)];
+  return b.v === 2 && devs.length === 1 && days.length > 0 && days.every(([d, n]) => good(n) && ok.includes(d)) && days.reduce((t, [, n]) => t + n, 0) <= elapsedMs / 1000 + 6;
+ } catch { return false }
+};
