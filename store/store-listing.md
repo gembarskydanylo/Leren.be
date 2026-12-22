@@ -30,7 +30,7 @@
 Нідерландська — lerenbe.com
 
 **Короткий опис:**
-Нідерландська (голландська) A1–A2 українською: уроки, іспити, AI-викладач Пітер
+Нідерландська (голландська) A1–A2 українською: уроки, іспити, AI-викладачка Lexi
 
 **Повний опис:**
 Вивчай нідерландську (голландську) мову з нуля: так, як говорять у Бельгії (фламандський варіант), і як на курсах CVO та inburgering.
@@ -38,11 +38,10 @@
 lerenbe.com — тренажер нідерландської мови рівнів A1.1, A1.2 і A2, створений українцем, який сам вивчає нідерландську в Бельгії. Усе, що потрібно на курсах (CVO, inburgering), зібрано в одному застосунку з поясненнями українською.
 
 🤖 AI-ВИКЛАДАЧ ПІТЕР
-• «Praat met Peter»: розмовляй письмово або голосом — Пітер відповідає простою нідерландською, виправляє помилки й пояснює правило українською.
-• «Запитай Пітера»: питай про граматику, слова, переклад і вимову, проси вправи — з прикладами, які можна прослухати.
+• «Praat met Lexi»: розмовляй письмово або голосом — Lexi відповідає простою нідерландською, виправляє помилки й пояснює правило українською.
+• «Запитай Lexi»: питай про граматику, слова, переклад і вимову, проси вправи — з прикладами, які можна прослухати.
 • Під кожною відповіддю — переклад українською.
-• Пітер пам’ятає, що ти вчиш і де помиляєшся, а кілька фактів про тебе зберігаються лише на твоєму пристрої — їх можна переглянути й видалити.
-• Замість Пітера можна обрати викладачку Дафну.
+• Lexi пам’ятає, що ти вчиш і де помиляєшся, а кілька фактів про тебе зберігаються лише на твоєму пристрої — їх можна переглянути й видалити.
 • Можна практикувати також англійську та французьку.
 AI-чат — для дорослих, працює онлайн; на будь-яку відповідь можна поскаржитися кнопкою «⚑».
 
@@ -61,7 +60,7 @@ A1.1 відкритий одразу. A1.2 відкривається, коли 
 
 ✨ ТАКОЖ
 • Словник: майже 2800 слів з артиклем, формами й озвученням
-• Записане бельгійське озвучення (голоси Пітера й Дафни) або голос твого телефону
+• Записане бельгійське озвучення (два голоси на вибір) або голос твого телефону
 • Уроки працюють без інтернету
 • Пояснення українською, англійською, французькою або арабською
 • Темна тема, щоденні нагадування
@@ -81,7 +80,7 @@ lerenbe.com — незалежний навчальний проєкт і не �
 Nederlands A1–A2 — lerenbe.com
 
 **Korte beschrijving:**
-Nederlands A1–A2: lessen, oefenexamens en AI-leraar Peter die fouten uitlegt.
+Nederlands A1–A2: lessen, oefenexamens en AI-lerares Lexi die fouten uitlegt.
 
 **Volledige beschrijving:**
 Leer Nederlands vanaf nul, zoals het in België gesproken wordt (Vlaams) en zoals in de lessen van CVO en inburgering.
@@ -89,11 +88,10 @@ Leer Nederlands vanaf nul, zoals het in België gesproken wordt (Vlaams) en zoal
 lerenbe.com is een oefenapp voor Nederlands op niveau A1.1, A1.2 en A2, gemaakt door een Oekraïner die zelf Nederlands leert in België. Alles wat je nodig hebt in de lessen (CVO, inburgering) in één app, met uitleg in het Oekraïens, Engels, Frans of Arabisch.
 
 🤖 AI-LERAAR PETER
-• “Praat met Peter”: schrijf of spreek — Peter antwoordt in eenvoudig Nederlands, verbetert je fouten en legt de regel uit in jouw taal.
-• “Vraag het Peter”: vragen over grammatica, woorden, vertaling en uitspraak, of vraag een oefening — met voorbeelden die je kunt beluisteren.
+• “Praat met Lexi”: schrijf of spreek — Lexi antwoordt in eenvoudig Nederlands, verbetert je fouten en legt de regel uit in jouw taal.
+• “Vraag het Lexi”: vragen over grammatica, woorden, vertaling en uitspraak, of vraag een oefening — met voorbeelden die je kunt beluisteren.
 • Onder elk antwoord staat een vertaling.
-• Peter onthoudt wat je leert en waar je fouten maakt; een paar notities over jou blijven alleen op je toestel en kun je bekijken en wissen.
-• In plaats van Peter kun je ook lerares Dafna kiezen.
+• Lexi onthoudt wat je leert en waar je fouten maakt; een paar notities over jou blijven alleen op je toestel en kun je bekijken en wissen.
 • Je kunt ook Engels en Frans oefenen.
 De AI-chat is voor volwassenen en werkt online; elk antwoord kun je melden met “⚑”.
 
@@ -112,7 +110,7 @@ Mini-toetsen zoals in de klas: meerkeuze, aanvulzinnen en lezen. Oefenexamens na
 
 ✨ VERDER
 • Woordenboek met bijna 2800 woorden, met lidwoord, vormen en uitspraak
-• Opgenomen Vlaamse uitspraak (stemmen van Peter en Dafna) of de stem van je toestel
+• Opgenomen Vlaamse uitspraak (twee stemmen) of de stem van je toestel
 • Lessen werken offline
 • Donker thema en dagelijkse herinneringen
 
@@ -131,7 +129,7 @@ Idee of fout gevonden? Mail naar gembarsky.d@gmail.com
 Learn Dutch — lerenbe.com
 
 **Short description:**
-Dutch A1–A2: lessons, mock exams and AI tutor Peter who explains your mistakes.
+Dutch A1–A2: lessons, mock exams and AI tutor Lexi who explains your mistakes.
 
 **Full description:**
 Learn Dutch from scratch the way it is spoken in Belgium (Flemish) and taught in CVO and inburgering classes.
@@ -139,11 +137,10 @@ Learn Dutch from scratch the way it is spoken in Belgium (Flemish) and taught in
 lerenbe.com is a Dutch practice app for levels A1.1, A1.2 and A2, made by a Ukrainian who is learning Dutch in Belgium himself. Everything you need in your Dutch classes (CVO, inburgering) in one app, with explanations in Ukrainian, English, French or Arabic.
 
 🤖 AI TUTOR PETER
-• “Praat met Peter”: write or speak — Peter answers in simple Dutch, corrects your mistakes and explains the rule in your language.
-• “Ask Peter”: ask about grammar, words, translation and pronunciation, or ask for an exercise — with examples you can listen to.
+• “Praat met Lexi”: write or speak — Lexi answers in simple Dutch, corrects your mistakes and explains the rule in your language.
+• “Ask Lexi”: ask about grammar, words, translation and pronunciation, or ask for an exercise — with examples you can listen to.
 • A translation under every answer.
-• Peter remembers what you are learning and where you make mistakes; a few notes about you are kept only on your device, and you can view and delete them.
-• You can choose tutor Dafna instead of Peter.
+• Lexi remembers what you are learning and where you make mistakes; a few notes about you are kept only on your device, and you can view and delete them.
 • You can also practise English and French.
 The AI chat is for adults and works online; you can report any answer with “⚑”.
 
@@ -162,7 +159,7 @@ Mini tests like in class: multiple choice, fill in the gap and reading. Mock exa
 
 ✨ ALSO
 • Dictionary with almost 2,800 words, with article, forms and audio
-• Recorded Belgian Dutch audio (Peter’s and Dafna’s voices) or your phone’s voice
+• Recorded Belgian Dutch audio (two voices) or your phone’s voice
 • Lessons work offline
 • Dark mode and daily reminders
 
