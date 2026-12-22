@@ -14,7 +14,7 @@ assert(/function prodServices\(\)\{try\{return \/\(\^\|\\\.\)lerenbe\\\.com\$\/\
 const count = re => (app.match(re) || []).length;
 // Every place that loads the Firebase SDK or calls Firestore. A new one must be guarded and counted here.
 assert.equal(count(/import\(FB_SDK\+/g), 6, 'Firebase SDK imports: push app + auth, App Check app, fbApp App Check, account app + auth');
-assert.equal(count(/https:\/\/firestore\.googleapis\.com/g), 3, 'Firestore endpoints: docUrl (subs), fsUserDoc, syncWrite');
+assert.equal(count(/https:\/\/firestore\.googleapis\.com/g), 5, 'Firestore endpoints: docUrl (subs), fsUserDoc, syncWrite, fsErase and fsErased (FIX-061C)');
 const guards = [
  [/const pushReady=\(\)=>!!\(prodServices\(\)&&/, 'push reminders hidden and off'],
  [/function docUrl\(id\)\{prodOnly\(\);return "https:\/\/firestore/, 'subs/ documents'],
@@ -23,12 +23,14 @@ const guards = [
  [/function appCheckHeaders\(h\)\{\n if\(!prodServices\(\)\)return Promise\.resolve\(h\);/, 'App Check'],
  [/prodOnly\(\);const \[a,b\]=await Promise\.all\(\[import\(FB_SDK\+"firebase-app\.js"\),import\(FB_SDK\+"firebase-auth\.js"\)\]\);\n  acct\.auth=/, 'account sign-in'],
  [/async function fsUserDoc\(method,body,q=""\)\{\n prodOnly\(\);/, 'users/ read, delete'], // 281: q = the updateTime precondition of syncScrub; the guard is unchanged
+ [/async function fsErase\(\)\{\n prodOnly\(\);/, 'account erased together with its marker'],
+ [/async function fsErased\(\)\{\n try\{prodOnly\(\);/, 'own marker read'],
  [/async function syncWrite\(snap\)\{\n if\(!prodServices\(\)\)return syncFail\("denied"\);/, 'users/ write'],
 ];
 for (const [re, what] of guards) assert(re.test(app), 'guarded: ' + what);
 // the App Check import sits behind appCheckHeaders' guard; the other SDK imports behind prodOnly()
 assert(/if\(!prodServices\(\)\)return Promise\.resolve\(h\);\n if\(!appCheckP\)appCheckP=import\(FB_SDK/.test(app), 'App Check SDK import only after the guard');
-console.log('PASS: static — no beta marker in production, prodServices() rule, 6 SDK imports and 3 Firestore endpoints all behind the guard');
+console.log('PASS: static — no beta marker in production, prodServices() rule, 6 SDK imports and 5 Firestore endpoints all behind the guard');
 
 (async () => {
  let chromium; try { ({chromium} = require('playwright')) } catch { console.log('SKIP: browser part (Playwright is not installed)'); return }

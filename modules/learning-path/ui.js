@@ -254,10 +254,10 @@
    if(placing)mode='placing';else if(st&&!G.finished(st)){mode='resume';steps=st.steps;position=G.position(st)}else if(!next)mode='allDone';else{mode=st?'done':'start';steps=draftPlan()}
    let first=true;const items=steps.map((s,i)=>{const done=mode==='resume'&&s.done,label=s.kind==='lesson'?stepLabel(s,first&&!done):stepLabel(s);if(s.kind==='lesson'&&!done)first=false;return {kind:s.kind,label,min:s.min,done,current:mode==='resume'&&i===position.index}});
    const stats=bridge.stats?.()||{},cs=model.courseStats(model.course),nm=G.name(store),ch=next&&chapter(next);
-   TD.home(root,{lang,name:nm.name,topic:ch?title(ch):'',steps:items,minutes:steps.filter(s=>!(mode==='resume'&&s.done)).reduce((a,s)=>a+s.min,0),mode,position,
+   TD.home(root,{lang,name:nm.name,topic:ch?title(ch):'',art:ch&&steps.length===1&&steps[0].kind==='lesson'?globalThis.LerenCurriculum?.topicInfo?.(ch.id,lang)?.image:null,steps:items,minutes:steps.filter(s=>!(mode==='resume'&&s.done)).reduce((a,s)=>a+s.min,0),mode,position,
     review:steps.find(s=>s.kind==='review')?.words||0,lessonLabel:next?lessonTitle(next):'',paused:mode==='start'&&!!pausedLesson(),advice:mode!=='placing'&&bridge.advice?bridge.advice():null, // TEST-050: priority 1 — an unfinished lesson is offered as «Продовжити урок»
     
-    stats:{streak:stats.streak,min:stats.min,goal:stats.goal,pct:cs.total?Math.round(cs.done/cs.total*100):0,course:model.course},
+    stats:{week:stats.week,streak:stats.streak,min:stats.min,goal:stats.goal,pct:cs.total?Math.round(cs.done/cs.total*100):0,course:model.course},
     lexi:{available:bridge.lexiAvailable?.()!==false,onOpen:()=>bridge.chat?.()},
     ask:G.askName(store,bridge.existing?.())?{onSave:(n,ai)=>{G.setName(store,n,ai);G.saveProfile(store,{namePrompt:'done'});render()},onLater:()=>{G.saveProfile(store,{namePrompt:'later'});render()}}:null,
     onStart:()=>{if(placing){go('placement');return}guidedStart()},onLearn:()=>bridge.learn?bridge.learn():openMap()});
@@ -440,8 +440,16 @@
   const warmPlan=n=>(WARM[lang]||WARM.uk)(n);
   function courseMap(){
    if(guidedOn()&&!mapChapter)learnHub();
-   const f=LerenFocus.tr(lang),head=node('div','fh-map-heading');head.append(node('p','fh-eyebrow',f.course+' '+((mapChapter?course.chapters.find(c=>c.id===mapChapter)?.level:mapLevel)==='A2'?'A2.1':'A1')),node('h2','',mapChapter?title(course.chapters.find(c=>c.id===mapChapter)):f.map),node('p','lp-caption',f.mapHint));root.appendChild(head);
+   const f=LerenFocus.tr(lang),head=node('div','fh-map-heading');
+   if(!mapChapter)head.classList.add('lp-map-overview');
+   head.append(node('p','fh-eyebrow',f.course+' '+((mapChapter?course.chapters.find(c=>c.id===mapChapter)?.level:mapLevel)==='A2'?'A2.1':'A1')),node('h2','',mapChapter?title(course.chapters.find(c=>c.id===mapChapter)):f.map),node('p','lp-caption',f.mapHint));root.appendChild(head);
    if(!mapChapter){const levels=node('div','fh-levels');levels.setAttribute('aria-label',f.levelHint);for(const level of model.levels){const b=LerenFocus.button(level,()=>{mapLevel=level;render()},'fh-level');b.setAttribute('aria-pressed',String(mapLevel===level));b.dataset.level=level;levels.appendChild(b)}root.appendChild(levels);
+    const count=model.courseStats(mapLevel);
+    const summary=node('div','lp-level-progress');
+    const pct=count.total?Math.round(count.done/count.total*100):0;
+    const label=mapLevel+' · '+count.done+' / '+count.total+' '+f.lessons;
+    summary.append(node('span','',label),node('strong','',pct+'%'),LerenFocus.meter(count.done,count.total,mapLevel));
+    levels.after(summary);
     if(mapLevel!==model.main){const C=LEVEL_T[lang]||LEVEL_T.uk,note=node('div','lp-level-note');note.dataset.viewLevel=mapLevel;note.append(node('p','lp-caption',C.view(mapLevel,model.main)));const mk=button(C.make(mapLevel),()=>askMain(mapLevel));mk.dataset.makeMain=mapLevel;note.appendChild(mk);root.appendChild(note)}if(mapLevel==='A1.1')root.appendChild(vragen.entry());const grid=node('div','fh-topic-grid');for(const ch of course.chapters.filter(c=>c.level===mapLevel))grid.appendChild(topicTile(ch));root.appendChild(grid);root.appendChild(LerenFocus.button(f.newPlace,()=>{model.place();go('placement')}));return}
    const ch=course.chapters.find(c=>c.id===mapChapter),st=model.stats(ch.id),summary=node('div','fh-chapter-summary');summary.append(LerenFocus.meter(st.done,st.total,title(ch)),node('span','lp-caption',st.done+' / '+st.total+' '+f.lessons));root.appendChild(summary);if(ch.id==='comm')root.appendChild(vragen.entry());
    const list=node('ol','fh-lesson-list');for(const l of ch.lessons){const done=Object.hasOwn(model.state.completed,l.id),active=model.recommended()?.id===l.id,state=done?'done':active?'current':'ahead',li=node('li','is-'+state),b=button('',()=>begin(l));b.className='fh-lesson-row';const label=node('span','fh-lesson-copy');label.append(node('strong','',lessonTitle(l)),node('small','',done&&!model.mastered(l.id)?t('review'):f[state]));b.append(node('span','fh-lesson-marker',done?'✓':String(ch.lessons.indexOf(l)+1)),label,node('span','fh-lesson-end',done?'✓':active?'→':f.time));if(active)b.setAttribute('aria-current','step');li.appendChild(b);list.appendChild(li)}root.appendChild(list);
@@ -483,6 +491,12 @@
   function illustration(w){
    const ph=photo(w);if(ph)return ph;
    const figure=node('figure','lp-word-art');figure.dataset.word=w.id;
+   const src=globalThis.LerenPictureCheck?.studySrc?.(w.id);
+   if(src){
+    const img=node('img');img.alt=w.nl;img.style.objectFit='contain';
+    img.addEventListener('error',()=>{img.remove();figure.classList.add('lp-neutral');figure.setAttribute('aria-hidden','true')},{once:true});
+    img.src=src;figure.appendChild(img);return figure;
+   }
    if(w.id==='b_wakker'||w.nl==='wakker worden'){
     const img=node('img');img.src='./img/learning-path/wake-cat-v1-656.webp';img.alt='Кіт прокидається і потягується біля будильника';figure.appendChild(img);
    }else if(!w.icon){
@@ -500,6 +514,7 @@
   const mix=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
   // The same exercise keeps its order when the screen is drawn again (language change, focus, resize).
   let optMemo={key:'',ids:null};
+  const textIdx=new Map();let textN=0; // per shown-text key: bare text → cards (rebuilt when the course grows)
   function options(w,listen){
    const key=listen?xl():'nl',value=w[key]||w.uk,session=screen==='placement'?null:model.state.session,lesson=session?.lesson&&model.lesson(session.lesson),chapterWords=lesson?chapter(lesson).lessons.flatMap(l=>l.ids):[],nearby=[...new Set([...(session?.ids||[]),...chapterWords])].map(word),pool=[...mix(nearby.filter(Boolean)),...mix([...course.cards.values()])],seen=new Set([value]),opts=[{text:value,ok:true,id:w.id}];
    const optKey=w.id+'|'+(listen?1:0)+'|'+(session?.index??'')+'|'+(session?.phase??'')+'|'+screen;if(optKey===optMemo.key&&optMemo.ids){const again=optMemo.ids.map(id=>{const x=id===w.id?w:word(id);return {text:(x&&(x[key]||x.uk))||'',ok:id===w.id}});if(again.every(o=>o.text))return again}
@@ -514,9 +529,14 @@
    const whole=v=>String(v||'').toLowerCase().replace(/\([^)]*\)/g,m=>m.replace(/[\/,;]/g,' ')).split(/[\/,;]|\s[–-]\s/).map(z=>z.replace(/\s+/g,' ').trim()).filter(Boolean);
    const xe=xl(),mineUk=new Set(whole(w.uk)),mineL=new Set(whole(w[xe])),shares=x=>whole(x.uk).some(z=>mineUk.has(z))||xe!=='uk'&&whole(x[xe]).some(z=>mineL.has(z));
    const bare=v=>String(v||'').toLowerCase().replace(/\([^)]*\)/g,'').replace(/\s+/g,' ').trim(),same=x=>x.pair===w.id||w.pair===x.id||(w.pair&&x.pair===w.pair)||bare(x.uk)===bare(w.uk)||bare(x[lang])===bare(w[lang])&&!!bare(w[lang])||bare(x.nl)===bare(w.nl)||shares(x);
+   // T060: a homonym is a right answer too — «de bank» is «банк» (cit_10) and «диван» (bw_bank): asked «диван», it must not be
+   // offered as wrong. A shown text is excluded when any card with that same text shares the asked meaning.
+   if(textN!==course.cards.size){textIdx.clear();textN=course.cards.size}
+   if(!textIdx.has(key)){const m=new Map();for(const y of course.cards.values()){const k=bare(y[key]||y.uk);m.has(k)?m.get(k).push(y):m.set(k,[y])}textIdx.set(key,m)}
+   const twin=x=>(textIdx.get(key).get(bare(x[key]||x.uk))||[]).some(y=>y!==x&&y!==w&&same(y));
    const tiers=[x=>learned.has(x.id)&&shape(x[key]||x.uk)===want,x=>shape(x[key]||x.uk)===want,x=>shape(x[key]||x.uk)!=='s'||want==='s',()=>true];
-   for(const fit of tiers){for(const x of pool){if(opts.length===4)break;const text=x[key]||x.uk;if(!seen.has(text)&&x.id!==w.id&&!same(x)&&!close(x)&&fit(x)){seen.add(text);opts.push({text,ok:false,id:x.id})}}if(opts.length===4)break}
-   for(const x of pool){if(opts.length===4)break;const text=x[key]||x.uk;if(!seen.has(text)&&x.id!==w.id&&!same(x)){seen.add(text);opts.push({text,ok:false,id:x.id})}}
+   for(const fit of tiers){for(const x of pool){if(opts.length===4)break;const text=x[key]||x.uk;if(!seen.has(text)&&x.id!==w.id&&!same(x)&&!close(x)&&fit(x)&&!twin(x)){seen.add(text);opts.push({text,ok:false,id:x.id})}}if(opts.length===4)break}
+   for(const x of pool){if(opts.length===4)break;const text=x[key]||x.uk;if(!seen.has(text)&&x.id!==w.id&&!same(x)&&!twin(x)){seen.add(text);opts.push({text,ok:false,id:x.id})}}
    const out=mix(opts);optMemo={key:optKey,ids:out.map(o=>o.id)};return out.map(({text,ok})=>({text,ok}));
   }
   function audioTools(host,play){

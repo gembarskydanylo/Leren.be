@@ -105,3 +105,40 @@
 /* LerenBe 285: inside a game (not the games list, not the Lexi chat) the bottom tab bar is hidden like in a lesson, so it
    never covers the game's own buttons (hint, ⌫, «Далі»). The game's «← Ігри» button leads back; the tab bar returns there. */
 main[data-view="games"][data-gplay="game"]:not([data-ghome]) #modeButtons.td-dock{display:none}
+
+/* Today: one clear lesson, a compact summary and actual local practice days. */
+.td-home .td-head{flex-direction:row;align-items:center;justify-content:space-between;gap:.75rem}
+.td-hello{min-width:0}
+.td-home .td-hi{font-size:clamp(1.5rem,5vw,2rem);font-weight:900}
+.td-home .td-head .td-av{width:4.25rem;height:4.25rem;border-radius:0}
+.td-home .td-today{padding:1rem;gap:.55rem;border:1px solid var(--line);border-radius:1.45rem;overflow:hidden}
+.td-home .td-scene{display:block;width:calc(100% + 2rem);max-width:none;height:clamp(112px,17svh,200px);object-fit:cover;object-position:center 40%;margin:-1rem -1rem .25rem}
+.td-single .td-today-top .td-today-title{font:800 .91rem/1.35 var(--font-body);color:var(--td-action)}
+.td-single .td-step-mark,.td-single .td-step-min{display:none}
+.td-single .td-step-label{text-wrap:balance;font-size:1.15rem;font-weight:850;line-height:1.28}
+.td-home .td-today .td-start{border:0;border-radius:1rem;background:#ffd449;color:#143a33;box-shadow:0 3px #dca827;min-height:54px;font-weight:900;margin:.25rem 0}
+.td-home .td-start:active{transform:translateY(2px);box-shadow:none}
+.td-home .td-tiles,.td-home .td-week{padding:.75rem .4rem;background:var(--surface);border:1px solid var(--line);border-radius:1.2rem;gap:0}
+.td-home .td-tile{background:transparent;border:0;border-radius:0;padding:.15rem;min-width:0;overflow-wrap:anywhere}
+.td-home .td-tile+.td-tile{border-inline-start:1px solid var(--line)}
+.td-week h3{margin:0 .5rem .5rem;font:800 1rem/1.3 var(--font-body)}
+.td-days{display:grid;grid-template-columns:repeat(7,1fr);padding:0;margin:0;list-style:none}
+.td-days li{display:grid;justify-items:center;gap:.35rem;font-size:.81rem;min-width:0;overflow-wrap:anywhere}
+.td-days b{display:grid;place-items:center;background:var(--surface-2);border-radius:50%;width:min(2rem,100%);aspect-ratio:1}
+.td-practised b{background:#166448;color:#fff}
+.td-days [aria-current] b{box-shadow:0 0 0 2px #e6a500}
+.td-days [aria-current]:not(.td-practised) b{background:#ffd449;color:#143a33}
+@media(min-width:1000px){
+ .learning-path .td-home{display:grid;grid-template-columns:1.35fr 1fr;width:min(100%,970px);gap:1rem;align-items:start}
+ .td-home>.td-head,.td-home>.td-ask{grid-column:1/-1}
+ .td-home>.td-today{grid-column:1;grid-row:span 4}
+ .td-home .td-scene{height:clamp(180px,23vw,300px)}
+}
+@media(max-width:639px){
+ .learning-path .td-home{gap:.55rem}
+ .td-home .td-head .td-av{height:3.65rem;width:3.65rem}
+ .td-home .td-today.td-single{gap:.35rem;padding-block-end:.5rem}
+ .td-home .td-today.td-single .td-scene{height:clamp(90px,15svh,148px)}
+ .td-home .td-tiles,.td-home .td-week{padding-block:.55rem}
+ .td-home .td-single .td-step-label{font-size:1.04rem}
+}

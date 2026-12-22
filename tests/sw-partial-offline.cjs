@@ -46,7 +46,8 @@ function pickPrev(){
  const appWorks=page=>page.evaluate(()=>({release:typeof RELEASE_VERSION==='string'?RELEASE_VERSION:null,core:!!window.LerenLearningPath,model:!!(window.learningPath&&learningPath.model),xp:typeof score==='number'?score:null,buttons:document.querySelectorAll('#learningPath button').length}));
  const results=[];
  try{
-  for(const file of ['modules/learning-path/core.js','modules/today/ui.js','modules/focus-lesson/style.css']){
+  // TEST-060B: boot.js draws the first screen before the app, so a release that lost it must not activate either
+  for(const file of ['modules/learning-path/core.js','modules/today/ui.js','modules/focus-lesson/style.css','boot.js']){
    root=prevRoot;block=null;
    const ctx=await browser.newContext({viewport:{width:390,height:844},hasTouch:true}),page=await ctx.newPage(),errors=[];
    page.on('pageerror',e=>errors.push(e.message));await ctx.route(/^https?:\/\/(?!localhost)/,r=>r.abort());

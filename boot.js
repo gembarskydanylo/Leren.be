@@ -70,3 +70,45 @@ globalThis.LerenLazy=(()=>{const css=new Map(),js=new Map(),held=new WeakMap();
    s.onload=()=>res(true);s.onerror=()=>{js.delete(src);s.remove();res(false)};document.head.appendChild(s)});
   js.set(src,p);return p}
  return {style,ready,gate,script}})();
+// 302 · the first screen before the app. On a phone with slow 4G the scripts take 6–8 s; until then there were only empty
+// frames. This draws a greeting, Lexi and «Почати навчання» at once (its picture is preloaded in index.html). It promises
+// nothing it does not know (no lesson, no numbers; a new learner is told that the introduction comes first); a tap on the button is kept and starts the real session as soon as the
+// app is ready. On a first run it comes after the language screen (splash.js calls LerenFirstScreen when it closes), only if
+// the app is still loading by then. Not in «Навчання без JavaScript» (.seo-shell).
+// Own class names (fs-*): nothing in the app or its tests can take it for the real home (.td-home).
+(()=>{const d=document,root=d.documentElement,path=d.getElementById("learningPath");let started=false;
+ if(!path||window.top!==window.self)return;
+ d.addEventListener("DOMContentLoaded",()=>{started=true});
+ const draw=()=>{if(started||d.getElementById("firstScreen"))return;
+ const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+ const T={uk:["Привіт!","Готую твій урок…","Почати навчання","Відкриваю урок…","Інтернет повільний. Урок ще завантажується.","Оновити","Познайомимось","Відкриваю…"],
+  en:["Hi!","Getting your lesson ready…","Start learning","Opening the lesson…","The connection is slow. Your lesson is still loading.","Reload","Let’s meet","Opening…"],
+  fr:["Salut !","Je prépare ta leçon…","Commencer","J’ouvre la leçon…","La connexion est lente. Ta leçon se charge encore.","Recharger","Faisons connaissance","J’ouvre…"],
+  ar:["مرحباً!","أجهّز درسك…","ابدأ التعلّم","أفتح الدرس…","الاتصال بطيء. درسك ما زال يُحمَّل.","إعادة التحميل","لنتعارف","أفتح…"]};
+ const lang=T[get("poly_ui")]?get("poly_ui"):"uk",t=T[lang],theme=get("poly_theme");
+ root.dataset.theme=theme==="dark"||theme==="glass"?"dark":"light"; // the same rule as start() in app.js
+ const css=d.createElement("style");css.textContent="main.fs-on>:not(header):not(#firstScreen){display:none!important}#firstScreen{width:min(100%,560px);margin:0 auto;padding:1.25rem 1rem;box-sizing:border-box;display:flex;flex-direction:column;gap:.6rem;text-align:center;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:1.45rem;font-family:var(--font-body)}#firstScreen h2{margin:0;font:900 1.5rem/1.2 var(--font-body)}#firstScreen p{margin:0;font-size:1rem;line-height:1.4}#firstScreen img{width:min(224px,60vw,34vh);height:auto;aspect-ratio:1;margin:0 auto}#firstScreen button{min-height:54px;border:0;border-radius:1rem;background:#ffd449;color:#143a33;font:900 1.2rem/1.2 var(--font-body);cursor:pointer}#firstScreen button[aria-disabled=true]{opacity:.75}#firstScreen .fs-re{background:none;color:inherit;font-size:1rem;text-decoration:underline;min-height:44px}";
+ const node=(tag,text)=>{const e=d.createElement(tag);if(text)e.textContent=text;return e};
+ const box=node("section"),img=node("img"),say=node("p",t[1]),newcomer=!get("leren_welcome_seen")&&!get("leren_tour_done")&&!Number(get("poly_score")),go=node("button",t[newcomer?6:2]);let wanted=false;
+ box.id="firstScreen";box.lang=lang;box.dir=lang==="ar"?"rtl":"ltr";say.setAttribute("role","status");
+ img.alt="";img.width=img.height=512;img.fetchPriority="high";img.src="./img/home/hero-cat-v196-512.webp";
+ go.type="button";go.onclick=()=>{wanted=true;go.setAttribute("aria-disabled","true");say.textContent=t[newcomer?7:3]};
+ box.append(node("h2",t[0]),img,say,go);d.head.appendChild(css);path.before(box);path.parentNode.classList.add("fs-on");
+ const trouble=()=>{say.textContent=t[4];if(box.querySelector(".fs-re"))return;const re=node("button",t[5]);re.type="button";re.className="fs-re";re.onclick=()=>location.reload();box.appendChild(re)};
+ const slow=setTimeout(trouble,25000);
+ // This listener is registered before app.js's own, so the screen is gone and #learningPath is laid out again when start() runs
+ // (the home reads its own layout), and nothing is painted in between.
+ d.addEventListener("DOMContentLoaded",()=>{clearTimeout(slow);
+  // the app itself did not load (network): keep the message with «Reload» instead of an empty page
+  if(typeof setView!=="function"){go.remove();trouble();return}
+  const focused=box.contains(d.activeElement);box.remove();css.remove();path.parentNode.classList.remove("fs-on");
+  // FIX-061C: a dialog in the way (the onboarding of a new learner) keeps the wish. The onboarding starts the lesson itself; if the
+  // learner is back on the home after it with nothing started, the kept tap is pressed then — once, never over another choice.
+  const finish=()=>{const real=d.querySelector("#learningPath [data-action=start]");if(!real||!real.getClientRects().length)return;
+   if(wanted){wanted=false;real.click()}else if(focused)real.focus({preventScroll:true})};
+  setTimeout(()=>{if(!d.querySelector("dialog[open]"))return finish();if(!wanted)return;
+   const o=new MutationObserver(()=>{if(!d.querySelector("dialog[open]")){o.disconnect();setTimeout(()=>{if(!d.querySelector("dialog[open]"))finish()},400)}});
+   o.observe(d.body,{subtree:true,childList:true,attributes:true,attributeFilter:["open"]})},0)});
+};
+ if(root.classList.contains("splash-on"))window.LerenFirstScreen=draw;else draw();
+})();

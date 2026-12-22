@@ -54,8 +54,9 @@
   const L=globalThis.LerenLazy;if(!L)return Promise.resolve(loaded(id));
   return packs[id]||(packs[id]=Promise.all(FILES[id].map(L.script)).then(ok=>{if(!ok.every(Boolean))delete packs[id];return loaded(id)}));
  }
- // A learner of English or French sees that course at once, so its lessons start loading now (with the other scripts);
- // a first run (nothing chosen yet) offers every course with its size on its first screen.
- try{const ls=globalThis.localStorage,c=ls&&current(ls);if(c&&c!==DEFAULT)load(c);else if(ls&&ls.getItem('leren_welcome_seen')===null)for(const c2 of available(ls))load(c2.id)}catch{}
+ // A learner of English or French sees that course at once, so its lessons start loading now (with the other scripts).
+ // 302: a first run no longer loads both here (50 KB before the app itself): the onboarding asks for them when it opens and
+ // redraws its course cards with the number of lessons (app.js startGuidedOnboarding).
+ try{const ls=globalThis.localStorage,c=ls&&current(ls);if(c&&c!==DEFAULT)load(c)}catch{}
  globalThis.LerenCourses={COURSES,VOICE,DEFAULT,LANG_KEY,FLAG_KEY,PER_COURSE,FILES,available,current,choose,key,name,preview,load};
 })();

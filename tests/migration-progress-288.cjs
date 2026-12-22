@@ -1,4 +1,5 @@
 // Real offline-ready worker upgrades on localhost, synthetic profiles only.
+const {waitAsync} = require('./lib/wait-async.cjs'); // TEST-060: waitForFunction does not await a Promise
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path'), http = require('node:http'), cp = require('node:child_process'), assert = require('node:assert/strict');
 const repo = path.join(__dirname, '..');
 const REF = {279:'1970e5aaea32ba3f3b1ee28e01e736548b28e889',284:'fddbca97743e0e1f910801c7a2a23b9bd419ee7f'};
@@ -19,7 +20,7 @@ const CHANGES = /^(leren_release_seen|leren_upd_done|leren_sync_at|leren_sync_ba
 const DEVICE_ONLY = ['leren_learner_name', 'leren_today_v1'];
 (async () => {
  const C=Object.fromEntries(Object.keys(DIR).map(k=>[k,cacheOf(k)]));
- assert.equal(C[284],'leren-be-v284');assert.equal(C.now,'leren-be-v304'); // release 303 (301 + the first-visit fix; 302 is reserved by #105) · before: 301 (TEST-055A, previously TEST-053 voice / audio fixes; before it 297 = TEST-052 integration of 294/295/296 candidates; 293 stays reserved for the rollback of 292) (291 stays reserved for the rollback of 290, docs/RELEASE-290.md)
+ assert.equal(C[284],'leren-be-v284');assert.equal(C.now,'leren-be-v305'); // release 302 (TEST-055A, previously TEST-053 voice / audio fixes; before it 297 = TEST-052 integration of 294/295/296 candidates; 293 stays reserved for the rollback of 292) (291 stays reserved for the rollback of 290, docs/RELEASE-290.md)
  assert.equal(C.back,'leren-be-v291');
  let tree='279', offline=false;
  const server = http.createServer((q, r) => { if (offline) { q.socket.destroy(); return }
@@ -35,12 +36,12 @@ const DEVICE_ONLY = ['leren_learner_name', 'leren_today_v1'];
  async function deploy(page, to, navs) {
   tree = to; const n0 = navs.length;
   await page.evaluate(() => navigator.serviceWorker.getRegistration().then(r => r.update()));
-  await page.waitForFunction(n => caches.keys().then(k => k.includes(n)), C[to], {timeout: 180000});
+  await waitAsync(page, n => caches.keys().then(k => k.includes(n)), C[to], {timeout: 180000});
   await page.waitForSelector('#updBar', {timeout: 60000}); assert.equal(navs.length, n0, to + ': no automatic reload');
   await page.click('#updBar .btn.primary'); await page.waitForLoadState('load');
   await page.waitForFunction(v => typeof RELEASE_VERSION === 'string' && RELEASE_VERSION === v, C[to].replace(/\D/g, ''), {timeout: 30000});
   await ready(page); await page.waitForTimeout(800);
-  await page.waitForFunction(n => caches.keys().then(k => k.length === 1 && k[0] === n), C[to], {timeout: 30000});
+  await waitAsync(page, n => caches.keys().then(k => k.length === 1 && k[0] === n), C[to], {timeout: 30000});
  }
  // the same learner actions work on every version: keyed and keyless XP, finished lessons on the route
  const study = (page, tag, lessons) => page.evaluate(([tag, lessons]) => { for (let i = 0; i < 3; i++) addXP(10, tag + ':' + i); addXP(7); addXP(5);
@@ -48,10 +49,10 @@ const DEVICE_ONLY = ['leren_learner_name', 'leren_today_v1'];
   for (const l of ls.slice(lessons[0], lessons[1])) m.state.completed[l.id] = l.ids.length; m.save(); return score }, [tag, lessons]);
  const BASE = {poly_ui: 'uk', leren_home_v1: 'path', leren_profile_v1: JSON.stringify({v:1,pace:'balanced',namePrompt:'done',source:'existing'}), leren_welcome_seen: 'true', leren_onboarding_language_v1: '1', leren_start_known_v1: 'zero', leren_tour_done: 'true', leren_level_asked: '1'};
  const CHAINS={
-  '279→301':{start:'279',moves:['now']},
-  '284→301':{start:'284',moves:['now']},
-  '279→284→301':{start:'279',moves:['284','now']},
-  '301→291 rollback':{start:'now',moves:['back']}
+  '279→302':{start:'279',moves:['now']},
+  '284→302':{start:'284',moves:['now']},
+  '279→284→302':{start:'279',moves:['284','now']},
+  '302→291 rollback':{start:'now',moves:['back']}
  };
  const results = [], notes = [];
  try {
@@ -62,7 +63,7 @@ const DEVICE_ONLY = ['leren_learner_name', 'leren_today_v1'];
    await ctx.route(/^https?:\/\/(?!localhost)/, r => r.abort());
    await page.addInitScript(s => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v) }, BASE);
    await page.goto(B); await page.waitForFunction(() => navigator.serviceWorker.controller, null, {timeout: 60000}).catch(async () => { await page.reload(); await page.waitForFunction(() => navigator.serviceWorker.controller, null, {timeout: 60000}) });
-   await page.waitForFunction(n => caches.keys().then(k => k.includes(n)), C[P.start], {timeout: 180000}); await page.reload(); await ready(page);
+   await waitAsync(page, n => caches.keys().then(k => k.includes(n)), C[P.start], {timeout: 180000}); await page.reload(); await ready(page);
    let here = P.start, xpLog = [];
    for (const to of P.moves) {
     await page.evaluate(()=>LerenGuided.setName(localStorage,"Synthetic Mig"));

@@ -5,6 +5,7 @@
 // after N requests; then offline: the app opens with home and a lesson, XP and keys unchanged; then online again: the
 // update completes (update bar + one tap), the learner keys are unchanged, and every first-screen file is cached so the
 // app opens offline again.
+const {waitAsync} = require('./lib/wait-async.cjs'); // TEST-060: waitForFunction does not await a Promise
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http'), os = require('node:os'), assert = require('node:assert/strict'), {execSync} = require('node:child_process');
 const repo = path.join(__dirname, '..'), PREV = process.env.PREV || 'origin/main';
 const cacheOf = s => (s.match(/const CACHE_NAME = "(leren-be-v\d+)"/) || [])[1];
@@ -41,7 +42,7 @@ const CHANGES = /^(leren_release_seen|leren_upd_done|leren_sync_at|leren_sync_ba
    page.on('pageerror', e => errors.push(e.message)); await ctx.route(/^https?:\/\/(?!localhost)/, r => r.abort());
    await page.addInitScript(s => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v) }, SEED);
    await page.goto(B); await page.waitForFunction(() => navigator.serviceWorker.controller, null, {timeout: 60000}).catch(async () => { await page.reload(); await page.waitForFunction(() => navigator.serviceWorker.controller, null, {timeout: 60000}) });
-   await page.waitForFunction(n => caches.keys().then(k => k.includes(n)), prevCache, {timeout: 120000}); await page.reload();
+   await waitAsync(page, n => caches.keys().then(k => k.includes(n)), prevCache, {timeout: 120000}); await page.reload();
    await page.waitForFunction(() => typeof addXP === 'function' && typeof setView === 'function', null, {timeout: 30000});
    await page.evaluate(() => { for (let i = 0; i < 50; i++) addXP(10, 'int:' + i) }); await page.waitForTimeout(300);
    const before = await snap(page), xp = await page.evaluate(() => score);
@@ -60,7 +61,7 @@ const CHANGES = /^(leren_release_seen|leren_upd_done|leren_sync_at|leren_sync_ba
    // online again: the update completes
    await ctx.setOffline(false); budget = Infinity; served = 0;
    await page.evaluate(() => navigator.serviceWorker.getRegistration().then(r => r.update()).catch(() => {}));
-   await page.waitForFunction(n => caches.keys().then(k => k.length === 1 && k[0] === n), curCache, {timeout: 180000});
+   await waitAsync(page, n => caches.keys().then(k => k.length === 1 && k[0] === n), curCache, {timeout: 180000});
    if (relMid !== curCache.replace(/\D/g, '')) { await page.waitForSelector('#updBar', {timeout: 60000}); await page.click('#updBar .btn.primary'); await page.waitForLoadState('load') } else { await page.reload() }
    await page.waitForFunction(v => typeof RELEASE_VERSION === 'string' && RELEASE_VERSION === v && typeof score === 'number', curCache.replace(/\D/g, ''), {timeout: 30000}); await page.waitForTimeout(800);
    const after = await snap(page); same(before, after, name + ': learner data unchanged after the completed update'); assert.equal(await page.evaluate(() => score), xp, name + ': XP unchanged at the end');

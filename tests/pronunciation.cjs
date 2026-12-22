@@ -24,3 +24,16 @@ for(const [teacher,folder] of [['peter','nl'],['dafna','nl-f']]){
 const files=JSON.parse(fs.readFileSync('sw.js','utf8').match(/const APP_FILES = (\[[^;]+\]);/)[1]);
 for(const folder of ['nl','nl-f'])for(const h of ['7dc692a9','c79493aa'])assert(files.includes(`./audio/${folder}/pronunciation-v105/${h}.m4a`));
 console.log('PASS: distinct bom/boom hashes, corrected Peter/Dafna routing, pitch preserved, existing words unchanged, four valid M4A assets and offline preloading');
+
+// Variant separators are pauses in both recordings, with a new cache path.
+const variants=require('./lib/voice-variants-302.json');
+for(const [id,text] of Object.entries(variants)){
+ assert.equal(ctx.audioHash(text),id);
+ for(const k of ['m','f']){
+  const folder=k==='m'?'nl':'nl-f',url=ctx.recordedAudioUrl(k,id);
+  assert.equal(url,'audio/'+folder+'/pronunciation-v302/'+id+'.m4a');
+  assert(JSON.parse(fs.readFileSync('audio/'+folder+'/manifest.json','utf8')).includes(id));
+  assert.equal(fs.readFileSync(url).toString('ascii',4,8),'ftyp');
+ }
+}
+console.log('PASS 14 Dutch variant lists in both voices');
