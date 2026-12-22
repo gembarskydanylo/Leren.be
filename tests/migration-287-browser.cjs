@@ -12,6 +12,8 @@
 // Old trees are unpacked from git objects into a temp dir (no checkout of this worktree). Chromium on localhost, emulated phone, no network, no Firebase, no AI.
 // 285 (9a1708d2) and 286 (7554fe23) come from the PR base branch (CI fetches it) or from main once they are merged; 284 is main.
 // SKIP without Playwright or the old commits (shallow CI checkout). Run: node tests/migration-287-browser.cjs
+const {waitAsync} = require('./lib/wait-async.cjs'); // TEST-060: waitForFunction does not await a Promise
+const {minutesGrew} = require('./lib/minutes.cjs'); // the learning-time counter may only grow, by no more than the real time
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path'), http = require('node:http'), cp = require('node:child_process'), assert = require('node:assert/strict');
 const repo = path.join(__dirname, '..');
 const REF = {264: '1312d866fdc28c22302ca977c2845f79ef128d1f', 275: '800cf79a', 278: '2505097b', 279: '1970e5aaea32ba3f3b1ee28e01e736548b28e889', 284: 'fddbca97743e0e1f910801c7a2a23b9bd419ee7f', 285: '9a1708d29757a122616c7f78f597e90a52b6e64d', 286: '7554fe23141dc23e15769df813a18ea74f083a65'};
@@ -43,12 +45,12 @@ const DEVICE_ONLY = ['leren_learner_name', 'leren_today_v1'];
  async function deploy(page, to, navs) {
   tree = to; const n0 = navs.length;
   await page.evaluate(() => navigator.serviceWorker.getRegistration().then(r => r.update()));
-  await page.waitForFunction(n => caches.keys().then(k => k.includes(n)), C[to], {timeout: 180000});
+  await waitAsync(page, n => caches.keys().then(k => k.includes(n)), C[to], {timeout: 180000});
   await page.waitForSelector('#updBar', {timeout: 60000}); assert.equal(navs.length, n0, to + ': no automatic reload');
   await page.click('#updBar .btn.primary'); await page.waitForLoadState('load');
   await page.waitForFunction(v => typeof RELEASE_VERSION === 'string' && RELEASE_VERSION === v, C[to].replace(/\D/g, ''), {timeout: 30000});
   await ready(page); await page.waitForTimeout(800);
-  await page.waitForFunction(n => caches.keys().then(k => k.length === 1 && k[0] === n), C[to], {timeout: 30000});
+  await waitAsync(page, n => caches.keys().then(k => k.length === 1 && k[0] === n), C[to], {timeout: 30000});
  }
  // the same learner actions work on every version: keyed and keyless XP, finished lessons on the route
  const study = (page, tag, lessons) => page.evaluate(([tag, lessons]) => { for (let i = 0; i < 3; i++) addXP(10, tag + ':' + i); addXP(7); addXP(5);
@@ -71,14 +73,14 @@ const DEVICE_ONLY = ['leren_learner_name', 'leren_today_v1'];
    await ctx.route(/^https?:\/\/(?!localhost)/, r => r.abort());
    await page.addInitScript(s => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v) }, BASE);
    await page.goto(B); await page.waitForFunction(() => navigator.serviceWorker.controller, null, {timeout: 60000}).catch(async () => { await page.reload(); await page.waitForFunction(() => navigator.serviceWorker.controller, null, {timeout: 60000}) });
-   await page.waitForFunction(n => caches.keys().then(k => k.includes(n)), C[P.start], {timeout: 180000}); await page.reload(); await ready(page);
+   await waitAsync(page, n => caches.keys().then(k => k.includes(n)), C[P.start], {timeout: 180000}); await page.reload(); await ready(page);
    let here = P.start, xpLog = [];
    for (const to of P.moves) {
     if (P.before[here]) await P.before[here](page); await page.waitForTimeout(400);
-    const before = await snap(page), vb = await visible(page); xpLog.push(here + ' ' + vb.xp);
+    const t0 = Date.now(), before = await snap(page), vb = await visible(page); xpLog.push(here + ' ' + vb.xp);
     await deploy(page, to, navs);
     const after = await snap(page), va = await visible(page);
-    const grows = k => { if (k !== 'leren_achievements_v1') return false; try { const a = JSON.parse(before[k]).earned || {}, b = JSON.parse(after[k]).earned || {}; return Object.entries(a).every(([id, d]) => b[id] === d) } catch { return false } };
+    const grows = k => { if (k === 'leren_minutes_v2') return minutesGrew(before[k], after[k], Date.now() - t0); if (k !== 'leren_achievements_v1') return false; try { const a = JSON.parse(before[k]).earned || {}, b = JSON.parse(after[k]).earned || {}; return Object.entries(a).every(([id, d]) => b[id] === d) } catch { return false } };
     const sameXp = k => (k === 'leren_xp_v2' || k === 'poly_score') && ledgerTotal(before) === ledgerTotal(after) && Number(after.poly_score) === ledgerTotal(after);
     const lost = Object.keys(before).filter(k => !CHANGES.test(k) && before[k] !== after[k] && !grows(k) && !sameXp(k));
     assert.deepEqual(lost.map(k => k + ': ' + String(before[k]).slice(0, 90) + ' → ' + String(after[k]).slice(0, 90)), [], `${name} ${here}→${to}: every key kept`);

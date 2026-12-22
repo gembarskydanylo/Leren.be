@@ -6665,7 +6665,7 @@ const UPD_UI={uk:{t:"Вийшла нова версія застосунку",ve
  ar:{t:"يتوفر إصدار جديد من التطبيق",ver:"الإصدار",go:"تحديث",done:"✓ تم تحديث التطبيق إلى الإصدار "}};
 const updU=()=>UPD_UI[uiLang]||UPD_UI.uk;
 // Keep the announcement available after updating, including users who already installed v87.
-const RELEASE_VERSION="301";
+const RELEASE_VERSION="303";
 // The release whose notes RELEASE_UI describes. A small update keeps the notes of the last bigger one: whoever already
 // saw those notes is not shown them again.
 const RELEASE_NOTES_VERSION="176";
@@ -6876,7 +6876,11 @@ if(targetLang!=="nl")setTimeout(firstRun,600);
 // (emulated phone): a quick tap started a lesson and skipped the onboarding for good, a slightly later one landed on a course chip
 // of the opening dialog (French instead of the tap on «Почати навчання»). A new learner now gets the dialog at the end of start(),
 // in the same task that first draws the home, so the home is never painted without it (600 ms stays only as a safety net).
-function firstVisit(){if(firstVisit.done)return;firstVisit.done=true;
+function firstVisit(){
+ // On a real first visit the language screen (splash.js) is open. The onboarding used to open over it (<dialog> is in the top
+ // layer), in Ukrainian, and the language screen came back after «Пропустити й почати урок». It waits for the choice now.
+ if(document.documentElement.classList.contains("splash-on")){document.addEventListener("leren:language-chosen",()=>{try{firstVisit()}catch(e){reportError(e)}},{once:true});return}
+ if(firstVisit.done)return;firstVisit.done=true;
  if(lsGet("leren_welcome_seen",false)||lsGet("leren_tour_done",false)||hasLearningHistory()||document.querySelector("dialog[open]"))return;
  if(guidedOn())startGuidedOnboarding();else welcomeNl(1)}
 setTimeout(()=>{try{firstVisit()}catch(e){reportError(e)}},600);
