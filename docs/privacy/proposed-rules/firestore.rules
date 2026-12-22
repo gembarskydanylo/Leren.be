@@ -1,5 +1,7 @@
 rules_version = '2';
 // PROPOSED RULES (LerenBe 281, A-11) — a copy of firestore.rules with one change in match /users/{uid}.
+// SUPERSEDED (FIX-061C): the one candidate for a rollout is security/firestore.candidate.rules. It holds this guard and the
+// account-deletion protocol together. This copy is kept for the history of A-11 only.
 // This file is NOT deployed: tools/deploy-firestore-rules.cjs and the workflow read only the root firestore.rules.
 // Rollout (only with the owner's separate consent): docs/privacy/A11-REWRITE-PROTECTION.md.
 // Leren.be — "subs" (daily reminder subscriptions) and "users" (optional accounts).

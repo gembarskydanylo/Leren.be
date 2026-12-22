@@ -63,22 +63,56 @@ async function fetchShell(file) {
     if (copy.status !== 200 || !/^text\/plain(?:;|$)/i.test(copy.headers.get("content-type") || "")) throw error;
     response = new Response(copy.body, {headers:{"Content-Type":"text/html; charset=utf-8"}});
   }
+  if (!rightType(file, response)) throw Error("Invalid release response: " + file);
+  return response;
+}
+function rightType(file, response) {
   const mime = (response.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
   const path = file.split("?")[0];
   const valid = path.endsWith(".css") ? mime === "text/css" :
     /\.m?js$/.test(path) ? /^(text|application)\/(javascript|ecmascript|x-javascript)$/.test(mime) :
     path.endsWith(".webmanifest") ? ["application/manifest+json","application/json"].includes(mime) : mime === "text/html";
-  if (response.status !== 200 || !valid) throw Error("Invalid release response: " + file);
-  return response;
+  return response.status === 200 && valid;
+}
+
+// FIX-061C (TEST-061C, blocker 1): an entry that is there but damaged (cut off, empty, a login page, bytes of another release)
+// used to be served for ever, because only an absent entry was downloaded again. An app file from the cache is now used only
+// when its type and its SHA-256 are those of this release. A damaged entry is never deleted, only replaced by checked bytes.
+async function wholeCopy(cache, file) {
+  // Two handles: one is read for the check, the other goes to the page untouched (streaming, compiled-code cache).
+  const [hit, probe] = await Promise.all([cache.match(file), cache.match(file)]);
+  if (!hit || !probe || !rightType(file, hit)) return null;
+  try {
+    const sum = new Uint8Array(await crypto.subtle.digest("SHA-256", await probe.arrayBuffer()));
+    return "sha256-" + btoa(String.fromCharCode(...sum)) === SHELL_INTEGRITY[file] ? hit : null;
+  } catch (_) { return null; } // the stored body cannot be read
+}
+// One repair per file at a time, shared by all tabs. No retry and no page reload here: one try per request, the next page
+// load is the next try, so a server that keeps answering with wrong bytes cannot cause a loop.
+const repairs = new Map();
+function repairShell(cache, file) {
+  if (!repairs.has(file)) repairs.set(file, (async () => {
+    let good;
+    try { good = await fetchShell(file); }
+    catch (error) { // offline or not this release's bytes: a checked copy under the page's other name or in a kept older cache
+      for (const twin of Object.keys(SHELL_INTEGRITY)) if (!good && twin !== file && SHELL_INTEGRITY[twin] === SHELL_INTEGRITY[file]) good = await wholeCopy(cache, twin);
+      for (const name of await caches.keys()) if (!good && name.startsWith("leren-be-") && name !== CACHE_NAME) good = await wholeCopy(await caches.open(name), file);
+      if (!good) throw error;
+    }
+    await cache.put(file, good.clone()).catch(() => {}); // no room left: the page still gets the good bytes
+    return good;
+  })().finally(() => repairs.delete(file)));
+  return repairs.get(file).then(good => good.clone());
 }
 async function cacheReleaseFile(cache, file) {
   if (Object.hasOwn(SHELL_INTEGRITY, file)) await cache.put(file, await fetchShell(file));
   else await cache.add(file);
 }
+// app files that are absent or damaged in this cache
 async function shellMissing(cache) {
-  const missing = [];
-  for (const file of shellFiles()) if (!(await cache.match(file))) missing.push(file);
-  return missing;
+  const files = shellFiles(), whole = [];
+  for (let i = 0; i < files.length; i += 10) whole.push(...await Promise.all(files.slice(i, i + 10).map(file => wholeCopy(cache, file))));
+  return files.filter((_, i) => !whole[i]);
 }
 
 const RETRY = [1000, 3000, 8000];
@@ -114,9 +148,9 @@ self.addEventListener("install", event => {
   })());
 });
 
-async function dropOldCaches() {
+async function dropOldCaches(old = () => true) {
   const keys = await caches.keys();
-  await Promise.all(keys.filter(key => (key.startsWith("polyglot-leren-")||key.startsWith("leren-be-")) && key !== CACHE_NAME).map(key => caches.delete(key)));
+  await Promise.all(keys.filter(key => (key.startsWith("polyglot-leren-")||key.startsWith("leren-be-")) && key !== CACHE_NAME && old(key)).map(key => caches.delete(key)));
 }
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
@@ -162,13 +196,29 @@ function healCache() {
   if (!healing) healing = (async () => {
     const cache = await caches.open(CACHE_NAME), missing = [];
     for (const file of APP_FILES) if (!(await cache.match(file))) missing.push(file);
-    let failed = 0;
-    for (let i = 0; i < missing.length; i += 10) failed += (await Promise.allSettled(missing.slice(i, i + 10).map(file => cacheReleaseFile(cache,file)))).filter(r => r.status === "rejected").length;
-    if (failed) healing = null; // offline or a flaky connection: the next page load tries again
-    // activate keeps the previous caches when this release was incomplete; once it is whole they go, so two releases never mix
-    else if (missing.length && !(await shellMissing(cache)).length) await dropOldCaches();
+    if (await fillCache(cache, missing)) healing = null; // offline or a flaky connection: the next page load tries again
   })().catch(() => { healing = null; });
-  return healing;
+  return Promise.all([healing, checkShell()]);
+}
+async function fillCache(cache, files) {
+  let failed = 0;
+  for (let i = 0; i < files.length; i += 10) failed += (await Promise.allSettled(files.slice(i, i + 10).map(file => Object.hasOwn(SHELL_INTEGRITY, file) ? repairShell(cache, file) : cacheReleaseFile(cache, file)))).filter(r => r.status === "rejected").length;
+  return failed;
+}
+// FIX-061C: a few seconds after a page load (the first screen goes first) the app files that this page did not ask for are
+// checked too, so a damaged one is repaired while there is a network and not found offline. One check at a time for all tabs.
+const CHECK_AFTER = 5000;
+let checking = null;
+function checkShell() {
+  if (!checking) checking = (async () => {
+    await new Promise(done => setTimeout(done, CHECK_AFTER));
+    const cache = await caches.open(CACHE_NAME), damaged = await shellMissing(cache);
+    if (damaged.length && (await fillCache(cache, damaged) || (await shellMissing(cache)).length)) return;
+    // activate keeps the previous caches when this release was incomplete; once it is whole they go, so two releases never mix.
+    // Older ones only: a newer release may be filling its own cache at this moment.
+    await dropOldCaches(key => !(Number(key.slice(10)) > Number(CACHE_NAME.slice(10))));
+  })().catch(() => {}).finally(() => { checking = null; });
+  return checking;
 }
 
 // TEST-053: Safari (Mac, iPhone) asks for audio in byte ranges and refuses to play a full 200 answer to a range request.
@@ -211,11 +261,14 @@ self.addEventListener("fetch", event => {
     if (request.mode === "navigate") event.waitUntil(healCache());
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
-      const hit = await cache.match(file);
+      const hit = await wholeCopy(cache, file);
       if (hit) return hit;
-      const response = await fetchShell(file);
-      await cache.put(file, response.clone());
-      return response;
+      try { return await repairShell(cache, file); }
+      catch (error) {
+        // The page itself: when the server already has a newer release, its own page (never stored here) is better than none.
+        if (request.mode === "navigate") return fetch(request);
+        throw error;
+      }
     })());
     return;
   }

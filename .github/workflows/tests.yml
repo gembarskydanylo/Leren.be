@@ -110,6 +110,7 @@ jobs:
         run: |
           set -euo pipefail
           node tests/firestore-account-deletion.cjs
+          node tests/firestore-candidate-privacy.cjs
           node tests/firestore-a11-emulator-browser.cjs
           node tests/b7-learner-names-tool-emulator.cjs
   # one name that is green only when every job above is green

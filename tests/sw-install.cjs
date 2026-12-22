@@ -17,7 +17,11 @@ for(const lang of ['nl','nl-f','en','fr']){
  const manifest='./audio/'+lang+'/manifest.json';
  assert(APP.includes(manifest)&&!SHELL.includes(manifest));
 }
-async function simulate(fail,{evict=null}={}){
+// FIX-061C: the fake server and the fake cache hold the real bytes and types, because the worker checks what the cache gives back.
+const disk=new Map(),bytes=file=>{const f=file==='./'?'index.html':file.slice(2).split('?')[0];if(!disk.has(f))disk.set(f,fs.readFileSync(f));return disk.get(f)};
+const typeOf=file=>file.includes(".css")?"text/css":/\.m?js(?:\?|$)/.test(file)?"text/javascript":file.endsWith(".webmanifest")?"application/manifest+json":"text/html";
+const answer=(file,body=bytes(file),type=typeOf(file))=>new Response(body,{headers:{"Content-Type":type}});
+async function simulate(fail,{evict=null,damage=null}={}){
  const handlers={},added=new Set(),opened=[],deleted=[];
  let waiting=0,claimed=0,installed=false,away=2;const pauses=[];
  const old=['leren-be-v167','unrelated-cache',CACHE];
@@ -32,12 +36,12 @@ async function simulate(fail,{evict=null}={}){
    if(fail==='slow')await new Promise(r=>setTimeout(r,1));
    added.add(file);
   },
-  async match(file){return added.has(file)&&!(installed&&file===evict)?{}:undefined},
+  async match(file){if(!added.has(file)||installed&&file===evict)return undefined;if(installed&&damage&&file===damage[0])return answer(file,damage[1],damage[2]);return SHELL.includes(file)?answer(file):{}},
  };
  const caches={open:async name=>{opened.push(name);return cache},keys:async()=>old,delete:async key=>{deleted.push(key);return true}};
  const self={addEventListener:(type,fn)=>handlers[type]=fn,skipWaiting:async()=>{waiting++},clients:{claim:async()=>{claimed++}},location:{origin:'http://x',hostname:'x'}};
- const ctx=vm.createContext({self,caches,Promise,URL,Response,console,setTimeout:(f,ms)=>{pauses.push(ms);return setTimeout(f,1)}, // FIX-061C: the pauses between the tries are recorded, not waited
-  fetch:async(file,opts)=>{assert.match(opts.integrity,/^sha256-/);const type=file.includes(".css")?"text/css":/\.m?js(?:\?|$)/.test(file)?"text/javascript":file.endsWith(".webmanifest")?"application/manifest+json":"text/html";return new Response("fixture",{headers:{"Content-Type":type}})}});
+ const ctx=vm.createContext({self,caches,Promise,URL,Response,crypto,btoa,console,setTimeout:(f,ms)=>{pauses.push(ms);return setTimeout(f,1)}, // FIX-061C: the pauses between the tries are recorded, not waited
+  fetch:async(file,opts)=>{assert.match(opts.integrity,/^sha256-/);return answer(file)}});
  vm.runInContext(source,ctx,{timeout:2000});
  let install;handlers.install({waitUntil:p=>install=p});
  let error=null;try{await install}catch(e){error=e}
@@ -53,7 +57,7 @@ async function simulate(fail,{evict=null}={}){
  else if(fail==='quota')assert.equal(added.size,600,'cache quota: the shell and the files that fit are kept, the update still installs');
  else assert.equal(added.size,1097+125+272+1+28+4+2+1+2-10); // 305: ten Peter / Dafna portraits out (#113) // TEST-060B: +2 (fonts/unbounded-core.woff2, favicon-96.png) // TEST-060: +1 (modules/install/ui.js, install offer); +2 (fonts/nunito.woff2, fonts/unbounded.woff2; the WOFF files stay for LIFE and guides); TEST-052 picture check: +1 (modules/card-art/check.js), Lexi correct / support in the answer feedback: +2; book words: +1 (modules/book-words/data.js); «In welke bak?»: +4 (afval game.js, art.js, style.css, tile); TEST-051: +2 (audio-manager/audio.js, img/lexi/states/thinking.webp); release 292: +2 (lesson-conversation engine.js, lessons.js); LerenBe 3.0: +28 files (Lexi, home v2, design system, LIFE i18n), −4 unused PNGs; TEST-050: +3 (guided/core.js, today/ui.js, today/style.css); TEST-050 focus: +2 (focus-lesson/ui.js, focus-lesson/style.css)
  installed=true;let activate;handlers.activate({waitUntil:p=>activate=p});await activate;
- if(evict)assert.deepEqual(deleted,[],'a shell file vanished before activation: the previous caches stay');
+ if(evict||damage)assert.deepEqual(deleted,[],'a shell file vanished or was damaged before activation: the previous caches stay');
  else assert.deepEqual(deleted,['leren-be-v167']);
  assert.equal(claimed,1);
 }
@@ -71,5 +75,8 @@ async function simulate(fail,{evict=null}={}){
  await simulate('quota'); // storage full while caching optional media
  await simulate('slow'); // slow network: every file still arrives, one batch of 20 at a time
  await simulate(null,{evict:'./modules/learning-path/core.js?v=301'}); // evicted between install and activate
- console.log('PASS: full install, optional failure tolerance, '+SHELL.length+' shell files each required (503 → no install, previous cache kept), cache quota, slow network, activation only with a complete shell');
+ // damaged between install and activation: the previous, working cache is kept too
+ const core='./modules/learning-path/core.js?v=301';
+ for(const d of [[core,'/* damaged */'],[core,''],[core,bytes(core).subarray(0,500)],[core,'<!doctype html>','text/html'],[core,bytes(core),'text/plain'],['./','<!doctype html>']])await simulate(null,{damage:d});
+ console.log('PASS: full install, optional failure tolerance, '+SHELL.length+' shell files each required (503 → no install, previous cache kept), cache quota, slow network, activation only with a complete and undamaged shell');
 })().catch(e=>{console.error(e);process.exitCode=1});

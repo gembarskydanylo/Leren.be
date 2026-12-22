@@ -38,12 +38,21 @@ service cloud.firestore {
     match /users/{uid} {
       function own() { return request.auth != null && request.auth.uid == uid; }
       function marker() { return /databases/$(database)/documents/deleted/$(uid); }
+      // The learner's name stays on the device (privacy.html, audit A-11 / B7). Release 264, still cached on some devices, treats
+      // leren_learner_name as progress and writes it into blob; such a write is refused, whatever app version sends it. Only a
+      // top-level key of the stored JSON object matches: inside a stored value the quotes are escaped (\"). leren_today_v1 is
+      // allowed: it holds no personal data, and refusing it would stop sync on every 264 device that once ran 275.
+      function noLearnerName() {
+        return !request.resource.data.blob.matches('(?s).*[{,]\\s*"leren_learner_name"\\s*:.*');
+      }
       allow read: if own();
+      // Reading and deleting do not look at the name: an old copy that still holds it can always be cleaned or erased.
       allow delete: if own() && existsAfter(marker()) && getAfter(marker()).data.at == request.time;
       allow create, update: if own() && !exists(marker()) && !existsAfter(marker())
         && request.resource.data.keys().hasOnly(['blob','updated','v'])
         && request.resource.data.blob is string && request.resource.data.blob.size() < 900000
-        && request.resource.data.updated is int;
+        && request.resource.data.updated is int
+        && noLearnerName();
     }
     // Marker of a deleted account: the pseudonymous uid, the server's time and the date after which Firestore TTL removes it. Only
     // the account itself writes it, only together with the deletion; it can be written again to finish an interrupted deletion.
