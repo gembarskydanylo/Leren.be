@@ -59,7 +59,11 @@ const hits = f => net.hits.filter(p => p === f).length, sleep = ms => new Promis
   await scenario('a newer release is on the server and the page itself is lost: the newer page opens', async () => { net.over = next; for (const k of ['./', './index.html', CORE]) await put(k, 'damaged(', T[path.extname(file(k))]); await start(); await ready(page, 30000); assert.deepEqual((await bad()).sort(), ['./', './index.html', CORE].sort(), 'nothing of the newer release is stored in this cache') });
   await scenario('a newer release is on the server: the update heals the app', async () => {
    net.over = {...next, 'sw.js': sw}; await put(CORE, 'damaged(', JS); await start();
-   await waitAsync(lab, async () => { const k = await caches.keys(); return k.length === 1 && k[0] === 'leren-be-v9999' }, null, {timeout: 90000}).catch(() => { throw Error('the update did not install') }); await start(); await ready() });
+   // pages keep opening until the update takes over, so the outgoing worker still has its delayed check to do at that moment
+   const tab = await ctx.newPage(); let on = true; const opening = (async () => { while (on) { await tab.goto(base + 'qa-none.html', {waitUntil: 'commit'}).catch(() => {}); await sleep(1500) } })();
+   await lab.evaluate(() => navigator.serviceWorker.getRegistration().then(r => r.update()));
+   await waitAsync(lab, async () => { const k = await caches.keys(); return k.length === 1 && k[0] === 'leren-be-v9999' }, null, {timeout: 90000}).catch(() => { throw Error('the update did not install') }).finally(async () => { on = false; await opening; await tab.close() });
+   await start(); await ready(); await sleep(6500); assert.deepEqual(await lab.evaluate(() => caches.keys()), ['leren-be-v9999'], 'the outgoing worker does not bring its cache back') });
   // the last scenario leaves the newer release installed: nothing may run after it
   console.log((failed.length ? 'FAIL' : 'PASS') + ': damaged release cache (' + CACHE + ') — ' + done.length + ' of ' + (done.length + failed.length) + ' scenarios' + (failed.length ? '; failed: ' + failed.join('; ') : ''));
  } finally { await browser.close(); server.closeAllConnections?.(); server.close() }

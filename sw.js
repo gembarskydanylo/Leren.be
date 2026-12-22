@@ -148,9 +148,9 @@ self.addEventListener("install", event => {
   })());
 });
 
-async function dropOldCaches(old = () => true) {
-  const keys = await caches.keys();
-  await Promise.all(keys.filter(key => (key.startsWith("polyglot-leren-")||key.startsWith("leren-be-")) && key !== CACHE_NAME && old(key)).map(key => caches.delete(key)));
+async function dropOldCaches(keys) {
+  keys = keys || await caches.keys();
+  await Promise.all(keys.filter(key => (key.startsWith("polyglot-leren-")||key.startsWith("leren-be-")) && key !== CACHE_NAME).map(key => caches.delete(key)));
 }
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
@@ -207,16 +207,24 @@ async function fillCache(cache, files) {
 }
 // FIX-061C: a few seconds after a page load (the first screen goes first) the app files that this page did not ask for are
 // checked too, so a damaged one is repaired while there is a network and not found offline. One check at a time for all tabs.
+// Another release that is installing or waiting (also a rollback with a lower number) is left alone: this worker neither keeps
+// it from taking over nor touches its cache.
 const CHECK_AFTER = 5000;
+const otherRelease = () => { const r = self.registration || {}; return !!(r.installing || r.waiting); };
 let checking = null;
 function checkShell() {
   if (!checking) checking = (async () => {
+    if (otherRelease()) return;
+    const cache = await caches.open(CACHE_NAME);
     await new Promise(done => setTimeout(done, CHECK_AFTER));
-    const cache = await caches.open(CACHE_NAME), damaged = await shellMissing(cache);
+    // has(): if the next release took over meanwhile, this cache is gone and must not come back empty
+    if (otherRelease() || !(await caches.has(CACHE_NAME))) return;
+    const damaged = await shellMissing(cache);
     if (damaged.length && (await fillCache(cache, damaged) || (await shellMissing(cache)).length)) return;
     // activate keeps the previous caches when this release was incomplete; once it is whole they go, so two releases never mix.
-    // Older ones only: a newer release may be filling its own cache at this moment.
-    await dropOldCaches(key => !(Number(key.slice(10)) > Number(CACHE_NAME.slice(10))));
+    // The list is read before the question: a release that starts to install later is not in it.
+    const keys = await caches.keys();
+    if (!otherRelease()) await dropOldCaches(keys);
   })().catch(() => {}).finally(() => { checking = null; });
   return checking;
 }
