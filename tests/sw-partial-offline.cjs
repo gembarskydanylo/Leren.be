@@ -3,6 +3,7 @@
 // Per case: install PREV (release 264 by default) completely; deploy this tree while ONE shell file answers HTTP 503 during
 // the update; the new worker must not activate, the PREV cache stays, and offline the app (route, Today) still starts with
 // the learner's XP. Then the file is back: the update installs, only the new cache is left, and offline reload works.
+const {waitAsync} = require('./lib/wait-async.cjs'); // TEST-060: waitForFunction does not await a Promise
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),os=require('node:os'),assert=require('node:assert/strict'),{execSync}=require('node:child_process');
 const repo=path.join(__dirname,'..');
 const cacheOf=s=>(s.match(/const CACHE_NAME = "(leren-be-v\d+)"/)||[])[1];
@@ -51,14 +52,14 @@ function pickPrev(){
    page.on('pageerror',e=>errors.push(e.message));await ctx.route(/^https?:\/\/(?!localhost)/,r=>r.abort());
    await page.addInitScript(s=>{if(sessionStorage.getItem('seeded'))return;sessionStorage.setItem('seeded','1');for(const [k,v] of Object.entries(s))localStorage.setItem(k,v)},SEED);
    await page.goto(B);await page.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:60000}).catch(async()=>{await page.reload();await page.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:60000})});
-   await page.waitForFunction(n=>caches.keys().then(k=>k.includes(n)),prevCache,{timeout:120000});await page.reload();
+   await waitAsync(page, n=>caches.keys().then(k=>k.includes(n)),prevCache,{timeout:120000});await page.reload();
    await page.waitForFunction(()=>typeof addXP==='function'&&window.learningPath,null,{timeout:30000});
    await page.evaluate(()=>{for(let i=0;i<5;i++)addXP(10,'sw-test:'+i)});const xp=await page.evaluate(()=>score);
    // deploy this tree while one app file is unavailable
    root=repo;block=file;
    await page.evaluate(()=>navigator.serviceWorker.getRegistration().then(r=>r.update()).catch(()=>{}));
    await page.waitForTimeout(1500);
-   await page.waitForFunction(()=>navigator.serviceWorker.getRegistration().then(r=>!r.installing&&!r.waiting),null,{timeout:120000});
+   await waitAsync(page, ()=>navigator.serviceWorker.getRegistration().then(r=>!r.installing&&!r.waiting),null,{timeout:120000});
    const st=await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();return {keys:await caches.keys(),active:r.active&&r.active.state}});
    assert(st.keys.includes(prevCache),file+': the previous cache is kept ('+st.keys.join(', ')+')');
    // offline: the previous release still starts, with the learner's data
@@ -68,7 +69,7 @@ function pickPrev(){
    // the file is back: the update installs, the old cache goes, offline works on the new release
    await ctx.setOffline(false);block=null;
    await page.evaluate(()=>navigator.serviceWorker.getRegistration().then(r=>r.update()).catch(()=>{}));
-   await page.waitForFunction(n=>caches.keys().then(k=>k.length===1&&k[0]===n),curCache,{timeout:180000});
+   await waitAsync(page, n=>caches.keys().then(k=>k.length===1&&k[0]===n),curCache,{timeout:180000});
    await page.reload();await page.waitForFunction(v=>typeof RELEASE_VERSION==='string'&&RELEASE_VERSION===v&&window.learningPath,curRelease,{timeout:30000});
    await ctx.setOffline(true);await page.reload();await page.waitForFunction(()=>window.learningPath&&learningPath.model,null,{timeout:30000});
    const fin=await appWorks(page);assert.equal(fin.release,curRelease);assert(fin.core&&fin.model&&fin.buttons>0,file+': new release works offline');assert.equal(fin.xp,xp,file+': XP unchanged after the update');

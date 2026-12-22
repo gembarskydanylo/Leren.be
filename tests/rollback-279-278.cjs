@@ -7,6 +7,8 @@
 // today's plan written by 273 are neither synced nor put in a backup file. After rolling forward again the 273 Today, the name
 // and the progress are back.
 // OLD / NEW are git refs (defaults: the 264 merge commit and 800cf79a, the 275 that was live on 27–28.11.2026; NEW=af4002b for the 273 RC); the rollback build is this tree.
+const {waitAsync} = require('./lib/wait-async.cjs'); // TEST-060: waitForFunction does not await a Promise
+const {minutesGrew} = require('./lib/minutes.cjs'); // the learning-time counter may only grow, by no more than the real time
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http'), os = require('node:os'), assert = require('node:assert/strict'), {execSync} = require('node:child_process');
 const repo = path.join(__dirname, '..');
 const OLD = process.env.OLD || '1312d866fdc28c22302ca977c2845f79ef128d1f', BACK = process.env.BACK || '1e940cce0a84e1c379e5dc5b92fa9841d1c50c75';
@@ -39,12 +41,12 @@ const DEVICE_ONLY = ['leren_learner_name', 'leren_today_v1'];
  async function deploy(page, to, navs) {
   root = R[to]; const n0 = navs.length;
   await page.evaluate(() => navigator.serviceWorker.getRegistration().then(r => r.update()));
-  await page.waitForFunction(n => caches.keys().then(k => k.includes(n)), C[to], {timeout: 180000});
+  await waitAsync(page, n => caches.keys().then(k => k.includes(n)), C[to], {timeout: 180000});
   await page.waitForSelector('#updBar', {timeout: 60000}); assert.equal(navs.length, n0, to + ': no automatic reload');
   await page.click('#updBar .btn.primary'); await page.waitForLoadState('load');
   await page.waitForFunction(v => typeof RELEASE_VERSION === 'string' && RELEASE_VERSION === v, C[to].replace(/\D/g, ''), {timeout: 30000});
   await ready(page); await page.waitForTimeout(800);
-  await page.waitForFunction(n => caches.keys().then(k => k.length === 1 && k[0] === n), C[to], {timeout: 30000});
+  await waitAsync(page, n => caches.keys().then(k => k.length === 1 && k[0] === n), C[to], {timeout: 30000});
  }
  const BASE = {poly_ui: 'uk', leren_home_v1: 'path', leren_welcome_seen: 'true', leren_onboarding_language_v1: '1', leren_start_known_v1: 'zero', leren_tour_done: 'true', leren_level_asked: '1'};
  const PROFILES = {
@@ -82,19 +84,19 @@ const DEVICE_ONLY = ['leren_learner_name', 'leren_today_v1'];
    await ctx.route(/^https?:\/\/(?!localhost)/, r => r.abort());
    await page.addInitScript(s => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v) }, P.seed);
    await page.goto(B); await page.waitForFunction(() => navigator.serviceWorker.controller, null, {timeout: 60000}).catch(async () => { await page.reload(); await page.waitForFunction(() => navigator.serviceWorker.controller, null, {timeout: 60000}) });
-   await page.waitForFunction(n => caches.keys().then(k => k.includes(n)), C.old, {timeout: 120000}); await page.reload(); await ready(page);
+   await waitAsync(page, n => caches.keys().then(k => k.includes(n)), C.old, {timeout: 120000}); await page.reload(); await ready(page);
    await P.in264(page); await page.waitForTimeout(300);
    // 264 → 273
    await deploy(page, 'new', navs); await page.waitForFunction(() => window.LerenGuided && window.learningPath, null, {timeout: 20000});
    await P.in273(page); await page.waitForTimeout(500);
-   const before = await snap(page), vb = await visible(page);
+   const t0 = Date.now(), before = await snap(page), vb = await visible(page);
    for (const k of DEVICE_ONLY) assert.ok(before[k], name + ': 273 wrote ' + k);
    assert.match(before.leren_learner_name, name === 'new on 273' ? /Amélie/ : /Марія/, name + ': the name is stored by 273');
    // 275 → hotfix 278
    await deploy(page, 'back', navs);
    const after = await snap(page), va = await visible(page);
    // earned badges may only grow (same rule as the upgrade test): every badge keeps its date, a deserved one may be added
-   const grows = k => { if (k !== 'leren_achievements_v1') return false; try { const a = JSON.parse(before[k]).earned || {}, b = JSON.parse(after[k]).earned || {}; return Object.entries(a).every(([id, d]) => b[id] === d) } catch { return false } };
+   const grows = k => { if (k === 'leren_minutes_v2') return minutesGrew(before[k], after[k], Date.now() - t0); if (k !== 'leren_achievements_v1') return false; try { const a = JSON.parse(before[k]).earned || {}, b = JSON.parse(after[k]).earned || {}; return Object.entries(a).every(([id, d]) => b[id] === d) } catch { return false } };
    const lost = Object.keys(before).filter(k => !CHANGES.test(k) && before[k] !== after[k] && !grows(k));
    if (before.leren_achievements_v1 !== after.leren_achievements_v1 && grows('leren_achievements_v1')) notes.push(name + ': 264 added a deserved badge ' + Object.keys(JSON.parse(after.leren_achievements_v1).earned).filter(id => !(id in (JSON.parse(before.leren_achievements_v1).earned || {}))).join(', '));
    assert.deepEqual(lost.map(k => k + ': ' + String(before[k]).slice(0, 80) + ' → ' + String(after[k]).slice(0, 80)), [], name + ': every key 273 left is kept by the rollback');
