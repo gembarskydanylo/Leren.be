@@ -1553,7 +1553,7 @@ globalThis.addEventListener?.("storage",e=>{
 // A tab that was frozen or in the back/forward cache missed storage events: check once when it is shown again.
 globalThis.addEventListener?.("pageshow",e=>{if(e.persisted)progressRepair()});
 globalThis.document?.addEventListener?.("visibilitychange",()=>{if(document.visibilityState==="visible")progressRepair()});
-// ========== INSIGHTS: skills, active study minutes, daily goal, streak, Peter's advice (logic: modules/insights/core.js) ==========
+// ========== INSIGHTS: skills, active study minutes, daily goal, streak, Lexi's advice (logic: modules/insights/core.js) ==========
 // Progress by skill is kept per course (A1.1 / A1.2): the course of the exam, otherwise the course being studied.
 const examCourse=key=>key==="leren_exam12"?"a12":"a11";
 function skillLog(skill,ok,lv=curLevel){lsSet("leren_skills_v2",LerenMerge.skillAdd(lsGet("leren_skills_v2",{}),DEVICE_ID,lv,skill,ok))}
@@ -1833,10 +1833,10 @@ function topicPickerUI(){
  return labels[uiLang]||labels.uk;
 }
 // Descriptions of pictures for screen readers (and when images do not load), in the interface language.
-const ALT_UI={uk:{peter:"Пітер, персонаж курсу",dafna:"Дафна, персонаж курсу",cat:"Кіт-маскот lerenbe.com",topic:t=>"Ілюстрація до теми «"+t+"»",game:t=>"Ілюстрація до гри «"+t+"»"},
- en:{peter:"Peter, a course character",dafna:"Dafna, a course character",cat:"lerenbe.com cat mascot",topic:t=>"Illustration for the topic “"+t+"”",game:t=>"Illustration for the game “"+t+"”"},
- fr:{peter:"Peter, personnage du cours",dafna:"Dafna, personnage du cours",cat:"Le chat mascotte de lerenbe.com",topic:t=>"Illustration du thème « "+t+" »",game:t=>"Illustration du jeu « "+t+" »"},
- ar:{peter:"بيتر، شخصية في الدورة",dafna:"دافنا، شخصية في الدورة",cat:"القط تميمة lerenbe.com",topic:t=>"رسم توضيحي لموضوع «"+t+"»",game:t=>"رسم توضيحي للعبة «"+t+"»"}};
+const ALT_UI={uk:{cat:"Кіт-маскот lerenbe.com",topic:t=>"Ілюстрація до теми «"+t+"»",game:t=>"Ілюстрація до гри «"+t+"»"},
+ en:{cat:"lerenbe.com cat mascot",topic:t=>"Illustration for the topic “"+t+"”",game:t=>"Illustration for the game “"+t+"”"},
+ fr:{cat:"Le chat mascotte de lerenbe.com",topic:t=>"Illustration du thème « "+t+" »",game:t=>"Illustration du jeu « "+t+" »"},
+ ar:{cat:"القط تميمة lerenbe.com",topic:t=>"رسم توضيحي لموضوع «"+t+"»",game:t=>"رسم توضيحي للعبة «"+t+"»"}};
 const altU=()=>ALT_UI[uiLang]||ALT_UI.uk;
 function topicArt(info){
  const img=el("img","topic-art");LerenFocus.setTopicArt(img,info.image);img.alt=info.title?altU().topic(info.title):"";return img;
@@ -5635,17 +5635,13 @@ function mdRender(){
  card.appendChild(bank);
 }
 
-// ========== ART: characters Peter + Dafna (3 moods, avatar or full body) + scene illustrations ==========
-// characters are illustrated images (img/chars); mood shown with a small overlay
+// ========== ART: the guide Lexi (4 moods) + scene illustrations ==========
 const MOOD_EXTRA=mood=>mood==="wow_"?'<svg class="ch-mood" viewBox="0 0 120 120" aria-hidden="true"><path d="M14 26l3 7 7 3-7 3-3 7-3-7-7-3 7-3zM102 14l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#FDDA24" stroke="#fff" stroke-width="1.5"/></svg>':mood==="think"?'<svg class="ch-mood" viewBox="0 0 120 120" aria-hidden="true"><circle cx="100" cy="28" r="4" fill="#fff"/><circle cx="108" cy="14" r="6.5" fill="#fff"/></svg>':"";
-const MOOD_FILE={happy:"",wow:"-wow",think:"-think",sad:"-sad"};
-const CHAR_IMG=(id,mood,full)=>`<span class="ch-ph ch-${id} m-${mood}${full?" full":""}"><img src="img/chars/${id}${full?"-card":(MOOD_FILE[mood]||"")}.webp" alt="${altU()[id]||""}" decoding="async" draggable="false">${full?"":MOOD_EXTRA(mood)}</span>`;
-const PETER_SVG=(mood,full)=>CHAR_IMG("peter",mood,full);
-const DAFNA_SVG=(mood,full)=>CHAR_IMG("dafna",mood,full);
-// --- chosen character (Peter is the default guide) ---
-const CHARS={peter:{n:"Peter",u:"Пітер",a:"بيتر",m:true,svg:PETER_SVG},dafna:{n:"Dafna",u:"Дафна",a:"دافنا",m:false,svg:DAFNA_SVG}};
-const charId=()=>{const c=lsGet("leren_char","peter");if(c==="lotte"){lsSet("leren_char","dafna");return "dafna"}return CHARS[c]?c:"peter"};
-const curChar=()=>CHARS[charId()];
+// 304 (owner): Lexi is the only guide. Peter and Dafna are gone from the games and texts; their recordings stay as Lexi's voices
+// (leren_rec_voice: male by default). A saved leren_char is left alone — it only ever picked the picture and the name.
+const LEXI_MOOD={happy:"greeting",wow:"correct",think:"thinking",sad:"support"};
+const LEXI_SVG=mood=>`<span class="ch-ph ch-lexi m-${mood}"><img src="./img/lexi/states/${LEXI_MOOD[mood]||"greeting"}.webp" alt="Lexi" decoding="async" draggable="false">${MOOD_EXTRA(mood)}</span>`;
+const curChar=()=>({n:"Lexi",u:"Lexi",a:"Lexi",m:false,svg:LEXI_SVG});
 const charSvg=(mood,full)=>curChar().svg(mood||"happy",full);
 // text templates: {N}=name (nl/en/fr), {Nu}=Ukrainian name, {Na}=Arabic name, {male|female}
 const cx=t=>{if(typeof t!=="string")return t;const c=curChar();return t.replace(/\{([^{}|]*)\|([^{}|]*)\}/g,(_,m,f)=>c.m?m:f).replace(/\{Nu\}/g,c.u).replace(/\{Na\}/g,c.a).replace(/\{N\}/g,c.n)};
@@ -5696,18 +5692,18 @@ const sceneArt=id=>`<svg class="sc-art" viewBox="0 0 320 160" preserveAspectRati
 const SCENES=[
  {id:"cafe",icon:"☕",uk:"У кафе",en:"At the café",role:{uk:"{Nu} — бариста",en:"{N} is the barista"},turns:[
   ["Goedemorgen! Wat wil je drinken?","Доброго ранку! Що будеш пити?","Good morning! What would you like to drink?",[
-   ["Ik wil graag een koffie.",1],["Ik ben acht jaar.",0,"Це відповідь на «Скільки тобі років?». Тут питають, що ти будеш пити.","That answers “How old are you?”. {He|She} asks what you want to drink."],["Waar is het station?",0,"Це питання про дорогу. Відповідай, що хочеш випити: «Ik wil graag een koffie.»","That's asking for directions. Say what you'd like to drink."]]],
+   ["Ik wil graag een koffie.",1],["Ik ben acht jaar.",0,"Це відповідь на «Скільки тобі років?». Тут питають, що ти будеш пити.","That answers “How old are you?”. Lexi asks what you want to drink."],["Waar is het station?",0,"Це питання про дорогу. Відповідай, що хочеш випити: «Ik wil graag een koffie.»","That's asking for directions. Say what you'd like to drink."]]],
   ["Met melk of zonder melk?","З молоком чи без?","With or without milk?",[
    ["Met melk, alstublieft.",1],["Ja, melk.",0,"«Так» не підходить: питання «з чи без». Кажи «Met melk» або «Zonder melk».","“Yes” doesn't fit an either/or question. Say “Met melk” or “Zonder melk”."],["Ik melk graag.",0,"«melk» — іменник, не дієслово. Правильно: «Met melk, alstublieft.»","“melk” is a noun, not a verb."]]],
   ["Klein of groot?","Маленьку чи велику?","Small or large?",[
    ["Groot, graag.",1],["Ik heb groot.",0,"Так не кажуть. Досить одного слова: «Groot, graag.»","Not natural. Just say “Groot, graag.”"],["Twee uur.",0,"Це про час. Тут питають розмір.","That's about time, not size."]]],
   ["Dat is drie euro twintig.","Це три євро двадцять.","That's three euros twenty.",[
-   ["Kan ik met de kaart betalen?",1],["Hoeveel kost het?",0,"Ціну вже назвали: €3,20. Можна спитати про оплату карткою.","{He|She} already told you the price."],["Ik heet Olena.",0,"Тут не знайомляться — треба розплатитися.","This isn't an introduction — you need to pay."]]],
+   ["Kan ik met de kaart betalen?",1],["Hoeveel kost het?",0,"Ціну вже назвали: €3,20. Можна спитати про оплату карткою.","Lexi already told you the price."],["Ik heet Olena.",0,"Тут не знайомляться — треба розплатитися.","This isn't an introduction — you need to pay."]]],
   ["Natuurlijk. Alstublieft, je koffie!","Звісно. Ось твоя кава!","Of course. Here's your coffee!",[
    ["Dank u wel! Een fijne dag!",1],["Graag gedaan.",0,"«Graag gedaan» — відповідь на «дякую». Тут дякуєш ти: «Dank u wel!»","“Graag gedaan” replies to thanks. Here you say thank you."],["Goedenacht!",0,"«Goedenacht» кажуть перед сном. Зараз ранок: «Een fijne dag!»","“Goedenacht” is for bedtime."]]]]},
  {id:"super",icon:"🛒",uk:"У супермаркеті",en:"At the supermarket",role:{uk:"{Nu} працює в магазині",en:"{N} works in the shop"},turns:[
   ["Goedendag! Kan ik u helpen?","Добрий день! Вам допомогти?","Hello! Can I help you?",[
-   ["Ja, graag. Waar is de melk?",1],["Ja, ik ben moe.",0,"Відповідь не про покупки. Спитай, де товар: «Waar is de melk?»","Not about shopping. Ask where something is."],["Nee, ik woon in Gent.",0,"Тебе питають про допомогу в магазині, а не про місто.","{He|She}'s offering help, not asking where you live."]]],
+   ["Ja, graag. Waar is de melk?",1],["Ja, ik ben moe.",0,"Відповідь не про покупки. Спитай, де товар: «Waar is de melk?»","Not about shopping. Ask where something is."],["Nee, ik woon in Gent.",0,"Тебе питають про допомогу в магазині, а не про місто.","That is an offer of help, not asking where you live."]]],
   ["De melk staat in rij vier, naast de kaas.","Молоко в четвертому ряду, поруч із сиром.","The milk is in aisle four, next to the cheese.",[
    ["Dank u. En het brood?",1],["Wat is rij?",0,"«rij» — ряд. Краще подякуй і спитай про наступний товар.","“rij” means aisle/row."],["Ik wil rij vier.",0,"Так не кажуть. Подякуй: «Dank u.»","Not natural here."]]],
   ["Het brood ligt daar, bij de ingang.","Хліб там, біля входу.","The bread is over there, by the entrance.",[
@@ -5716,7 +5712,7 @@ const SCENES=[
    ["Nee, ik heb geen klantenkaart.",1],["Nee, ik heb niet klantenkaart.",0,"З іменником заперечення — «geen», не «niet»: «ik heb geen klantenkaart».","With nouns use “geen”, not “niet”."],["Ja, ik heet klantenkaart.",0,"«heet» — звати. Відповідай «Ja, ik heb…» або «Nee, ik heb geen…».","“heet” means “to be called”."]]],
   ["Geen probleem. Een fijne dag nog!","Без проблем. Гарного дня!","No problem. Have a nice day!",[
    ["Dank u, u ook!",1],["Goedemorgen!",0,"«Goedemorgen» кажуть при зустрічі. На прощання: «Dank u, u ook!»","That's a greeting, not a goodbye."],["Ik ook dag.",0,"Так не кажуть. Правильно: «U ook!» — «Вам теж!»","Say “U ook!” — “You too!”."]]]]},
- {id:"huisarts",icon:"🩺",uk:"У лікаря",en:"At the GP",role:{uk:"{Nu} — {асистент|асистентка} лікаря",en:"{N} assists the doctor"},turns:[
+ {id:"huisarts",icon:"🩺",uk:"У лікаря",en:"At the GP",role:{uk:"{Nu} допомагає лікарю",en:"{N} assists the doctor"},turns:[
   ["Goedemorgen. Wat is het probleem?","Доброго ранку. Що сталося?","Good morning. What's the problem?",[
    ["Ik heb keelpijn en ik hoest.",1],["Ik heb een probleem auto.",0,"Ти в лікаря — скажи, що болить: «Ik heb keelpijn».","You're at the doctor's — say what hurts."],["Het probleem is morgen.",0,"Не має сенсу. Розкажи про симптоми.","That doesn't make sense. Describe your symptoms."]]],
   ["Sinds wanneer bent u ziek?","З якого часу ви хворієте?","Since when have you been ill?",[
@@ -5727,15 +5723,15 @@ const SCENES=[
    ["Moet ik naar de apotheek?",1],["Ik schrijf zelf.",0,"Рецепт виписує лікар. Спитай, куди з ним іти.","The doctor writes it. Ask where to go."],["Hoeveel kost de keel?",0,"😄 Горло не продається. Спитай про аптеку.","😄 Throats aren't for sale."]]],
   ["Ja. En blijf twee dagen thuis. Beterschap!","Так. І два дні побудьте вдома. Одужуйте!","Yes. And stay home for two days. Get well!",[
    ["Dank u, dokter. Tot ziens!",1],["Beterschap, dokter!",0,"«Beterschap» кажуть хворому, а хворий тут ти 🙂","You say that to a sick person — that's you 🙂"],["Ik ga morgen werken.",0,"Лікар сказав два дні вдома.","The doctor said two days at home."]]]]},
- {id:"apotheek",icon:"💊",uk:"В аптеці",en:"At the pharmacy",role:{uk:"{Nu} — {фармацевт|фармацевтка}",en:"{N} is the pharmacist"},turns:[
+ {id:"apotheek",icon:"💊",uk:"В аптеці",en:"At the pharmacy",role:{uk:"{Nu} працює в аптеці",en:"{N} is the pharmacist"},turns:[
   ["Goedemiddag, zeg het maar.","Добрий день, слухаю вас.","Good afternoon, how can I help?",[
    ["Ik heb hoofdpijn. Hebt u iets tegen hoofdpijn?",1],["Ik heb een hoofd.",0,"Звісно, у всіх є голова 😄 «hoofdpijn» — головний біль.","Everyone has a head 😄 “hoofdpijn” is headache."],["Hoe laat is het?",0,"В аптеці кажуть, що болить: «Ik heb hoofdpijn.»","Say what hurts."]]],
   ["Hoelang hebt u al hoofdpijn?","Як довго у вас болить голова?","How long have you had a headache?",[
-   ["Sinds gisteren.",1],["Morgen.",0,"«morgen» — завтра. Біль уже є, тож «sinds gisteren» — з учора.","“morgen” means tomorrow."],["Twee euro.",0,"Питають про час, а не ціну.","{He|She}'s asking about time, not price."]]],
+   ["Sinds gisteren.",1],["Morgen.",0,"«morgen» — завтра. Біль уже є, тож «sinds gisteren» — з учора.","“morgen” means tomorrow."],["Twee euro.",0,"Питають про час, а не ціну.","The question is about time, not price."]]],
   ["Hebt u ook koorts?","У вас ще й температура?","Do you also have a fever?",[
    ["Nee, ik heb geen koorts.",1],["Nee, ik ben geen koorts.",0,"Температуру «маєш», а не «є»: «ik heb geen koorts».","Use “hebben” with koorts."],["Ja, ik ben blij.",0,"«blij» — радий. Відповідай про температуру.","“blij” means happy."]]],
   ["Neem deze tabletten, twee keer per dag.","Приймайте ці таблетки двічі на день.","Take these tablets twice a day.",[
-   ["Voor of na het eten?",1],["Twee keer per jaar?",0,"{Nu} {сказав|сказала} «per dag» — на день. Можна спитати, до чи після їжі.","{He|She} said per day."],["Ik eet geen tabletten graag.",0,"Краще спитай, як приймати: «Voor of na het eten?»","Better ask how to take them."]]],
+   ["Voor of na het eten?",1],["Twee keer per jaar?",0,"{Nu} каже: «per dag» — на день. Можна спитати, до чи після їжі.","Lexi said per day."],["Ik eet geen tabletten graag.",0,"Краще спитай, як приймати: «Voor of na het eten?»","Better ask how to take them."]]],
   ["Na het eten. Beterschap!","Після їжі. Одужуйте!","After meals. Get well soon!",[
    ["Dank u wel. Tot ziens!",1],["Beterschap!",0,"«Beterschap» кажуть хворому. Ти відповідаєш: «Dank u wel!»","You say that to someone who's ill."],["Ik ben beter dan jij.",0,"Це грубо 😅 Подякуй: «Dank u wel.»","That's rude 😅"]]]]},
  {id:"gemeente",icon:"🏛️",uk:"У комуні",en:"At the town hall",role:{uk:"{Nu} працює в комуні",en:"{N} works at the town hall"},turns:[
@@ -5757,14 +5753,14 @@ const SCENES=[
   ["Dat is achttien euro veertig.","Це вісімнадцять євро сорок.","That's eighteen euros forty.",[
    ["Hier is mijn kaart.",1],["Achttien? Dat is mijn leeftijd!",0,"Мило, але треба заплатити 🙂","Cute, but you need to pay 🙂"],["Ik betaal morgen.",0,"Квиток оплачують зараз.","You pay now."]]],
   ["Uw trein vertrekt om 10.15 uur van spoor 3.","Ваш потяг відправляється о 10:15 з колії 3.","Your train leaves at 10:15 from platform 3.",[
-   ["Spoor drie? Dank u.",1],["Om tien uur vijftien slaap ik.",0,"Перепитай колію: «Spoor drie?»","Check the platform instead."],["Waar is spoor tien?",0,"{Nu} {сказав|сказала} колія 3, а 10:15 — це час.","Platform 3; 10:15 is the time."]]],
+   ["Spoor drie? Dank u.",1],["Om tien uur vijftien slaap ik.",0,"Перепитай колію: «Spoor drie?»","Check the platform instead."],["Waar is spoor tien?",0,"{Nu} каже: колія 3, а 10:15 — це час.","Platform 3; 10:15 is the time."]]],
   ["Ja, spoor drie. Goede reis!","Так, колія три. Щасливої дороги!","Yes, platform three. Have a good trip!",[
    ["Dank u, tot ziens!",1],["Goede reis!",0,"Так кажуть тому, хто їде. Ти дякуєш: «Dank u!»","You say that to the traveller."],["Ik reis goed.",0,"Просто подякуй: «Dank u, tot ziens!»","Just say thanks."]]]]},
- {id:"buren",icon:"🏡",uk:"{Новий сусід|Нова сусідка}",en:"The new neighbour",role:{uk:"{Nu} — {твій сусід|твоя сусідка}",en:"{N} is your neighbour"},turns:[
-  ["Hallo! Ik ben {N}, je nieuwe {buurman|buurvrouw}.","Привіт! Я {Nu}, {твій новий сусід|твоя нова сусідка}.","Hi! I'm {N}, your new neighbour.",[
-   ["Hallo {N}! Ik ben Danylo. Aangenaam.",1],["Hallo, ik ben {buurman|buurvrouw}.",0,"«{buurman|buurvrouw}» — це {він|вона}. Ти називаєш своє ім’я.","{He|She}'s the neighbour; say your name."],["Ik heb buren.",0,"Привітайся й назви ім’я: «Ik ben …»","Greet {him|her} and say your name."]]],
+ {id:"buren",icon:"🏡",uk:"Сусіди",en:"The neighbours",role:{uk:"{Nu} живе поруч",en:"{N} lives next door"},turns:[
+  ["Welkom in de buurt!","Вітаємо в нашому районі!","Welcome to the neighbourhood!",[
+   ["Ik heet Danylo.",1],["Hallo, ik ben buurman.",0,"«buurman» — це сусід, а не ім’я. Назви своє ім’я.","“Buurman” means neighbour; say your name."],["Ik heb buren.",0,"Привітайся й назви ім’я: «Ik ben …»","Say hello and give your name."]]],
   ["Woon je hier al lang?","Ти давно тут живеш?","Have you lived here long?",[
-   ["Nee, ik woon hier sinds maart.",1],["Nee, ik woon hier lang.",0,"«Ні, я живу тут довго» — суперечність. Скажи, з якого часу: «sinds maart».","That contradicts itself."],["Ik woon in een huis.",0,"Питають, як давно. Відповідай з «sinds».","{He|She} asks how long."]]],
+   ["Nee, ik woon hier sinds maart.",1],["Nee, ik woon hier lang.",0,"«Ні, я живу тут довго» — суперечність. Скажи, з якого часу: «sinds maart».","That contradicts itself."],["Ik woon in een huis.",0,"Питають, як давно. Відповідай з «sinds».","Lexi asks how long."]]],
   ["Leuk! Waar kom je vandaan?","Класно! Звідки ти?","Nice! Where are you from?",[
    ["Ik kom uit Oekraïne.",1],["Ik kom naar Oekraïne.",0,"Звідки — «uit»: «Ik kom uit Oekraïne.»","Use “uit” for origin."],["Ik ben Oekraïne.",0,"Ти не країна 🙂 «Ik kom uit Oekraïne» або «Ik ben Oekraïner».","You're not a country 🙂"]]],
   ["Heb je zin om zaterdag koffie te drinken?","Хочеш у суботу випити кави?","Would you like to have coffee on Saturday?",[
@@ -6665,7 +6661,7 @@ const UPD_UI={uk:{t:"Вийшла нова версія застосунку",ve
  ar:{t:"يتوفر إصدار جديد من التطبيق",ver:"الإصدار",go:"تحديث",done:"✓ تم تحديث التطبيق إلى الإصدار "}};
 const updU=()=>UPD_UI[uiLang]||UPD_UI.uk;
 // Keep the announcement available after updating, including users who already installed v87.
-const RELEASE_VERSION="303";
+const RELEASE_VERSION="304";
 // The release whose notes RELEASE_UI describes. A small update keeps the notes of the last bigger one: whoever already
 // saw those notes is not shown them again.
 const RELEASE_NOTES_VERSION="176";

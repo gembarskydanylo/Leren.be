@@ -62,7 +62,7 @@ const OLD_TEACHER = /Обери вчителя|Choose your teacher|Choisis ton p
     if (await page.evaluate(() => recVoice()) !== 'm') bad.push('migration ran again and undid the learner\'s voice choice');
     if (await ls(page, 'leren_char') !== 'dafna') bad.push('the story character changed with the voice');
    }
-   if (name === 'older lotte' && await ls(page, 'leren_char') === 'lotte' && await page.evaluate(() => charId()) !== 'dafna') bad.push('lotte is no longer read as dafna');
+   if (await page.evaluate(() => curChar().n) !== 'Lexi') bad.push(name + ': the guide is not Lexi'); // 304 (owner): Lexi is the only guide, whatever character was saved
    if (name === 'progress untouched' && await ls(page, 'poly_score') !== 1234) bad.push('migration changed the XP (' + await ls(page, 'poly_score') + ')');
    if (name === 'empty voice + dafna + device voice forced' && await ls(page, 'leren_voice_force_tts') !== true) bad.push('migration changed the device-voice choice');
    if (errors.length) bad.push('migration «' + name + '»: page errors ' + errors.join(' / ').slice(0, 160));
