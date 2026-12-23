@@ -13,7 +13,7 @@ const note = (n, at) => { assert(Array.isArray(n) && N[n[0]], at + ': unknown re
 for (const [k, v] of Object.entries(N)) { four(v, 'reason ' + k); const p = v.map(x => [...new Set(x.match(/\{\d\}/g) || [])].sort().join()); assert(p.every(x => x === p[0]), 'reason ' + k + ': the same words in every language') }
 
 // ---- lessons
-assert.deepEqual(L.map(l => l.id), ['zijn', 'hebben', 'pron', 'pres', 'order', 'inv', 'wh', 'yn', 'short', 'neg', 'art', 'plural'], 'the ten lessons of the first module and the later ones, ids never change');
+assert.deepEqual(L.map(l => l.id), ['zijn', 'hebben', 'pron', 'pres', 'order', 'inv', 'wh', 'yn', 'short', 'neg', 'art', 'plural', 'poss'], 'the ten lessons of the first module and the later ones, ids never change');
 const seenEx = new Map(), seenQ = new Map(), count = {}; let examples = 0, exercises = 0;
 const once = (map, k, at) => { assert(!map.has(k), at + ' repeats ' + map.get(k) + ': ' + k); map.set(k, at) };
 for (const l of L) {
@@ -65,6 +65,11 @@ assert.equal(C.typed('wekt', 'werkt', ['werk', 'werken']), 'close'); assert.equa
  const PL = new Map(); for (const e of JSON.parse(fs.readFileSync(path.join(root, 'dict/nl.json'), 'utf8'))) if (e.p === 'n' && e.pl) PL.set(e.w, e.pl); const pl = L.find(l => l.id === 'plural');
  const pairs = [...pl.table.map(r => r.map(x => x.split(' ')[1])), ...L.flatMap(l => [...l.bad.map(b => b.slice(2)), ...l.q.map(q => q[3])]).filter(n => Array.isArray(n) && /^pl(en|s|apo|one|double|z|irr)$/.test(n[0])).map(n => n.slice(1)), ...[...pl.rule[1].matchAll(/(\p{L}+) → ([\p{L}’]+)/gu), ...pl.tip[1].matchAll(/(\p{L}+) → ([\p{L}’]+)/gu)].map(m => [m[1], m[2]])];
  assert(pairs.length >= 25, 'plurals checked: ' + pairs.length); for (const [a, b] of pairs) assert.equal(C.norm(b), C.norm(PL.get(a)), 'plural of ' + a);
+ // ons / onze: ons only before a singular het-word (dictionary); the marked mistakes and the regional example are not scanned
+ const D = new Map(), many = new Set(); for (const e of JSON.parse(fs.readFileSync(path.join(root, 'dict/nl.json'), 'utf8'))) if (e.p === 'n') { D.set(e.w, e.g); if (e.pl) many.add(e.pl) } let ours = 0;
+ const po = L.find(l => l.id === 'poss'), good = [po.tip[1], ...po.ex.map(e => e[0]), ...po.bad.map(b => b[1]), ...po.q.flatMap(q => q[0] === 'b' ? [text(q[1])] : q[0] === 's' ? [q[2]] : 'cg'.includes(q[0]) ? [q[1].replace('___', q[2].split('|')[0])] : [q[1]])];
+ for (const s of good) for (const m of s.matchAll(/\b(ons|onze) (\p{L}+)(?: (\p{L}+))?/giu)) { const w = [m[2], m[3]].find(x => D.has(x) || many.has(x)); if (!w) continue; ours++; assert.equal(m[1].toLowerCase(), D.has(w) && D.get(w).includes('het') && !many.has(w) ? 'ons' : 'onze', s) } assert(ours >= 8, 'ons / onze checked: ' + ours);
+ console.log('PASS: ' + ours + ' times ons / onze agree with the dictionary');
  console.log('PASS: ' + pairs.length + ' plurals agree with the dictionary; ' + checked.size + ' nouns with de / het agree with the dictionary') }
 
 // ---- verbs

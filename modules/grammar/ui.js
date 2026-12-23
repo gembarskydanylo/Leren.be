@@ -43,8 +43,8 @@
  const node=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
  const nl=(t,c,x)=>{const e=node(t,c,x);e.lang='nl';e.dir='ltr';return e};
  // Prose with Dutch in it: inside Arabic every Dutch run (also «A → B») is its own left-to-right island.
- const LATIN=/([A-Za-zÀ-ÿ’'-][A-Za-zÀ-ÿ’' ,→…/-]*[A-Za-zÀ-ÿ’…][?!]?|[A-Za-zÀ-ÿ])/;
- const prose=(t,c,x,rtl)=>{x=String(x).replace(/ → /g,'\u00a0→\u00a0');const e=node(t,c);if(!rtl)e.textContent=x;else String(x).split(LATIN).forEach((s,i)=>s&&e.append(i%2?nl('bdi','',s):s));return e};
+ const LATIN=/([A-Za-zÀ-ÿ’'-][A-Za-zÀ-ÿ’' \u00a0,→…/-]*[A-Za-zÀ-ÿ’…][?!]?|[A-Za-zÀ-ÿ])/;
+ const prose=(t,c,x,rtl)=>{x=String(x).replace(/ → /g,'\u00a0→\u00a0');const e=node(t,c);if(!rtl)e.textContent=x;else String(x).split(LATIN).forEach((t,i)=>t&&e.append(i%2?nl('bdi','',t):t.replace(/→/g,'←')));return e};
  const shuffle=a=>globalThis.LerenSmart.shuffle(a);
  let stage=null,live=null;
 
@@ -80,7 +80,7 @@
   const t=(k,...a)=>fill(COPY[k][ui],a),tr=a=>Array.isArray(a)?a[ex]||a[1]:String(a||'');
   const P=(t0,c,x)=>prose(t0,c,x,ex===3);
   // A reason, with the Dutch words isolated (Arabic text around them stays in order).
-  const why=(n,c='gc-why')=>{const p=node('p',c);if(!n||!NOTES[n[0]])return p;NOTES[n[0]][ex].split(/(\{\d\})/).forEach(s=>{const m=/^\{(\d)\}$/.exec(s);if(m)p.append(nl('bdi','',n[+m[1]+1]));else if(s)p.append(s)});return p};
+  const why=(n,c='gc-why')=>{const p=node('p',c);if(!n||!NOTES[n[0]])return p;NOTES[n[0]][ex].split(/(\{\d\})/).forEach(s=>{const m=/^\{(\d)\}$/.exec(s);if(m)p.append(nl('bdi','',n[+m[1]+1]));else if(s)p.append(...(ex===3?[...prose('p','',s,true).childNodes]:[s]))});return p};
   const load=()=>{try{return C.clean(JSON.parse(bridge.storage.getItem(KEY)||'null'))}catch{return C.clean(null)}};
   const save=s=>{try{bridge.storage.setItem(KEY,JSON.stringify(s));bridge.saved?.();return true}catch{return false}};
   // Written after every answer, on top of what another tab may have stored.

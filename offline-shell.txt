@@ -52,7 +52,7 @@
 <link rel="preload" as="script" href="./modules/learning-path/ui.js?v=306">
 <link rel="preload" as="script" href="./modules/dialogues/translations.js?v=177">
 <link rel="preload" as="script" href="./course-curriculum.js?v=301">
-<link rel="preload" as="script" href="./app.js?v=306">
+<link rel="preload" as="script" href="./app.js?v=307">
 <link rel="preload" as="script" href="./modules/exam/exam-core.js?v=306">
 <link rel="preload" as="script" href="./modules/exam/exam11.js?v=305">
 <link rel="preload" as="script" href="./modules/exam/exam12-data.js?v=173">
@@ -1459,7 +1459,7 @@ header .hdr-btn{min-width:44px;min-height:44px}main>header .hdr-stats .streak-pi
 <script src="./modules/learning-path/ui.js?v=306"></script>
 <script src="./modules/dialogues/translations.js?v=177"></script>
 <script src="./course-curriculum.js?v=301"></script>
-<script src="./app.js?v=306"></script>
+<script src="./app.js?v=307"></script>
   <div class="modes-wrapper" id="modeButtons"></div>
    <script src="./modules/exam/exam-core.js?v=306" defer></script>
 <script src="./modules/exam/exam11.js?v=305" defer></script>
