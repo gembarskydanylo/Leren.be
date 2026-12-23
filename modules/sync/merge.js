@@ -85,6 +85,10 @@
   if(lt||ct)o.t=Math.max(lt,ct);return o}
  function wordsMerge(b,l,c){const B=obj(b)?b:{},L=obj(l)?l:{},C=obj(c)?c:{},o={};for(const id of new Set([...Object.keys(L),...Object.keys(C)]))if(SAFE(id)){const v=wordMerge(B[id],L[id],C[id]);if(obj(v))o[id]=v}return o}
 
+ // ---------------- Grammar (leren_grammar_v1): the best result of a lesson wins, exercises merge like word cards
+ function grammarMerge(b,l,c){if(!obj(l))return c;if(!obj(c))return l;const o={v:1,l:{},x:wordsMerge(obj(b)?b.x:{},l.x,c.x)},P=obj(l.l)?l.l:{},Q=obj(c.l)?c.l:{};
+  for(const id of new Set([...Object.keys(P),...Object.keys(Q)]))if(SAFE(id)){const p=P[id],q=Q[id];if(!obj(p)||!obj(q)){if(obj(p)||obj(q))o.l[id]=obj(p)?p:q;continue}const top=int(q.b)>int(p.b)?q:p;o.l[id]={...top,t:Math.max(int(p.t),int(q.t))}}
+  return o}
  // ---------------- Route (leren_path_v1)
  function setMerge(b,l,c){const key=JSON.stringify,bs=new Set((Array.isArray(b)?b:[]).map(key)),L=Array.isArray(l)?l:[],C=Array.isArray(c)?c:[],ls=new Set(L.map(key)),cs=new Set(C.map(key)),out=[],seen=new Set();
   for(const x of [...L,...C]){const k=key(x);if(seen.has(k))continue;seen.add(k);if(bs.has(k)&&(!ls.has(k)||!cs.has(k)))continue;out.push(x)}return out} // removed on one side (fixed mistake) stays removed
@@ -115,6 +119,7 @@
  const RULES={
   leren_xp_v2:(b,l,c)=>xpMerge(l,c),leren_minutes_v2:(b,l,c)=>minutesMerge(l,c),leren_skills_v2:(b,l,c)=>skillsMerge(l,c),leren_slips_v2:(b,l,c)=>slipsMerge(l,c),
   poly_progress:wordsMerge,leren_path_v1:pathMerge,poly_streak:(b,l,c)=>streakMerge(l,c),leren_achievements_v1:(b,l,c)=>achievementsMerge(l,c),
+  leren_grammar_v1:grammarMerge, // EDU-001
   leren_week:(b,l,c)=>weekMerge(l,c),leren_exam11:examMerge,leren_exam12:examMerge};
  // A course in another language keeps its results under the same key with a language suffix (leren_path_v1@en,
  // modules/courses/registry.js); it merges and is checked by the rule of the base key. Dutch keys have no suffix.
@@ -142,6 +147,7 @@
   leren_path_rewards_v1:v=>obj(v)&&Object.values(v).every(x=>Number.isInteger(x)&&x>=0),
   leren_achievements_v1:v=>obj(v)&&obj(v.earned)&&Object.values(v.earned).every(x=>typeof x==='string'&&!Number.isNaN(Date.parse(x))),
   poly_streak:v=>obj(v)&&(v.n===undefined||Number.isFinite(v.n))&&(v.last===undefined||typeof v.last==='string'),
+  leren_grammar_v1:v=>obj(v)&&(v.l===undefined||obj(v.l))&&(v.x===undefined||obj(v.x)),
   leren_exam11:v=>obj(v)&&(v.best===undefined||obj(v.best)),leren_exam12:v=>obj(v)&&(v.best===undefined||obj(v.best)),
   leren_xp_v2:v=>obj(v)&&Number.isFinite(v.base??0)&&(v.g===undefined||obj(v.g))&&(v.d===undefined||obj(v.d)),
   leren_minutes_v2:v=>obj(v)&&obj(v.dev),leren_skills_v2:v=>obj(v)&&obj(v.dev),leren_slips_v2:v=>obj(v)&&obj(v.dev),

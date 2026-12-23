@@ -361,6 +361,9 @@
    if(bridge.tests)b(L.tests,()=>bridge.tests(),'tests');b(L.free,()=>{bridge.stop();bridge.free()},'free');
    if(model.mistakes().length)b(L.mistakes,()=>{model.beginReview();go('lesson')},'mistakes');
    root.appendChild(row);
+   if(bridge.grammar){ // EDU-001: the learning centre (grammar, sentences, verbs) right after the learn actions
+    const G={uk:['Граматика й речення','10 уроків, конструктор речень, 23 дієслова'],en:['Grammar and sentences','10 lessons, a sentence builder, 23 verbs'],fr:['Grammaire et phrases','10 leçons, construction de phrases, 23 verbes'],ar:['القواعد والجمل','10 دروس، تكوين الجمل، 23 فعلًا']}[lang],c=button('',()=>{bridge.stop();bridge.grammar()},'lp-grammar'),x=node('span');
+    c.dataset.learn='grammar';const i=node('span','lp-grammar-ic','🧩');i.setAttribute('aria-hidden','true');x.append(node('strong','',G[0]),node('small','',G[1]));c.append(i,x);root.appendChild(c)}
   }
   function openMap(ch=null){mapChapter=ch;if(ch)mapLevel=course.chapters.find(c=>c.id===ch)?.level||mapLevel;go('map')}
   function topicTile(ch){const stats=model.stats(ch.id);return LerenFocus.topic({chapter:ch,title:title(ch),lang,...stats,done:stats.done,total:stats.total,current:model.recommended()?.chapter===ch.id,onOpen:()=>openMap(ch.id)})}

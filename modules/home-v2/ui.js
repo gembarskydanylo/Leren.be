@@ -48,7 +48,7 @@
  // Interface language: a compact copy of the app's own picker; choosing here changes the original (same logic).
  function langSelect(t) {
   const src = document.getElementById('uiLangPicker'); if (!src) return null;
-  const wrap = el('label', 'hv-lang'), sel = el('select'); wrap.append(el('span', 'hv-lang-label', t.lang), sel);
+  const wrap = el('label', 'hv-lang'), sel = el('select'); sel.name = 'home-language'; wrap.append(el('span', 'hv-lang-label', t.lang), sel);
   for (const o of src.options) { const c = el('option', '', o.textContent); c.value = o.value; sel.append(c) }
   sel.value = src.value; sel.onchange = () => { src.value = sel.value; src.dispatchEvent(new Event('change', {bubbles: true})) };
   return wrap;

@@ -165,7 +165,7 @@ setTimeout(()=>{
   // ---- 8. Sync exclusion and offline assets
   assert(/"leren_path_talk_v1"[,\]]/.test(script),'conversation transcripts stay out of account sync');
   const sw=read('sw.js'),cache=JSON.parse(sw.match(/const APP_FILES = (\[[^;]+\]);/)[1]),idx=read('index.html');
-  for(const f of ['content','engine','lessons','core','ui']){const u='./modules/lesson-conversation/'+f+'.js?v='+(f==='ui'?'301':'292');assert(cache.includes(u),'offline: '+u);assert(idx.includes('src="'+u+'"'),'index: '+u)}
+  for(const f of ['content','engine','lessons','core','ui']){const u='./modules/lesson-conversation/'+f+'.js?v='+(f==='ui'?'306':'292');assert(cache.includes(u),'offline: '+u);assert(idx.includes('src="'+u+'"'),'index: '+u)}
   assert(idx.indexOf('content.js?v=292"></script>')<idx.indexOf('engine.js?v=292"></script>')&&idx.indexOf('engine.js?v=292"></script>')<idx.indexOf('lessons.js?v=292"></script>')&&idx.indexOf('lessons.js?v=292"></script>')<idx.indexOf('core.js?v=292"></script>'),'load order content → engine → lessons → core → ui');
   console.log('PASS lesson-conversation (release 292):\n - '+report.join('\n - '));
  }catch(e){console.error(e);process.exit(1)}

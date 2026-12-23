@@ -163,7 +163,7 @@ function ask(){
   shuffle(it.o).forEach(o=>{const b=el("button","opt");b.type="button";b.appendChild(it.nlOpts||it.text||it.dlg||it.gap?nl(o):el("span","",o));b.onclick=()=>answer(o===it.ok,b,box);box.appendChild(b)});
   c.appendChild(box);
  }else if(it.kind==="type"){
-  const f=el("form","g-type ex-typef"),inp=el("input");inp.type="text";inp.autocomplete="off";inp.setAttribute("autocapitalize","off");inp.setAttribute("spellcheck","false");inp.lang="nl";inp.placeholder=X().typePl;
+  const f=el("form","g-type ex-typef"),inp=el("input");inp.type="text";inp.name="answer";inp.autocomplete="off";inp.setAttribute("autocapitalize","off");inp.setAttribute("spellcheck","false");inp.lang="nl";inp.placeholder=X().typePl;
   const b=el("button","btn primary",u.check);b.type="submit";f.append(inp,b);
   f.onsubmit=e=>{e.preventDefault();const v=inp.value.trim().toLowerCase().replace(/[’`´]/g,"'");if(!v)return;inp.disabled=true;const ok=it.acc.some(a=>a.toLowerCase().replace(/[’]/g,"'")===v);inp.classList.add(ok?"ok":"bad");answer(ok,null,f)};
   c.appendChild(f);setTimeout(()=>{try{inp.focus()}catch(e){}},50);
@@ -233,7 +233,7 @@ function write(w,back){
  if(w.card){const box=el("div","ex-text ex-card");box.appendChild(nl(w.card));if(UKON()&&w.card_uk){const d2=el("details","ex-trbox");d2.append(el("summary","","🇺🇦 Переклад"),trEl(w.card_uk,"p"));box.appendChild(d2)}c.appendChild(box)}
  const own=(w.task_tr&&w.task_tr[L()])||(L()==="uk"?w.task_uk:"");
  const tk=el("p","ex-task");tk.append(el("b","",u.wTask+": "));tk.appendChild(nl(w.task));if(own)tk.appendChild(trEl(own,"span"));c.appendChild(tk);
- const ta=el("textarea","ex-ta");ta.rows=10;ta.lang="nl";ta.dir="ltr";ta.placeholder=u.wWrite;ta.setAttribute("spellcheck","false");ta.value=((st().draft||{})[w.id])||"";
+ const ta=el("textarea","ex-ta");ta.name="text";ta.rows=10;ta.lang="nl";ta.dir="ltr";ta.placeholder=u.wWrite;ta.setAttribute("spellcheck","false");ta.value=((st().draft||{})[w.id])||"";
  ta.oninput=()=>{const s=st();s.draft=s.draft||{};s.draft[w.id]=ta.value;save(s)};
  c.append(ta,el("small","ex-hint",u.wSaved));
  const res=el("div","ex-check");const model=el("div","ex-text ex-model");model.hidden=true;model.appendChild(nl(w.model));if(UKON()&&w.model_uk){const d2=el("details","ex-trbox");d2.open=true;d2.append(el("summary","","🇺🇦 Переклад"),trEl(w.model_uk,"p"));model.appendChild(d2)}

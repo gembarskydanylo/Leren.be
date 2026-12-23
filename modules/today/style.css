@@ -91,6 +91,8 @@
 .td-profile h3{margin:.4rem 0 0;font-size:1rem}
 .td-profile .td-chips{grid-template-columns:repeat(2,minmax(0,1fr))}
 .td-danger{color:var(--bad-deep)}
+.lp-grammar{width:100%;min-height:64px;display:flex;align-items:center;gap:14px;margin-bottom:.75rem;padding:12px 16px;border:1.5px solid var(--lb-brand);border-radius:var(--lb-r-lg);background:var(--lb-brand-soft);color:var(--lb-ink);font:inherit;text-align:start;cursor:pointer}
+.lp-grammar span:last-child{display:grid}.lp-grammar small{color:var(--lb-muted);font-size:.875rem}.lp-grammar-ic{font-size:1.75rem}
 .td-learn-row{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:.75rem}
 .td-learn-row .lp-button{flex:1 1 9rem}
 /* Today fits one phone screen: the long showcase of the old home is not rendered in this mode. */

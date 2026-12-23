@@ -1581,7 +1581,7 @@ const actMark=()=>{actInput=Date.now()};
 ["pointerdown","keydown","wheel","touchstart","scroll"].forEach(e=>addEventListener(e,actMark,{passive:true,capture:true}));
 document.addEventListener("visibilitychange",()=>{actTick=Date.now()});
 function actStep(now=Date.now()){
- const on=document.visibilityState==="visible"&&LEARN_VIEWS.includes(view),ms=LerenInsights.credit(actTick,now,actInput,on);actTick=now;if(!ms)return 0;
+ const on=document.visibilityState==="visible"&&(LEARN_VIEWS.includes(view)||document.documentElement.classList.contains("gc-open")),ms=LerenInsights.credit(actTick,now,actInput,on);actTick=now;if(!ms)return 0;
  const before=minutesToday();lsSet("leren_minutes_v2",LerenMerge.minutesAdd(lsGet("leren_minutes_v2",{}),DEVICE_ID,dayStr(),ms));
  if(minutesToday()!==before){goalCheck();updateStats()}return ms;
 }
@@ -1666,7 +1666,7 @@ async function backupRestore(txt){
 function backupDone(r){const bu=backupU();if(!r||!r.ok){alert(bu.bad+(r&&r.error?" ("+r.error+")":""));return}alert(bu.restored);location.reload()}
 // Pick a backup file; closing the picker without a file offers pasting the text (older backups were clipboard text).
 function backupImportPick(){
- const inp=document.createElement("input");inp.type="file";inp.accept=".json,.txt,application/json,text/plain";let used=false;
+ const inp=document.createElement("input");inp.type="file";inp.name="backup";inp.accept=".json,.txt,application/json,text/plain";let used=false;
  const paste=()=>{if(used)return;used=true;const txt=prompt(backupU().paste);if(txt)backupRestore(txt).then(backupDone)};
  inp.onchange=()=>{const f=inp.files&&inp.files[0];if(!f){paste();return}used=true;f.text().then(backupRestore).then(backupDone).catch(()=>backupDone(null))};
  inp.addEventListener("cancel",paste);inp.click();
@@ -2191,7 +2191,7 @@ const AUDIO_PREFS_T={uk:{autoAudio:"Автоматична вимова",autoAdv
 function renderAudioPrefs(){
  const box=$("voiceDialog")?.querySelector(".voice-dialog-content");if(!box)return;$("audioPrefs")?.remove();
  const T=AUDIO_PREFS_T[uiLang]||AUDIO_PREFS_T.uk,p=LerenAudio.prefs,wrap=el("div","audio-prefs");wrap.id="audioPrefs";
- for(const k of ["autoAudio","answerSounds","lexiVoice"]){const lab=el("label","audio-pref"),c=document.createElement("input");c.type="checkbox";c.setAttribute("role","switch");c.checked=!!p[k];c.dataset.pref=k;
+ for(const k of ["autoAudio","answerSounds","lexiVoice"]){const lab=el("label","audio-pref"),c=document.createElement("input");c.type="checkbox";c.name=k;c.setAttribute("role","switch");c.checked=!!p[k];c.dataset.pref=k;
   c.onchange=()=>{LerenAudio.set(k,c.checked);if(k==="autoAudio"){autoSpeech=c.checked;updateHeader()}};lab.append(c,el("span","",T[k]));wrap.appendChild(lab)}
  // TEST-053: how long the right answer stays (Fast 2 s / Normal 3 s / Slow 5 s / Manual), one choice for every lesson.
  const adv=el("fieldset","audio-pref audio-advance");adv.appendChild(el("legend","",T.autoAdvance));
@@ -4185,7 +4185,7 @@ function openClock(){switchCourse("a11");currentCat="nums";tab="clock";saveStore
 function openMore(){
  LerenToday.more({lang:uiLang,items:[
   {id:"profile",icon:"👤",run:openProfile},{id:"dict",icon:"🔎",run:()=>setView("dict")},{id:"progress",icon:"🏆",run:()=>setView("progress")},
-  {id:"tests",icon:"📝",run:()=>setView("toets")},{id:"life",icon:"🎬",run:()=>{location.href="./learn-life.html"}},{id:"clock",icon:"🕒",run:openClock},
+  {id:"tests",icon:"📝",run:()=>setView("toets")},{id:"grammar",icon:"🧩",run:()=>grammarOpen()},{id:"life",icon:"🎬",run:()=>{location.href="./learn-life.html"}},{id:"clock",icon:"🕒",run:openClock},
   {id:"free",icon:"🗂️",run:()=>openFree(false)},{id:"settings",icon:"⚙️",run:()=>$("settingsBtn").click()},
   // TEST-050 RC: the old home's footer links (guides, about) live here now; «Мої подарунки» = «Прогрес і досягнення»
   {id:"guides",icon:"📘",run:()=>{location.href="./guides/"}},{id:"about",icon:"ℹ️",run:()=>{try{LerenFocus.about(uiLang)}catch(e){}}}]});
@@ -4411,7 +4411,7 @@ function welcomeNl(step=1,st={goal:10}){
   const back=s=>{const b=el("button","tour-skip onb-back",o.back);b.type="button";b.onclick=()=>welcomeNl(s,st);return b};
   if(step===1){
    const list=el("ul","welcome-list");w.items.forEach(t=>list.appendChild(el("li","",t)));
-   const langRow=el("label","onb-lang"),sel=el("select","lang-select onb-lang-select");langRow.append(el("span","goal-hint",o.lang),sel);
+   const langRow=el("label","onb-lang"),sel=el("select","lang-select onb-lang-select");sel.name="language";langRow.append(el("span","goal-hint",o.lang),sel);
    UI_LANGS.forEach(l=>{const op=el("option","",LANG_NAMES[l]||l);op.value=l;sel.appendChild(op)});sel.value=uiLang;
    sel.onchange=()=>{changeUiLang(sel.value);const p=$("uiLangPicker");if(p)p.value=uiLang;welcomeNl(1,st)};
    const gl=LerenInsights.ui(uiLang).min,row=el("div","welcome-goals");row.setAttribute("role","group");row.setAttribute("aria-label",w.goal);
@@ -4918,7 +4918,7 @@ function micBox(onAnswer,opts){ // mic button + typing fallback; onAnswer(altern
  const g=gU(),box=el("div","g-mic"),st=el("p","g-heard");
  const mic=el("button","btn primary g-mic-btn",g.mic);mic.type="button";
  const typeB=el("button","btn",g.type);typeB.type="button";
- const form=el("form","g-type");form.hidden=true;const inp=el("input");inp.type="text";inp.autocomplete="off";inp.setAttribute("autocapitalize","off");inp.setAttribute("spellcheck","false");inp.lang=targetLang;inp.setAttribute("aria-label",g.write);
+ const form=el("form","g-type");form.hidden=true;const inp=el("input");inp.type="text";inp.name="answer";inp.autocomplete="off";inp.setAttribute("autocapitalize","off");inp.setAttribute("spellcheck","false");inp.lang=targetLang;inp.setAttribute("aria-label",g.write);
  const ok=el("button","btn primary",g.send);ok.type="submit";form.append(inp,ok);
  let spoken=null;
  form.onsubmit=e=>{e.preventDefault();const v=inp.value.trim();if(!v)return;if(spoken)skillSpoke();const a=spoken&&spoken[0].trim()===v?spoken:[v];spoken=null;st.textContent="";onAnswer(a)};
@@ -5022,6 +5022,36 @@ function afvalStart(){
  if(window.LerenAfval&&window.LerenAfvalArt)return open();
  if(!window.LerenLazy){open();return}
  Promise.all(AFVAL_JS.map(src=>LerenLazy.script(src))).then(open);
+}
+// --- 15. EDU-001 «Leercentrum»: grammar, sentence builder, verbs, listening, day plan (modules/grammar). Nothing of it is on the
+// first screen: scripts and styles load when it is opened, the Service Worker keeps them for offline. Dutch course only.
+const GRAMMAR_JS=["./modules/smart/engine.js?v=306","./modules/grammar/core.js?v=306","./modules/grammar/notes.js?v=306","./modules/grammar/lessons.js?v=306","./modules/grammar/verbs.js?v=306","./modules/grammar/talk.js?v=306","./modules/grammar/jobs.js?v=306","./modules/grammar/ui.js?v=306"];
+const GRAMMAR_FAIL={uk:"Навчальний центр не вдалося завантажити. Перевір інтернет і спробуй ще раз.",en:"The learning centre could not load. Check your connection and try again.",fr:"Le centre d’apprentissage n’a pas pu se charger. Vérifie ta connexion et réessaie.",ar:"تعذّر تحميل مركز التعلّم. تحقّق من الاتصال وحاول مرة أخرى."};
+const GRAMMAR_KEY="leren_grammar_v1";
+let jobLink=(/[?&]beroep=([a-z]{2,12})\b/.exec(location.search)||[])[1]||"",jobOpening=false; // …/?beroep=kapper (firstVisit)
+function grammarBridge(){
+ const sr=()=>!!(window.SpeechRecognition||window.webkitSpeechRecognition),level=()=>["a11","a12","a21"].includes(curLevel)?curLevel:"a11";
+ return {storage:localStorage,ui:()=>uiLang,explain:()=>explainLang(),level,minutes:()=>goalMin(),
+  say:(t,b,rate)=>say(t,b,null,rate,false,"phrase"),sayAuto:t=>autoSay(t,"phrase"),line:(t,b,rate,who,done)=>say(t,b,done,rate,false,"phrase",who),stop:()=>{++sayRequest;LerenAudio.stop()},
+  canListen:sr,listen:(ok,fail)=>listenOnce(a=>{skillSpoke();ok(a)},fail,["nl-BE","nl-NL"]),stopListening:how=>{if(gRec)how==="finish"?gRec.stop():gRec.abort()},
+  // One answer: the skill and the slip statistics, and a wrong sentence goes to «My mistakes».
+  log:(e,ok,wrong)=>{if(e.area==="listening")skillLog("luisteren",ok);else if(["g","b","l"].includes(e.t))skillLog("schrijven",ok);if(e.area!=="words")slipLog(e.area==="verbs"?"werkwoorden":"grammatica",ok);if(wrong&&wrong.nl)logMistake(wrong.nl,wrong.why||"")},
+  // The best result and its points are one commit; the same or a lower result pays nothing. -1 = could not be stored.
+  finish:(id,good,write)=>{const tx=progressTx([GRAMMAR_KEY]),record={limit:good*5};let ok=false;try{ok=write()&&(!id||!good||addXP(good*5,"gr:"+id,record))}catch(e){tx.abort();throw e}
+   if(!tx.commit(ok))return -1;updateStats();queueProgressSync();return record.gain||0},
+  dueWords:()=>dueItems(level()).length,
+  words:n=>{const pool=levelItems(level()).filter(x=>x.nl&&meaningFor(x));return dueItems(level()).slice(0,n).map(x=>{const tr=meaningFor(x),near=shuffle(pool.filter(y=>y.cat===x.cat&&meaningFor(y)!==tr&&y.nl!==x.nl)),far=shuffle(pool.filter(y=>meaningFor(y)!==tr&&y.nl!==x.nl)),seen=new Set([tr]),opts=[{text:tr,ok:true}];
+   for(const y of [...near,...far]){const m=meaningFor(y);if(opts.length>3)break;if(!seen.has(m)){seen.add(m);opts.push({text:m,ok:false})}}return {id:x.id,nl:(x.art_nl?x.art_nl+" ":"")+x.nl,tr,opts}}).filter(w=>w.opts.length>2)},
+  answerWord:(id,ok)=>{const s=stateFor(id);s.seen++;LerenSRS.update(s,ok);saveStore();queueProgressSync()},
+  buildLevel:()=>lsGet("leren_grammar_build",1),setBuildLevel:n=>lsSet("leren_grammar_build",n),job:()=>lsGet("leren_grammar_job",""),setJob:id=>lsSet("leren_grammar_job",id),saved:()=>queueProgressSync(),
+  lexi:(sc,ctx)=>lexiOpen(sc,ctx),closed:()=>{updateStats();if(learningPath&&view==="path")learningPath.refresh();renderDock();try{firstVisit()}catch(e){reportError(e)}},
+  go:{words:()=>openFree(false),games:()=>setView("games"),exams:()=>setView("toets"),progress:()=>setView("progress"),read:()=>{location.href="./learn-life.html"},
+   write:()=>setView("toets")}};
+}
+function grammarOpen(opts){
+ if(targetLang!=="nl")return Promise.resolve(false);
+ const fail=()=>{toast(GRAMMAR_FAIL[uiLang]||GRAMMAR_FAIL.en);return false};if(!window.LerenLazy)return Promise.resolve(fail());
+ return Promise.all(GRAMMAR_JS.map(src=>LerenLazy.script(src))).then(r=>{if(!r.every(Boolean)||!window.LerenGrammar)return fail();LerenAudio.stop();LerenGrammar.open(grammarBridge(),opts);return true});
 }
 const ksU=()=>KS_UI[uiLang]||KS_UI.en;
 const KS_SETS={
@@ -5613,7 +5643,7 @@ function dcRender(res){
  const top=el("div","q");top.appendChild(el("small","",g.write)); // the yellow buttons already say "listen"; no extra big icon
  const row1=el("div","row");const h=el("button","listen",getUI().repeat||"🔊");h.type="button";h.onclick=()=>say(it.t,h);const sl=el("button","listen",g.slow);sl.type="button";sl.onclick=()=>saySlow(it.t);row1.append(h,sl);top.appendChild(row1);card.appendChild(top);
  if(!res){
-  const form=el("form","g-type");const inp=el("input");inp.type="text";inp.autocomplete="off";inp.setAttribute("autocapitalize","off");inp.setAttribute("spellcheck","false");inp.lang="nl";inp.setAttribute("aria-label",g.write);
+  const form=el("form","g-type");const inp=el("input");inp.type="text";inp.name="answer";inp.autocomplete="off";inp.setAttribute("autocapitalize","off");inp.setAttribute("spellcheck","false");inp.lang="nl";inp.setAttribute("aria-label",g.write);
   const ok=el("button","btn primary",g.check);ok.type="submit";form.append(inp,ok);
   form.onsubmit=e=>{e.preventDefault();if(!inp.value.trim())return;const a=gNorm(inp.value),b=gNorm(it.t);const good=a===b;if(good)s.ok++;skillLog("schrijven",good);dcRender({good,typed:inp.value})};
   card.appendChild(form);if(!s.played){s.played=true;setTimeout(()=>{if(view==="games"&&gState===s&&form.isConnected)say(it.t)},300)}return;
@@ -6048,7 +6078,7 @@ const aiMsgs=msgs=>msgs.slice(-12).map(m=>({role:m.role,content:m.alts&&m.alts.l
 function aiConsent(title,go,ask){
  if(lsGet("leren_ai_consent18",false))return true; // AI chat is for adults: consent includes 18+
  {const g=aiU(),card=gHead("ai",title,"");const h=el("div","st-head");const av=el("div","st-av");av.innerHTML=lexiAv();h.append(av,el("div","st-say",ask&&g.askIntro?g.askIntro:g.intro));card.appendChild(h);
-  const box=el("div","ai-consent");box.append(el("h3","",g.consentT),el("p","",g.consent));const age=el("label","ai-age");const cb=el("input");cb.type="checkbox";age.append(cb,el("span","",g.adult));box.appendChild(age);const ok=el("button","btn primary",g.agree);ok.disabled=true;cb.onchange=()=>{ok.disabled=!cb.checked};ok.onclick=()=>{if(!cb.checked)return;lsSet("leren_ai_consent18",true);go()};box.appendChild(ok);card.appendChild(box);return false}
+  const box=el("div","ai-consent");box.append(el("h3","",g.consentT),el("p","",g.consent));const age=el("label","ai-age");const cb=el("input");cb.type="checkbox";cb.name="adult";age.append(cb,el("span","",g.adult));box.appendChild(age);const ok=el("button","btn primary",g.agree);ok.disabled=true;cb.onchange=()=>{ok.disabled=!cb.checked};ok.onclick=()=>{if(!cb.checked)return;lsSet("leren_ai_consent18",true);go()};box.appendChild(ok);card.appendChild(box);return false}
 }
 function aiStart(scene,scenario){ // TEST-032: conversations open the Lexi chat; the A1.1 mock speaking exam keeps its own screen
  if(!(scene&&scene.id==="exam11"))return lexiOpen(scene?"roleplay":scenario||"free",scene?{scene:scene.id}:{});
@@ -6071,7 +6101,7 @@ function aiRender(){
  if(s.exam){const ex=s.exam,n=ex.list.length,cur=ex.list[Math.min(ex.i,n-1)];const p=el("p","ex-progress",ex.done?(uiLang==="uk"?"✅ Пробний іспит завершено":"✅ Mock exam finished"):(uiLang==="uk"?"Тема ":"Topic ")+cur.ti+"/6 · "+cur.tn+" · "+(uiLang==="uk"?"питання ":"question ")+(ex.i+1)+"/"+n);if(!ex.done&&s.msgs.length>2){const rs=el("button","ex-restart",uiLang==="uk"?"↺ Почати заново":"↺ Start over");rs.type="button";rs.onclick=()=>aiStart({id:"exam11",fromExam:true,fresh:true});p.appendChild(rs)}card.appendChild(p);$("barfill").style.width=Math.round((ex.done?n:ex.i)/n*100)+"%"}
  if(!s.exam){
   const labels={uk:["Стиль спілкування","💬 Вільна розмова","👨‍🏫 Викладач","🐢 Повільна практика"],en:["Conversation style","💬 Free talk","👨‍🏫 Teacher","🐢 Slow practice"],fr:["Style de conversation","💬 Conversation libre","👨‍🏫 Professeur","🐢 Pratique lente"],ar:["أسلوب المحادثة","💬 محادثة حرة","👨‍🏫 المعلم","🐢 تدريب بطيء"]};
-  const words=labels[uiLang]||labels.en,wrap=el("div","row ai-style-row"),lab=el("label","",words[0]+" "),sel=el("select","ai-style-select");
+  const words=labels[uiLang]||labels.en,wrap=el("div","row ai-style-row"),lab=el("label","",words[0]+" "),sel=el("select","ai-style-select");sel.name="style";
   [["talk",words[1]],["teacher",words[2]],["slow",words[3]]].forEach(([value,title])=>{const opt=el("option","",title);opt.value=value;sel.appendChild(opt)});
   sel.value=["talk","teacher","slow"].includes(s.style)?s.style:"teacher";sel.disabled=!!(s.busy||s.helpBusy);
   sel.setAttribute("aria-label",words[0]);sel.onchange=()=>{if(s.busy||s.helpBusy)return;s.style=sel.value;lsSet("leren_ai_style",s.style);s.styleNotice=({uk:"Режим змінено. Наступна відповідь буде в новому стилі.",en:"Style changed. The next reply will use this style.",fr:"Style modifié. La prochaine réponse utilisera ce style.",ar:"تم تغيير النمط. ستستخدم الإجابة التالية هذا النمط."})[uiLang]||"Style changed";aiRender()};
@@ -6202,7 +6232,7 @@ function askRender(){
  {const mb0=aiMemoryBox(askRender);if(mb0)card.appendChild(mb0)}card.appendChild(chat);
  if(s.err)card.appendChild(el("p","st-fb bad",s.err));
  if(!s.msgs.length){const chips=el("div","ai-chips");((s.focus==="exam11"&&window.EXAM11&&EXAM11.chips())||(s.focus==="exam12"&&window.EXAM12&&EXAM12.chips())||g.chips[targetLang]||g.chips.nl).forEach(q=>{const c=el("button","btn ai-chip",q);c.type="button";c.onclick=()=>askSend(q);chips.appendChild(c)});card.appendChild(chips)}
- const form=el("form","g-type");const inp=el("input");inp.type="text";inp.autocomplete="off";inp.maxLength=s.focus==="exam11"?1600:600;inp.placeholder=g.askPh;inp.setAttribute("aria-label",g.askPh);if(s.askDraft){inp.value=s.askDraft;s.askDraft=""}
+ const form=el("form","g-type");const inp=el("input");inp.type="text";inp.name="question";inp.autocomplete="off";inp.maxLength=s.focus==="exam11"?1600:600;inp.placeholder=g.askPh;inp.setAttribute("aria-label",g.askPh);if(s.askDraft){inp.value=s.askDraft;s.askDraft=""}
  const ok=el("button","btn primary",g.send);ok.type="submit";ok.disabled=s.busy;form.append(inp,ok);
  form.onsubmit=e=>{e.preventDefault();if(!inp.value.trim())return;const a=s.askAlts&&s.askAlts[0]===inp.value?s.askAlts:null;s.askAlts=null;askSend(inp.value,a)};
  if(window.SpeechRecognition||window.webkitSpeechRecognition){ // questions are asked in the interface language
@@ -6557,7 +6587,7 @@ function initLearningPath(){
   // concurrent write only while the progress was not replaced in another tab.
   transaction:()=>progressTx(),repairAllowed:()=>progressEpochOk(),
   // TEST-050 Guided Learning: on/off, an existing learner (for the one-time name question), Lexi reachable (local check, no request).
-  guided:()=>guidedOn(),existing:()=>hasLearningHistory(),learn:()=>openLearn(),tests:()=>setView("toets"),
+  guided:()=>guidedOn(),existing:()=>hasLearningHistory(),learn:()=>openLearn(),grammar:()=>grammarOpen(),tests:()=>setView("toets"),
   lexiAvailable:()=>{try{const L=lexi();return !!L&&L.availability().ok}catch(e){return false}},
   // Writing practice of an A1.2 topic: tasks from the A1.2 exam data, opened in the exam editor with "back to the lesson".
   writeTasks:(ch,lang)=>{const ids=(window.EXAM12_DATA&&EXAM12_DATA.TOPIC_WRITE[ch])||[];if(!window.EXAM12)return [];return ids.map(id=>EXAM12.tasks().find(w=>w.id===id)).filter(Boolean).map(w=>({id:w.id,title:w.title[lang]||w.title.en,best:EXAM12.writeBest(w.id)}))},
@@ -6702,7 +6732,7 @@ const UPD_UI={uk:{t:"Вийшла нова версія застосунку",ve
  fr:{t:"Une nouvelle version de l’application est disponible",ver:"version",go:"Mettre à jour",done:"✓ Application mise à jour vers la version "},
  ar:{t:"يتوفر إصدار جديد من التطبيق",ver:"الإصدار",go:"تحديث",done:"✓ تم تحديث التطبيق إلى الإصدار "}};
 const updU=()=>UPD_UI[uiLang]||UPD_UI.uk;
-const RELEASE_VERSION="305";
+const RELEASE_VERSION="306";
 const RELEASE_UI={
  uk:["Що нового","Закрити","Нові ілюстрації до 445 карток.","Оновлено «Сьогодні» й прогрес на карті.","Виправлено озвучування слів і чергу реплік у діалогах."],
  en:["What’s new","Close","New illustrations for 445 cards.","A refreshed Today screen and progress on the learning map.","Improved pronunciation and dialogue playback."],
@@ -6955,6 +6985,10 @@ function firstVisit(){
  // TEST-060B: on a real first visit the language screen (splash.js) is open. The onboarding used to open over it (<dialog> is in
  // the top layer), in Ukrainian, and the language screen came back after «Пропустити й почати урок». It waits for the choice now.
  if(document.documentElement.classList.contains("splash-on")){document.addEventListener("leren:language-chosen",()=>{try{firstVisit()}catch(e){reportError(e)}},{once:true});return}
+ // EDU-002: a link to a trade (…/?beroep=kapper) opens that trade first; a new learner gets the onboarding after closing it.
+ if(jobLink){const job=jobLink;jobLink="";try{const u=new URL(location.href);u.searchParams.delete("beroep");history.replaceState(history.state,"",u)}catch(e){}
+  jobOpening=true;grammarOpen({job}).then(ok=>{jobOpening=false;if(!ok)firstVisit()});return}
+ if(jobOpening||document.documentElement.classList.contains("gc-open"))return;
  if(firstVisit.done)return;firstVisit.done=true;
  if(lsGet("leren_welcome_seen",false)||lsGet("leren_tour_done",false)||hasLearningHistory()||document.querySelector("dialog[open]"))return;
  if(guidedOn())startGuidedOnboarding();else welcomeNl(1)}

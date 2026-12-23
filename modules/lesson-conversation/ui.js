@@ -142,7 +142,7 @@
     box.appendChild(actions);
    }
    function addForm(){
-    const form=node('form','lc-form'),input=nl(node('textarea'));input.rows=2;input.maxLength=300;input.value=state.draft;input.placeholder=t('answer');input.setAttribute('aria-label',t('answer'));input.autocomplete='off';input.spellcheck=false;input.setAttribute('autocapitalize','sentences');input.oninput=()=>model.draft(input.value);input.onfocus=()=>setTimeout(()=>form.scrollIntoView?.({block:'end',behavior:'smooth'}),350); // above the phone keyboard
+    const form=node('form','lc-form'),input=nl(node('textarea'));input.name='answer';input.rows=2;input.maxLength=300;input.value=state.draft;input.placeholder=t('answer');input.setAttribute('aria-label',t('answer'));input.autocomplete='off';input.spellcheck=false;input.setAttribute('autocapitalize','sentences');input.oninput=()=>model.draft(input.value);input.onfocus=()=>setTimeout(()=>form.scrollIntoView?.({block:'end',behavior:'smooth'}),350); // above the phone keyboard
     const status=node('p','lp-caption lc-status-line');status.setAttribute('role','status');status.textContent=message?t(message):'';
     const row=node('div','lc-input-row'),send=node('button','lp-button lp-primary lc-send',t('send'));send.type='submit';
     form.onsubmit=e=>{e.preventDefault();if(!input.value.trim()||recording)return;cancel();if(model.submit(input.value,token,{voice:message==='recognized'||message==='echoHeard'})){message='';rerender()}};

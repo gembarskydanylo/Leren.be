@@ -1,4 +1,5 @@
 (() => {
+  // EDU-001: the language field in widget.html has a name (Chrome: «A form field element should have an id or name attribute»).
   'use strict';
   const script=document.currentScript,base=new URL('.',script.src),version=new URL(script.src).search;
   const asset=name=>new URL(name+version,base);
