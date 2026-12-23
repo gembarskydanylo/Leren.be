@@ -52,7 +52,7 @@ const shell=rel=>'<meta charset="utf-8"><script src="/app.js?v='+rel+'"></script
   const outcome=await page.evaluate(async()=>{
    const r=await navigator.serviceWorker.getRegistration();
    const done=new Promise(resolve=>{
-    setTimeout(()=>resolve('timeout'),12000);
+    setTimeout(()=>resolve('timeout'),30000); // FIX-061C: a release that stays broken is refused after three more tries (1 + 3 + 8 s), not at once
     r.addEventListener('updatefound',()=>{const w=r.installing;w.addEventListener('statechange',()=>{if(['activated','redundant'].includes(w.state))resolve(w.state)})},{once:true});
    });
    await r.update();return done;

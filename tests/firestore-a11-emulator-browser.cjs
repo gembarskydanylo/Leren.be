@@ -4,7 +4,8 @@
 // Synthetic uids, a synthetic name, no real project, no real learner data, nothing leaves 127.0.0.1.
 //  S1 rules of this tree (firestore.rules): a 264 device that holds the name writes it into users/{uid}.blob (the gap,
 //     unless firestore.rules already carries the guard)
-//  S2 proposed rules (docs/privacy/proposed-rules/firestore.rules): that write is refused, the account copy stays clean
+//  «proposed rules» are security/firestore.candidate.rules since FIX-061C: the name guard and the account-deletion protocol in one file
+//  S2 proposed rules: that write is refused, the account copy stays clean
 //     and keeps its progress; 264 shows its «denied» sync status
 //  S3 proposed rules: a 264 device without the name still syncs progress both ways
 //  S4 proposed rules: this release syncs progress; the name stays on the device
@@ -15,17 +16,17 @@
 //     takes that removal and the account copy stays clean
 //  S7 proposed rules, unit checks over REST: other uid refused; ~850 KB blob allowed; top-level name key refused
 //     (first, middle, with spaces, at the end of an 850 KB blob); the same text inside a stored value allowed (no false
-//     positive); leren_today_v1 allowed; ≥ 900,000 characters refused; own delete allowed
+//     positive); leren_today_v1 allowed; ≥ 900,000 characters refused; own delete allowed together with its marker, refused without
 // The emulator (1.19.8) ignores updateTime preconditions on PATCH; the test proxy checks them (see device()).
 // SKIP (exit 0) without Playwright, Java, the emulator jar (tests/lib/firestore-emulator.cjs) or the 264 commit (shallow CI
 // checkout). Run: node tests/firestore-a11-emulator-browser.cjs
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http'), cp = require('node:child_process'), assert = require('node:assert/strict'), EMULATOR = require('./lib/firestore-emulator.cjs');
 const root = path.join(__dirname, '..'), OLD = '1312d866fdc28c22302ca977c2845f79ef128d1f'; // release 264
-const skip = why => { console.log('SKIP: ' + why); process.exit(0) };
+const skip = why => { if (process.env.REQUIRE_FIRESTORE_EMULATOR === '1') { console.error('FAIL: required here: ' + why); process.exit(1) } console.log('SKIP: ' + why); process.exit(0) };
 let chromium; try { ({chromium} = require('playwright')) } catch { skip('Playwright is not installed') }
 const found = EMULATOR.find(); if (found.skip) skip(found.skip);
 if (cp.spawnSync('git', ['cat-file', '-e', OLD + '^{commit}'], {cwd: root}).status !== 0) skip('release 264 commit not in this checkout');
-const RULES_NOW = fs.readFileSync(path.join(root, 'firestore.rules'), 'utf8'), RULES_NEW = fs.readFileSync(path.join(root, 'docs/privacy/proposed-rules/firestore.rules'), 'utf8');
+const RULES_NOW = fs.readFileSync(path.join(root, 'firestore.rules'), 'utf8'), RULES_NEW = fs.readFileSync(path.join(root, 'security/firestore.candidate.rules'), 'utf8');
 const NOW_GUARDED = /leren_learner_name/.test(RULES_NOW);
 const RELEASE = fs.readFileSync(path.join(root, 'app.js'), 'utf8').match(/const RELEASE_VERSION="(\d+)"/)[1];
 const NAME = 'Synthetic A11', NAME_REC = JSON.stringify({name: NAME, forAI: false}), PROJECT = 'leren-be';
@@ -209,8 +210,11 @@ const gitCache = new Map(), fromGit = p => { if (!gitCache.has(p)) { const r = c
   assert.equal(r.status, 200, 'S7: the same text inside a stored value is not a false positive');
   r = await asUser('u7', 'u7', 'PATCH', JSON.stringify({leren_today_v1: '{"v":1}', poly_score: '1'}));
   assert.equal(r.status, 200, 'S7: leren_today_v1 is still allowed (264 devices that once ran 275 keep syncing)');
-  r = await asUser('u7', 'u7', 'DELETE'); assert.equal(r.status, 200, 'S7: own delete allowed');
-  out.push(`S7 rule units: 850 KB allowed (${bigMs} ms in the emulator), ${deny.length} refusals, no false positive in a value, today plan allowed, delete allowed`);
+  r = await asUser('u7', 'u7', 'DELETE'); assert.equal(r.status, 403, 'S7: own delete without the marker is refused'); assert.ok(await adminGet('u7'));
+  const at = 'projects/' + PROJECT + '/databases/(default)/documents/';
+  r = await fetch(DOCS + ':commit', {method: 'POST', headers: {Authorization: 'Bearer ' + jwt('u7'), 'content-type': 'application/json'}, body: JSON.stringify({writes: [{delete: at + 'users/u7'}, {update: {name: at + 'deleted/u7', fields: {expireAt: {timestampValue: new Date(Date.now() + 180 * 864e5).toISOString()}}}, updateTransforms: [{fieldPath: 'at', setToServerValue: 'REQUEST_TIME'}]}]})});
+  assert.equal(r.status, 200, 'S7: own delete with its marker allowed'); assert.equal(await adminGet('u7'), null);
+  out.push(`S7 rule units: 850 KB allowed (${bigMs} ms in the emulator), ${deny.length} refusals, no false positive in a value, today plan allowed, delete only with its marker`);
   console.log('PASS: A-11 in the Firestore emulator —\n  ' + out.join('\n  '));
  } finally { await cleanup() }
 })().catch(e => { console.error(e.stack || e.message || e); process.exit(1) });

@@ -14,6 +14,7 @@
 //  4. a learner of English gets the English home after a reload (not the Dutch route);
 //  5. offline after the Service Worker installed: Kamer and the English course open with their stylesheets and lessons.
 // Chromium, localhost, synthetic learners, no network. Not a real phone. Run: node tests/lazy-loading-browser.cjs
+const {waitAsync} = require('./lib/wait-async.cjs'); // TEST-060: waitForFunction does not await a Promise
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http'), vm = require('node:vm'), assert = require('node:assert/strict');
 const root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(root, f), 'utf8');
 const html = read('index.html'), sw = read('sw.js');
@@ -204,8 +205,8 @@ function serve() {
   {
    const errors = [], ctx = await context(SEED, {sw: true}), page = await pageOf(ctx, errors);
    await opened(page, base);
-   await page.waitForFunction(n => caches.keys().then(k => k.includes(n)) && !!navigator.serviceWorker.controller, CACHE, {timeout: 120000, polling: 500});
-   await page.waitForFunction(async ([n, files]) => { const c = await caches.open(n); for (const f of files) if (!(await c.match(f))) return false; return true }, [CACHE, Object.values(lazyHref).concat(lazyScripts)], {timeout: 120000, polling: 500});
+   await waitAsync(page, async n => (await caches.keys()).includes(n) && !!navigator.serviceWorker.controller, CACHE, {timeout: 120000, polling: 500});
+   await waitAsync(page, async ([n, files]) => { const c = await caches.open(n); for (const f of files) if (!(await c.match(f))) return false; return true }, [CACHE, Object.values(lazyHref).concat(lazyScripts)], {timeout: 120000, polling: 500});
    log.offline = true; await ctx.setOffline(true);
    const off = await pageOf(ctx, errors); await opened(off, base);
    await off.evaluate(() => { curLevel = 'a11'; setView('games'); kamer1Start() }); await off.waitForSelector('#card .k', {timeout: 15000});

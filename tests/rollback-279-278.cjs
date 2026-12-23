@@ -69,9 +69,12 @@ const DEVICE_ONLY = ['leren_learner_name', 'leren_today_v1'];
     await p.click('dialog.td-onb [data-value=work]'); await p.click('dialog.td-onb [data-action=next]');
     await p.click('dialog.td-onb [data-value=zero]'); await p.click('dialog.td-onb [data-action=next]');
     await p.click('dialog.td-onb [data-value="10"]'); await p.click('dialog.td-onb [data-action=finish]');
-    await p.waitForSelector('#learningPath .td-home .td-start', {timeout: 15000});
-    await p.evaluate(() => { addXP(10, 'n:0'); const m = learningPath.model, ls = LerenLearningPath.catalog(DATA, LerenCurriculum).lessons; m.start(); m.state.completed[ls[0].id] = ls[0].ids.length;
-     m.save() });
+    // FIX-061C: the app opens the first lesson by itself 60 ms after the onboarding (since 270). The test used to race with it for the home
+    // button and lost on a slow machine. Now it waits for that lesson and leaves it with ✕, as a learner does.
+    await p.waitForFunction(() => learningPath.model.state.session && document.querySelector('#learningPath .fl-exit'), null, {timeout: 15000});
+    await p.click('#learningPath .fl-exit'); await p.waitForSelector('#learningPath .td-home .td-start', {timeout: 15000});
+    await p.evaluate(() => { addXP(10, 'n:0'); const m = learningPath.model, ls = LerenLearningPath.catalog(DATA, LerenCurriculum).lessons; const done = ls.find(l => l.id !== m.state.session.lesson); m.state.completed[done.id] = done.ids.length;
+     m.save() }); // the opened lesson stays half-way, another one is finished
     await p.click('#learningPath .td-start'); await p.waitForFunction(() => localStorage.getItem('leren_today_v1') && learningPath.model.state.session, null, {timeout: 10000});
     await p.evaluate(() => document.querySelector('#learningPath .fl-exit')?.click()) }},
  };

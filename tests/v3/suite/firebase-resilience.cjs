@@ -7,7 +7,8 @@ const fs = require('node:fs'), path = require('node:path'), http = require('node
 const root = path.join(__dirname, '..', 'app'), app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 (async () => {
  assert(/function fetchT\(/.test(app), 'deadline helper exists');
- for (const re of [/fetchT\(docUrl\(id\)/g, /fetchT\("https:\/\/firestore\.googleapis\.com/g]) assert.equal((app.match(re) || []).length, 2, 'Firestore calls use the deadline: ' + re);
+ for (const [re, n] of [[/fetchT\(docUrl\(id\)/g, 2], [/fetchT\("https:\/\/firestore\.googleapis\.com/g, 4]]) assert.equal((app.match(re) || []).length, n, // 4: fsUserDoc, syncWrite, fsErase, fsErased (FIX-061C)
+  'Firestore calls use the deadline: ' + re);
  assert(!/[^T]\(?fetch\("https:\/\/firestore/.test(app.replace(/fetchT\(/g, '')), 'no Firestore fetch without a deadline');
  // TEST-031: AI questions go through Lexi (app/modules/lexi/engine.js), whose transport LerenAICoach.request aborts at 45 s.
  const lexi = fs.readFileSync(path.join(root, 'modules/lexi/engine.js'), 'utf8');

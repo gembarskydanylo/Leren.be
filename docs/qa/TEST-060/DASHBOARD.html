@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TEST-060 · Стан Leren.be</title>
+<style>
+/* VOICE work · IDEA release control board · PICTURE stacked status bars per area · COLOUR white/ink + green ok, amber partial, red open
+   TYPE system sans · LAYOUT finding + key figures on top, areas table, PR list, owner actions */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111416);--ink:light-dark(#15191c,#e8ecef);--mute:light-dark(#5b6670,#9aa6b1);--line:light-dark(#e3e7ea,#2a3036);
+ --ok:light-dark(#1f7a4d,#46c18a);--part:light-dark(#b46a00,#f0b14a);--bad:light-dark(#b3261e,#ff8a80);--card:light-dark(#f6f8f9,#181d21)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:28px max(5vw,16px) 48px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;letter-spacing:-.02em;margin:0 0 8px}
+.lead{color:var(--mute);max-width:70ch;margin:0 0 24px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-bottom:28px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi b{display:block;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--mute);font-size:14px}
+.ok{color:var(--ok)}.part{color:var(--part)}.bad{color:var(--bad)}
+h2{font-size:20px;margin:32px 0 12px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.d-ok{background:var(--ok)}.d-part{background:var(--part)}.d-bad{background:var(--bad)}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--ok)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+ol{padding-left:22px}li{margin:6px 0}
+code{font-size:13px;background:var(--card);padding:1px 5px;border-radius:4px}
+.note{font-size:14px;color:var(--mute)}
+@media(max-width:700px){.grid2{grid-template-columns:1fr}table{font-size:14px}th,td{padding:7px 5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Кандидат 305 чекає аудиту, у production — 303</h1>
+<p class="lead">22.12.2026. Опубліковано #112 (реліз 303, <code>a96550c8</code>) і #106 (16 посібників). Прогрес старих учнів при оновленні зберігається. Швидкий перший екран готовий у #111 і чекає рецензії Codex.</p>
+
+<div class="kpis">
+ <div class="kpi"><b class="ok">303</b><span>у production; перший візит: 8 / 8 шляхів, 4 мови</span></div>
+ <div class="kpi"><b class="ok">1,7 с</b><span>LCP кандидата 305 на Mac, медіана 5 (303: 7,7; ціль 2,5)</span></div>
+ <div class="kpi"><b class="part">6,7 с</b><span>застосунок готовий у 305 на Mac (303: 7,7)</span></div>
+ <div class="kpi"><b class="bad">68–99</b><span>Lighthouse Mobile на Mac, 6 прогонів, 5 з них нижче 90 (303: 65–66; ціль 90)</span></div>
+ <div class="kpi"><b class="part">0</b><span>захист видалених акаунтів у production: правила ще не розгорнуто</span></div>
+ <div class="kpi"><b class="ok">176 / 176</b><span>основні тести нової гілки</span></div>
+</div>
+
+<h2>FIX-061C</h2>
+<p>#114 (чорновик) збирає #111 і #113. Виправлено повтор невдалого оновлення, ранній дотик нового учня й видалення акаунта однією операцією; емулятор Firestore став обов'язковим у CI. Після аудиту TEST-061C виправлено відновлення пошкодженого кешу та об'єднано правила-кандидати; результати CI на новому SHA — у PR #114. Lighthouse ≥ 90 стабільно не досягнуто. Далі: аудит Codex на точному SHA, потім два окремі дозволи — на реліз 305 і на правила Firestore.</p>
+<h2>Перший запуск на повільному мобільному інтернеті</h2>
+<style>
+.ba{display:grid;grid-template-columns:minmax(7.5em,auto) minmax(0,1fr) auto;gap:8px 12px;align-items:center;font-size:15px}
+.ba i{display:block;height:20px;border-radius:4px;background:var(--mute)}.ba i.now{background:var(--ok)}.ba b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ba .t{grid-column:1/-1;font-weight:600;margin-top:10px}
+</style>
+<div class="ba">
+ <span class="t">Перший екран (LCP)</span>
+ <span>301</span><i style="width:81%"></i><b>8,13 с</b>
+ <span>302 «до»</span><i style="width:92%"></i><b>9,18 с</b>
+ <span>302 «після»</span><i class="now" style="width:19%"></i><b class="ok">1,89 с</b>
+ <span class="t">Застосунок готовий</span>
+ <span>301</span><i style="width:81%"></i><b>8,11 с</b>
+ <span>302 «до»</span><i style="width:79%"></i><b>7,87 с</b>
+ <span>302 «після»</span><i class="now" style="width:70%"></i><b class="ok">7,00 с</b>
+</div>
+<p class="note">Медіана 5 однакових прогонів: емульований телефон, Slow 4G, CPU ×4. Не польові дані. До готовності дотик по «Почати навчання» запам'ятовується. Повторний запуск ≈ 1 с і офлайн не погіршились.</p>
+
+<div class="grid2">
+<section>
+<h2>Стан за напрямами</h2>
+<div class="scroll"><table>
+<thead><tr><th>Напрям</th><th>Стан</th></tr></thead>
+<tbody>
+<tr><td>Перший візит нового учня</td><td><span class="dot d-ok"></span>виправлено в production (303)</td></tr>
+<tr><td>Швидкість першого екрана</td><td><span class="dot d-ok"></span>LCP 1,9 с у нашому замірі</td></tr>
+<tr><td>Lighthouse Mobile ≥ 90</td><td><span class="dot d-bad"></span>64; заважає обсяг JavaScript (873 КБ)</td></tr>
+<tr><td>CLS / INP</td><td><span class="dot d-ok"></span>0,001 · ≈ 120 мс (лабораторна оцінка)</td></tr>
+<tr><td>Перерване оновлення 302 → 303</td><td><span class="dot d-ok"></span>причина була в тестах; 50 серійних прогонів PASS. Телефон не перевірявся</td></tr>
+<tr><td>Прототип TEST-051 (T060-17)</td><td><span class="dot d-ok"></span>точну причину знайдено, виправлено</td></tr>
+<tr><td>Прогрес, XP, синхронізація</td><td><span class="dot d-ok"></span>PASS</td></tr>
+<tr><td>16 посібників</td><td><span class="dot d-ok"></span>опубліковано; живі 16 / 16 доступні</td></tr>
+<tr><td>Приватність видаленого акаунта</td><td><span class="dot d-part"></span>готово у #107, не розгорнуто</td></tr>
+<tr><td>Google Play</td><td><span class="dot d-part"></span>опис і знімки застаріли</td></tr>
+</tbody></table></div>
+</section>
+<section>
+<h2>Знайдено й виправлено цього разу</h2>
+<ol>
+<li><b>Production:</b> вибір мови повертався й закривав урок новому учневі.</li>
+<li>302: «Що нового» ховало «Почати навчання» під нижньою панеллю.</li>
+<li>Маршрут вважав «de bank» неправильною відповіддю на «диван».</li>
+<li>Прототип: швидка відповідь зупиняла розмову назавжди.</li>
+<li>Посібники: при тексті 200 % сторінка їздила вбік.</li>
+<li>Мої власні помилки в гілках PWA, приватності та нового екрана (T060-25, 26, 29).</li>
+</ol>
+</section>
+</div>
+
+<h2>PR: злито #106 і #112, решта — чорновики</h2>
+<div class="scroll"><table>
+<thead><tr><th>PR</th><th>Що</th><th>Стан CI</th></tr></thead>
+<tbody>
+<tr><td><b>#112</b></td><td>термінове: перший візит</td><td class="ok">злито, реліз 303</td></tr>
+<tr><td><b>#111</b></td><td>швидкий перший екран + усе нижче разом</td><td>був зелений проти 301; тепер конфлікт з 303, потрібен номер 304</td></tr>
+<tr><td>#110</td><td>шрифти WOFF2 + виправлення 302</td><td class="ok">зелений, повний набір</td></tr>
+<tr><td>#109</td><td>встановлення PWA, sitemap</td><td>червоний лише через номер релізу</td></tr>
+<tr><td>#108</td><td>виправлення 302 для Codex</td><td>червоний лише через базу #105</td></tr>
+<tr><td>#107</td><td>захист видаленого акаунта</td><td>червоний лише через номер релізу. <span class="bad">Злиття розгортає production-правила</span></td></tr>
+<tr><td>#106</td><td>12 посібників</td><td class="ok">злито й опубліковано</td></tr>
+</tbody></table></div>
+
+<div class="grid2">
+<section>
+<h2>Що вирішити тобі</h2>
+<ol>
+<li>Надіслати нові адреси в Search Console (<code>docs/qa/RELEASE-303.md</code>).</li>
+<li>Відкрити 303 на своєму телефоні: «Оновити», урок, офлайн.</li>
+<li>Коли розгортати правила #107.</li>
+<li>Перевірити 302 на справжньому Samsung.</li>
+<li>Play Console: опис (Lexi замість Пітера), нові знімки.</li>
+</ol>
+</section>
+<section>
+<h2>Що перевірити Codex після 22.12</h2>
+<ol>
+<li>Перенести #105 / #111 з 302 на 304 і об'єднати з 303.</li>
+<li>#111: <code>boot.js</code>, збережений дотик, порядок запуску.</li>
+<li>Тести зі зміненим очікуванням — список у <code>CODEX-REVIEW-HANDOFF.md</code>.</li>
+<li>Поділ <code>app.js</code>: без нього Lighthouse 90 недосяжний.</li>
+<li>Офлайн-копія 302: +6,5 МБ.</li>
+</ol>
+</section>
+</div>
+<p class="note">Усі перевірки — у Chromium-емуляції на синтетичних профілях; без фізичних пристроїв, Safari та реального AI. Самоперевірка не замінює рецензії Codex.</p>
+</div>
+</body>
+</html>

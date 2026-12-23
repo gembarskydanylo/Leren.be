@@ -218,3 +218,17 @@
 .vq-feedback{justify-content:space-between}
 .vq-feedback:empty,.vq-bank:empty{display:none}
 .vq-feedback .vq-nl{width:100%}
+
+/* Map overview: browsing a level does not change the main learning route. */
+#learningPath .lp-map-overview{margin-block:1rem .5rem}
+#learningPath .lp-map-overview h2{margin-block:0 .25rem;font-size:clamp(1.3rem,4vw,1.7rem)}
+#learningPath .lp-map-overview .lp-caption{margin:0}
+#learningPath .lp-map-overview .fh-eyebrow{display:none}
+#learningPath .lp-map-overview+.fh-levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem;background:var(--surface-2);border-radius:1rem;padding:.25rem;margin:.5rem 0}
+#learningPath .fh-levels .fh-level{min-width:0;padding:.4rem;border:1px solid transparent;background:transparent;color:var(--ink);min-height:44px}
+#learningPath .fh-levels .fh-level[aria-pressed=true]{color:#143a33;background:#ffd449;border-color:#dfa914;font-weight:900}
+.lp-level-progress{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.32rem .75rem;margin:.65rem 0 1rem;font-weight:750;color:var(--ink)}
+.lp-level-progress strong{color:var(--oranje-deep)}
+#learningPath .lp-level-progress .fh-meter{grid-column:1/-1;width:100%;height:.55rem}
+#learningPath .fh-level:focus-visible,#learningPath .fh-topic:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#learningPath .fh-lesson-row[aria-current=step]{border-color:var(--oranje-deep);background:var(--oranje-soft)}

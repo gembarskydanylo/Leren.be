@@ -81,7 +81,7 @@ B7_ACCESS_TOKEN="$(gcloud auth print-access-token)" node tools/privacy/b7-learne
 
 ### 4.2 Закрити повторний запис 🔒
 
-До очищення треба розгорнути правило з `docs/privacy/proposed-rules/firestore.rules` (план — `A11-REWRITE-PROTECTION.md`, розділ 7). Інакше старий 264 запише ім'я знову.
+До очищення треба розгорнути правила `security/firestore.candidate.rules` (з 22.12.2026 замість `docs/privacy/proposed-rules/firestore.rules`; план — `A11-REWRITE-PROTECTION.md`, розділ 7). Інакше старий 264 запише ім'я знову.
 
 Клієнтський шар `syncScrub` уже в 281. Він скорочує час, поки ім'я лежить в акаунті, але сам запис 264 не зупиняє.
 

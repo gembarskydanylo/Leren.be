@@ -4,7 +4,9 @@
 // Notes: emulator 1.19.8 ignores currentDocument.updateTime on PATCH (always «required base version (0)») but honours it in
 // documents:commit; a rules warning in a non-English JVM locale crashes it (missing message bundle), hence -Duser.language=en.
 const fs = require('node:fs'), path = require('node:path'), os = require('node:os'), net = require('node:net'), cp = require('node:child_process');
-function find() {
+// FIX-061C: in CI (REQUIRE_FIRESTORE_EMULATOR=1) a missing emulator or Java is a failure, never a quiet SKIP.
+function find() { const r = look(); if (r.skip && process.env.REQUIRE_FIRESTORE_EMULATOR === '1') { console.error('FAIL: the Firestore emulator is required here: ' + r.skip); process.exit(1) } return r }
+function look() {
  const jar = process.env.FIRESTORE_EMULATOR_JAR || (() => { const d = path.join(os.homedir(), '.cache/firebase/emulators'); try { const f = fs.readdirSync(d).filter(n => /^cloud-firestore-emulator-.*\.jar$/.test(n)).sort().pop(); return f && path.join(d, f) } catch { return '' } })();
  if (!jar || !fs.existsSync(jar)) return {skip: 'no Firestore emulator jar (firebase setup:emulators:firestore)'};
  if (cp.spawnSync('java', ['-version']).status !== 0) return {skip: 'no Java runtime for the Firestore emulator'};

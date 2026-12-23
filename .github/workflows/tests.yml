@@ -1,6 +1,8 @@
 name: Tests
-# LerenBe 3.0 integration: tests only. Runs on pull requests and by hand; it never deploys anything
-# (no Pages, no Worker, no Firebase, no secrets). Deployments stay in their own workflows, which run on main only.
+# Tests only. Runs on pull requests and by hand; it never deploys anything (no Pages, no Worker, no Firebase, no secrets).
+# Deployments stay in their own workflows, which run on main only.
+# FIX-061C: the same tests in parallel jobs (they no longer fitted into one hour), each test runs once — no second try anywhere;
+# the Firestore emulator is required (a missing one fails), and failed updates are tested from 301, 303 and 304.
 on:
   pull_request:
   workflow_dispatch:
@@ -9,22 +11,29 @@ permissions:
 concurrency:
   group: tests-${{ github.ref }}
   cancel-in-progress: true
+env:
+  # published releases (and the open 304) that learners may update from; 1970e5aa and fddbca97: older releases of the upgrade tests
+  RELEASES: 3d5ed1171325cd878e825e339e0d6472088ac768 a96550c84a7c8433945e8e7c77bf6ad6158002de a377e087667a25947c285c4e07ffe6f2eebfa116 1970e5aaea32ba3f3b1ee28e01e736548b28e889 fddbca97743e0e1f910801c7a2a23b9bd419ee7f
 jobs:
-  test:
+  tests:
+    name: tests ${{ matrix.part }}/3
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    steps:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    steps: &setup
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Fetch production main for the upgrade test
+      - name: Fetch production main and earlier releases
         shell: bash
         run: |
           git fetch --no-tags origin main:refs/remotes/origin/main
-          git fetch --no-tags origin 1970e5aaea32ba3f3b1ee28e01e736548b28e889 fddbca97743e0e1f910801c7a2a23b9bd419ee7f
-      # Release 282: a PR stacked on an unmerged release branch (e.g. release/281-reliability) also needs that branch, so the
-      # migration test can install the previous release and tests/asset-versions.cjs can compare against its published URLs.
+          git fetch --no-tags origin $RELEASES
+      # A PR stacked on an unmerged release branch also needs that branch (migration test, tests/asset-versions.cjs).
       - name: Fetch the PR base branch when it is not main
         if: github.base_ref != '' && github.base_ref != 'main'
         shell: bash
@@ -38,19 +47,76 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/leren-test-deps" --no-audit --no-fund --package-lock=false playwright@1.64.1
           echo "NODE_PATH=$RUNNER_TEMP/leren-test-deps/node_modules" >> "$GITHUB_ENV"
           "$RUNNER_TEMP/leren-test-deps/node_modules/.bin/playwright" install --with-deps chromium
-      - name: Production tests (tests/*.cjs)
+      - name: Tests
+        shell: bash
+        env:
+          PART: ${{ matrix.part }}
+          PREV: ${{ matrix.prev }}
+        run: |
+          set -euo pipefail
+          case "$GITHUB_JOB" in
+            tests) node tools/ci-shard.cjs "$PART" 3 ;;
+            v3) node tests/v3/run.cjs; node tests/v3/proposed-worker.cjs; node tests/v3/worker-security.cjs ;;
+            sw-updates) node tests/sw-update-matrix-browser.cjs ;;
+          esac
+  v3:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps: *setup
+  sw-updates:
+    name: failed updates from ${{ matrix.release }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {release: '301', prev: 3d5ed1171325cd878e825e339e0d6472088ac768}
+          - {release: '303', prev: a96550c84a7c8433945e8e7c77bf6ad6158002de}
+          - {release: '304', prev: a377e087667a25947c285c4e07ffe6f2eebfa116}
+    steps: *setup
+  firestore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      REQUIRE_FIRESTORE_EMULATOR: '1'
+      EMULATOR: cloud-firestore-emulator-v1.19.8.jar
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Fetch production main and earlier releases
         shell: bash
         run: |
-          set -e
-          for test in tests/*.cjs; do
-            echo "::group::$test"; node "$test"; echo "::endgroup::"
-          done
-      - name: LerenBe 3.0 tests (tests/v3)
+          git fetch --no-tags origin main:refs/remotes/origin/main
+          git fetch --no-tags origin $RELEASES
+      - name: Firestore emulator (local only, checked by its digest) and browser test dependencies
         shell: bash
-        run: node tests/v3/run.cjs
-      - name: Proposed Lexi Worker against the production Worker tests (mocked, not deployed)
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/$EMULATOR" "https://storage.googleapis.com/firebase-preview-drop/emulator/$EMULATOR"
+          echo "9d43599ed6151199e8d604dc87fac51218e49e5f3a48519b1ae560bbe5e3382d  $RUNNER_TEMP/$EMULATOR" | sha256sum -c
+          echo "FIRESTORE_EMULATOR_JAR=$RUNNER_TEMP/$EMULATOR" >> "$GITHUB_ENV"
+          npm install --prefix "$RUNNER_TEMP/leren-test-deps" --no-audit --no-fund --package-lock=false playwright@1.64.1
+          echo "NODE_PATH=$RUNNER_TEMP/leren-test-deps/node_modules" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/leren-test-deps/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Security tests against the emulator
         shell: bash
-        run: node tests/v3/proposed-worker.cjs
-      - name: Proposed Lexi Worker security checks (mocked, not deployed)
-        shell: bash
-        run: node tests/v3/worker-security.cjs
+        run: |
+          set -euo pipefail
+          node tests/firestore-account-deletion.cjs
+          node tests/firestore-candidate-privacy.cjs
+          node tests/firestore-a11-emulator-browser.cjs
+          node tests/b7-learner-names-tool-emulator.cjs
+  # one name that is green only when every job above is green
+  test:
+    if: always()
+    needs: [tests, v3, sw-updates, firestore]
+    runs-on: ubuntu-latest
+    steps:
+      - run: '[ "${{ needs.tests.result }}${{ needs.v3.result }}${{ needs.sw-updates.result }}${{ needs.firestore.result }}" = successsuccesssuccesssuccess ]'

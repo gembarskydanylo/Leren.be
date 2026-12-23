@@ -14,7 +14,7 @@ const pages=['guides/','guides/niderlandska-dlia-ukraintsiv-belhiia.html','guide
  let browser;try{browser=await chromium.launch()}catch{console.log('SKIP: no Chromium');server.close();return}
  const done=[];
  try{
-  for(const [w,h] of [[320,640],[390,844],[820,1180],[1280,800]])for(const js of [true,false]){
+  for(const [w,h] of [[320,640],[390,844],[820,1180],[1280,800],[1920,1080]])for(const js of [true,false]){
    const ctx=await browser.newContext({viewport:{width:w,height:h},javaScriptEnabled:js}),page=await ctx.newPage(),errors=[];
    page.on('pageerror',e=>errors.push(e.message));await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/,r=>r.abort());
    for(const p of pages){
@@ -25,6 +25,12 @@ const pages=['guides/','guides/niderlandska-dlia-ukraintsiv-belhiia.html','guide
     if(p==='guides/')assert.equal(r.links,16,tag+': hub lists the 16 guides');
    }
    assert.deepEqual(errors,[],w+'x'+h);done.push(w+'x'+h+(js?'':' no-JS'));await ctx.close();
+  }
+  { // TEST-060B: text at 200 % and a wider system font (DejaVu Sans, as on the CI runner) on phones: long words wrap, no sideways scroll
+   const ctx=await browser.newContext({viewport:{width:320,height:640},bypassCSP:true}),page=await ctx.newPage();await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/,r=>r.abort());
+   for(const p of pages){await page.goto(B+p);await page.addStyleTag({content:'html{font-size:200%!important}*{font-family:"DejaVu Sans",sans-serif!important}'});
+    for(const w of [320,390]){await page.setViewportSize({width:w,height:640});const over=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);assert(over<=1,p+' '+w+'px, text 200 %: no horizontal scroll ('+over+'px)')}}
+   done.push('text 200 % at 320 / 390 px');await ctx.close();
   }
   const ctx=await browser.newContext(),page=await ctx.newPage();await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/,r=>r.abort());
   await page.goto(B+'guides/?lang=en');await page.waitForFunction(()=>document.querySelector('h1').textContent==='Dutch for your day');

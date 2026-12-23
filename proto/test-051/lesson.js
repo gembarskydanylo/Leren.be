@@ -73,7 +73,7 @@
     {say: 'Hoe heet je?', means: {uk: 'Як тебе звати?', en: 'What’s your name?', fr: 'Comment tu t’appelles ?', ar: 'ما اسمك؟'}, opts: ['tot ziens', 'Ik heet Anna.', 'hallo'], ok: 1},
     {say: 'Goedenacht en slaap lekker.', means: {uk: 'На добраніч і приємних снів.', en: 'Good night and sleep well.', fr: 'Bonne nuit et dors bien.', ar: 'تصبح على خير ونومًا هنيئًا.'}, opts: ['goedemorgen', 'goedenacht', 'goedemiddag'], ok: 1}
   ];
-  const S = {i: 0, score: 0, total: 0, xp: 0, t0: Date.now(), answered: null, talk: {i: 0, log: []}, timer: null};
+  const S = {i: 0, score: 0, total: 0, xp: 0, t0: Date.now(), answered: null, talk: {i: 0, log: []}, timer: null, sayT: null};
 
   // ---------- audio: the app's recorded clips (audio/nl, same hashes as app.js) and the shared manager ----------
   const clips = new Set();
@@ -103,9 +103,12 @@
       h('div', {class: 'lexi-pic'}, h('img', {src: LEXI(state), alt: '', width: 240, height: 270})), h('p', {class: 'bubble'}, text, sub ? h('small', {}, sub) : null));
   }
   const stage = $('stage'), bottom = $('bottom');
-  function frame(lx, task, actions) { clearTimeout(S.timer); stage.replaceChildren(lx, task); bottom.replaceChildren(...[].concat(actions || [])); progress(); stage.focus({preventScroll: true}); window.scrollTo({top: 0, behavior: 'instant'}) }
+  function frame(lx, task, actions) { clearTimeout(S.timer); clearTimeout(S.sayT); stage.replaceChildren(lx, task); bottom.replaceChildren(...[].concat(actions || [])); progress(); stage.focus({preventScroll: true}); window.scrollTo({top: 0, behavior: 'instant'}) }
   function progress() { const n = STEPS.length - 1, v = Math.round(Math.min(S.i, n) / n * 100); $('bar').style.width = v + '%'; $('bar').parentElement.setAttribute('aria-valuenow', v); $('xp').textContent = S.xp }
   const primary = (label, fn, disabled) => h('button', {class: 'btn primary', type: 'button', onclick: fn, disabled: disabled || null, 'data-primary': ''}, label);
+  // T060-17: a screen's automatic sound waits a moment; answering or leaving the screen cancels it, so it can never cut the
+  // learner's own reply (a cut reply used to leave the conversation waiting forever)
+  const autoSay = (text, kind, ms) => { clearTimeout(S.sayT); S.sayT = setTimeout(() => say(text, {auto: true, kind}), ms) };
   const next = () => { A.stop(); S.answered = null; S.i++; render() };
 
   // ---------- screens ----------
@@ -120,7 +123,7 @@
       h('div', {class: 'word-row'}, h('p', {class: 'word', lang: 'nl', dir: 'ltr'}, w.nl)), h('p', {class: 'meaning'}, tr(w)), player(w.nl),
       h('details', {}, h('summary', {}, t('example')), h('p', {lang: 'nl', dir: 'ltr'}, w.ex), player(w.ex, 'phrase')));
     frame(lexi('explaining', t('explainStudy')), task, primary(t('next'), next));
-    setTimeout(() => say(w.nl, {auto: true, kind: 'word'}), 350); // automatic pronunciation of each new word
+    autoSay(w.nl, 'word', 350); // automatic pronunciation of each new word
     preload(STEPS[S.i + 1]);
   }
   function question(step) {
@@ -142,11 +145,11 @@
       b.onclick = () => { if (S.answered) return; b.classList.add(id === w.id ? 'right' : 'wrong'); answer(id === w.id, w, fb, null, buttons) }; return b });
     opts.append(...buttons); task.append(opts, fb);
     frame(lx, task, primary(t('next'), next, true));
-    if (listen) setTimeout(() => say(w.nl, {auto: true, kind: 'listen'}), 400); // the listening task starts with the sound
+    if (listen) autoSay(w.nl, 'listen', 400); // the listening task starts with the sound
   }
   const norm = s => String(s || '').toLowerCase().replace(/[\s.!?,]+/g, '');
   function answer(ok, w, fb, checkBtn, controls) {
-    S.answered = {ok}; S.total++; if (ok) { S.score++; S.xp += 5 }
+    clearTimeout(S.sayT); S.answered = {ok}; S.total++; if (ok) { S.score++; S.xp += 5 }
     controls.forEach(c => { c.disabled = true; if (!ok && c.tagName === 'BUTTON' && c.textContent.endsWith(c.lang === 'nl' ? w.nl : tr(w))) c.classList.add('right') });
     A.tone(ok);
     const lx = stage.querySelector('.lexi'); const L = ok ? lexi('correct', T[lang].right[S.total % 3], null, 'right') : lexi('gentle', t('wrongLexi'), null, 'wrong'); lx.replaceWith(L);
@@ -175,11 +178,14 @@
     const opts = h('div', {class: 'options'}), fb = h('div', {'aria-live': 'assertive'});
     c.opts.forEach((o, n) => { const b = h('button', {class: 'opt', type: 'button', lang: 'nl', dir: 'ltr'}, h('kbd', {'aria-hidden': 'true'}, String(n + 1)), o);
       b.onclick = () => {
-        if (n === c.ok) { A.tone(true); S.talk.log.push({text: c.say, means: c.means[lang]}, {me: true, text: o}); S.talk.i++; S.score++; S.total++; S.xp += 5; say(o, {kind: 'phrase', onDone: () => setTimeout(talk, 300)}); b.classList.add('right'); opts.querySelectorAll('button').forEach(x => x.disabled = true) }
+        if (n === c.ok) { clearTimeout(S.sayT); A.tone(true); S.talk.log.push({text: c.say, means: c.means[lang]}, {me: true, text: o}); const turn = ++S.talk.i; S.score++; S.total++; S.xp += 5;
+          // T060-17: go on whatever way the reply ends (a cut or failed sound too); only if the learner is still on this turn
+          const go = () => { if (STEPS[S.i]?.k === 'talk' && S.talk.i === turn && b.isConnected) setTimeout(() => { if (STEPS[S.i]?.k === 'talk' && S.talk.i === turn && b.isConnected) talk() }, 300) };
+          Promise.resolve(say(o, {kind: 'phrase'})).then(go, go); b.classList.add('right'); opts.querySelectorAll('button').forEach(x => x.disabled = true) }
         else { A.tone(false); b.classList.add('wrong'); b.disabled = true; stage.querySelector('.lexi').replaceWith(lexi('hint', t('hint'), null, 'wrong')) }
       }; opts.append(b) });
     frame(lexi('explaining', S.talk.i ? T[lang].right[S.talk.i % 3] : t('talkIntro')), h('section', {class: 'task'}, h('p', {class: 'kicker'}, t('talk')), chat, opts, fb), primary(t('next'), next, true));
-    setTimeout(() => say(c.say, {auto: true, kind: 'lexi'}), 350);
+    autoSay(c.say, 'lexi', 350);
   }
   function summary() {
     const min = Math.max(1, Math.round((Date.now() - S.t0) / 60000));

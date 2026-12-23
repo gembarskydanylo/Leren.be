@@ -12,7 +12,7 @@
  var key="leren_onboarding_language_v1";
  function storage(k){try{return localStorage.getItem(k)}catch(e){return null}}
  function save(k,v){try{localStorage.setItem(k,v)}catch(e){}}
- function remove(){document.documentElement.classList.remove("splash-on");if(box&&box.parentNode)box.remove();box=null;document.dispatchEvent(new Event("leren:language-chosen"))} // the onboarding waits for this (app.js firstVisit)
+ function remove(){document.documentElement.classList.remove("splash-on");if(box&&box.parentNode)box.remove();box=null;if(window.LerenFirstScreen)window.LerenFirstScreen();document.dispatchEvent(new Event("leren:language-chosen"))} // 302: the app may still be loading (boot.js); the onboarding waits for this (app.js firstVisit)
  // Existing users already made a language choice in Settings. Respect it.
  // Automated browsers may bypass onboarding to keep unrelated regression tests deterministic.
  var skip=false;
@@ -20,7 +20,9 @@
  if(skip||storage(key)==="1"||languages.some(function(l){return l.id===storage("poly_ui")})){remove();return}
  var selected=false;
  function node(tag,cls,content){var el=document.createElement(tag);if(cls)el.className=cls;if(content!=null)el.textContent=content;return el}
- function cat(){var img=node("img","onboard-cat");img.alt="";img.src="./img/mascot/student-cat-v1-900.webp";return img}
+ // 302: one Lexi (22 KB, preloaded in index.html before the scripts and used again on the next screen) instead of a 900 px sheet of
+ // six small cats (88 KB) that a phone on slow 4G showed only after 7 s.
+ function cat(){var img=node("img","onboard-cat");img.alt="";img.width=img.height=512;img.fetchPriority="high";img.src="./img/home/hero-cat-v196-512.webp";return img}
  function finish(){if(!box)return;box.classList.add("out");setTimeout(remove,320)}
  function choose(l){
   if(selected)return;selected=true;
