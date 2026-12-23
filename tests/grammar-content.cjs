@@ -13,7 +13,7 @@ const note = (n, at) => { assert(Array.isArray(n) && N[n[0]], at + ': unknown re
 for (const [k, v] of Object.entries(N)) { four(v, 'reason ' + k); const p = v.map(x => [...new Set(x.match(/\{\d\}/g) || [])].sort().join()); assert(p.every(x => x === p[0]), 'reason ' + k + ': the same words in every language') }
 
 // ---- lessons
-assert.deepEqual(L.map(l => l.id), ['zijn', 'hebben', 'pron', 'pres', 'order', 'inv', 'wh', 'yn', 'short', 'neg', 'art'], 'the ten lessons of the first module and the later ones, ids never change');
+assert.deepEqual(L.map(l => l.id), ['zijn', 'hebben', 'pron', 'pres', 'order', 'inv', 'wh', 'yn', 'short', 'neg', 'art', 'plural'], 'the ten lessons of the first module and the later ones, ids never change');
 const seenEx = new Map(), seenQ = new Map(), count = {}; let examples = 0, exercises = 0;
 const once = (map, k, at) => { assert(!map.has(k), at + ' repeats ' + map.get(k) + ': ' + k); map.set(k, at) };
 for (const l of L) {
@@ -26,7 +26,7 @@ for (const l of L) {
   assert('cgbwhlas'.includes(t), at + ': type');
   if ('cwah'.includes(t)) { const o = (t === 'w' || t === 'h' ? q[1] + '|' + q[2] : q[2]).split('|'); assert(o.length >= 2 && new Set(o.map(C.norm)).size === o.length, at + ': different options ' + o) }
   if ('cg'.includes(t)) { assert.equal(q[1].split('___').length, 2, at + ': one gap'); note(q[3], at); four(q[4], at) }
-  if (t === 'g') { for (const r of q[2].split('|')) assert.equal(C.typed(r, q[2], q[5] ? [q[5]] : []), 'ok', at); if (q[5] && !q[2].split('|').includes(q[5])) assert.equal(C.typed(q[5], q[2], [q[5]]), 'no', at + ': the base form is not a typo') }
+  if (t === 'g') { for (const r of q[2].split('|')) assert.equal(C.typed(r, q[2], q[5] ? [q[5]] : []), 'ok', at); if (q[5] && !q[2].split('|').includes(q[5])) assert.equal(C.typed(q[5], q[2], [q[5]]), 'no', at + ': the base form is not a typo'); for (const w of (q[6] || '').split('|').filter(Boolean)) assert.equal(C.typed(w, q[2], [q[5], ...q[6].split('|')]), 'no', at + ': a known misspelling is a mistake: ' + w) }
   if (t === 'w' || t === 'a') { note(q[3], at); four(q[4], at) }
   if (t === 'h') { four(q[4], at); assert(C.norm(q[1]).includes(C.norm(q[3])), at + ': the heard word is in the sentence') }
   if (t === 'l') { four(q[3], at); assert((' ' + C.norm(q[1]) + ' ').includes(' ' + C.norm(q[2]) + ' '), at + ': the missing word'); assert.equal(C.typed(q[2], q[2], []), 'ok') }
@@ -61,7 +61,11 @@ assert.equal(C.typed('wekt', 'werkt', ['werk', 'werken']), 'close'); assert.equa
  for (const s of dutch) for (const [, a, n] of C.norm(s).matchAll(/(?<![\p{L}])(de|het) (\p{L}+)/gu)) { const g = (G.get(n) || '').trim(); if (!g || n.endsWith('en') && a === 'de' || a + n === 'hetwas') continue; /* plurals; «het was» = it was */ checked.add(a + ' ' + n); if (!g.split(' ').join('/').split('/').includes(a)) bad.push(a + ' ' + n + ' (dictionary: ' + g + ') in «' + s + '»') }
  assert(checked.size >= 25, 'articles checked: ' + checked.size); assert.deepEqual(bad, [], 'article differs from the dictionary');
  for (const [w, a] of L.find(l => l.id === 'art').q.flatMap(q => Array.isArray(q[3]) && /^(het|de)word$/.test(q[3][0]) ? [[q[3][1], q[3][0].slice(0, -4)]] : [])) assert.equal((G.get(w) || '').trim(), a, 'reason for ' + w);
- console.log('PASS: ' + checked.size + ' nouns with de / het agree with the dictionary') }
+ // plurals: every pair in a reason or in the table of the lesson «Meervoud» is the plural of the dictionary
+ const PL = new Map(); for (const e of JSON.parse(fs.readFileSync(path.join(root, 'dict/nl.json'), 'utf8'))) if (e.p === 'n' && e.pl) PL.set(e.w, e.pl); const pl = L.find(l => l.id === 'plural');
+ const pairs = [...pl.table.map(r => r.map(x => x.split(' ')[1])), ...L.flatMap(l => [...l.bad.map(b => b.slice(2)), ...l.q.map(q => q[3])]).filter(n => Array.isArray(n) && /^pl(en|s|apo|one|double|z|irr)$/.test(n[0])).map(n => n.slice(1)), ...[...pl.rule[1].matchAll(/(\p{L}+) → ([\p{L}’]+)/gu), ...pl.tip[1].matchAll(/(\p{L}+) → ([\p{L}’]+)/gu)].map(m => [m[1], m[2]])];
+ assert(pairs.length >= 25, 'plurals checked: ' + pairs.length); for (const [a, b] of pairs) assert.equal(C.norm(b), C.norm(PL.get(a)), 'plural of ' + a);
+ console.log('PASS: ' + pairs.length + ' plurals agree with the dictionary; ' + checked.size + ' nouns with de / het agree with the dictionary') }
 
 // ---- verbs
 const WANT = 'zijn hebben gaan komen wonen werken leren spreken eten drinken slapen maken doen nemen geven kunnen moeten mogen willen weten begrijpen vragen antwoorden'.split(' ');

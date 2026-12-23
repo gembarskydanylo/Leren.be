@@ -39,7 +39,7 @@
  const nl=(t,c,x)=>{const e=node(t,c,x);e.lang='nl';e.dir='ltr';return e};
  // Prose with Dutch in it: inside Arabic every Dutch run (also «A → B») is its own left-to-right island.
  const LATIN=/([A-Za-zÀ-ÿ’'-][A-Za-zÀ-ÿ’' ,→…/-]*[A-Za-zÀ-ÿ’…][?!]?|[A-Za-zÀ-ÿ])/;
- const prose=(t,c,x,rtl)=>{const e=node(t,c);if(!rtl)e.textContent=x;else String(x).split(LATIN).forEach((s,i)=>s&&e.append(i%2?nl('bdi','',s):s));return e};
+ const prose=(t,c,x,rtl)=>{x=String(x).replace(/ → /g,'\u00a0→\u00a0');const e=node(t,c);if(!rtl)e.textContent=x;else String(x).split(LATIN).forEach((s,i)=>s&&e.append(i%2?nl('bdi','',s):s));return e};
  const shuffle=a=>globalThis.LerenSmart.shuffle(a);
  let stage=null,live=null;
 
@@ -238,7 +238,7 @@
    const typedResult=(v,right,forms,ctx,text,note,trans)=>{const k=C.typed(v,right,forms);ctx.result(k!=='no',{text,note,trans,close:k==='close'})};
    const draw={
     c(e,ctx){const [,q,o2,note,trans]=e.q,r=o2.split('|')[0];area.append(gap(q),node('p','gc-tr',tr(trans)),options(mix(o2),x=>ctx.result(x.ok,{text:full(q,r),note,trans:tr(trans)})))},
-    g(e,ctx){const [,q,r,note,trans,base]=e.q,n=input(t('tG'));area.append(gap(q),node('p','gc-tr',tr(trans)));if(base&&base!==r)area.append(nl('p','gc-base','('+base+')'));area.append(form(n,v=>typedResult(v,r,base?[base]:[],ctx,full(q,r.split('|')[0]),note,tr(trans))))},
+    g(e,ctx){const [,q,r,note,trans,base,wrong]=e.q,n=input(t('tG'));area.append(gap(q),node('p','gc-tr',tr(trans)));if(base&&base!==r)area.append(nl('p','gc-base','('+base+')'));area.append(form(n,v=>typedResult(v,r,[base,...(wrong||'').split('|')].filter(Boolean),ctx,full(q,r.split('|')[0]),note,tr(trans))))},
     // a verb form: chosen the first time, typed after it was right once
     f(e,ctx){const [,q,r,note,trans,base,wrongs]=e.q,first=r.split('|')[0],text=q.includes('perfectum')&&!q.includes('imper')?'ik '+first:q.includes('imperfectum')?'ik '+first:q.replace('___',first).replace(' …','');
      area.append(gap(q),nl('p','gc-base',base),node('p','gc-tr',tr(trans)));
