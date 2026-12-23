@@ -117,7 +117,7 @@
   const out=[];let left=min;
   const lesson=!!next&&(min>=10||!started);if(lesson){out.push({k:'lesson',id:next,min:Math.min(min,6)});left-=6}
   if(min>=20)left-=5; // for speaking
-  if(job&&min>=15){out.push({k:'job',min:4});left-=4}
+  if(job&&(min>=15||min>=10&&(d<5||!lesson))){out.push({k:'job',min:4});left-=4}
   if(left<=0)return out;
   const slots=Math.round(left*2.5),w=Math.min(words,Math.max(0,Math.round(slots*(started?.35:1))));
   const g=started?slots-w:0;

@@ -2,11 +2,12 @@
    A line = «Dutch|uk|en|fr|ar». words: 20 a trade. hear / say: what a colleague or client says, what the learner says.
    react: [said to you, 'fitting answer|odd|odd', key word, translation] · build: [sentence parts, odd word, translation]
    turns / q: like a situation in talk.js · be: [said in Belgium, label, note]. Order = exercise id: add at the END only.
+   file / parts: this trade has a second level in its own file, loaded when the trade is opened (EDU-003).
    People and amounts are invented. This is language practice, not safety or medical training. */
 (()=>{'use strict';
  const T=(...a)=>a,X=s=>{const [nl,...t]=s.split('|');return {nl,tr:t}},W=s=>s.trim().split('\n').map(x=>X(x.trim())),D=s=>s.trim().split('\n').map(x=>{const a=x.trim().split('|');return [a[0],a.slice(1,5),a[5],a.slice(6)]});
  globalThis.LerenGrammarJobs=[
- {id:'bouw',icon:'👷',nl:'In de bouw',tr:T('Будівельник','Builder','Ouvrier du bâtiment','عامل بناء'),
+ {id:'bouw',icon:'👷',file:'./modules/grammar/jobs/bouw.js?v=307',parts:25,nl:'In de bouw',tr:T('Будівельник','Builder','Ouvrier du bâtiment','عامل بناء'),
   words:W(`de werf|будмайданчик|building site|chantier|ورشة البناء
    de ploegbaas|бригадир|foreman|chef d’équipe|رئيس الفريق
    de helm|каска|helmet|casque|خوذة
@@ -49,7 +50,7 @@
   q:[['Wat heeft de metselaar niet?',T('Чого муляр не має?','What does the bricklayer not have?','Qu’est-ce que le maçon n’a pas ?','ما الذي ليس عند البنّاء؟'),'Een helm.|Veiligheidsschoenen.|Werk.'],['Hoe laat is de pauze?',T('О котрій перерва?','What time is the break?','À quelle heure est la pause ?','متى الاستراحة؟'),'Om tien uur.|Om twee uur.|Om twaalf uur.']],
   be:['Tot morgen op de werf!','standard',T('У Бельгії будмайданчик — «de werf», а начальник групи — «de ploegbaas». У Нідерландах частіше почуєш «de bouwplaats» і «de voorman».','In Belgium a building site is “de werf” and the head of the team “de ploegbaas”. In the Netherlands you will more often hear “de bouwplaats” and “de voorman”.','En Belgique, le chantier s’appelle « de werf » et le chef d’équipe « de ploegbaas ». Aux Pays-Bas, on entend plutôt « de bouwplaats » et « de voorman ».','في بلجيكا ورشة البناء هي «de werf» ورئيس الفريق «de ploegbaas». في هولندا تسمع أكثر «de bouwplaats» و«de voorman».')]},
 
- {id:'kapper',icon:'💇',nl:'Bij de kapper',tr:T('Перукар','Hairdresser','Coiffeur, coiffeuse','حلاق'),
+ {id:'kapper',icon:'💇',file:'./modules/grammar/jobs/kapper.js?v=307',parts:25,nl:'Bij de kapper',tr:T('Перукар','Hairdresser','Coiffeur, coiffeuse','حلاق'),
   words:W(`het haar|волосся|hair|cheveux|شعر
    de schaar|ножиці|scissors|ciseaux|مقص
    de kam|гребінець|comb|peigne|مشط
@@ -92,7 +93,7 @@
   q:[['Hoe lang wordt het haar?',T('Якої довжини буде волосся?','How long will the hair be?','Quelle sera la longueur des cheveux ?','كم سيكون طول الشعر؟'),'Tot op de schouders.|Heel kort.|Tot op de rug.'],['Hoeveel betaalt de klant?',T('Скільки платить клієнтка?','How much does the customer pay?','Combien paie la cliente ?','كم تدفع الزبونة؟'),'Dertig euro.|Dertien euro.|Twee euro.']],
   be:['Ik ga naar de coiffeur.','spoken',T('У Фландрії часто кажуть «de coiffeur». Стандартно: «de kapper», а жінка — «de kapster».','In Flanders people often say “de coiffeur”. Standard: “de kapper”, or “de kapster” for a woman.','En Flandre, on dit souvent « de coiffeur ». Standard : « de kapper », ou « de kapster » pour une femme.','في فلاندرز يقولون كثيرًا «de coiffeur». الفصيح: «de kapper» وللمرأة «de kapster».')]},
 
- {id:'kok',icon:'🧑‍🍳',nl:'In de keuken',tr:T('Кухар','Cook','Cuisinier, cuisinière','طبّاخ'),
+ {id:'kok',icon:'🧑‍🍳',file:'./modules/grammar/jobs/kok.js?v=307',parts:25,nl:'In de keuken',tr:T('Кухар','Cook','Cuisinier, cuisinière','طبّاخ'),
   words:W(`het mes|ніж|knife|couteau|سكين
    de snijplank|дошка для нарізання|chopping board|planche à découper|لوح التقطيع
    de pan|сковорода|pan|poêle|مقلاة
@@ -135,7 +136,7 @@
   q:[['Hoeveel gasten komen er?',T('Скільки прийде гостей?','How many guests are coming?','Combien de clients viennent ?','كم ضيفًا سيأتي؟'),'Veertig.|Veertien.|Vier.'],['Wat mag niet in de soep?',T('Чого не можна класти в суп?','What must not go in the soup?','Qu’est-ce qu’on ne peut pas mettre dans la soupe ?','ما الذي لا يجوز وضعه في الحساء؟'),'Noten.|Groenten.|Water.']],
   be:['Zet het in de frigo.','spoken',T('У Бельгії холодильник усі називають «de frigo». Стандартно: «de koelkast».','In Belgium everyone calls the fridge “de frigo”. Standard: “de koelkast”.','En Belgique, tout le monde dit « de frigo ». Standard : « de koelkast ».','في بلجيكا يسمي الجميع الثلاجة «de frigo». الفصيح: «de koelkast».')]},
 
- {id:'poets',icon:'🧽',nl:'Schoonmaken',tr:T('Прибирання','Cleaner','Nettoyage','عامل تنظيف'),
+ {id:'poets',icon:'🧽',file:'./modules/grammar/jobs/poets.js?v=307',parts:25,nl:'Schoonmaken',tr:T('Прибирання','Cleaner','Nettoyage','عامل تنظيف'),
   words:W(`de emmer|відро|bucket|seau|دلو
    de dweil|ганчірка для підлоги|floor cloth|serpillière|ممسحة
    de stofzuiger|пилосос|vacuum cleaner|aspirateur|مكنسة كهربائية
@@ -178,7 +179,7 @@
   q:[['Waar staat de emmer?',T('Де стоїть відро?','Where is the bucket?','Où est le seau ?','أين الدلو؟'),'Naast de stofzuiger.|In de badkamer.|Naast het raam.'],['Wat is vandaag niet nodig?',T('Чого сьогодні робити не треба?','What is not needed today?','Qu’est-ce qui n’est pas nécessaire aujourd’hui ?','ما الذي لا يلزم اليوم؟'),'De ramen doen.|De badkamer poetsen.|De keuken poetsen.']],
   be:['Ik kuis de keuken.','spoken',T('У Фландрії прибирати — часто «kuisen». Стандартно: «poetsen» або «schoonmaken». Чимало хто працює через систему «dienstencheques».','In Flanders cleaning is often “kuisen”. Standard: “poetsen” or “schoonmaken”. Many people work through the “dienstencheques” (service voucher) system.','En Flandre, nettoyer se dit souvent « kuisen ». Standard : « poetsen » ou « schoonmaken ». Beaucoup travaillent avec les « dienstencheques » (titres-services).','في فلاندرز يقولون كثيرًا «kuisen» للتنظيف. الفصيح: «poetsen» أو «schoonmaken». ويعمل كثيرون بنظام «dienstencheques» (شيكات الخدمات).')]},
 
- {id:'magazijn',icon:'📦',nl:'In het magazijn',tr:T('Працівник складу','Warehouse worker','Magasinier','عامل مستودع'),
+ {id:'magazijn',icon:'📦',file:'./modules/grammar/jobs/magazijn.js?v=307',parts:25,nl:'In het magazijn',tr:T('Працівник складу','Warehouse worker','Magasinier','عامل مستودع'),
   words:W(`het magazijn|склад|warehouse|entrepôt|مستودع
    de heftruck|вилковий навантажувач|forklift|chariot élévateur|رافعة شوكية
    de pallet|палета|pallet|palette|منصة نقالة
@@ -221,7 +222,7 @@
   q:[['Hoeveel dozen passen op een pallet?',T('Скільки коробок уміщається на палеті?','How many boxes fit on a pallet?','Combien de cartons tiennent sur une palette ?','كم صندوقًا تتسع له المنصة؟'),'Dertig.|Dertien.|Drie.'],['Waar staat de transpallet?',T('Де стоїть візок для палет?','Where is the pallet truck?','Où est le transpalette ?','أين عربة المنصات؟'),'Naast de deur.|Naast het rek.|In de vrachtwagen.']],
   be:['Ik werk via interim.','spoken',T('У Бельгії про тимчасову роботу кажуть «interim» і «het interimkantoor». Стандартно: «uitzendwerk», «het uitzendkantoor».','In Belgium temporary work is called “interim”, the agency “het interimkantoor”. Standard: “uitzendwerk”, “het uitzendkantoor”.','En Belgique, on dit « interim » et « het interimkantoor ». Standard : « uitzendwerk », « het uitzendkantoor ».','في بلجيكا يقال للعمل المؤقت «interim» وللمكتب «het interimkantoor». الفصيح: «uitzendwerk» و«het uitzendkantoor».')]},
 
- {id:'zorg',icon:'🩺',nl:'In de zorg',tr:T('Догляд за людьми','Care worker','Aide-soignant(e)','عامل رعاية'),
+ {id:'zorg',icon:'🩺',file:'./modules/grammar/jobs/zorg.js?v=307',parts:25,nl:'In de zorg',tr:T('Догляд за людьми','Care worker','Aide-soignant(e)','عامل رعاية'),
   words:W(`de bewoner|мешканець|resident|résident|مقيم
    de patiënt|пацієнт|patient|patient|مريض
    de verpleegkundige|медсестра, медбрат|nurse|infirmier, infirmière|ممرض، ممرضة
@@ -264,7 +265,7 @@
   q:[['Waar heeft mevrouw pijn?',T('Що болить у пані?','Where does the lady have pain?','Où la dame a-t-elle mal ?','أين الألم عند السيدة؟'),'Aan haar knie.|Aan haar rug.|Aan haar hand.'],['Wat brengt Iryna?',T('Що принесе Ірина?','What does Iryna bring?','Qu’apporte Iryna ?','ماذا تحضر إيرينا؟'),'De rollator.|De rolstoel.|Het ontbijt.']],
   be:['Zij werkt in een rusthuis.','spoken',T('У Фландрії кажуть «het rusthuis». Офіційна назва — «het woonzorgcentrum», скорочено WZC.','In Flanders people say “het rusthuis”. The official name is “het woonzorgcentrum”, WZC for short.','En Flandre, on dit « het rusthuis ». Le nom officiel est « het woonzorgcentrum », en abrégé WZC.','في فلاندرز يقولون «het rusthuis». الاسم الرسمي «het woonzorgcentrum» ومختصره WZC.')]},
 
- {id:'koerier',icon:'🚚',nl:'Pakjes leveren',tr:T('Кур’єр, доставка','Delivery driver','Livreur, livreuse','عامل توصيل'),
+ {id:'koerier',icon:'🚚',file:'./modules/grammar/jobs/koerier.js?v=307',parts:25,nl:'Pakjes leveren',tr:T('Кур’єр, доставка','Delivery driver','Livreur, livreuse','عامل توصيل'),
   words:W(`het pakje|посилка|parcel|colis|طرد
    de bestelwagen|фургон|van|camionnette|شاحنة صغيرة
    de fiets|велосипед|bike|vélo|دراجة

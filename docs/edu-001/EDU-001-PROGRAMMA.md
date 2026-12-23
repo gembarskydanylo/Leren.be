@@ -39,7 +39,7 @@
 | 11 | Onregelmatige werkwoorden | A1.1–A2 | 🆕 тренажер (23 дієслова); ⬜ урок |
 | 12 | De, het en een | A1.1 | 🆕 урок 11; ✅ картки й гра de/het |
 | 13 | Meervoud | A1.1 | 🆕 урок 12; ✅ тема `plurals` |
-| 14 | Bezittelijke voornaamwoorden | A1.1 | ✅ тема `bezit`; ⬜ урок |
+| 14 | Bezittelijke voornaamwoorden | A1.1 | 🆕 урок 13; ✅ тема `bezit` |
 | 15 | Aanwijzende voornaamwoorden | A1.2 | ⬜ урок |
 | 16 | Voorzetsels | A1.2 | ⬜ урок |
 | 17 | Bijvoeglijke naamwoorden | A1.2 | ✅ `adjectives`, `comparison`; ⬜ урок |
