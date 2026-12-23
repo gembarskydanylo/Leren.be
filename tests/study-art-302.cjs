@@ -13,14 +13,26 @@ const {start}=require('./lib/local-app.cjs');
     id,lesson:c.lessons.find(l=>l.ids.includes(id)).id,src:LerenPictureCheck.studySrc(id)
    }));
   });
-  assert.equal(rows.length,136+309);
+  assert.equal(rows.length,136+309+154);
   const byId=new Map(rows.map(r=>[r.id,r.src]));
+  const book=require('./fixtures/book-art.json');
+  assert.equal(Object.keys(book).length,488);
+  await p.evaluate(async expected=>{
+   const cards=LerenLearningPath.catalog(DATA,LerenCurriculum).cards;
+   for(const [id,path] of Object.entries(expected)){
+    const card=cards.get(id);
+    if(!card)throw Error('Missing book card: '+id);
+    const img=questionPicture(card,{study:true}).querySelector('img');
+    if(!img||new URL(img.src).pathname!=='/'+path)throw Error('Book artwork: '+id);
+    await img.decode();
+   }
+  },book);
   assert.equal(byId.get('bw_lavabo'),byId.get('bw_wastafel'));
   assert.equal(byId.get('bw_vaatdoen'),byId.get('b_afwassen'));
   for(const id of ['bw_instappen','bw_uitstappen','bw_conducteur','bw_machinist','bw_passagier']){
    assert.equal(byId.get(id),'./img/study-302/'+id+'.webp');
   }
-  assert.equal(new Set(rows.map(r=>r.src)).size,126+272);
+  assert.equal(new Set(rows.map(r=>r.src)).size,126+272+131);
   for(const row of rows){
    await p.evaluate(async ({id,lesson,src})=>{
     const m=learningPath.model;
@@ -40,6 +52,6 @@ const {start}=require('./lib/local-app.cjs');
     }
    },row);
   }
-  console.log('PASS 445 lesson illustrations, classic study and hidden answers');
+  console.log('PASS 599 lesson illustrations, classic study and hidden answers');
  }finally{await app.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

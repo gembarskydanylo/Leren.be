@@ -18,7 +18,31 @@
  // Study-only replacements. Keep rejected icons blocked for quizzes and stale cards.
  const studyIds=new Set('adj_23 adj_25 b_afwassen b_geenmeer b_kosten b_niemand b_niets b_uitgang b_voicemail b_waarborg bod_20 bw_bevallen bw_bevalling bw_bovenbeen bw_hiel bw_kuit bw_onderbeen bw_zool cit_8 course_a2bank_7 course_a2brief_1 course_a2brief_8 course_a2contract_5 course_a2contract_8 course_a2feesten_2 course_a2fonds_6 course_a2fonds_8 course_a2huur_5 course_a2klacht_4 course_a2nieuwsw_3 course_a2nieuwsw_4 course_a2nieuwsw_5 course_a2nieuwsw_7 course_a2regels_4 course_a2rekening_8 course_a2specialist_1 course_a2specialist_2 course_a2specialist_3 course_a2specialist_4 course_a2specialist_5 course_a2vrijwilliger_1 course_a2weer_2 course_a2weer_3 course_a2weer_8 course_a2zoeken_4 course_a2zoeken_8 course_apotheek_1 course_apotheek_3 course_apotheek_6 course_chores_1 course_chores_3 course_chores_6 course_ex10_2 course_ex10_20 course_ex10_4 course_ex10_8 course_ex11_18 course_ex11_19 course_ex11_20 course_ex11_25 course_ex11_35 course_ex11_39 course_ex8_4 course_ex9_1 course_ex9_13 course_gevoelens_2 course_gevoelens_4 course_gevoelens_7 course_kt_31 course_ordinal_1 course_ordinal_10 course_ordinal_11 course_ordinal_12 course_ordinal_2 course_ordinal_3 course_ordinal_4 course_ordinal_5 course_ordinal_6 course_ordinal_7 course_ordinal_8 course_ordinal_9 course_orientatie_4 course_orientatie_5 course_orientatie_6 course_orientatie_8 course_pt_healthy_14 course_pt_healthy_19 course_pt_healthy_8 course_pt_plurals_12 course_schoolwoorden_3 course_schoolwoorden_4 course_tijdwoorden_7 course_werkplek_2 course_werkplek_3 course_woning_1 course_woning_3 course_woning_6 course_woning_7 course_woning_8 doc_4 gem_11 gem_7 gem_8 gr_stofzuigen gr_strijken gr_was hom_10 hom_13 hom_2 job_4 job_5 mv_11 mv_17 mv_7 mv_9 pro_u sh_2 sh_suiker tim_11 tim_2 tr_15 wk_12 wk_19 wk_3 wk_4'.split(' '));
  for(const id of 'bw_aanhangwagen bw_aanrijden bw_aardappelschil bw_ader bw_advocaat bw_afstoffen bw_afval bw_alarm bw_alcoholtest bw_aluminium bw_ambulance bw_arresteren bw_atlas bw_autoband bw_balie bw_balkon bw_batterij bw_baxter bw_bedreigen bw_begraafplaats bw_begrafenis bw_bel bw_benzine bw_berispen bw_beschadigen bw_bestrijdingsmiddel bw_beugel bw_bezet bw_bibliothecaris bw_blaar bw_blauweplek bw_blauwezak bw_bleek bw_blind bw_bloed bw_bloeddruk bw_bloeden bw_bloedgeven bw_boef bw_boekenkast bw_boete bw_borst bw_borstkas bw_borstvoeding bw_bot bw_botervloot bw_braken bw_brancard bw_brandblusapparaat bw_breuk bw_broodrooster bw_bruinglas bw_buil bw_buitenzetten bw_bureau bw_burgemeester bw_cdspeler bw_cel bw_composteren bw_conducteur bw_container bw_containerpark bw_cosmetica bw_couveuse bw_dak bw_dakgoot bw_dakpan bw_dansvoorstelling bw_darm bw_deksel bw_dief bw_dik bw_doktersbriefje bw_dood bw_doof bw_duizelig bw_dweilen bw_echografie bw_echtgenote bw_ehbo bw_eierschaal bw_elektrischeapparaten bw_elleboog bw_emmer bw_enkel bw_fietsenstalling bw_flat bw_flauwvallen bw_fles bw_flitsen bw_folder bw_folie bw_fouilleren bw_frituurketel bw_frituurvet bw_gang bw_garage bw_gebarsten bw_gebroken bw_gemaaidgras bw_gemeenteraad bw_genezen bw_gespannen bw_gftbak bw_gftzak bw_giftigafval bw_gips bw_glasbak bw_gootsteen bw_groenglas bw_hals bw_handboeien bw_handdoek bw_hartinfarct bw_hechten bw_heup bw_hik bw_hondenpoep bw_huisvuil bw_injectie bw_inschrijvingskaart bw_instappen bw_inzamelcontainer bw_jeuk bw_kaak bw_kelder bw_kettingbotsing bw_keukenrolpapier bw_kga bw_kin bw_koffiefilter bw_koffiezet bw_koortsblaar bw_kraamverzorgster bw_kramp bw_kruk bw_lade bw_leeg bw_leeggoed bw_lidkaart bw_lijnrechter bw_litteken bw_luier bw_maag bw_maagzweer bw_maaien bw_machinist bw_masseren bw_matrak bw_mazelen bw_middelvinger bw_milieubox bw_mixer bw_moedervlek bw_mosselschelp bw_muur bw_naald bw_naam bw_navel bw_obenen bw_oksel bw_ongeluk bw_opereren bw_ophaling bw_oprit bw_overlijden bw_passagier bw_patient bw_pertetotale bw_pink bw_plafond bw_plastic bw_plasticfles bw_pmd bw_podium bw_politievrouw bw_politiewagen bw_pols bw_programma bw_radiator bw_radio bw_receptie bw_recycleren bw_restafvalzak bw_rib bw_rijbewijs bw_ringvinger bw_roken bw_rokenverboden bw_rolstoel bw_roltrap bw_rommel bw_schaafwonde bw_schedel bw_scheerapparaat bw_scheiding bw_scheidsrechter bw_schoorsteen bw_schouwburg bw_schroefdop bw_schurk bw_secretaresse bw_sirene bw_sluikstorten bw_snee bw_sorteren bw_spatader bw_speeksel bw_speelgoed bw_speler bw_spiegel bw_sportwedstrijd bw_spreekkamer bw_spugen bw_spuitbus bw_stadion bw_stempel bw_stikken bw_stofzuiger bw_stopcontact bw_strijkijzer bw_supporter bw_takelen bw_takelwagen bw_tandvlees bw_teennagel bw_telefoongids bw_terras bw_textielcontainer bw_theezakje bw_tllamp bw_toeschouwer bw_trap bw_trekken bw_tribune bw_twijg bw_uitstappen bw_vaccineren bw_vallen bw_vechten bw_verontreiniging bw_verpleegster bw_verpleger bw_verschot bw_vestiaire bw_vingernagel bw_visum bw_vol bw_vooraanzicht bw_voorhoofd bw_vrij bw_vuilnisbak bw_vuilniswagen bw_vuilniszak bw_vullen bw_wang bw_wapen bw_wastafel bw_weegschaal bw_weggooien bw_wenkbrauw bw_wielklem bw_wond bw_wortelstronk bw_xbenen bw_yoghurtpotje bw_zakkenroller bw_zitplaats bw_zolder bw_zwaailicht bw_zwanger bw_zwerfvuil'.split(' '))studyIds.add(id);
+ for(const id of 'course_a2specialist_8 bw_depressief bw_pijnlijk doc_17 bw_vermoeid w_4 bw_stethoscoop vx_5 course_ex10_5 bw_huilen course_ex10_9 course_ex10_10 bw_plassen course_ex10_6 bw_opendoen vx_6 bw_slikken bw_snuiten bw_voorschrijven bw_gebit bw_snoep b_tanden doc_11 bw_gewonde bw_zieke hom_1 bw_wc hom_3 bw_bad bw_douche hom_4 hom_9 bw_openhaard bw_sofa cit_10 bw_televisietoestel bw_bureaustoel bw_papiermand b_lift b_contract bw_huisnummer bw_bouwen hom_14 hom_15 bw_buurjongen bw_buurmeisje bw_stad bw_platteland bw_dorp bw_villa art_huis bw_rijtjeshuis bw_vegen bw_bezem bw_afvalkalender bw_stinken bw_porselein bw_gevaarlijk bw_textiel bw_onderhoudsproduct bw_douchegel bw_shampoo bw_blikje bw_conservenblik bw_drankkarton bw_plasticzak bw_computerpapier bw_karton bw_kartonnendoos bw_gft bw_blad bw_bloem bw_onkruid bw_bokaal bw_kleurloosglas hom_11 bw_spaarlamp bw_telefoon bod_13 bod_1 bw_hersens bod_2 bod_6 bw_lippen bod_7 course_ex10_21 bod_5 bod_3 bod_4 bw_haar bod_12 bw_long bod_9 bod_8 bod_18 bw_duim bw_spier bw_adem bw_ondertekenen gem_4 course_a2fonds_1 bw_siskaart bw_aangifte bw_inbreken bw_verboden bw_agent bw_zijaanzicht bw_wegversperring bw_mes bw_bekeuring b_ingang bw_gemeentehuis course_a2loket_7 bw_eid course_a2loket_8 course_ex9_30 bw_echtgenoot bw_encyclopedie tr_8 bw_locomotief bw_wagon bw_bagage bw_voetbal bw_atletiek bw_kaartje bod_10 bod_11 bod_19 bw_flacon bw_politie bw_formulierinvullen bw_kleefstrookje'.split(' '))studyIds.add(id);
  const shared={
+  "gem_10": "course_a2specialist_8",
+  "bw_hospitaal": "doc_11",
+  "hom_5": "bw_wc",
+  "bw_living": "hom_4",
+  "bw_zitkamer": "hom_4",
+  "bw_huiskamer": "hom_4",
+  "bw_tv": "bw_televisietoestel",
+  "course_pt_ex8_12": "bw_televisietoestel",
+  "bw_woning": "art_huis",
+  "bw_woonhuis": "art_huis",
+  "bw_woonst": "art_huis",
+  "bw_rijhuis": "bw_rijtjeshuis",
+  "bw_borstelen": "bw_vegen",
+  "bw_gevaar": "bw_gevaarlijk",
+  "bw_brik": "bw_drankkarton",
+  "bw_hersenen": "bw_hersens",
+  "bw_wijsvinger": "bod_18",
+  "course_apotheek_4": "course_a2fonds_1",
+  "job_7": "bw_agent",
+  "bw_politieman": "bw_agent",
+  "bw_profiel": "bw_zijaanzicht",
+  "bw_bon": "bw_bekeuring",
+  "bw_pas": "bw_eid",
   "bw_lavabo": "bw_wastafel",
   "bw_vaatdoen": "b_afwassen",
   "bw_vuilnis": "bw_afval",
@@ -69,7 +93,6 @@
   "course_a2regels_3": "course_schoolwoorden_3"
 };
  function studySrc(id){
-  if(id==='hom_9')return './img/emoji/animal-06.png';
   const key=shared[id]||id;
   return studyIds.has(key)?'./img/study-302/'+key+'.webp':'';
  }
