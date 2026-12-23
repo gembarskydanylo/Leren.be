@@ -2,11 +2,12 @@
    A line = «Dutch|uk|en|fr|ar». words: 20 a trade. hear / say: what a colleague or client says, what the learner says.
    react: [said to you, 'fitting answer|odd|odd', key word, translation] · build: [sentence parts, odd word, translation]
    turns / q: like a situation in talk.js · be: [said in Belgium, label, note]. Order = exercise id: add at the END only.
+   file / parts: this trade has a second level in its own file, loaded when the trade is opened (EDU-003).
    People and amounts are invented. This is language practice, not safety or medical training. */
 (()=>{'use strict';
  const T=(...a)=>a,X=s=>{const [nl,...t]=s.split('|');return {nl,tr:t}},W=s=>s.trim().split('\n').map(x=>X(x.trim())),D=s=>s.trim().split('\n').map(x=>{const a=x.trim().split('|');return [a[0],a.slice(1,5),a[5],a.slice(6)]});
  globalThis.LerenGrammarJobs=[
- {id:'bouw',icon:'👷',nl:'In de bouw',tr:T('Будівельник','Builder','Ouvrier du bâtiment','عامل بناء'),
+ {id:'bouw',icon:'👷',file:'./modules/grammar/jobs/bouw.js?v=307',parts:25,nl:'In de bouw',tr:T('Будівельник','Builder','Ouvrier du bâtiment','عامل بناء'),
   words:W(`de werf|будмайданчик|building site|chantier|ورشة البناء
    de ploegbaas|бригадир|foreman|chef d’équipe|رئيس الفريق
    de helm|каска|helmet|casque|خوذة

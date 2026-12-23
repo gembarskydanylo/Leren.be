@@ -4209,12 +4209,14 @@ function guidedCourses(){
 function startGuidedOnboarding(){
  const G=LerenGuided;
  const dlg=LerenToday.onboarding({lang:uiLang,langs:UI_LANGS.map(l=>[l,LANG_NAMES[l]||l]),setLang:l=>{changeUiLang(l);const p=$("uiLangPicker");if(p)p.value=uiLang;return uiLang},
+  trades:l=>Object.entries(TRADES).map(([id,t])=>[id,t[0]+" "+t[1+Math.max(0,["uk","en","fr","ar"].indexOf(l))]]),job:jobFrom,
   courses:()=>guidedCourses(), // names in the current interface language (step 1 can switch it)
   onDone:d=>{
    lsSet("leren_welcome_seen",true);lsSet("leren_level_asked",true);lsSet("leren_goal_min",[5,10,15,20].includes(d.goal)?d.goal:10);
    if(d.name)G.setName(localStorage,d.name,false); // LerenBe 281 (B2): no AI consent any more, the name stays on the device
    G.saveProfile(localStorage,{goals:d.goals,pace:d.pace,onboarded:G.day(),source:"new",namePrompt:d.nameAsked?"done":null});
    // TEST-050: English / French chosen → that course and its first lesson; the Dutch route is not started.
+   if(d.job&&Object.hasOwn(TRADES,d.job)&&(!d.course||d.course==="nl"))lsSet("leren_grammar_job",d.job);
    const R=window.LerenCourses,P=window.LerenCoursePlayer;
    if(d.course&&d.course!=="nl"&&R&&P&&R.choose(localStorage,d.course)){
     setView("path");setTimeout(()=>{if(!learningPath)initLearningPath();if(learningPath)learningPath.refresh();renderDock();
@@ -5025,10 +5027,14 @@ function afvalStart(){
 }
 // --- 15. EDU-001 «Leercentrum»: grammar, sentence builder, verbs, listening, day plan (modules/grammar). Nothing of it is on the
 // first screen: scripts and styles load when it is opened, the Service Worker keeps them for offline. Dutch course only.
-const GRAMMAR_JS=["./modules/smart/engine.js?v=306","./modules/grammar/core.js?v=306","./modules/grammar/notes.js?v=307","./modules/grammar/lessons.js?v=307","./modules/grammar/verbs.js?v=306","./modules/grammar/talk.js?v=306","./modules/grammar/jobs.js?v=306","./modules/grammar/ui.js?v=307"];
+const GRAMMAR_JS=["./modules/smart/engine.js?v=306","./modules/grammar/core.js?v=307","./modules/grammar/notes.js?v=307","./modules/grammar/lessons.js?v=307","./modules/grammar/verbs.js?v=306","./modules/grammar/talk.js?v=306","./modules/grammar/jobs.js?v=307","./modules/grammar/ui.js?v=307"];
 const GRAMMAR_FAIL={uk:"Навчальний центр не вдалося завантажити. Перевір інтернет і спробуй ще раз.",en:"The learning centre could not load. Check your connection and try again.",fr:"Le centre d’apprentissage n’a pas pu se charger. Vérifie ta connexion et réessaie.",ar:"تعذّر تحميل مركز التعلّم. تحقّق من الاتصال وحاول مرة أخرى."};
 const GRAMMAR_KEY="leren_grammar_v1";
-let jobLink=(/[?&]beroep=([a-z]{2,12})\b/.exec(location.search)||[])[1]||"",jobOpening=false; // …/?beroep=kapper (firstVisit)
+// EDU-003: the trades by name [icon, uk, en, fr, ar] for the first-run setup and the cards on Today / Learn (jobs.js itself loads on demand).
+const TRADES={bouw:["👷","Будівельник","Builder","Ouvrier du bâtiment","عامل بناء"],kapper:["💇","Перукар","Hairdresser","Coiffeur, coiffeuse","حلاق"],kok:["🧑‍🍳","Кухар","Cook","Cuisinier, cuisinière","طبّاخ"],poets:["🧽","Прибирання","Cleaner","Nettoyage","عامل تنظيف"],magazijn:["📦","Працівник складу","Warehouse worker","Magasinier","عامل مستودع"],zorg:["🩺","Догляд за людьми","Care worker","Aide-soignant(e)","عامل رعاية"],koerier:["🚚","Кур’єр, доставка","Delivery driver","Livreur, livreuse","عامل توصيل"]};
+const tradeName=id=>TRADES[id]&&TRADES[id][1+Math.max(0,["uk","en","fr","ar"].indexOf(uiLang))];
+const myTrade=()=>{const id=lsGet("leren_grammar_job","");return Object.hasOwn(TRADES,id)?{id,icon:TRADES[id][0],name:tradeName(id)}:null};
+let jobLink=(/[?&]beroep=([a-z]{2,12})\b/.exec(location.search)||[])[1]||"",jobOpening=false,jobFrom=""; // …/?beroep=kapper (firstVisit)
 function grammarBridge(){
  const sr=()=>!!(window.SpeechRecognition||window.webkitSpeechRecognition),level=()=>["a11","a12","a21"].includes(curLevel)?curLevel:"a11";
  return {storage:localStorage,ui:()=>uiLang,explain:()=>explainLang(),level,minutes:()=>goalMin(),
@@ -5043,7 +5049,7 @@ function grammarBridge(){
   words:n=>{const pool=levelItems(level()).filter(x=>x.nl&&meaningFor(x));return dueItems(level()).slice(0,n).map(x=>{const tr=meaningFor(x),near=shuffle(pool.filter(y=>y.cat===x.cat&&meaningFor(y)!==tr&&y.nl!==x.nl)),far=shuffle(pool.filter(y=>meaningFor(y)!==tr&&y.nl!==x.nl)),seen=new Set([tr]),opts=[{text:tr,ok:true}];
    for(const y of [...near,...far]){const m=meaningFor(y);if(opts.length>3)break;if(!seen.has(m)){seen.add(m);opts.push({text:m,ok:false})}}return {id:x.id,nl:(x.art_nl?x.art_nl+" ":"")+x.nl,tr,opts}}).filter(w=>w.opts.length>2)},
   answerWord:(id,ok)=>{const s=stateFor(id);s.seen++;LerenSRS.update(s,ok);saveStore();queueProgressSync()},
-  buildLevel:()=>lsGet("leren_grammar_build",1),setBuildLevel:n=>lsSet("leren_grammar_build",n),job:()=>lsGet("leren_grammar_job",""),setJob:id=>lsSet("leren_grammar_job",id),saved:()=>queueProgressSync(),
+  buildLevel:()=>lsGet("leren_grammar_build",1),setBuildLevel:n=>lsSet("leren_grammar_build",n),job:()=>lsGet("leren_grammar_job",""),setJob:id=>lsSet("leren_grammar_job",id),loadMore:src=>LerenLazy.script(src),saved:()=>queueProgressSync(),
   lexi:(sc,ctx)=>lexiOpen(sc,ctx),closed:()=>{updateStats();if(learningPath&&view==="path")learningPath.refresh();renderDock();try{firstVisit()}catch(e){reportError(e)}},
   go:{words:()=>openFree(false),games:()=>setView("games"),exams:()=>setView("toets"),progress:()=>setView("progress"),read:()=>{location.href="./learn-life.html"},
    write:()=>setView("toets")}};
@@ -5051,7 +5057,10 @@ function grammarBridge(){
 function grammarOpen(opts){
  if(targetLang!=="nl")return Promise.resolve(false);
  const fail=()=>{toast(GRAMMAR_FAIL[uiLang]||GRAMMAR_FAIL.en);return false};if(!window.LerenLazy)return Promise.resolve(fail());
- return Promise.all(GRAMMAR_JS.map(src=>LerenLazy.script(src))).then(r=>{if(!r.every(Boolean)||!window.LerenGrammar)return fail();LerenAudio.stop();LerenGrammar.open(grammarBridge(),opts);return true});
+ return Promise.all(GRAMMAR_JS.map(src=>LerenLazy.script(src))).then(r=>{if(!r.every(Boolean)||!window.LerenGrammar)return fail();
+  // the second level of the learner’s trade comes along; without a connection the first level still opens
+  const id=opts&&opts.job||lsGet("leren_grammar_job",""),more=(LerenGrammarJobs.find(j=>j.id===id)||{}).file;
+  return (more?Promise.race([LerenLazy.script(more),new Promise(r=>setTimeout(r,2500))]):Promise.resolve()).then(()=>{LerenAudio.stop();LerenGrammar.open(grammarBridge(),opts);return true})});
 }
 const ksU=()=>KS_UI[uiLang]||KS_UI.en;
 const KS_SETS={
@@ -6587,7 +6596,7 @@ function initLearningPath(){
   // concurrent write only while the progress was not replaced in another tab.
   transaction:()=>progressTx(),repairAllowed:()=>progressEpochOk(),
   // TEST-050 Guided Learning: on/off, an existing learner (for the one-time name question), Lexi reachable (local check, no request).
-  guided:()=>guidedOn(),existing:()=>hasLearningHistory(),learn:()=>openLearn(),grammar:()=>grammarOpen(),tests:()=>setView("toets"),
+  guided:()=>guidedOn(),existing:()=>hasLearningHistory(),learn:()=>openLearn(),grammar:o=>grammarOpen(o),trade:myTrade,tests:()=>setView("toets"),
   lexiAvailable:()=>{try{const L=lexi();return !!L&&L.availability().ok}catch(e){return false}},
   // Writing practice of an A1.2 topic: tasks from the A1.2 exam data, opened in the exam editor with "back to the lesson".
   writeTasks:(ch,lang)=>{const ids=(window.EXAM12_DATA&&EXAM12_DATA.TOPIC_WRITE[ch])||[];if(!window.EXAM12)return [];return ids.map(id=>EXAM12.tasks().find(w=>w.id===id)).filter(Boolean).map(w=>({id:w.id,title:w.title[lang]||w.title.en,best:EXAM12.writeBest(w.id)}))},
@@ -6986,7 +6995,7 @@ function firstVisit(){
  // the top layer), in Ukrainian, and the language screen came back after «Пропустити й почати урок». It waits for the choice now.
  if(document.documentElement.classList.contains("splash-on")){document.addEventListener("leren:language-chosen",()=>{try{firstVisit()}catch(e){reportError(e)}},{once:true});return}
  // EDU-002: a link to a trade (…/?beroep=kapper) opens that trade first; a new learner gets the onboarding after closing it.
- if(jobLink){const job=jobLink;jobLink="";try{const u=new URL(location.href);u.searchParams.delete("beroep");history.replaceState(history.state,"",u)}catch(e){}
+ if(jobLink){const job=jobLink;jobLink="";if(Object.hasOwn(TRADES,job))jobFrom=job;try{const u=new URL(location.href);u.searchParams.delete("beroep");history.replaceState(history.state,"",u)}catch(e){}
   jobOpening=true;grammarOpen({job}).then(ok=>{jobOpening=false;if(!ok)firstVisit()});return}
  if(jobOpening||document.documentElement.classList.contains("gc-open"))return;
  if(firstVisit.done)return;firstVisit.done=true;

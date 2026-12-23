@@ -22,6 +22,7 @@
    step:k=>'Крок '+k+' з 5',meetT:'Привіт! Я Lexi',meetX:'Я вестиму тебе крок за кроком: щодня скажу, що вчити, і поясню помилки.',courseQ:'Яку мову вивчаємо?',langLabel:'Мова пояснень',meet:'Познайомимось',skipStart:'Пропустити й почати урок',
    nameQ:'Як я можу до тебе звертатися?',next:'Далі',skip:'Пропустити',back:'Назад',
    goalsQ:'Навіщо тобі нідерландська?',goalsHint:'Можна обрати кілька. Від цього залежать приклади й поради Lexi.',
+   jobQ:'Яка в тебе професія?',jobHint:'Додамо її слова й фрази у твій план. Можна змінити пізніше або пропустити.',
    goals:{belgium:'Життя в Бельгії',work:'Робота',study:'Навчання',social:'Спілкування',travel:'Подорожі',self:'Для себе'},
    levelQ:'Скільки нідерландської ти вже знаєш?',levelHint:'Ніякого іспиту — це лише точка старту.',zero:'Починаю з нуля',zeroS:'Перший урок: привітання',some:'Уже трохи знаю',someS:'Знаю кілька слів або фраз',
    test:'Короткий тест · 12 питань · ≈ 3 хв',basics:'Без тесту — почати з основ',self:'Оберу рівень сам',selfS:'Відкрию карту курсу й оберу тему',
@@ -48,6 +49,7 @@
    step:k=>'Step '+k+' of 5',meetT:'Hi! I’m Lexi',meetX:'I’ll guide you step by step: every day I’ll tell you what to learn and explain your mistakes.',courseQ:'Which language are we learning?',langLabel:'Explanation language',meet:'Let’s get started',skipStart:'Skip and start a lesson',
    nameQ:'What should I call you?',next:'Next',skip:'Skip',back:'Back',
    goalsQ:'Why are you learning Dutch?',goalsHint:'Pick as many as you like. Lexi uses them for examples and tips.',
+   jobQ:'What is your trade?',jobHint:'We will add its words and phrases to your plan. You can change it later or skip it.',
    goals:{belgium:'Life in Belgium',work:'Work',study:'Studies',social:'Talking to people',travel:'Travel',self:'For myself'},
    levelQ:'How much Dutch do you already know?',levelHint:'No exam — just a starting point.',zero:'Starting from zero',zeroS:'First lesson: greetings',some:'I know a little',someS:'A few words or phrases',
    test:'Short check · 12 questions · ≈ 3 min',basics:'No check — start with the basics',self:'I’ll choose my level',selfS:'I’ll open the course map and pick a topic',
@@ -74,6 +76,7 @@
    step:k=>'Étape '+k+' sur 5',meetT:'Bonjour ! Je suis Lexi',meetX:'Je te guide pas à pas : chaque jour, je te dis quoi apprendre et je t’explique tes erreurs.',courseQ:'Quelle langue apprenons-nous ?',langLabel:'Langue des explications',meet:'Faisons connaissance',skipStart:'Passer et commencer une leçon',
    nameQ:'Comment dois-je t’appeler ?',next:'Suivant',skip:'Passer',back:'Retour',
    goalsQ:'Pourquoi apprends-tu le néerlandais ?',goalsHint:'Choisis-en plusieurs si tu veux. Lexi s’en sert pour les exemples et les conseils.',
+   jobQ:'Quel est ton métier ?',jobHint:'Nous ajouterons ses mots et ses phrases à ton plan. Tu peux le changer plus tard ou passer.',
    goals:{belgium:'Vivre en Belgique',work:'Travail',study:'Études',social:'Parler aux gens',travel:'Voyages',self:'Pour moi'},
    levelQ:'Quel est ton niveau de néerlandais ?',levelHint:'Pas d’examen — juste un point de départ.',zero:'Je pars de zéro',zeroS:'Première leçon : saluer',some:'J’en connais un peu',someS:'Quelques mots ou phrases',
    test:'Court test · 12 questions · ≈ 3 min',basics:'Sans test — commencer par les bases',self:'Je choisis mon niveau',selfS:'J’ouvre la carte du cours et je choisis',
@@ -100,6 +103,7 @@
    step:k=>'الخطوة '+k+' من 5',meetT:'مرحباً! أنا Lexi',meetX:'سأرشدك خطوة بخطوة: كل يوم أخبرك بما تتعلّمه وأشرح أخطاءك.',courseQ:'أي لغة سنتعلّم؟',langLabel:'لغة الشرح',meet:'لنتعارف',skipStart:'تخطَّ وابدأ درساً',
    nameQ:'بماذا أناديك؟',next:'التالي',skip:'تخطٍّ',back:'رجوع',
    goalsQ:'لماذا تتعلّم الهولندية؟',goalsHint:'يمكنك اختيار أكثر من هدف. يستخدمها Lexi للأمثلة والنصائح.',
+   jobQ:'ما مهنتك؟',jobHint:'سنضيف كلماتها وعباراتها إلى خطتك. يمكنك تغييرها لاحقًا أو التخطي.',
    goals:{belgium:'الحياة في بلجيكا',work:'العمل',study:'الدراسة',social:'التواصل مع الناس',travel:'السفر',self:'لنفسي'},
    levelQ:'كم تعرف من الهولندية؟',levelHint:'لا امتحان — مجرد نقطة بداية.',zero:'أبدأ من الصفر',zeroS:'الدرس الأول: التحية',some:'أعرف القليل',someS:'بعض الكلمات أو العبارات',
    test:'اختبار قصير · 12 سؤالاً · ≈ 3 د',basics:'دون اختبار — ابدأ بالأساسيات',self:'سأختار مستواي',selfS:'سأفتح خريطة الدورة وأختار موضوعًا',
@@ -117,7 +121,7 @@
  const LEXI_IMG='./img/lexi/lexi.webp';
  // Own stylesheet, loaded by this module (not render-blocking in index.html: the perf budget of blocking styles is 45 KB gzip).
  // It is in the Service Worker cache, so offline it comes from there. Until it is ready a new block stays invisible (no flash).
- const CSS_HREF='./modules/today/style.css?v=306';let cssOk=false;
+ const CSS_HREF='./modules/today/style.css?v=307';let cssOk=false;
  const cssReady=(()=>{try{let l=document.querySelector('link[data-td-css]');if(!l){l=document.createElement('link');l.rel='stylesheet';l.href=CSS_HREF;l.dataset.tdCss='1';document.head.appendChild(l)}
   return new Promise(r=>{const done=()=>{cssOk=true;r()};if(l.sheet){done();return}l.addEventListener('load',done,{once:true});l.addEventListener('error',done,{once:true});setTimeout(done,2000)})}catch{cssOk=true;return Promise.resolve()}})();
  const styled=el=>{if(!cssOk){el.style.visibility='hidden';cssReady.then(()=>{el.style.visibility=''})}return el};
@@ -261,7 +265,7 @@
     data: {course:'nl'|'en'|'fr', name, forAI, goals, start:'zero'|'test'|'basics'|'self', goal, pace, skipped:boolean}. Skip on any screen keeps what was chosen.
     opts.courses: [[id, name, subtitle]] or lang→[[…]] — the courses the learner may pick (the first one is the default). */
  function onboarding(opts){
-  let lang=opts.lang;const listOf=()=>{const c=typeof opts.courses==='function'?opts.courses(lang):opts.courses;return Array.isArray(c)&&c.length?c:[['nl','Nederlands','']]};let courses=listOf();const st={course:courses[0][0],name:'',forAI:false,goals:[],start:'zero',goal:10,pace:'balanced'};let step=1,some=false;
+  let lang=opts.lang;const listOf=()=>{const c=typeof opts.courses==='function'?opts.courses(lang):opts.courses;return Array.isArray(c)&&c.length?c:[['nl','Nederlands','']]};let courses=listOf();const st={course:courses[0][0],name:'',forAI:false,goals:opts.job?['work']:[],job:opts.job||'',start:'zero',goal:10,pace:'balanced'};let step=1,some=false;
   const d=dialog(lang,'td-onb',tr(lang).meetT);d.addEventListener('cancel',e=>e.preventDefault());
   const finish=skipped=>{if(!d.open&&!d.isConnected)return;try{d.close()}catch{d.remove()}opts.onDone({...st,skipped})};
   function chips(list,isOn,toggle,role='group',label=''){const g=node('div','td-chips');g.setAttribute('role',role);if(label)g.setAttribute('aria-label',label);list.forEach(([id,text,sub])=>{const b=btn('',()=>{toggle(id);draw()},'td-chip'+(isOn(id)?' is-on':''));b.dataset.value=id;b.append(node('strong','',text));if(sub)b.append(node('small','',sub));b.setAttribute('aria-pressed',String(isOn(id)));g.appendChild(b)});return g}
@@ -279,7 +283,9 @@
     const label=node('label','td-label',t.nameLabel),input=node('input','td-input');input.id='tdOnbName';label.htmlFor=input.id;input.type='text';input.maxLength=60;input.autocomplete='given-name';input.value=st.name;input.spellcheck=false;
     box.append(label,input,node('p','td-note',t.nameNote));const keep=()=>{st.name=input.value;st.forAI=false};input.oninput=keep;
     nav.append(next(t.next,()=>{keep();st.nameAsked=true;step=3;draw()}),btn(t.skip,()=>{st.name='';st.forAI=false;st.nameAsked=true;step=3;draw()},'td-link'))}
-   else if(step===3){box.append(node('h2','',t.goalsQ),node('p','td-note',t.goalsHint),chips(Object.entries(t.goals),id=>st.goals.includes(id),id=>{st.goals=st.goals.includes(id)?st.goals.filter(x=>x!==id):[...st.goals,id]},'group',t.goalsQ));
+   else if(step===3){box.append(node('h2','',t.goalsQ),node('p','td-note',t.goalsHint),chips(Object.entries(t.goals),id=>st.goals.includes(id),id=>{st.goals=st.goals.includes(id)?st.goals.filter(x=>x!==id):[...st.goals,id];if(!st.goals.includes('work'))st.job=''},'group',t.goalsQ));
+    // EDU-003: «work» chosen → which trade (optional); its words and phrases then join the day plan
+    if(st.goals.includes('work')&&st.course==='nl'&&opts.trades){const g=chips(opts.trades(lang),id=>st.job===id,id=>{st.job=st.job===id?'':id},'group',t.jobQ);g.classList.add('td-trades');box.append(node('h3','',t.jobQ),node('p','td-note',t.jobHint),g)}
     nav.append(next(t.next,()=>{step=4;draw()}),skip())}
    else if(step===4){box.append(node('h2','',t.levelQ),node('p','td-note',t.levelHint));
     const opt=(id,title,sub,on)=>{const b=btn('',()=>{if(id==='some'){some=true;if(st.start!=='test')st.start='basics'}else{some=false;st.start=id}draw()},'td-option'+(on?' is-on':''));b.dataset.value=id;b.setAttribute('aria-pressed',String(on));b.append(node('strong','',title),node('small','',sub));return b};

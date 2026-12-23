@@ -260,7 +260,7 @@
     stats:{week:stats.week,streak:stats.streak,min:stats.min,goal:stats.goal,pct:cs.total?Math.round(cs.done/cs.total*100):0,course:model.course},
     lexi:{available:bridge.lexiAvailable?.()!==false,onOpen:()=>bridge.chat?.()},
     ask:G.askName(store,bridge.existing?.())?{onSave:(n,ai)=>{G.setName(store,n,ai);G.saveProfile(store,{namePrompt:'done'});render()},onLater:()=>{G.saveProfile(store,{namePrompt:'later'});render()}}:null,
-    onStart:()=>{if(placing){go('placement');return}guidedStart()},onLearn:()=>bridge.learn?bridge.learn():openMap()});
+    onStart:()=>{if(placing){go('placement');return}guidedStart()},onLearn:()=>bridge.learn?bridge.learn():openMap()});tradeCard();
   }
   // «Start learning»: resume today's unfinished session, or plan a new one (a finished one is extended the same day).
   function guidedStart(){
@@ -362,9 +362,13 @@
    if(model.mistakes().length)b(L.mistakes,()=>{model.beginReview();go('lesson')},'mistakes');
    root.appendChild(row);
    if(bridge.grammar){ // EDU-001: the learning centre (grammar, sentences, verbs) right after the learn actions
-    const G={uk:['Граматика й речення','10 уроків, конструктор речень, 23 дієслова'],en:['Grammar and sentences','10 lessons, a sentence builder, 23 verbs'],fr:['Grammaire et phrases','10 leçons, construction de phrases, 23 verbes'],ar:['القواعد والجمل','10 دروس، تكوين الجمل، 23 فعلًا']}[lang],c=button('',()=>{bridge.stop();bridge.grammar()},'lp-grammar'),x=node('span');
-    c.dataset.learn='grammar';const i=node('span','lp-grammar-ic','🧩');i.setAttribute('aria-hidden','true');x.append(node('strong','',G[0]),node('small','',G[1]));c.append(i,x);root.appendChild(c)}
+    const G={uk:['Граматика й речення','13 уроків, конструктор речень, 23 дієслова'],en:['Grammar and sentences','13 lessons, a sentence builder, 23 verbs'],fr:['Grammaire et phrases','13 leçons, construction de phrases, 23 verbes'],ar:['القواعد والجمل','13 درسًا، تكوين الجمل، 23 فعلًا']}[lang],c=button('',()=>{bridge.stop();bridge.grammar()},'lp-grammar'),x=node('span');
+    c.dataset.learn='grammar';const i=node('span','lp-grammar-ic','🧩');i.setAttribute('aria-hidden','true');x.append(node('strong','',G[0]),node('small','',G[1]));c.append(i,x);root.appendChild(c);tradeCard(true)}
   }
+  // EDU-003 «Nederlands voor je werk»: the learner’s trade on Today and Learn; on Learn also the way to choose one
+  function tradeCard(always){const m=bridge.trade?.();if(!bridge.grammar||!m&&!always)return;
+   const G={uk:['Нідерландська для роботи','Обери свою професію','Моя професія'],en:['Dutch for your job','Choose your trade','My trade'],fr:['Le néerlandais du métier','Choisis ton métier','Mon métier'],ar:['الهولندية للعمل','اختر مهنتك','مهنتي']}[lang],c=button('',()=>{bridge.stop();bridge.grammar(m?{job:m.id}:{screen:'jobs'})},'lp-grammar'),x=node('span'),i=node('span','lp-grammar-ic',m?m.icon:'🧰');
+   c.dataset.learn='trade';i.setAttribute('aria-hidden','true');x.append(node('strong','',G[0]),node('small','',m?G[2]+': '+m.name:G[1]));c.append(i,x);const today=!always&&root.querySelector('.td-today');if(today)today.after(c);else root.appendChild(c)}
   function openMap(ch=null){mapChapter=ch;if(ch)mapLevel=course.chapters.find(c=>c.id===ch)?.level||mapLevel;go('map')}
   function topicTile(ch){const stats=model.stats(ch.id);return LerenFocus.topic({chapter:ch,title:title(ch),lang,...stats,done:stats.done,total:stats.total,current:model.recommended()?.chapter===ch.id,onOpen:()=>openMap(ch.id)})}
   function courseSwitch(detail){
