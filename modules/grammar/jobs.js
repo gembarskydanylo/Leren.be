@@ -179,7 +179,7 @@
   q:[['Waar staat de emmer?',T('Де стоїть відро?','Where is the bucket?','Où est le seau ?','أين الدلو؟'),'Naast de stofzuiger.|In de badkamer.|Naast het raam.'],['Wat is vandaag niet nodig?',T('Чого сьогодні робити не треба?','What is not needed today?','Qu’est-ce qui n’est pas nécessaire aujourd’hui ?','ما الذي لا يلزم اليوم؟'),'De ramen doen.|De badkamer poetsen.|De keuken poetsen.']],
   be:['Ik kuis de keuken.','spoken',T('У Фландрії прибирати — часто «kuisen». Стандартно: «poetsen» або «schoonmaken». Чимало хто працює через систему «dienstencheques».','In Flanders cleaning is often “kuisen”. Standard: “poetsen” or “schoonmaken”. Many people work through the “dienstencheques” (service voucher) system.','En Flandre, nettoyer se dit souvent « kuisen ». Standard : « poetsen » ou « schoonmaken ». Beaucoup travaillent avec les « dienstencheques » (titres-services).','في فلاندرز يقولون كثيرًا «kuisen» للتنظيف. الفصيح: «poetsen» أو «schoonmaken». ويعمل كثيرون بنظام «dienstencheques» (شيكات الخدمات).')]},
 
- {id:'magazijn',icon:'📦',nl:'In het magazijn',tr:T('Працівник складу','Warehouse worker','Magasinier','عامل مستودع'),
+ {id:'magazijn',icon:'📦',file:'./modules/grammar/jobs/magazijn.js?v=307',parts:25,nl:'In het magazijn',tr:T('Працівник складу','Warehouse worker','Magasinier','عامل مستودع'),
   words:W(`het magazijn|склад|warehouse|entrepôt|مستودع
    de heftruck|вилковий навантажувач|forklift|chariot élévateur|رافعة شوكية
    de pallet|палета|pallet|palette|منصة نقالة
