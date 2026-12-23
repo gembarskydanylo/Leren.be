@@ -363,12 +363,12 @@
    root.appendChild(row);
    if(bridge.grammar){ // EDU-001: the learning centre (grammar, sentences, verbs) right after the learn actions
     const G={uk:['Граматика й речення','13 уроків, конструктор речень, 23 дієслова'],en:['Grammar and sentences','13 lessons, a sentence builder, 23 verbs'],fr:['Grammaire et phrases','13 leçons, construction de phrases, 23 verbes'],ar:['القواعد والجمل','13 درسًا، تكوين الجمل، 23 فعلًا']}[lang],c=button('',()=>{bridge.stop();bridge.grammar()}),x=node('span');
-    c.className='lp-grammar';c.dataset.learn='grammar';const i=node('span','lp-grammar-ic','🧩');i.setAttribute('aria-hidden','true');x.append(node('strong','',G[0]),node('small','',G[1]));c.append(i,x);root.appendChild(c);tradeCard(true)}
+    c.className='lp-grammar';c.dataset.learn='grammar';const i=node('span','lp-grammar-ic','🧩');i.setAttribute('aria-hidden','true');x.append(node('strong','',G[0]),node('small','',G[1]));c.append(i,x);root.appendChild(c);tradeCard()}
   }
-  // EDU-003 «Nederlands voor je werk»: the learner’s trade on Today and Learn; on Learn also the way to choose one
-  function tradeCard(always){const m=bridge.trade?.();if(!bridge.grammar||!m&&!always)return;
-   const G={uk:['Нідерландська для роботи','Обери свою професію','Моя професія'],en:['Dutch for your job','Choose your trade','My trade'],fr:['Le néerlandais du métier','Choisis ton métier','Mon métier'],ar:['الهولندية للعمل','اختر مهنتك','مهنتي']}[lang],c=button('',()=>{bridge.stop();bridge.grammar(m?{job:m.id}:{screen:'jobs'})}),x=node('span'),i=node('span','lp-grammar-ic',m?m.icon:'🧰');
-   c.className='lp-grammar';c.dataset.learn='trade';i.setAttribute('aria-hidden','true');x.append(node('strong','',G[0]),node('small','',m?G[2]+': '+m.name:G[1]));c.append(i,x);const today=!always&&root.querySelector('.td-today');if(today)today.after(c);else root.appendChild(c)}
+  // EDU-003 «Nederlands voor je werk»: «Професії» on Today and Learn for everyone: the learner’s own trade, or the list to choose from
+  function tradeCard(){const m=bridge.trade?.();if(!bridge.grammar)return;
+   const G={uk:['Професії','Слова й фрази для твоєї роботи','слова й фрази'],en:['Professions','Words and phrases for your job','words and phrases'],fr:['Métiers','Mots et phrases pour ton travail','mots et phrases'],ar:['المهن','كلمات وعبارات لعملك','كلمات وعبارات']}[lang],c=button('',()=>{bridge.stop();bridge.grammar(m?{job:m.id}:{screen:'jobs'})}),x=node('span'),i=node('span','lp-grammar-ic',m?m.icon:'💼');
+   c.className='lp-grammar';c.dataset.learn='trade';i.setAttribute('aria-hidden','true');x.append(node('strong','',G[0]),node('small','',m?m.name+': '+G[2]:G[1]));c.append(i,x);const today=root.querySelector('.td-today');if(today)today.after(c);else root.appendChild(c)}
   function openMap(ch=null){mapChapter=ch;if(ch)mapLevel=course.chapters.find(c=>c.id===ch)?.level||mapLevel;go('map')}
   function topicTile(ch){const stats=model.stats(ch.id);return LerenFocus.topic({chapter:ch,title:title(ch),lang,...stats,done:stats.done,total:stats.total,current:model.recommended()?.chapter===ch.id,onOpen:()=>openMap(ch.id)})}
   function courseSwitch(detail){

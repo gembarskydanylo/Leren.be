@@ -119,6 +119,7 @@ html.gc-open,html.gc-open body{overflow:hidden}
 /* Dutch for a trade */
 .gc-jobtile{width:100%;margin:0}
 .gc-jobhead{align-items:center}.gc-jobhead .gc-tic{font-size:2rem}
+.gc-fast .gc-link{background:var(--lb-brand-soft,#fff0e6);border-color:var(--lb-brand)}
 .gc-own{justify-self:start;padding-inline:18px}
 .gc-stage[dir=rtl] :is(.gc-link small[lang=nl],.gc-jl .gc-nl){text-align:right}
 .gc-link.is-mine{border-color:var(--lb-brand);border-width:2px}
