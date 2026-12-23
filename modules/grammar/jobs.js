@@ -222,7 +222,7 @@
   q:[['Hoeveel dozen passen op een pallet?',T('Скільки коробок уміщається на палеті?','How many boxes fit on a pallet?','Combien de cartons tiennent sur une palette ?','كم صندوقًا تتسع له المنصة؟'),'Dertig.|Dertien.|Drie.'],['Waar staat de transpallet?',T('Де стоїть візок для палет?','Where is the pallet truck?','Où est le transpalette ?','أين عربة المنصات؟'),'Naast de deur.|Naast het rek.|In de vrachtwagen.']],
   be:['Ik werk via interim.','spoken',T('У Бельгії про тимчасову роботу кажуть «interim» і «het interimkantoor». Стандартно: «uitzendwerk», «het uitzendkantoor».','In Belgium temporary work is called “interim”, the agency “het interimkantoor”. Standard: “uitzendwerk”, “het uitzendkantoor”.','En Belgique, on dit « interim » et « het interimkantoor ». Standard : « uitzendwerk », « het uitzendkantoor ».','في بلجيكا يقال للعمل المؤقت «interim» وللمكتب «het interimkantoor». الفصيح: «uitzendwerk» و«het uitzendkantoor».')]},
 
- {id:'zorg',icon:'🩺',nl:'In de zorg',tr:T('Догляд за людьми','Care worker','Aide-soignant(e)','عامل رعاية'),
+ {id:'zorg',icon:'🩺',file:'./modules/grammar/jobs/zorg.js?v=307',parts:25,nl:'In de zorg',tr:T('Догляд за людьми','Care worker','Aide-soignant(e)','عامل رعاية'),
   words:W(`de bewoner|мешканець|resident|résident|مقيم
    de patiënt|пацієнт|patient|patient|مريض
    de verpleegkundige|медсестра, медбрат|nurse|infirmier, infirmière|ممرض، ممرضة
