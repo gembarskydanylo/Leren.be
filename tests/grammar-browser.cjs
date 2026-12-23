@@ -8,6 +8,7 @@
 //     full storage, back button, Escape, offline, sync merge, existing progress untouched, Dutch course only.
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const {start, root} = require('./lib/local-app.cjs'), WHAT = process.argv[2] || 'all', SHOTS = process.env.SHOTS || '';
+require(path.join(root, 'modules/grammar/jobs.js')); const BIG = LerenGrammarJobs.filter(j => j.file).map(j => j.id); // trades with a second level
 const act = (p, a) => p.locator('.gc-stage [data-act="' + a + '"]').first();
 const open = async (p, o) => { await p.evaluate(o => grammarOpen(o), o || null); await p.waitForFunction(() => { const s = document.querySelector('.gc-stage'); return s && getComputedStyle(s).visibility === 'visible' }) };
 // How a right answer looks for the exercise on the screen (from the module's own data; clicks go through the interface).
@@ -48,30 +49,31 @@ async function trades(lang) {
    for (let part = 1; part <= 6; part++) { const total = [10, 10, 8, 6, 7, 12][part - 1], kinds = new Set();
     for (let i = 0; i < total; i++) { await p.waitForSelector('.gc-q[data-ex]'); if (i < 3 || i === total - 1) await layout(p, lang + ' ' + id + ' part ' + part + ' ' + i); if (id === 'bouw' && (part === 3 || part === 4) && !i) await shot(p, 'job-ex' + part); const r = await solve(p); assert(r.ok, r.id + ' ' + r.text); assert(r.id.startsWith('j:' + id + '.')); kinds.add(r.t); n++; await next(p) }
     await p.waitForSelector('.gc-result'); assert.equal((await store(p)).l['j:' + id + '-' + part].b, total); await layout(p, lang + ' result'); if (part === 6) assert(kinds.size >= 4, 'the working day mixes: ' + [...kinds]); else await act(p, 'next-part').click() }
-   assert.equal(await p.locator('[data-act="next-part"]').count(), id === 'bouw' ? 1 : 0, 'a second level only where there is one') }
+   assert.equal(await p.locator('[data-act="next-part"]').count(), BIG.includes(id) ? 1 : 0, 'a second level only where there is one') }
   assert.equal(await points(p), n * 5); assert.deepEqual(errors, []); console.log('PASS trades ' + lang + ': ' + all.filter((x, i) => i % 4 === k).join(', ') + ' — ' + n + ' exercises, no page errors');
  } finally { await app.close() }
 }
+// EDU-003: every trade with a second level, in four languages. uk (for the builder also ar) answers everything, the others open every part.
 // EDU-003: the builder at full size. uk and ar answer everything (parts 7–25 in the order the app offers), en and fr open every part; a failed test is told, not counted as done.
-async function builderTrade(lang) {
- const app = await start({poly_ui: lang, leren_auto_speech: 'false', leren_grammar_job: '"bouw"'}), p = await app.ctx.newPage(), errors = []; watch(p, errors); await p.goto(app.base); await p.waitForFunction(() => window.learningPath && typeof grammarOpen === 'function'); let n = 0;
+async function fullTrade(lang, id = 'bouw') { const at = lang + '-' + id;
+ const app = await start({poly_ui: lang, leren_auto_speech: 'false', leren_grammar_job: JSON.stringify(id)}), p = await app.ctx.newPage(), errors = []; watch(p, errors); await p.goto(app.base); await p.waitForFunction(() => window.learningPath && typeof grammarOpen === 'function'); let n = 0;
  try {
-  await p.evaluate(() => { localStorage.setItem('leren_grammar_v1', JSON.stringify({v: 1, l: Object.fromEntries([1, 2, 3, 4, 5, 6].map(k => ['j:bouw-' + k, {b: 6, n: 6, t: 1}])), x: {}})) });
-  await p.evaluate(() => openLearn()); await p.locator('[data-learn="trade"]').click(); await p.waitForSelector('[data-part="25"]'); await layout(p, lang + ' builder'); await shot(p, lang + '-bouw-full');
+  await p.evaluate(id => { localStorage.setItem('leren_grammar_v1', JSON.stringify({v: 1, l: Object.fromEntries([1, 2, 3, 4, 5, 6].map(k => ['j:' + id + '-' + k, {b: 6, n: 6, t: 1}])), x: {}})) }, id);
+  await p.evaluate(() => openLearn()); await p.locator('[data-learn="trade"]').click(); await p.waitForSelector('[data-part="25"]'); await layout(p, at + ' trade'); await shot(p, at + '-full');
   assert.equal(await p.locator('[data-part]').count(), 25); assert.equal(await p.locator('.gc-lesson.is-next').getAttribute('data-part'), '7', 'earlier results stay; the second level is next');
-  await p.locator('.gc-jl summary').last().click(); assert.equal(await p.locator('.gc-jl[open] .gc-pic svg').count(), 32); await layout(p, lang + ' words'); await shot(p, lang + '-bouw-words');
-  const size = {7: 10, 8: 10, 9: 10, 14: 10, 15: 4, 10: 10, 11: 12, 12: 10, 13: 12, 25: 20}, order = [7, 14, 10, 8, 15, 11, 9, 12, 13, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25], full = lang === 'uk' || lang === 'ar';
+  await p.locator('.gc-jl summary').last().click(); assert.equal(await p.locator('.gc-jl[open] .gc-pic svg').count(), await p.evaluate(id => Object.keys(LerenGrammarJobsMore[id].pic).length, id)); await layout(p, lang + ' words'); await shot(p, at + '-words');
+  const size = {7: 10, 8: 10, 9: 10, 14: 10, 15: 4, 10: 10, 11: 12, 12: 10, 13: 12, 25: 20}, order = [7, 14, 10, 8, 15, 11, 9, 12, 13, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25], full = lang === 'uk' || lang === 'ar' && id === 'bouw';
   if (full) { await p.locator('[data-part="7"]').click();
    for (const part of order) { const total = size[part] || 7, seen = new Set();
-    for (let i = 0; i < total; i++) { await p.waitForSelector('.gc-q[data-ex]'); if (!i || i === total - 1 || part === 25) await layout(p, lang + ' part ' + part + ' ' + i); if (!i && [14, 15, 12, 17].includes(part)) await shot(p, lang + '-bouw-' + part); const r = await solve(p); assert(r.ok, part + ' ' + r.id + ' ' + r.text); assert(r.id.startsWith('j:bouw.')); assert(!seen.has(r.id)); seen.add(r.id); n++; await next(p) }
-    await p.waitForSelector('.gc-result'); assert.deepEqual([(await store(p)).l['j:bouw-' + part].b, (await store(p)).l['j:bouw-' + part].n], [total, total]); await layout(p, lang + ' result ' + part); if (part !== 25) await act(p, 'next-part').click() }
-   assert.equal(await p.$eval('.gc-result', r => r.dataset.pass), '1'); assert.equal(await points(p), n * 5); await shot(p, lang + '-bouw-test') }
-  else for (const part of order) { await p.evaluate(() => LerenGrammar.close(true)); await open(p, {job: 'bouw'}); await p.locator('[data-part="' + part + '"]').click(); await p.waitForSelector('.gc-q[data-ex]'); await layout(p, lang + ' part ' + part); const r = await solve(p); assert(r.ok, r.id); await layout(p, lang + ' answer ' + part); n++ }
-  if (lang === 'uk') { // the test with mistakes: they do not come back, 0 of 20 is not passed, the best result stays
-   await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('leren_grammar_v1')); delete s.l['j:bouw-25']; localStorage.setItem('leren_grammar_v1', JSON.stringify(s)); LerenGrammar.close(true) }); await open(p, {job: 'bouw'}); await p.locator('[data-part="25"]').click();
+    for (let i = 0; i < total; i++) { await p.waitForSelector('.gc-q[data-ex]'); if (!i || i === total - 1 || part === 25) await layout(p, lang + ' part ' + part + ' ' + i); if (!i && [14, 15, 12, 17].includes(part)) await shot(p, at + '-' + part); const r = await solve(p); assert(r.ok, part + ' ' + r.id + ' ' + r.text); assert(r.id.startsWith('j:' + id + '.')); assert(!seen.has(r.id)); seen.add(r.id); n++; await next(p) }
+    await p.waitForSelector('.gc-result'); assert.deepEqual([(await store(p)).l['j:' + id + '-' + part].b, (await store(p)).l['j:' + id + '-' + part].n], [total, total]); await layout(p, lang + ' result ' + part); if (part !== 25) await act(p, 'next-part').click() }
+   assert.equal(await p.$eval('.gc-result', r => r.dataset.pass), '1'); assert.equal(await points(p), n * 5); await shot(p, at + '-test') }
+  else for (const part of order) { await p.evaluate(() => LerenGrammar.close(true)); await open(p, {job: id}); await p.locator('[data-part="' + part + '"]').click(); await p.waitForSelector('.gc-q[data-ex]'); await layout(p, lang + ' part ' + part); const r = await solve(p); assert(r.ok, r.id); await layout(p, lang + ' answer ' + part); n++ }
+  if (lang === 'uk' && id === 'bouw') { // the test with mistakes: they do not come back, 0 of 20 is not passed, the best result stays
+   await p.evaluate(id => { const s = JSON.parse(localStorage.getItem('leren_grammar_v1')); delete s.l['j:' + id + '-25']; localStorage.setItem('leren_grammar_v1', JSON.stringify(s)); LerenGrammar.close(true) }, id); await open(p, {job: id}); await p.locator('[data-part="25"]').click();
    for (let i = 0; i < 20; i++) { await p.waitForSelector('.gc-q[data-ex]'); await solve(p, i < 15 ? 'right' : 'wrong'); await next(p) } await p.waitForSelector('.gc-result'); assert.equal(await p.$eval('.gc-result', r => r.dataset.good + r.dataset.pass), '150'); await layout(p, 'test failed'); assert(/16/.test(await p.textContent('.gc-result')));
-   await p.evaluate(() => LerenGrammar.close(true)); await open(p, {job: 'bouw'}); assert.equal(await p.locator('[data-part="25"].is-done').count(), 0); assert.equal(await p.locator('[data-part="25"].is-next').count(), 1) }
-  assert.deepEqual(errors, []); console.log('PASS builder ' + lang + ': 25 parts, ' + n + ' exercises answered, no page errors');
+   await p.evaluate(() => LerenGrammar.close(true)); await open(p, {job: id}); assert.equal(await p.locator('[data-part="25"].is-done').count(), 0); assert.equal(await p.locator('[data-part="25"].is-next').count(), 1) }
+  assert.deepEqual(errors, []); console.log('PASS ' + id + ' at full size ' + lang + ': 25 parts, ' + n + ' exercises answered, no page errors');
  } finally { await app.close() }
 }
 async function course(lang) {
@@ -213,4 +215,4 @@ async function flows() {
   await new Promise(r => { server.closeAllConnections(); server.close(r) }); await c.setOffline(true); await q.reload(); await q.waitForFunction(() => typeof grammarOpen === 'function' && window.learningPath); await open(q); await q.locator('[data-lesson="zijn"]').click(); await act(q, 'start').click(); for (let k = 0; k < 3; k++) { assert((await solve(q)).ok); await next(q) } await q.reload(); await q.waitForFunction(() => typeof grammarOpen === 'function'); assert.equal(Object.keys((await store(q)).x).length, 3);
   console.log('PASS flows: offline after installation the centre opens with its style, works and saves') } finally { await b.close(); server.close() }
 }
-(async () => { for (const two of [['uk', 'ar'], ['en', 'fr']]) await Promise.all(two.filter(l => WHAT === 'all' || WHAT === l).map(course)); for (const two of [['uk', 'ar'], ['en', 'fr']]) await Promise.all(two.filter(l => WHAT === 'all' || WHAT === 'jobs-' + l).map(trades)); for (const two of [['uk', 'en'], ['ar', 'fr']]) await Promise.all(two.filter(l => WHAT === 'all' || WHAT === 'bouw-' + l).map(builderTrade)); if (WHAT === 'all' || WHAT === 'flows') await flows() })().catch(e => { console.error(e); process.exit(1) });
+(async () => { for (const two of [['uk', 'ar'], ['en', 'fr']]) await Promise.all(two.filter(l => WHAT === 'all' || WHAT === l).map(course)); for (const two of [['uk', 'ar'], ['en', 'fr']]) await Promise.all(two.filter(l => WHAT === 'all' || WHAT === 'jobs-' + l).map(trades)); for (const id of BIG) for (const two of [['uk', 'en'], ['ar', 'fr']]) await Promise.all(two.filter(l => WHAT === 'all' || WHAT === id + '-' + l).map(l => fullTrade(l, id))); if (WHAT === 'all' || WHAT === 'flows') await flows() })().catch(e => { console.error(e); process.exit(1) });

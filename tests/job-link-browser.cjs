@@ -8,7 +8,7 @@ const visible = p => p.waitForFunction(() => { const s = document.querySelector(
  const app = await start({leren_auto_speech: 'false'}), errors = [];
  try {
   const p = await app.ctx.newPage(); p.on('pageerror', e => errors.push(String(e)));
-  await p.goto(app.base + '?utm_source=tiktok&beroep=kapper'); await visible(p); assert.equal(await p.textContent('#gcTitle'), 'Перукар'); assert.equal(await p.locator('[data-part]').count(), 6);
+  await p.goto(app.base + '?utm_source=tiktok&beroep=kapper'); await visible(p); assert.equal(await p.textContent('#gcTitle'), 'Перукар'); await p.waitForSelector('[data-part="25"]'); assert.equal(await p.locator('[data-part]').count(), 25);
   assert(!p.url().includes('beroep') && p.url().includes('utm_source=tiktok'), 'the parameter is used once: ' + p.url());
   await p.locator('.gc-head .gc-ic').last().click(); await p.waitForFunction(() => !document.querySelector('.gc-stage')); assert.equal(await p.locator('dialog[open]').count(), 0, 'a known learner gets no onboarding');
   await p.goto(app.base + '?beroep=onbekend'); await visible(p); assert.equal(await p.locator('[data-job]').count(), 7, 'unknown trade: the list');
@@ -22,7 +22,8 @@ const visible = p => p.waitForFunction(() => { const s = document.querySelector(
   // parts already done are skipped; when all are done the ten least known come back
   const put = l => p.evaluate(l => localStorage.setItem('leren_grammar_v1', JSON.stringify({v: 1, x: {}, l: Object.fromEntries(l.map(n => ['j:kapper-' + n, {b: 9, n: 10, t: 1}]))})), l), go = async act => { await p.locator('[data-job="kapper"]').click(); await p.locator('[data-act="' + act + '"]').click(); await p.waitForSelector('.gc-q[data-ex]') }, back = async () => { for (let i = 0; i < 2; i++) await p.locator('.gc-head .gc-ic').first().click() };
   await put([1]); await go('goWords'); assert.equal(await p.getAttribute('.gc-q', 'data-ex'), 'j:kapper.w11'); await back();
-  await put([1, 2, 3]); await go('goWords'); assert(/^j:kapper\.w/.test(await p.getAttribute('.gc-q', 'data-ex'))); assert.equal(await p.locator('.gc-bar').getAttribute('max'), '10'); await back(); await go('goPhrases'); assert(/^j:kapper\.[hs]/.test(await p.getAttribute('.gc-q', 'data-ex'))); await p.evaluate(() => LerenGrammar.close(true));
+  await put([1, 2, 3]); await go('goWords'); assert.equal(await p.getAttribute('.gc-q', 'data-ex'), 'j:kapper.w21', 'on to the second level'); await back();
+  await put([1, 2, 3, 7, 8, 9, 10, 11]); await go('goWords'); assert(/^j:kapper\.w/.test(await p.getAttribute('.gc-q', 'data-ex'))); assert.equal(await p.locator('.gc-bar').getAttribute('max'), '10'); await back(); await go('goPhrases'); assert(/^j:kapper\.[hs]/.test(await p.getAttribute('.gc-q', 'data-ex'))); await p.evaluate(() => LerenGrammar.close(true));
   // a new learner: only the language is chosen
   const c = await app.browser.newContext({viewport: {width: 390, height: 844}, hasTouch: true, serviceWorkers: 'block'}); await c.route(/^https?:\/\/(?!localhost)/, r => r.abort());
   await c.addInitScript(() => { if (!localStorage.getItem('leren_onboarding_language_v1')) { localStorage.setItem('leren_onboarding_language_v1', '1'); localStorage.setItem('poly_ui', 'uk'); localStorage.setItem('leren_auto_speech', 'false') } });

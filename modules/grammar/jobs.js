@@ -50,7 +50,7 @@
   q:[['Wat heeft de metselaar niet?',T('Чого муляр не має?','What does the bricklayer not have?','Qu’est-ce que le maçon n’a pas ?','ما الذي ليس عند البنّاء؟'),'Een helm.|Veiligheidsschoenen.|Werk.'],['Hoe laat is de pauze?',T('О котрій перерва?','What time is the break?','À quelle heure est la pause ?','متى الاستراحة؟'),'Om tien uur.|Om twee uur.|Om twaalf uur.']],
   be:['Tot morgen op de werf!','standard',T('У Бельгії будмайданчик — «de werf», а начальник групи — «de ploegbaas». У Нідерландах частіше почуєш «de bouwplaats» і «de voorman».','In Belgium a building site is “de werf” and the head of the team “de ploegbaas”. In the Netherlands you will more often hear “de bouwplaats” and “de voorman”.','En Belgique, le chantier s’appelle « de werf » et le chef d’équipe « de ploegbaas ». Aux Pays-Bas, on entend plutôt « de bouwplaats » et « de voorman ».','في بلجيكا ورشة البناء هي «de werf» ورئيس الفريق «de ploegbaas». في هولندا تسمع أكثر «de bouwplaats» و«de voorman».')]},
 
- {id:'kapper',icon:'💇',nl:'Bij de kapper',tr:T('Перукар','Hairdresser','Coiffeur, coiffeuse','حلاق'),
+ {id:'kapper',icon:'💇',file:'./modules/grammar/jobs/kapper.js?v=307',parts:25,nl:'Bij de kapper',tr:T('Перукар','Hairdresser','Coiffeur, coiffeuse','حلاق'),
   words:W(`het haar|волосся|hair|cheveux|شعر
    de schaar|ножиці|scissors|ciseaux|مقص
    de kam|гребінець|comb|peigne|مشط
