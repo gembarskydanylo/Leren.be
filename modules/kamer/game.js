@@ -269,7 +269,7 @@
    let misses=0,ctx={};
    const intro=()=>{panel.replaceChildren(lexiRow(t.nl,tl(t.ins,lang)))};
    const form=(onSend)=>{
-    const f=el('form','k-form');const inp=el('input','k-input');inp.type='text';inp.lang='nl';inp.dir='ltr';inp.autocomplete='off';inp.autocapitalize='sentences';inp.spellcheck=false;inp.placeholder=u.typeNl;inp.setAttribute('aria-label',u.typeNl);
+    const f=el('form','k-form');const inp=el('input','k-input');inp.name='kamer-answer';inp.type='text';inp.lang='nl';inp.dir='ltr';inp.autocomplete='off';inp.autocapitalize='sentences';inp.spellcheck=false;inp.placeholder=u.typeNl;inp.setAttribute('aria-label',u.typeNl);
     const send=btn(u.send,'btn primary');send.type='submit';f.append(inp,send);const msg=el('p','k-msg');msg.setAttribute('role','status');
     let tries=0;const ex=btn(u.example,'btn k-example',()=>onSend(null,true));ex.hidden=true;
     f.onsubmit=e=>{e.preventDefault();const v=inp.value.trim();if(!v){inp.focus();return}const r=onSend(v,false);if(r===false){tries++;msg.textContent=u.tryAgain;if(tries>=1)ex.hidden=false;inp.focus()}};
