@@ -136,7 +136,7 @@
   q:[['Hoeveel gasten komen er?',T('Скільки прийде гостей?','How many guests are coming?','Combien de clients viennent ?','كم ضيفًا سيأتي؟'),'Veertig.|Veertien.|Vier.'],['Wat mag niet in de soep?',T('Чого не можна класти в суп?','What must not go in the soup?','Qu’est-ce qu’on ne peut pas mettre dans la soupe ?','ما الذي لا يجوز وضعه في الحساء؟'),'Noten.|Groenten.|Water.']],
   be:['Zet het in de frigo.','spoken',T('У Бельгії холодильник усі називають «de frigo». Стандартно: «de koelkast».','In Belgium everyone calls the fridge “de frigo”. Standard: “de koelkast”.','En Belgique, tout le monde dit « de frigo ». Standard : « de koelkast ».','في بلجيكا يسمي الجميع الثلاجة «de frigo». الفصيح: «de koelkast».')]},
 
- {id:'poets',icon:'🧽',nl:'Schoonmaken',tr:T('Прибирання','Cleaner','Nettoyage','عامل تنظيف'),
+ {id:'poets',icon:'🧽',file:'./modules/grammar/jobs/poets.js?v=307',parts:25,nl:'Schoonmaken',tr:T('Прибирання','Cleaner','Nettoyage','عامل تنظيف'),
   words:W(`de emmer|відро|bucket|seau|دلو
    de dweil|ганчірка для підлоги|floor cloth|serpillière|ممسحة
    de stofzuiger|пилосос|vacuum cleaner|aspirateur|مكنسة كهربائية
