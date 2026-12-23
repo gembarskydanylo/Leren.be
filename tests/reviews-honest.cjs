@@ -1,42 +1,61 @@
-// Reviews page (production since release 263 was the beta snapshot: «Test version», a «Write a review ↓» button to a hidden
-// form, «Reviews are not shown in the test version», listed in the sitemap). Until reviews return with moderation the
-// page is an honest note in uk / en / fr / ar: nothing suggests reviews are collected, no dead button, no public data
-// collection, noindex and not in the sitemap. Run: node tests/reviews-honest.cjs
+// 308 · Reviews are open again. This page must stay honest: no stars preselected, critical reviews welcome, nobody's text is published
+// without the owner, a message for the team can never be published, no reward, one sentence is enough, no name needed.
+// Firebase is replaced by a small fake (no network, no real documents). Chromium with an emulated phone, NOT a physical device.
+// Run: node tests/reviews-honest.cjs
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http'), assert = require('node:assert/strict');
 const root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(root, f), 'utf8');
-const html = read('reviews.html'), i18n = read('reviews-i18n.js');
-const TEST = /Тестов|тестов|test version|Test version|version de test|version test|النسخة التجريبية|تجريبي/;
-assert.doesNotMatch(html.replace(/<!--[\s\S]*?-->/g, ''), TEST, 'reviews.html calls itself a test version');
-assert.doesNotMatch(i18n.replace(/\/\/.*$/gm, ''), TEST, 'reviews-i18n.js calls the page a test version');
-assert.ok(!html.includes('href="#write"'), 'no button to the hidden review form');
-assert.ok(!/reviews\.js/.test(html), 'the live Firebase script is not loaded (no data collection)');
-// the page and its texts are in the Service Worker cache: the changed texts need a new ?v= in both places, or phones keep the old page
-const {execSync} = require('node:child_process'), sw = read('sw.js'), ver = (t, f) => (t.match(new RegExp(f.replace('.', '\\.') + '\\?v=([\\w.-]+)')) || [])[1];
-assert.ok(ver(html, 'reviews-i18n.js'), 'reviews.html loads reviews-i18n.js with a version');
-assert.equal(ver(sw, 'reviews-i18n.js'), ver(html, 'reviews-i18n.js'), 'sw.js caches reviews-i18n.js at the version reviews.html loads');
-let prod = null; try { prod = execSync(`git -C "${root}" show origin/main:reviews-i18n.js`, {encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore']}) } catch {}
-if (prod && prod !== i18n) { const old = ver(execSync(`git -C "${root}" show origin/main:reviews.html`, {encoding: 'utf8'}), 'reviews-i18n.js'); assert.notEqual(ver(html, 'reviews-i18n.js'), old, 'reviews-i18n.js changed since production, so its ?v= must change too (was ' + old + ')') }
-assert.match(html, /<meta name="robots" content="noindex">/, 'the temporary page is noindex');
-assert.ok(!read('sitemap.xml').includes('reviews.html'), 'the temporary page is not in the sitemap');
+const html = read('reviews.html'), js = read('reviews.js'), sw = read('sw.js'), rules = read('firestore.rules');
+assert.doesNotMatch(html.replace(/<!--[\s\S]*?-->/g, ''), /Тестов|test version|version de test|تجريبي/i, 'the page does not call itself a test version');
+assert.ok(html.includes('href="#write"') && !/id="write"[^>]*hidden/.test(html), 'the button leads to a visible form');
+assert.ok(!/name="rating"[^>]*checked/.test(html), 'no rating is chosen for the learner');
+assert.match(html, /<meta name="robots" content="noindex">/, 'not for search engines while there is nothing to read'); assert.ok(!read('sitemap.xml').includes('reviews.html'));
+const ver = (t, f) => (t.match(new RegExp(f.replaceAll('.', '\\.') + '\\?v=([\\w.-]+)')) || [])[1];
+for (const f of ['reviews-i18n.js', 'reviews.js', 'reviews.css']) { assert.ok(ver(html, f), f + ' has a version'); assert.equal(ver(sw, f), ver(html, f), 'sw.js caches ' + f + ' at the version the page loads') }
+// what the page sends must fit the rules that are already deployed: these five fields, 20–600 characters, rating 1–5
+assert.match(rules, /d\.text\.size\(\) >= 20 && d\.text\.size\(\) <= 600/); assert.match(rules, /hasOnly\(\['name','text','rating','locale','createdAt'\]\)/);
+assert.match(js, /MIN=20,MAX=600-TEAM\.length/);
+const FAKE = `const db=()=>window.__db;
+export const initializeApp=()=>({}),initializeAppCheck=()=>{},ReCaptchaEnterpriseProvider=class{},getAuth=()=>window.__auth,getFirestore=()=>({});
+export const onAuthStateChanged=(a,f)=>{a.on=f;setTimeout(()=>f(a.currentUser),0)},signInAnonymously=async a=>({user:a.currentUser={uid:'u1'}}),GoogleAuthProvider=class{setCustomParameters(){}},signInWithPopup=async a=>{a.currentUser={uid:'own',email:'${js.match(/owner='([^']+)'/)[1]}',emailVerified:true};a.on(a.currentUser)},signInWithRedirect=async()=>{},getRedirectResult=async()=>null,signOut=async()=>{};
+const snap=(c,id)=>({id,data:()=>db()[c][id],exists:()=>!!db()[c][id]});
+export const collection=(d,c)=>({c}),doc=(d,c,id)=>({c,id}),query=x=>x,orderBy=()=>{},limit=()=>{},serverTimestamp=()=>({toDate:()=>new Date()});
+export const getDocs=async q=>{const l=Object.keys(db()[q.c]).map(id=>snap(q.c,id));return{empty:!l.length,size:l.length,forEach:f=>l.forEach(f)}},getDoc=async r=>snap(r.c,r.id);
+export const setDoc=async(r,v)=>{if(window.__down)throw new Error('offline');db()[r.c][r.id]=v},deleteDoc=async r=>{delete db()[r.c][r.id]};
+export const writeBatch=()=>{const o=[];return{set:(r,v)=>o.push(()=>setDoc(r,v)),delete:r=>o.push(()=>deleteDoc(r)),commit:async()=>{for(const f of o)await f()}}};`;
 (async () => {
- let chromium; try { ({chromium} = require('playwright')) } catch { console.log('PASS (static); SKIP browser: Playwright not installed'); return }
- const T = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff': 'font/woff', '.woff2': 'font/woff2'};
- const server = http.createServer((q, r) => { let f = path.join(root, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end() } r.setHeader('content-type', T[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r) });
- await new Promise(r => server.listen(0, '127.0.0.1', r)); const base = 'http://127.0.0.1:' + server.address().port + '/reviews.html';
- const br = await chromium.launch(); const NOTE = {uk: /оновлюємо/, en: /updating/, fr: /mettons à jour/, ar: /بتحديث/};
+ const {chromium} = require('playwright'), T = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.woff': 'font/woff'};
+ const server = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end() } r.setHeader('content-type', T[path.extname(f)] || 'application/octet-stream'); r.end(fs.readFileSync(f)) });
+ await new Promise(r => server.listen(0, '127.0.0.1', r)); const base = 'http://127.0.0.1:' + server.address().port + '/reviews.html', br = await chromium.launch();
+ const open = async (q, width = 360) => { const ctx = await br.newContext({viewport: {width, height: 800}}), errors = [];
+  await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => /gstatic\.com\/firebasejs/.test(r.request().url()) ? r.fulfill({contentType: 'text/javascript', headers: {'access-control-allow-origin': '*'}, body: FAKE}) : r.abort());
+  await ctx.addInitScript(() => { window.__db = {reviews_public: {}, reviews_pending: {}}; window.__auth = {currentUser: null} });
+  const p = await ctx.newPage(); p.on('pageerror', e => errors.push(e.message)); p.on('dialog', d => d.accept()); await p.goto(base + q); await p.waitForFunction(() => !document.getElementById('submitReview').disabled); return {p, ctx, errors} };
+ const pending = p => p.evaluate(() => Object.values(window.__db.reviews_pending).map(({name, text, rating, locale}) => ({name, text, rating, locale})));
  try {
-  for (const lang of ['uk', 'en', 'fr', 'ar']) {
-   const ctx = await br.newContext({viewport: {width: 360, height: 800}}); await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
-   const page = await ctx.newPage(), errors = [], out = []; page.on('pageerror', e => errors.push(e.message)); page.on('request', q => { if (!q.url().startsWith('http://127.0.0.1')) out.push(q.url()) });
-   await page.addInitScript(l => localStorage.setItem('poly_ui', l), lang); await page.goto(base + '?lang=' + lang); await page.waitForTimeout(300);
-   const s = await page.evaluate(() => ({text: document.body.innerText, form: !!document.getElementById('reviewForm')?.offsetParent, submit: !!document.getElementById('submitReview')?.offsetParent, dir: document.documentElement.dir, scroll: document.documentElement.scrollWidth - document.documentElement.clientWidth}));
-   assert.doesNotMatch(s.text, TEST, lang + ': visible text calls the page a test version');
-   assert.match(s.text, NOTE[lang], lang + ': the honest note in the interface language');
-   assert.ok(!s.form && !s.submit, lang + ': no review form or submit button is visible');
-   if (lang === 'ar') assert.equal(s.dir, 'rtl'); assert.ok(s.scroll <= 1, lang + ': no sideways scroll');
-   assert.deepEqual(errors, [], lang + ': page errors'); assert.deepEqual(out, [], lang + ': no request outside the site');
-   await ctx.close();
-  }
+  for (const lang of ['uk', 'en', 'fr', 'ar']) { // one sentence without a name, a critical rating
+   const {p, ctx, errors} = await open('?lang=' + lang), send = p.locator('#submitReview');
+   const s = await p.evaluate(() => ({dir: document.documentElement.dir, scroll: document.documentElement.scrollWidth - document.documentElement.clientWidth, rated: !!document.querySelector('[name="rating"]:checked'), small: [...document.querySelectorAll('.star,.kind,#submitReview')].filter(e => e.getBoundingClientRect().height < 44).length, empty: [...document.querySelectorAll('[data-i18n]')].filter(e => !e.textContent.trim() && !e.closest('[hidden]')).length}));
+   assert.deepEqual([s.rated, s.small, s.empty], [false, 0, 0], lang + ': nothing preselected, large enough to tap, every text there'); assert.ok(s.scroll <= 1, lang + ': no sideways scroll'); assert.equal(s.dir, lang === 'ar' ? 'rtl' : 'ltr');
+   await p.fill('#reviewText', 'short'); await p.locator('#reviewConsent').check(); await send.click(); assert.deepEqual(await pending(p), [], lang + ': not sent without a rating');
+   await p.locator('[name="rating"][value="2"]').check(); await send.click(); assert.deepEqual(await pending(p), [], lang + ': too short is not sent'); assert.match(await p.textContent('#formStatus'), /15/, lang + ': says how much is missing');
+   await p.fill('#reviewText', 'Too few exercises about my own work.'); await send.click(); await p.waitForFunction(() => Object.keys(window.__db.reviews_pending).length);
+   const [r] = await pending(p); assert.equal(r.rating, 2); assert.equal(r.locale, lang); assert.ok(r.name.length >= 2 && !r.text.startsWith('🔒')); assert.equal(await p.evaluate(() => Object.keys(window.__db.reviews_public).length), 0, lang + ': waits for the owner');
+   assert.ok(await p.evaluate(() => JSON.parse(localStorage.getItem('leren_review_v1')).done > 0), lang + ': the app stops asking'); assert.deepEqual(errors, []);
+   if (process.env.SHOTS && lang === 'uk') await p.screenshot({path: path.join(process.env.SHOTS, 'reviews.png'), fullPage: true}); await ctx.close() }
+  { // a message for the team, then the owner's list: no way to publish it; an ordinary review can be published, a critical one too
+   const {p, ctx, errors} = await open('?lang=uk&team=1'); assert.ok(await p.isChecked('[name="kind"][value="team"]')); assert.match(await p.textContent('[data-consent]'), /для команди/);
+   await p.locator('#reviewConsent').check(); await p.locator('[name="kind"][value="public"]').check(); assert.equal(await p.isChecked('#reviewConsent'), false, 'changing who can read it asks for consent again'); assert.match(await p.textContent('[data-consent]'), /опублікувати/);
+   await p.locator('[name="kind"][value="team"]').check(); await p.locator('#reviewConsent').check(); await p.locator('[name="rating"][value="3"]').check(); await p.fill('#reviewText', 'Не знаю, як замовити матеріал.'); await p.click('#submitReview'); await p.waitForFunction(() => window.__db.reviews_pending.u1);
+   assert.ok((await pending(p))[0].text.startsWith('🔒 '));
+   await p.evaluate(() => { window.__db.reviews_pending.u2 = {name: 'Test', text: 'Замало вправ на слух для роботи.', rating: 2, locale: 'uk', createdAt: {toDate: () => new Date()}} });
+   await p.click('#adminLogin'); await p.waitForSelector('#pendingList .review-card >> nth=1'); const team = p.locator('#pendingList .review-card', {has: p.locator('.is-team')}), pub = p.locator('#pendingList .review-card', {hasText: 'Замало вправ'});
+   assert.equal(await team.locator('.moderation button').count(), 1, 'a message for the team can only be deleted'); assert.equal(await pub.locator('.moderation button').count(), 2);
+   if (process.env.SHOTS) await p.screenshot({path: path.join(process.env.SHOTS, 'reviews-admin.png'), fullPage: true});
+   await pub.locator('.moderation button').first().click(); await p.waitForSelector('#reviewList .review-card'); assert.match(await p.textContent('#reviewList'), /Замало вправ/); await team.locator('.moderation button').click(); await p.waitForFunction(() => !Object.keys(window.__db.reviews_pending).length);
+   assert.deepEqual(await p.evaluate(() => Object.keys(window.__db.reviews_public)), ['u2'], 'the team message never became public'); assert.deepEqual(errors, []); await ctx.close() }
+  { // the database refuses or there is no connection: the text stays in the form and the learner is told
+   const {p, ctx} = await open('?lang=uk'); await p.evaluate(() => { window.__down = true }); await p.locator('[name="rating"][value="5"]').check(); await p.fill('#reviewText', 'Сьогодні замовив каву нідерландською.'); await p.locator('#reviewConsent').check(); await p.click('#submitReview'); await p.waitForSelector('#formStatus.error');
+   assert.match(await p.inputValue('#reviewText'), /замовив каву/); assert.equal(await p.evaluate(() => localStorage.getItem('leren_review_v1')), null); await ctx.close() }
+  console.log('PASS: reviews in uk / en / fr / ar; no preselected stars; critical and nameless reviews accepted; only the owner publishes; team messages cannot be published; a failed send keeps the text');
  } finally { await br.close(); server.close() }
- console.log('PASS: reviews page is an honest temporary note in uk/en/fr/ar (no «test version», no dead «Write a review» button, no visible form, no outside request), noindex, not in the sitemap');
-})().catch(e => { console.error(e); process.exitCode = 1 });
+})().catch(e => { console.error(e); process.exit(1) });

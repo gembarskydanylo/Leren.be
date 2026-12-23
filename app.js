@@ -4188,7 +4188,7 @@ function openMore(){
   {id:"tests",icon:"📝",run:()=>setView("toets")},{id:"grammar",icon:"🧩",run:()=>grammarOpen()},{id:"life",icon:"🎬",run:()=>{location.href="./learn-life.html"}},{id:"clock",icon:"🕒",run:openClock},
   {id:"free",icon:"🗂️",run:()=>openFree(false)},{id:"settings",icon:"⚙️",run:()=>$("settingsBtn").click()},
   // TEST-050 RC: the old home's footer links (guides, about) live here now; «Мої подарунки» = «Прогрес і досягнення»
-  {id:"guides",icon:"📘",run:()=>{location.href="./guides/"}},{id:"about",icon:"ℹ️",run:()=>{try{LerenFocus.about(uiLang)}catch(e){}}}]});
+  {id:"review",icon:"💬",run:()=>{location.href=reviewUrl()}},{id:"guides",icon:"📘",run:()=>{location.href="./guides/"}},{id:"about",icon:"ℹ️",run:()=>{try{LerenFocus.about(uiLang)}catch(e){}}}]});
 }
 function openProfile(){
  const G=LerenGuided,p=G.profile(localStorage),n=G.name(localStorage);
@@ -5027,7 +5027,7 @@ function afvalStart(){
 }
 // --- 15. EDU-001 «Leercentrum»: grammar, sentence builder, verbs, listening, day plan (modules/grammar). Nothing of it is on the
 // first screen: scripts and styles load when it is opened, the Service Worker keeps them for offline. Dutch course only.
-const GRAMMAR_JS=["./modules/smart/engine.js?v=306","./modules/grammar/core.js?v=307","./modules/grammar/notes.js?v=307","./modules/grammar/lessons.js?v=307","./modules/grammar/verbs.js?v=306","./modules/grammar/talk.js?v=306","./modules/grammar/jobs.js?v=307","./modules/grammar/ui.js?v=307"];
+const GRAMMAR_JS=["./modules/smart/engine.js?v=306","./modules/grammar/core.js?v=307","./modules/grammar/notes.js?v=307","./modules/grammar/lessons.js?v=307","./modules/grammar/verbs.js?v=306","./modules/grammar/talk.js?v=306","./modules/grammar/jobs.js?v=307","./modules/grammar/ui.js?v=308"];
 const GRAMMAR_FAIL={uk:"Навчальний центр не вдалося завантажити. Перевір інтернет і спробуй ще раз.",en:"The learning centre could not load. Check your connection and try again.",fr:"Le centre d’apprentissage n’a pas pu se charger. Vérifie ta connexion et réessaie.",ar:"تعذّر تحميل مركز التعلّم. تحقّق من الاتصال وحاول مرة أخرى."};
 const GRAMMAR_KEY="leren_grammar_v1";
 // EDU-003: the trades by name [icon, uk, en, fr, ar] for the first-run setup and the cards on Today / Learn (jobs.js itself loads on demand).
@@ -5035,11 +5035,16 @@ const TRADES={bouw:["👷","Будівельник","Builder","Ouvrier du bâtim
 const tradeName=id=>TRADES[id]&&TRADES[id][1+Math.max(0,["uk","en","fr","ar"].indexOf(uiLang))];
 const myTrade=()=>{const id=lsGet("leren_grammar_job","");return Object.hasOwn(TRADES,id)?{id,icon:TRADES[id][0],name:tradeName(id)}:null};
 let jobLink=(/[?&]beroep=([a-z]{2,12})\b/.exec(location.search)||[])[1]||"",jobOpening=false,jobFrom=""; // …/?beroep=kapper (firstVisit)
+// 308: a review is asked after 3 finished lessons / trade parts, not again for 14 days after «Later», never after one was sent.
+const reviewUrl=team=>"./reviews.html?lang="+uiLang+(team?"&team=1":"")+"#write";
+function reviewInvite(root,done){const r=lsGet("leren_review_v1",null)||{},g=lsGet(GRAMMAR_KEY,null)||{};if(done+Object.keys(g.l||{}).length<3||r.done||Date.now()-(r.later||0)<12096e5)return;
+ LerenLazy.script("./modules/feedback/ui.js?v=308").then(ok=>{if(ok&&root.isConnected&&!root.querySelector(".td-ask"))root.appendChild(LerenFeedback.card(uiLang))})}
 function grammarBridge(){
  const sr=()=>!!(window.SpeechRecognition||window.webkitSpeechRecognition),level=()=>["a11","a12","a21"].includes(curLevel)?curLevel:"a11";
  return {storage:localStorage,ui:()=>uiLang,explain:()=>explainLang(),level,minutes:()=>goalMin(),
   say:(t,b,rate)=>say(t,b,null,rate,false,"phrase"),sayAuto:t=>autoSay(t,"phrase"),line:(t,b,rate,who,done)=>say(t,b,done,rate,false,"phrase",who),stop:()=>{++sayRequest;LerenAudio.stop()},
   canListen:sr,listen:(ok,fail)=>listenOnce(a=>{skillSpoke();ok(a)},fail,["nl-BE","nl-NL"]),stopListening:how=>{if(gRec)how==="finish"?gRec.stop():gRec.abort()},
+  feedback:()=>{location.href=reviewUrl(true)},
   // One answer: the skill and the slip statistics, and a wrong sentence goes to «My mistakes».
   log:(e,ok,wrong)=>{if(e.area==="listening")skillLog("luisteren",ok);else if(["g","b","l"].includes(e.t))skillLog("schrijven",ok);if(e.area!=="words")slipLog(e.area==="verbs"?"werkwoorden":"grammatica",ok);if(wrong&&wrong.nl)logMistake(wrong.nl,wrong.why||"")},
   // The best result and its points are one commit; the same or a lower result pays nothing. -1 = could not be stored.
@@ -6596,7 +6601,7 @@ function initLearningPath(){
   // concurrent write only while the progress was not replaced in another tab.
   transaction:()=>progressTx(),repairAllowed:()=>progressEpochOk(),
   // TEST-050 Guided Learning: on/off, an existing learner (for the one-time name question), Lexi reachable (local check, no request).
-  guided:()=>guidedOn(),existing:()=>hasLearningHistory(),learn:()=>openLearn(),grammar:o=>grammarOpen(o),trade:myTrade,tests:()=>setView("toets"),
+  guided:()=>guidedOn(),existing:()=>hasLearningHistory(),learn:()=>openLearn(),grammar:o=>grammarOpen(o),trade:myTrade,invite:reviewInvite,tests:()=>setView("toets"),
   lexiAvailable:()=>{try{const L=lexi();return !!L&&L.availability().ok}catch(e){return false}},
   // Writing practice of an A1.2 topic: tasks from the A1.2 exam data, opened in the exam editor with "back to the lesson".
   writeTasks:(ch,lang)=>{const ids=(window.EXAM12_DATA&&EXAM12_DATA.TOPIC_WRITE[ch])||[];if(!window.EXAM12)return [];return ids.map(id=>EXAM12.tasks().find(w=>w.id===id)).filter(Boolean).map(w=>({id:w.id,title:w.title[lang]||w.title.en,best:EXAM12.writeBest(w.id)}))},
@@ -6741,7 +6746,7 @@ const UPD_UI={uk:{t:"Вийшла нова версія застосунку",ve
  fr:{t:"Une nouvelle version de l’application est disponible",ver:"version",go:"Mettre à jour",done:"✓ Application mise à jour vers la version "},
  ar:{t:"يتوفر إصدار جديد من التطبيق",ver:"الإصدار",go:"تحديث",done:"✓ تم تحديث التطبيق إلى الإصدار "}};
 const updU=()=>UPD_UI[uiLang]||UPD_UI.uk;
-const RELEASE_VERSION="307";
+const RELEASE_VERSION="308";
 const RELEASE_UI={
  uk:["Що нового","Закрити","Нові ілюстрації до 445 карток.","Оновлено «Сьогодні» й прогрес на карті.","Виправлено озвучування слів і чергу реплік у діалогах."],
  en:["What’s new","Close","New illustrations for 445 cards.","A refreshed Today screen and progress on the learning map.","Improved pronunciation and dialogue playback."],
