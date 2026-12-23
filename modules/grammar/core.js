@@ -113,10 +113,11 @@
   while(out.length<n&&list.length){let i=list.findIndex(e=>!(out.length>=2&&out.slice(-2).every(o=>o.t===e.t)));if(i<0)i=0;out.push(list.splice(i,1)[0])}
   return out}
  // 5 / 10 / 15 / 20 / 30 minutes → how many exercises of each kind; about 2½ a minute, a new lesson takes 6 minutes.
- function plan({min,due:d=0,words=0,next=null,started=false}){
+ function plan({min,due:d=0,words=0,next=null,started=false,job=false}){
   const out=[];let left=min;
   const lesson=!!next&&(min>=10||!started);if(lesson){out.push({k:'lesson',id:next,min:Math.min(min,6)});left-=6}
   if(min>=20)left-=5; // for speaking
+  if(job&&min>=15){out.push({k:'job',min:4});left-=4}
   if(left<=0)return out;
   const slots=Math.round(left*2.5),w=Math.min(words,Math.max(0,Math.round(slots*(started?.35:1))));
   const g=started?slots-w:0;

@@ -4,7 +4,7 @@
 // It does not prove that the translations read naturally: French and Arabic still need a native reader (docs/EDU-001-TEST-RESULTS.md).
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const root = path.join(__dirname, '..');
-for (const f of ['review/srs', 'smart/engine', 'grammar/core', 'grammar/notes', 'grammar/lessons', 'grammar/verbs', 'grammar/talk']) require(path.join(root, 'modules', f + '.js'));
+for (const f of ['review/srs', 'smart/engine', 'grammar/core', 'grammar/notes', 'grammar/lessons', 'grammar/verbs', 'grammar/talk', 'grammar/jobs']) require(path.join(root, 'modules', f + '.js'));
 const C = LerenGrammarCore, L = LerenGrammarLessons, V = LerenGrammarVerbs, N = LerenGrammarNotes, text = src => C.orders(src)[0].text;
 const four = (a, at) => { assert(Array.isArray(a) && a.length === 4, at + ': four languages'); a.forEach((x, i) => assert(typeof x === 'string' && x.trim().length > 1, at + ' language ' + i));
  assert(/[а-яіїєґ]/i.test(a[0]), at + ': Ukrainian'); assert(/[\u0600-\u06ff]/.test(a[3]), at + ': Arabic'); assert(!/[а-яіїєґ\u0600-\u06ff]/i.test(a[1] + a[2]), at + ': English / French alphabet');
@@ -57,8 +57,8 @@ assert.equal(C.typed('wekt', 'werkt', ['werk', 'werken']), 'close'); assert.equa
 // ---- de / het: every singular noun after de or het in the lessons, verbs and situations has the article of the dictionary (dict/nl.json)
 { const G = new Map(); for (const e of JSON.parse(fs.readFileSync(path.join(root, 'dict/nl.json'), 'utf8'))) if (e.p === 'n') G.set(e.w, (G.get(e.w) || '') + ' ' + (e.g || '')); const checked = new Set(), bad = [];
  const dutch = [...L.flatMap(l => [...l.table.flat(), l.rule[1], l.tip[1], ...l.ex.map(e => e[0]), ...l.bad.map(b => b[1]), ...l.q.map(q => q[0] === 's' ? q[2] : q[0] === 'b' ? text(q[1]) : 'cg'.includes(q[0]) ? q[1].replace('___', q[2].split('|')[0]) : q[0] === 'a' ? q[1] + ' ' + q[2].split('|')[0] : q[1])]),
-  ...V.flatMap(v => [v.s, v.n, v.q].map(x => text(x[0]))), ...LerenGrammarTalk.flatMap(k => [...k.turns.flatMap(t => [t[0], t[2]]), ...k.q.flatMap(q => [q[0], q[2].split('|')[0]])])];
- for (const s of dutch) for (const [, a, n] of C.norm(s).matchAll(/(?<![\p{L}])(de|het) (\p{L}+)/gu)) { const g = (G.get(n) || '').trim(); if (!g || n.endsWith('en') && a === 'de' || a + n === 'hetwas') continue; /* plurals; «het was» = it was */ checked.add(a + ' ' + n); if (!g.split(' ').join('/').split('/').includes(a)) bad.push(a + ' ' + n + ' (dictionary: ' + g + ') in «' + s + '»') }
+  ...V.flatMap(v => [v.s, v.n, v.q].map(x => text(x[0]))), ...LerenGrammarJobs.flatMap(j => [...[...j.words, ...j.hear, ...j.say].map(w => w.nl), ...j.react.flatMap(r => [r[0], r[1].split('|')[0]]), ...j.build.map(b => text(b[0]))]), ...[...LerenGrammarTalk, ...LerenGrammarJobs].flatMap(k => [...k.turns.flatMap(t => [t[0], t[2]]), ...k.q.flatMap(q => [q[0], q[2].split('|')[0]])])];
+ for (const s of dutch) for (const [, a, n] of C.norm(s).matchAll(/(?<![\p{L}])(de|het) (\p{L}+)/gu)) { const g = (G.get(n) || '').trim(); if (!g || n.endsWith('en') && a === 'de' || ['hetwas', 'hetpijn', 'hetbij'].includes(a + n)) continue; /* plurals; «het» = it: het was, doet het pijn, het bij de buren */ checked.add(a + ' ' + n); if (!g.split(' ').join('/').split('/').includes(a)) bad.push(a + ' ' + n + ' (dictionary: ' + g + ') in «' + s + '»') }
  assert(checked.size >= 25, 'articles checked: ' + checked.size); assert.deepEqual(bad, [], 'article differs from the dictionary');
  for (const [w, a] of L.find(l => l.id === 'art').q.flatMap(q => Array.isArray(q[3]) && /^(het|de)word$/.test(q[3][0]) ? [[q[3][1], q[3][0].slice(0, -4)]] : [])) assert.equal((G.get(w) || '').trim(), a, 'reason for ' + w);
  // plurals: every pair in a reason or in the table of the lesson «Meervoud» is the plural of the dictionary
@@ -86,5 +86,18 @@ for (const k of K) { four(k.tr, k.id); assert.equal(k.turns.length, 5, k.id); as
  k.q.forEach(([q, tq, o], i) => { const at = k.id + ' question ' + (i + 1), a = o.split('|'); four(tq, at); assert(/\?$/.test(q), at); assert(a.length === 3 && new Set(a).size === 3, at) }) }
 assert(W.length >= 10); for (const [w, s, std, n] of W) { assert(['standard', 'spoken', 'regional'].includes(s), w); assert(std, w); four(n, w); if (s !== 'standard') assert.notEqual(C.norm(w), C.norm(std), w + ': has a standard form') }
 for (const s of ['standard', 'spoken', 'regional']) assert(W.some(w => w[1] === s), s);
+// ---- trades: the same shape everywhere, four languages, options that differ, every noun with its article
+const J = LerenGrammarJobs; assert.deepEqual(J.map(j => j.id), ['bouw', 'kapper', 'kok', 'poets', 'magazijn', 'zorg', 'koerier'], 'ids are in the links of the posts (?beroep=…) and in saved results: never change them'); let jobEx = 0;
+const NOUNS = new Map(JSON.parse(fs.readFileSync(path.join(root, 'dict/nl.json'), 'utf8')).filter(e => e.p === 'n').map(e => [e.w, e.g])), byHand = [], line = (s, at) => assert(/^[A-ZÀ-Þ].*[.!?]$/.test(s), at + ': ' + s);
+for (const j of J) { four(j.tr, j.id); assert(/^\p{Extended_Pictographic}/u.test(j.icon)); assert.deepEqual([j.words.length, j.hear.length, j.say.length, j.react.length, j.build.length, j.turns.length, j.q.length], [20, 4, 4, 3, 3, 5, 2], j.id); jobEx += 41;
+ for (const w of [...j.words, ...j.hear, ...j.say]) four(w.tr, j.id + ' ' + w.nl); for (const w of [...j.hear, ...j.say]) line(w.nl, j.id);
+ for (let i = 0; i < 4; i++) for (const list of [j.words, j.hear]) assert.equal(new Set(list.map(w => w.tr[i].toLowerCase())).size, list.length, j.id + ': the same translation twice, language ' + i); assert.equal(new Set(j.words.map(w => w.nl)).size, 20, j.id);
+ for (const w of j.words) { const m = /^(de|het) (\p{L}+)$/u.exec(w.nl); if (!m) { assert(/^\p{Ll}+en$|^opstaan$/u.test(w.nl), j.id + ': noun without article or not a verb: ' + w.nl); continue } if (NOUNS.has(m[2])) assert(NOUNS.get(m[2]).includes(m[1]), w.nl + ' (dictionary: ' + NOUNS.get(m[2]) + ')'); else byHand.push(w.nl) }
+ j.react.forEach(([q, o, key, tr]) => { const a = o.split('|'); line(q, j.id); a.forEach(x => line(x, j.id)); assert(a.length === 3 && new Set(a).size === 3); assert(C.norm(q).includes(key), j.id + ': key word «' + key + '» in ' + q); four(tr, q) });
+ j.build.forEach(([s, odd, tr]) => { const all = C.orders(s), t = text(s); four(tr, t); assert(all.length <= 24, t); for (const o of all) assert(C.check(s, o.text).ok, o.text); assert(!C.norm(t).split(' ').includes(odd), t + ': odd word'); const w = C.norm(t).split(' '); [w[0], w[1]] = [w[1], w[0]]; const r = C.check(s, w.join(' ')); if (!r.ok) note(r.why, t) });
+ j.turns.forEach(([a, ta, b, tb], i) => { const at = j.id + ' turn ' + (i + 1); four(ta, at); four(tb, at); line(a, at); line(b, at); assert(b.split(' ').length <= 9, at) });
+ j.q.forEach(([q, tq, o]) => { const a = o.split('|'); four(tq, q); assert(/\?$/.test(q)); assert(a.length === 3 && new Set(a).size === 3, q) });
+ assert(['standard', 'spoken', 'regional'].includes(j.be[1])); four(j.be[2], j.id + ' be') }
+console.log('PASS: ' + J.length + ' trades, ' + J.length * 20 + ' words, ' + J.length * 8 + ' phrases, ' + jobEx + ' exercises; ' + byHand.length + ' nouns are not in the dictionary, their article needs a teacher: ' + byHand.join(', '));
 console.log('PASS: ' + K.length + ' situations with ' + turns + ' turns, ' + W.length + ' Belgian words labelled');
 console.log('PASS: ' + L.length + ' lessons, ' + examples + ' examples, ' + exercises + ' exercises ' + JSON.stringify(count) + ', no duplicates; ' + src.length + ' built sentences with ' + orders + ' accepted orders; ' + V.length + ' verbs; ' + Object.keys(N).length + ' reasons; all texts in uk / en / fr / ar');

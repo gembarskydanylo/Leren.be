@@ -58,6 +58,7 @@
   numpl:['Після числа, більшого за один, іменник стоїть у множині: een kind, twee kinderen.','After a number above one the noun is plural: een kind, twee kinderen.','Après un nombre supérieur à un, le nom est au pluriel : een kind, twee kinderen.','بعد عدد أكبر من واحد يأتي الاسم في الجمع: ‏een kind, twee kinderen.'],
   numone:['Після числа слова euro, jaar, uur і kilo не змінюються: vijf euro, drie jaar.','After a number euro, jaar, uur and kilo stay the same: vijf euro, drie jaar.','Après un nombre, euro, jaar, uur et kilo ne changent pas : vijf euro, drie jaar.','بعد العدد لا تتغير الكلمات euro و jaar و uur و kilo: ‏vijf euro, drie jaar.'],
   known:['Уперше — «{0}». Коли вже відомо, про що мова, — «{1}».','The first time: “{0}”. Once it is known: “{1}”.','La première fois : « {0} ». Une fois connu : « {1} ».','أول مرة: «{0}». وعندما يصبح معروفًا: «{1}».'],
+  key:['Зверни увагу на «{0}»: саме про це тобі сказали.','Listen for “{0}”: that is what it is about.','Repère « {0} » : c’est de cela qu’on te parle.','انتبه إلى «{0}»: الكلام عن هذا.'],
   fit:['До «{0}» підходить форма «{1}».','The form that goes with “{0}” is “{1}”.','Avec « {0} », la bonne forme est « {1} ».','الصيغة المناسبة مع «{0}» هي «{1}».'],
   odd:['Слово «{0}» тут зайве.','The word “{0}” does not belong here.','Le mot « {0} » est de trop ici.','الكلمة «{0}» زائدة هنا.'],
   hear:['Послухай ще раз повільно й зверни увагу на «{0}».','Listen again slowly and pay attention to “{0}”.','Réécoute lentement et fais attention à « {0} ».','استمع مرة أخرى ببطء وانتبه إلى «{0}».'],

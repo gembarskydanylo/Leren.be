@@ -5025,16 +5025,17 @@ function afvalStart(){
 }
 // --- 15. EDU-001 «Leercentrum»: grammar, sentence builder, verbs, listening, day plan (modules/grammar). Nothing of it is on the
 // first screen: scripts and styles load when it is opened, the Service Worker keeps them for offline. Dutch course only.
-const GRAMMAR_JS=["./modules/smart/engine.js?v=306","./modules/grammar/core.js?v=306","./modules/grammar/notes.js?v=306","./modules/grammar/lessons.js?v=306","./modules/grammar/verbs.js?v=306","./modules/grammar/talk.js?v=306","./modules/grammar/ui.js?v=306"];
+const GRAMMAR_JS=["./modules/smart/engine.js?v=306","./modules/grammar/core.js?v=306","./modules/grammar/notes.js?v=306","./modules/grammar/lessons.js?v=306","./modules/grammar/verbs.js?v=306","./modules/grammar/talk.js?v=306","./modules/grammar/jobs.js?v=306","./modules/grammar/ui.js?v=306"];
 const GRAMMAR_FAIL={uk:"Навчальний центр не вдалося завантажити. Перевір інтернет і спробуй ще раз.",en:"The learning centre could not load. Check your connection and try again.",fr:"Le centre d’apprentissage n’a pas pu se charger. Vérifie ta connexion et réessaie.",ar:"تعذّر تحميل مركز التعلّم. تحقّق من الاتصال وحاول مرة أخرى."};
 const GRAMMAR_KEY="leren_grammar_v1";
+let jobLink=(/[?&]beroep=([a-z]{2,12})\b/.exec(location.search)||[])[1]||"",jobOpening=false; // …/?beroep=kapper (firstVisit)
 function grammarBridge(){
  const sr=()=>!!(window.SpeechRecognition||window.webkitSpeechRecognition),level=()=>["a11","a12","a21"].includes(curLevel)?curLevel:"a11";
  return {storage:localStorage,ui:()=>uiLang,explain:()=>explainLang(),level,minutes:()=>goalMin(),
   say:(t,b,rate)=>say(t,b,null,rate,false,"phrase"),sayAuto:t=>autoSay(t,"phrase"),line:(t,b,rate,who,done)=>say(t,b,done,rate,false,"phrase",who),stop:()=>{++sayRequest;LerenAudio.stop()},
   canListen:sr,listen:(ok,fail)=>listenOnce(a=>{skillSpoke();ok(a)},fail,["nl-BE","nl-NL"]),stopListening:how=>{if(gRec)how==="finish"?gRec.stop():gRec.abort()},
   // One answer: the skill and the slip statistics, and a wrong sentence goes to «My mistakes».
-  log:(e,ok,wrong)=>{if(e.area==="listening")skillLog("luisteren",ok);else if(["g","b","l"].includes(e.t))skillLog("schrijven",ok);slipLog(e.area==="verbs"?"werkwoorden":"grammatica",ok);if(wrong&&wrong.nl)logMistake(wrong.nl,wrong.why||"")},
+  log:(e,ok,wrong)=>{if(e.area==="listening")skillLog("luisteren",ok);else if(["g","b","l"].includes(e.t))skillLog("schrijven",ok);if(e.area!=="words")slipLog(e.area==="verbs"?"werkwoorden":"grammatica",ok);if(wrong&&wrong.nl)logMistake(wrong.nl,wrong.why||"")},
   // The best result and its points are one commit; the same or a lower result pays nothing. -1 = could not be stored.
   finish:(id,good,write)=>{const tx=progressTx([GRAMMAR_KEY]),record={limit:good*5};let ok=false;try{ok=write()&&(!id||!good||addXP(good*5,"gr:"+id,record))}catch(e){tx.abort();throw e}
    if(!tx.commit(ok))return -1;updateStats();queueProgressSync();return record.gain||0},
@@ -5042,8 +5043,8 @@ function grammarBridge(){
   words:n=>{const pool=levelItems(level()).filter(x=>x.nl&&meaningFor(x));return dueItems(level()).slice(0,n).map(x=>{const tr=meaningFor(x),near=shuffle(pool.filter(y=>y.cat===x.cat&&meaningFor(y)!==tr&&y.nl!==x.nl)),far=shuffle(pool.filter(y=>meaningFor(y)!==tr&&y.nl!==x.nl)),seen=new Set([tr]),opts=[{text:tr,ok:true}];
    for(const y of [...near,...far]){const m=meaningFor(y);if(opts.length>3)break;if(!seen.has(m)){seen.add(m);opts.push({text:m,ok:false})}}return {id:x.id,nl:(x.art_nl?x.art_nl+" ":"")+x.nl,tr,opts}}).filter(w=>w.opts.length>2)},
   answerWord:(id,ok)=>{const s=stateFor(id);s.seen++;LerenSRS.update(s,ok);saveStore();queueProgressSync()},
-  buildLevel:()=>lsGet("leren_grammar_build",1),setBuildLevel:n=>lsSet("leren_grammar_build",n),saved:()=>queueProgressSync(),
-  lexi:(sc,ctx)=>lexiOpen(sc,ctx),closed:()=>{updateStats();if(learningPath&&view==="path")learningPath.refresh();renderDock()},
+  buildLevel:()=>lsGet("leren_grammar_build",1),setBuildLevel:n=>lsSet("leren_grammar_build",n),job:()=>lsGet("leren_grammar_job",""),setJob:id=>lsSet("leren_grammar_job",id),saved:()=>queueProgressSync(),
+  lexi:(sc,ctx)=>lexiOpen(sc,ctx),closed:()=>{updateStats();if(learningPath&&view==="path")learningPath.refresh();renderDock();try{firstVisit()}catch(e){reportError(e)}},
   go:{words:()=>openFree(false),games:()=>setView("games"),exams:()=>setView("toets"),progress:()=>setView("progress"),read:()=>{location.href="./learn-life.html"},
    write:()=>setView("toets")}};
 }
@@ -6984,6 +6985,10 @@ function firstVisit(){
  // TEST-060B: on a real first visit the language screen (splash.js) is open. The onboarding used to open over it (<dialog> is in
  // the top layer), in Ukrainian, and the language screen came back after «Пропустити й почати урок». It waits for the choice now.
  if(document.documentElement.classList.contains("splash-on")){document.addEventListener("leren:language-chosen",()=>{try{firstVisit()}catch(e){reportError(e)}},{once:true});return}
+ // EDU-002: a link to a trade (…/?beroep=kapper) opens that trade first; a new learner gets the onboarding after closing it.
+ if(jobLink){const job=jobLink;jobLink="";try{const u=new URL(location.href);u.searchParams.delete("beroep");history.replaceState(history.state,"",u)}catch(e){}
+  jobOpening=true;grammarOpen({job}).then(ok=>{jobOpening=false;if(!ok)firstVisit()});return}
+ if(jobOpening||document.documentElement.classList.contains("gc-open"))return;
  if(firstVisit.done)return;firstVisit.done=true;
  if(lsGet("leren_welcome_seen",false)||lsGet("leren_tour_done",false)||hasLearningHistory()||document.querySelector("dialog[open]"))return;
  if(guidedOn())startGuidedOnboarding();else welcomeNl(1)}

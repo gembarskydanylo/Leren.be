@@ -2,7 +2,7 @@
    Opens over the app (like the course player), loads only when opened. Everything outside grammar goes through `bridge`
    (app.js grammarOpen): speech, microphone, XP, mistakes list, word cards, other screens. No network, no AI here. */
 (()=>{'use strict';
- const C=globalThis.LerenGrammarCore,L=globalThis.LerenGrammarLessons,VERBS=globalThis.LerenGrammarVerbs,TALK=globalThis.LerenGrammarTalk,VLAAMS=globalThis.LerenGrammarVlaams,NOTES=globalThis.LerenGrammarNotes,KEY='leren_grammar_v1',LANGS=['uk','en','fr','ar'];
+ const C=globalThis.LerenGrammarCore,L=globalThis.LerenGrammarLessons,VERBS=globalThis.LerenGrammarVerbs,TALK=globalThis.LerenGrammarTalk,VLAAMS=globalThis.LerenGrammarVlaams,JOBS=globalThis.LerenGrammarJobs,NOTES=globalThis.LerenGrammarNotes,KEY='leren_grammar_v1',LANGS=['uk','en','fr','ar'];
  const COPY={
   title:['Навчальний центр','Learning centre','Centre d’apprentissage','مركز التعلّم'],close:['Закрити','Close','Fermer','إغلاق'],back:['Назад','Back','Retour','رجوع'],
   today:['Сьогодні','Today','Aujourd’hui','اليوم'],howLong:['Скільки маєш часу?','How much time do you have?','Combien de temps as-tu ?','كم عندك من الوقت؟'],min:['{0} хв','{0} min','{0} min','{0} د'],start:['Почати','Start','Commencer','ابدأ'],
@@ -20,6 +20,11 @@
   play:['Послухати','Listen','Écouter','استمع'],slow:['Повільно','Slowly','Lentement','ببطء'],cant:['Не можу слухати зараз','I can’t listen now','Je ne peux pas écouter','لا أستطيع الاستماع الآن'],
   tC:['Обери правильне слово','Choose the right word','Choisis le bon mot','اختر الكلمة الصحيحة'],tG:['Впиши слово','Type the word','Écris le mot','اكتب الكلمة'],tB:['Склади речення','Build the sentence','Construis la phrase','كوّن الجملة'],tQ:['Склади запитання','Build the question','Construis la question','كوّن السؤال'],tW:['Яке речення правильне?','Which sentence is right?','Quelle phrase est correcte ?','أي جملة صحيحة؟'],tH:['Що ти чуєш?','What do you hear?','Qu’entends-tu ?','ماذا تسمع؟'],tL:['Послухай і впиши слово','Listen and type the word','Écoute et écris le mot','استمع واكتب الكلمة'],tA:['Обери відповідь','Choose the answer','Choisis la réponse','اختر الجواب'],tS:['Скажи вголос','Say it aloud','Dis-le à voix haute','قلها بصوت عالٍ'],tD:['Послухай розмову й дай відповідь','Listen to the conversation and answer','Écoute la conversation et réponds','استمع إلى المحادثة وأجب'],talkIntro:['Спершу послухай розмову. Потім говори за другу людину.','First listen to the conversation. Then speak for the second person.','Écoute d’abord la conversation. Ensuite, parle à la place de la deuxième personne.','استمع أولًا إلى المحادثة. ثم تكلّم مكان الشخص الثاني.'],text:['Показати текст','Show the text','Afficher le texte','أظهر النص'],flemish:['Як кажуть у Бельгії','How people say it in Belgium','Comment on dit en Belgique','كيف يقولون في بلجيكا'],flemishS:['Вчися стандартної мови, а ці слова впізнавай на слух.','Learn standard Dutch, and recognise these words when you hear them.','Apprends le néerlandais standard et reconnais ces mots à l’oral.','تعلّم الهولندية الفصيحة، وتعرّف على هذه الكلمات عند سماعها.'],std:['стандартно','standard','standard','فصيح'],
   tX:['Диктант: напиши, що чуєш','Dictation: write what you hear','Dictée : écris ce que tu entends','إملاء: اكتب ما تسمعه'],
+  jobs:['Нідерландська для роботи','Dutch for your job','Le néerlandais du métier','الهولندية للعمل'],jobsS:['Обери професію: слова, фрази й розмови саме для неї','Choose your trade: its own words, phrases and conversations','Choisis ton métier : ses mots, ses phrases, ses conversations','اختر مهنتك: كلماتها وعباراتها ومحادثاتها'],
+  myJob:['Моя професія','My trade','Mon métier','مهنتي'],setJob:['Це моя професія','This is my trade','C’est mon métier','هذه مهنتي'],pJob:['Для роботи: {0}','For work: {0}','Pour le travail : {0}','للعمل: {0}'],
+  part1:['Слова: перші десять','Words: the first ten','Mots : les dix premiers','الكلمات: العشر الأولى'],part2:['Слова: ще десять','Words: ten more','Mots : dix de plus','الكلمات: عشر أخرى'],part3:['Фрази: зрозумій і скажи','Phrases: understand and say','Phrases : comprendre et dire','العبارات: افهم وقل'],part4:['Що відповісти?','What do you answer?','Que réponds-tu ?','بماذا تجيب؟'],part5:['Розмова на роботі','A conversation at work','Une conversation au travail','محادثة في العمل'],part6:['Робочий день: усе разом','A working day: all together','Une journée de travail : tout ensemble','يوم عمل: كل شيء معًا'],
+  allWords:['Усі слова','All words','Tous les mots','كل الكلمات'],youHear:['Тобі скажуть','You will hear','On te dira','سيقال لك'],youSay:['Ти скажеш','You will say','Tu diras','ستقول'],
+  tJ:['Як це нідерландською?','How do you say it in Dutch?','Comment dit-on en néerlandais ?','كيف تقولها بالهولندية؟'],tK:['Послухай. Що тобі кажуть?','Listen. What are they telling you?','Écoute. Que te dit-on ?','استمع. ماذا يقال لك؟'],
   tWord:['Що означає слово?','What does the word mean?','Que veut dire ce mot ?','ماذا تعني الكلمة؟'],
   buildHelp:['Натискай слова по черзі або перетягуй. З клавіатури: Enter додає, стрілки пересувають, Backspace прибирає.','Tap the words in order or drag them. Keyboard: Enter adds, arrows move, Backspace removes.','Touche les mots dans l’ordre ou glisse-les. Clavier : Entrée ajoute, flèches déplacent, Retour arrière enlève.','اضغط الكلمات بالترتيب أو اسحبها. لوحة المفاتيح: Enter يضيف، الأسهم تحرّك، Backspace يحذف.'],yourLine:['Твоє речення','Your sentence','Ta phrase','جملتك'],pool:['Слова','Words','Mots','الكلمات'],emptyLine:['Тут буде речення','Your sentence goes here','Ta phrase ici','جملتك هنا'],oddNote:['Одне слово зайве','One word is extra','Un mot est en trop','هناك كلمة زائدة'],
   mic:['Говорити','Speak','Parler','تكلّم'],micStop:['Слухаю… натисни, щоб закінчити','Listening… tap to finish','J’écoute… touche pour finir','أستمع… اضغط للإنهاء'],heard:['Телефон почув:','The phone heard:','Le téléphone a entendu :','سمع الهاتف:'],micNote:['Перевіряються слова, а не вимова.','This checks the words, not your pronunciation.','On vérifie les mots, pas la prononciation.','يتم التحقق من الكلمات لا من النطق.'],micFail:['Не вдалося розпізнати. Спробуй ще раз або склади речення зі слів.','Not recognised. Try again or build the sentence from words.','Non reconnu. Réessaie ou construis la phrase avec les mots.','لم يتم التعرف. حاول مرة أخرى أو كوّن الجملة من الكلمات.'],noMic:['Мікрофон недоступний, тому склади речення зі слів.','The microphone is not available, so build the sentence from words.','Le micro n’est pas disponible : construis la phrase avec les mots.','الميكروفون غير متاح، لذلك كوّن الجملة من الكلمات.'],useTiles:['Скласти зі слів','Build it from words','Construire avec les mots','كوّنها من الكلمات'],model:['Приклад відповіді','Sample answer','Exemple de réponse','مثال للإجابة'],otherOk:['Зрозуміло! Порівняй зі зразком.','Understood! Compare with the sample.','Compris ! Compare avec l’exemple.','مفهوم! قارن بالمثال.'],iSaid:['Моя відповідь теж підходить','My answer fits too','Ma réponse convient aussi','إجابتي مناسبة أيضًا'],
@@ -34,7 +39,7 @@
   lx:[['Lexi Teacher',['Поясни мені урок','Explain a lesson to me','Explique-moi une leçon','اشرح لي درسًا']],['Lexi Conversation',['Поговорімо нідерландською','Let’s talk in Dutch','Parlons néerlandais','لنتحدث بالهولندية']],['Lexi Grammar',['Запитання про граматику','Questions about grammar','Questions de grammaire','أسئلة عن القواعد']],['Lexi Exam',['Підготовка до усного іспиту','Prepare for the speaking exam','Préparer l’examen oral','التحضير للامتحان الشفهي']],['Lexi Daily Practice',['План на сьогодні','Today’s plan','Le plan du jour','خطة اليوم']]],
   empty:['Спершу пройди перший урок, і тут з’являться вправи.','Do the first lesson, then exercises appear here.','Fais d’abord la première leçon ; les exercices apparaîtront ici.','أكمل الدرس الأول أولًا وستظهر التمارين هنا.'],leave:['Вийти з вправ? Відповіді вже збережено.','Leave the exercises? Your answers are already saved.','Quitter les exercices ? Tes réponses sont enregistrées.','هل تريد الخروج؟ تم حفظ إجاباتك.'],stay:['Лишитися','Stay','Rester','ابقَ'],exit:['Вийти','Leave','Quitter','اخرج']
  };
- const TASK={c:'tC',g:'tG',b:'tB',w:'tW',h:'tH',l:'tL',a:'tA',s:'tS',word:'tWord',d:'tD',x:'tX'};
+ const TASK={c:'tC',g:'tG',b:'tB',w:'tW',h:'tH',l:'tL',a:'tA',s:'tS',word:'tWord',d:'tD',x:'tX',j:'tWord',k:'tK'};
  const node=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
  const nl=(t,c,x)=>{const e=node(t,c,x);e.lang='nl';e.dir='ltr';return e};
  // Prose with Dutch in it: inside Arabic every Dutch run (also «A → B») is its own left-to-right island.
@@ -60,6 +65,13 @@
  for(const s of TALK){s.q.forEach((q,i)=>INDEX.set('t:'+s.id+'.q'+(i+1),{id:'t:'+s.id+'.q'+(i+1),lesson:'t:'+s.id,t:'d',q:['d',q[0],q[2],q[1]],area:'listening',talk:s}));
   s.turns.forEach((x,i)=>INDEX.set('t:'+s.id+'.'+(i+1),{id:'t:'+s.id+'.'+(i+1),lesson:'t:'+s.id,t:'s',q:['s',x[3],x[2],x[0],x[1]],area:'speaking',talk:s}))}
 
+ // Trades: five parts with their own exercises, the sixth mixes them. id = j:<trade>.<kind><position>.
+ for(const j of JOBS){const add=(k,part,q,area,more)=>{const id='j:'+j.id+'.'+k;INDEX.set(id,{id,lesson:'j:'+j.id+'-'+part,t:q[0],q,area,job:j,...more})};
+  j.words.forEach((w,i)=>add('w'+(i+1),i<10?1:2,['j',w.nl,w.tr],'words'));j.hear.forEach((w,i)=>add('h'+(i+1),3,['k',w.nl,w.tr],'listening'));j.say.forEach((w,i)=>add('s'+(i+1),3,['s',w.tr,w.nl],'speaking'));
+  j.react.forEach((r,i)=>add('r'+(i+1),4,['a',r[0],r[1],['key',r[2]],r[3]],'words'));j.build.forEach((b,i)=>add('b'+(i+1),4,['b',b[0],b[1],b[2]],'order'));
+  j.q.forEach((q,i)=>add('q'+(i+1),5,['d',q[0],q[2],q[1]],'listening',{talk:j}));j.turns.forEach((x,i)=>add('t'+(i+1),5,['s',x[3],x[2],x[0],x[1]],'speaking',{talk:j}))}
+ const partItems=(j,n)=>[...INDEX.values()].filter(e=>e.lesson==='j:'+j.id+'-'+n);
+
  function open(bridge,opts){
   opts=opts||{};
   if(stage)close(true);
@@ -75,7 +87,9 @@
   const record=(id,ok,o)=>{const s=load();C.observe(s,id,ok,o);return save(s)};
   const finish=(id,b,n)=>{const s=load(),p=s.l[id];s.l[id]={b:p&&p.n===n?Math.max(p.b,b):b,n,t:Date.now()};return save(s)};
   const lesson=id=>L.find(l=>l.id===id),nextLesson=(s=load())=>L.find(l=>!s.l[l.id])||null;
-  const lvOk=e=>!e.lv||e.lv<=({a11:1,a12:2,a21:3})[bridge.level()]||!!load().x[e.id];
+  const myJob=()=>JOBS.find(j=>j.id===bridge.job?.())||null,jobNext=j=>{const s=load();return [1,2,3,4,5].find(n=>!s.l['j:'+j.id+'-'+n])||6};
+  // exercises of a trade turn up in general practice only for the learner’s own trade or once met
+  const lvOk=e=>e.job?e.job===myJob()||!!load().x[e.id]:!e.lv||e.lv<=({a11:1,a12:2,a21:3})[bridge.level()]||!!load().x[e.id];
 
   stage=node('section','gc-stage');stage.setAttribute('role','dialog');stage.setAttribute('aria-modal','true');stage.lang=LANGS[ui];stage.dir=ui===3?'rtl':'ltr';
   const head=node('div','gc-head'),bBack=node('button','gc-ic'),h=node('h1','gc-title'),bX=node('button','gc-ic','✕');bBack.type=bX.type='button';bBack.append(node('span','gc-arrow','‹'));bBack.setAttribute('aria-label',t('back'));bX.setAttribute('aria-label',t('close'));h.tabIndex=-1;h.id='gcTitle';stage.setAttribute('aria-labelledby','gcTitle');
@@ -101,10 +115,11 @@
    const box=node('section','gc-today');box.append(node('h2','',t('today')),node('p','gc-muted',t('howLong')));
    const times=node('div','gc-times');times.setAttribute('role','group');times.setAttribute('aria-label',t('howLong'));const list=node('ul','gc-plan'),go=btn(t('start'),()=>runPlan(blocks()),'gc-btn gc-primary');go.dataset.act='plan';
    let min=[5,10,15,20,30].includes(bridge.minutes())?bridge.minutes():10;
-   const blocks=()=>C.plan({min,due:D.length,words:bridge.dueWords(),next:next&&next.id,started});
+   const blocks=()=>C.plan({min,due:D.length,words:bridge.dueWords(),next:next&&next.id,started,job:!!myJob()});
    const draw=()=>{[...times.children].forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.min===min)));list.replaceChildren(...blocks().map(p=>{const li=node('li','');li.dataset.k=p.k;
-     li.append(node('span','',p.k==='lesson'?t('pLesson',lesson(p.id).nl):p.k==='review'?t('pReview',p.n):p.k==='words'?t('pWords',p.n):t('pSpeak')),node('span','gc-min',t('min',p.min)));if(p.k==='review'&&p.due)li.append(node('small','',t('pDue',p.due)));return li}))};
+     li.append(node('span','',p.k==='lesson'?t('pLesson',lesson(p.id).nl):p.k==='review'?t('pReview',p.n):p.k==='words'?t('pWords',p.n):p.k==='job'?t('pJob',tr(myJob().tr)):t('pSpeak')),node('span','gc-min',t('min',p.min)));if(p.k==='review'&&p.due)li.append(node('small','',t('pDue',p.due)));return li}))};
    [5,10,15,20,30].forEach(m=>{const b=btn(t('min',m),()=>{min=m;bridge.setMinutes?.(m);draw()},'gc-chip');b.dataset.min=m;times.append(b)});draw();box.append(times,list,go);body.append(box);
+   const mine=myJob(),jb=btn('',()=>mine?job(mine):jobs(),'gc-tile gc-jobtile');jb.dataset.act='jobs';const ji=node('span','gc-tic',mine?mine.icon:'🧰');ji.setAttribute('aria-hidden','true');jb.append(ji,node('strong','',mine?t('myJob')+': '+tr(mine.tr):t('jobs')),node('small','',mine?t('part'+jobNext(mine)):t('jobsS')));body.append(jb);
    const g=node('section');g.append(node('h2','',t('grammar')));const ol=node('ol','gc-lessons');
    L.forEach((l,i)=>{const li=node('li'),r=s.l[l.id],b=btn('',()=>intro(l.id),'gc-lesson'+(r?' is-done':next&&next.id===l.id?' is-next':''));b.dataset.lesson=l.id;const m=node('span','gc-lx');m.append(nl('strong','',l.nl),P('small','',tr(l.sub)));
     b.append(node('span','gc-num',r?'✓':String(i+1)),m);if(r)b.append(node('span','gc-best',r.b+'/'+r.n));li.append(b);ol.append(li)});g.append(ol);body.append(g);
@@ -120,6 +135,19 @@
   const talkItems=s=>[...INDEX.values()].filter(e=>e.talk===s);
   function talks(){screen(t('speak'),home);const s=load();body.append(P('p','gc-muted',t('talkIntro')));const nav=node('div','gc-links');
    TALK.forEach(x=>{const r=s.l['t:'+x.id],b=btn('',()=>play(talkItems(x),{title:x.nl,dutch:true,talk:x}),'gc-link'+(r?' is-done':''));b.dataset.talk=x.id;const i=node('span','gc-tic',x.icon);i.setAttribute('aria-hidden','true');b.append(i,nl('strong','',x.nl),node('small','',tr(x.tr)));if(r)b.append(node('span','gc-best',r.b+'/'+r.n));nav.append(b)});body.append(nav)}
+  // ---------- Dutch for a trade
+  function jobs(){screen(t('jobs'),home);const s=load();body.append(node('p','gc-muted',t('jobsS')));const nav=node('div','gc-links'),m=myJob();
+   JOBS.forEach(j=>{const n=[1,2,3,4,5,6].filter(k=>s.l['j:'+j.id+'-'+k]).length,b=btn('',()=>job(j),'gc-link'+(n===6?' is-done':'')+(j===m?' is-mine':''));b.dataset.job=j.id;const i=node('span','gc-tic',j.icon);i.setAttribute('aria-hidden','true');b.append(i,node('strong','',tr(j.tr)),nl('small','',j.nl));if(n)b.append(node('span','gc-best',n+'/6'));nav.append(b)});body.append(nav)}
+  function job(j){screen(tr(j.tr),jobs);const s=load(),lead=node('div','gc-row gc-jobhead'),ic=node('span','gc-tic',j.icon);ic.setAttribute('aria-hidden','true');lead.append(ic,nl('p','gc-lead',j.nl));body.append(lead);
+   const own=btn(t('setJob'),()=>{const on=myJob()!==j;bridge.setJob?.(on?j.id:'');own.setAttribute('aria-pressed',String(on))},'gc-chip gc-own');own.dataset.act='own';own.setAttribute('aria-pressed',String(myJob()===j));body.append(own);
+   const ol=node('ol','gc-lessons'),nx=jobNext(j);[1,2,3,4,5,6].forEach(n=>{const li=node('li'),r=s.l['j:'+j.id+'-'+n],b=btn('',()=>jobPart(j,n),'gc-lesson'+(r?' is-done':n===nx?' is-next':''));b.dataset.part=n;const m=node('span','gc-lx');m.append(node('strong','',t('part'+n)));b.append(node('span','gc-num',r?'✓':String(n)),m);if(r)b.append(node('span','gc-best',r.b+'/'+r.n));li.append(b);ol.append(li)});body.append(ol);
+   const rows=(k,list)=>{const c=node('section','gc-card gc-jl');c.append(node('h2','',t(k)));list.forEach(w=>{const r=node('div','gc-row'),x=node('div');x.append(nl('p','gc-nl',w.nl),node('p','gc-tr',tr(w.tr)));r.append(sayBtn(w.nl),x);c.append(r)});body.append(c)};
+   rows('youHear',j.hear);rows('youSay',j.say);rows('allWords',j.words);
+   const be=node('section','gc-card gc-be');be.append(node('h2','',t('inBe')),nl('p','gc-nl',j.be[0]),node('span','gc-tag is-'+j.be[1],t(j.be[1])),P('p','',tr(j.be[2])));body.append(be,btn(t('askLexi'),()=>leaveTo(()=>bridge.lexi('lesson',{topic:j.nl})),'gc-btn'))}
+  // the working day: twelve from everything, what was wrong or never met first
+  const dayItems=j=>{const s=load(),all=shuffle([1,2,3,4,5].flatMap(n=>partItems(j,n)).filter(e=>e.t!=='d')),w=e=>{const x=s.x[e.id];return x?x.streak-x.wrong:-.5},take=(f,n)=>all.filter(f).sort((a,b)=>w(a)-w(b)).slice(0,n);
+   return [...take(e=>e.t==='j',5),...take(e=>e.t==='k',2),...take(e=>e.t==='a',2),...take(e=>e.t==='b',1),...take(e=>e.t==='s'&&!e.talk,2)]};
+  function jobPart(j,n,plan){play(n===6?dayItems(j):partItems(j,n),{title:tr(j.tr),part:{j,n},plan,back:plan?null:()=>job(j)})}
   function vlaams(){screen(t('flemish'),home);body.append(node('p','gc-lead',t('flemishS')));VLAAMS.forEach(([a,k,b,n])=>{const c=node('section','gc-card gc-vl'),r=node('div','gc-row');r.append(sayBtn(a),nl('p','gc-nl',a));c.append(r,node('span','gc-tag is-'+k,t(k)));if(k!=='standard'){const q=node('p','gc-tr',t('std')+': ');q.append(nl('bdi','',b));c.append(q)}c.append(P('p','',tr(n)));body.append(c)})}
   function lexi(){screen('Lexi',home);body.append(node('p','gc-muted',t('lexiNote')));const nav=node('div','gc-links');const l=nextLesson()||L[L.length-1];
    const run=[()=>leaveTo(()=>bridge.lexi('lesson',{topic:l.nl})),()=>leaveTo(()=>bridge.lexi('free',{})),()=>leaveTo(()=>bridge.lexi('grammar',{topic:l.nl})),()=>leaveTo(()=>bridge.lexi('speaking',{})),home];
@@ -153,6 +181,7 @@
   const wordItems=n=>bridge.words(n).map(w=>({id:'word:'+w.id,t:'word',w,area:'words'}));
   function runPlan(bl){const [b,...rest]=bl;if(!b){home();return}
    if(b.k==='lesson'){intro(b.id,rest);return}
+   if(b.k==='job'){const j=myJob();if(j)jobPart(j,jobNext(j),rest);else runPlan(rest);return}
    const items=b.k==='review'?pick(null,b.n,e=>e.t!=='s'):b.k==='words'?wordItems(b.n):speakItems();
    if(!items.length){rest.length?runPlan(rest):home();return}
    play(items,{title:t(b.k==='words'?'words':b.k==='speak'?'speak':'practice'),plan:rest})}
@@ -186,7 +215,7 @@
 
   // ---------- the player: every exercise once; the wrong ones come back once more at the end
   function play(list,o){
-   screen(o.title,()=>guard(home),'gc-play');if(o.dutch){h.lang='nl';h.dir='ltr'}
+   screen(o.title,()=>guard(o.back||home),'gc-play');if(o.dutch){h.lang='nl';h.dir='ltr'}
    const total=list.length,queue=list.map(e=>({e,again:false})),wrong=[];let i=0,good=0,unsaved=false;
    const bar=node('progress','gc-bar');bar.max=total;bar.value=0;bar.setAttribute('aria-label',o.title);const area=node('div','gc-q');body.append(bar,area);
    const guard=run=>{if(area.querySelector('.gc-leave'))return;if(!i&&!area.dataset.done){run();return}const d=node('div','gc-leave');d.setAttribute('role','alertdialog');d.setAttribute('aria-label',t('leave'));d.append(node('p','',t('leave')),btn(t('stay'),()=>d.remove(),'gc-btn gc-primary'),btn(t('exit'),run));area.prepend(d);d.querySelector('button').focus()};
@@ -213,18 +242,19 @@
       const nx=btn(t('next'),()=>{i++;step()},'gc-btn gc-primary gc-next');nx.dataset.act='next';f.append(nx);area.append(f);
       try{nx.focus({preventScroll:true});f.scrollIntoView({block:'nearest'})}catch{}
       if(text)bridge.sayAuto(text)}};
-    const isQ=e.t==='b'&&/\?$/.test(e.q[1]);area.append(node('h2','gc-task',t(e.t==='f'?((load().x[e.id]?.streak||0)>0?'tG':'tC'):isQ?'tQ':TASK[e.t])));
+    const isQ=e.t==='b'&&/\?$/.test(e.q[1]);area.append(node('h2','gc-task',t(e.t==='f'?((load().x[e.id]?.streak||0)>0?'tG':'tC'):e.t==='j'&&(load().x[e.id]?.streak||0)>0?'tJ':isQ?'tQ':TASK[e.t])));
     draw[e.t](e,ctx);
    }
    function end(){
-    bridge.stop();area.remove();bar.value=total;me.guard=null;me.back=home;
-    const id=o.lesson||(o.verb?'v:'+o.verb.inf:o.talk?'t:'+o.talk.id:null);let gain=id&&!unsaved?bridge.finish(id,good,()=>finish(id,good,total)):0;if(gain<0){unsaved=true;gain=0}
+    bridge.stop();area.remove();bar.value=total;me.guard=null;me.back=o.back||home;
+    const id=o.lesson||(o.verb?'v:'+o.verb.inf:o.talk?'t:'+o.talk.id:o.part?'j:'+o.part.j.id+'-'+o.part.n:null);let gain=id&&!unsaved?bridge.finish(id,good,()=>finish(id,good,total)):0;if(gain<0){unsaved=true;gain=0}
     const r=node('section','gc-result'),pct=good/total;r.dataset.good=good;r.dataset.total=total;r.append(node('p','gc-big',good+' / '+total),node('p','gc-lead',t('result',good,total)),node('p','',t(pct>=.85?'great':pct>=.6?'good':'reread')));if(gain)r.append(node('p','gc-xp',t('xp',gain)));if(unsaved)r.append(node('p','gc-warn',t('saveFail')));
     const plan=o.plan,next=nextLesson();
     if(plan&&plan.length){const b=btn(t('continuePlan'),()=>runPlan(plan),'gc-btn gc-primary');b.dataset.act='plan-next';r.append(b)}
     else{if(plan)r.append(node('p','gc-lead',t('planDone')));if(o.lesson&&next){const b=btn(t('nextLesson',next.nl),()=>intro(next.id),'gc-btn gc-primary');b.dataset.act='next-lesson';r.append(b)}}
     if(o.lesson)r.append(btn(t('toRule'),()=>intro(o.lesson)));if(o.redo||o.verb||o.talk)r.append(btn(t('redo'),o.redo||(()=>play(o.talk?talkItems(o.talk):verbItems(o.verb),o))));
     if(o.talk)r.append(btn(t('speak'),talks,'gc-btn'));
+    if(o.part){const {j,n}=o.part;if(n<6&&!(plan&&plan.length)){const b=btn(t('part'+(n+1)),()=>jobPart(j,n+1),'gc-btn gc-primary');b.dataset.act='next-part';r.append(b)}r.append(btn(t('redo'),()=>jobPart(j,n)),btn(tr(j.tr),()=>job(j)))}
     r.append(btn(t('home'),home));body.append(r);try{r.querySelector('button').focus({preventScroll:true})}catch{}
    }
    // ---- how each kind of exercise looks and is checked
@@ -232,7 +262,7 @@
    const full=(q,w)=>{const s=q.replace('___',w);return /^\s*___/.test(q)?s.charAt(0).toUpperCase()+s.slice(1):s.replace(/([.?!]\s+)(\p{L})/gu,(m,a,b)=>a+b.toUpperCase())};
    const options=(opts,onPick)=>{const box=node('div','gc-opts');opts.forEach(x=>{const b=(x.nl===false?node:nl)('button','gc-opt',x.text);b.type='button';b.dataset.ok=x.ok?'1':'0';b.onclick=()=>{[...box.children].forEach(c=>{c.disabled=true;if(c.dataset.ok==='1')c.classList.add('is-ok')});if(!x.ok)b.classList.add('is-no');onPick(x)};box.append(b)});return box};
    const mix=s=>{const [r,...w]=s.split('|');return shuffle([{text:r,ok:true},...w.map(text=>({text,ok:false}))])};
-   const audio=(text,ctx,trans)=>{const r=node('div','gc-audio'),b=btn('🔊 '+t('play'),()=>bridge.say(text,b,1),'gc-btn gc-primary'),s=btn('🐢 '+t('slow'),()=>bridge.say(text,s,.7)),c=btn(t('cant'),()=>{ctx.hint();c.replaceWith(node('p','gc-tr',trans))},'gc-text');b.dataset.act='play';c.dataset.act='cant';r.append(b,s,c);bridge.sayAuto(text);return r};
+   const audio=(text,ctx,trans)=>{const r=node('div','gc-audio'),b=btn('🔊 '+t('play'),()=>bridge.say(text,b,1),'gc-btn gc-primary'),s=btn('🐢 '+t('slow'),()=>bridge.say(text,s,.7)),c=btn(t('cant'),()=>{ctx.hint();const p=node('p','gc-tr');p.append(trans);c.replaceWith(p)},'gc-text');b.dataset.act='play';c.dataset.act='cant';r.append(b,s,c);bridge.sayAuto(text);return r};
    const input=(lab)=>{const n=nl('input','gc-input');n.type='text';n.name='answer';n.autocomplete='off';n.setAttribute('autocapitalize','off');n.spellcheck=false;n.setAttribute('aria-label',lab);return n};
    const form=(n,onSend)=>{const f=node('form','gc-form'),b=node('button','gc-btn gc-primary',t('check'));b.type='submit';f.append(n,b);f.onsubmit=ev=>{ev.preventDefault();const v=n.value.trim();if(!v){n.focus();return}n.readOnly=true;b.disabled=true;onSend(v)};setTimeout(()=>{try{n.focus({preventScroll:true})}catch{}},30);return f};
    const typedResult=(v,right,forms,ctx,text,note,trans)=>{const k=C.typed(v,right,forms);ctx.result(k!=='no',{text,note,trans,close:k==='close'})};
@@ -253,6 +283,13 @@
     b(e,ctx){const [,src,odd,trans]=e.q,P=C.parse(src),V=P.parts.find(p=>p.k==='V').t,S=P.parts.find(p=>p.k==='S')?.t,odds=ctx.level>=3&&odd?[odd]:[];
      area.append(node('p','gc-prompt',tr(trans)));const extra=odd?{[C.norm(odd)]:odd.slice(0,2).toLowerCase()===V.slice(0,2).toLowerCase()&&S?['fit',S,V]:['odd',odd]}:{};
      tilesBox(C.tiles(src,ctx.level,odds),{end:P.end,odd:odds.length,ctx,best:pre=>C.orders(src).filter(x=>x.tier===1).map(x=>C.norm(x.text)).find(x=>(x+' ').startsWith(pre)),done:v=>{const r=C.check(src,v,extra);ctx.result(r.ok,{text:r.best,note:r.why,tier2:r.tier===2,said:r.said,trans:tr(trans)});return r.ok}})},
+    // a word of the trade: what it means → later which Dutch word it is → later typed
+    j(e,ctx){const [,w,m]=e.q,k=load().x[e.id]?.streak||0,art=/^(de|het) /,same=e.job.words.filter(x=>x.nl!==w),near=[...shuffle(same.filter(x=>art.test(x.nl)===art.test(w))),...shuffle(same.filter(x=>art.test(x.nl)!==art.test(w)))].slice(0,3);
+     const done=(ok,close)=>ctx.result(ok,{text:w,close,trans:tr(m)});
+     if(!k){const r=node('div','gc-row');r.append(sayBtn(w),nl('p','gc-sent',w));area.append(r,options(shuffle([{text:tr(m),ok:true,nl:false},...near.map(x=>({text:tr(x.tr),ok:false,nl:false}))]),x=>done(x.ok)));bridge.sayAuto(w);return}
+     area.append(node('p','gc-prompt',tr(m)));if(k<3)area.append(options(shuffle([{text:w,ok:true},...near.map(x=>({text:x.nl,ok:false}))]),x=>done(x.ok)));
+     else area.append(form(input(t('tJ')),v=>{const r=C.typed(v,w+'|'+w.replace(art,''));done(r!=='no',r==='close')}))},
+    k(e,ctx){const [,said,m]=e.q,o3=shuffle(e.job.hear.filter(x=>x.nl!==said)).slice(0,2);area.append(audio(said,ctx,nl('span','',said)),options(shuffle([{text:tr(m),ok:true,nl:false},...o3.map(x=>({text:tr(x.tr),ok:false,nl:false}))]),x=>ctx.result(x.ok,{text:said,trans:tr(m)})))},
     // the whole conversation, line by line in two voices; the text opens on request and counts as a hint
     d(e,ctx){const [,q,o2,trans]=e.q,lines=e.talk.turns.flatMap(x=>[[x[0],'A'],[x[2],'B']]),r=node('div','gc-audio');let run=0;
      const all=(b,rate)=>{const my=++run;let k=0;const go=()=>{if(my!==run||k>=lines.length||!b.isConnected||area.dataset.done)return;const [x,who]=lines[k++];bridge.line(x,b,rate,who,go)};go()};
@@ -296,7 +333,7 @@
     box.append(lineEl,pool);if(odd)box.append(node('p','gc-muted',t('oddNote')));const row=node('div','gc-actions');row.append(ok,hint);box.append(row,hintP,help,liveEl);host.append(box);draw2()}
    step();
   }
-  if(opts.lesson&&lesson(opts.lesson))intro(opts.lesson);else if(opts.screen==='build')builder();else if(opts.screen==='verbs')verbs();else home();
+  if(opts.lesson&&lesson(opts.lesson))intro(opts.lesson);else if(opts.screen==='build')builder();else if(opts.screen==='verbs')verbs();else if(opts.job){const j=JOBS.find(x=>x.id===opts.job);j?job(j):jobs()}else home();
   return stage;
  }
  function shut(me){if(!me.stage.isConnected)return;removeEventListener('popstate',me.pop);removeEventListener('keydown',me.esc,true);try{me.bridge.stop();me.bridge.stopListening?.()}catch{}

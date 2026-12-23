@@ -15,7 +15,7 @@ const solve = async (p, how = 'right') => {
  const q = await p.evaluate(() => { const a = document.querySelector('.gc-q'), e = LerenGrammar.INDEX.get(a.dataset.ex); return {id: a.dataset.ex, t: a.dataset.t, q: e && e.q, input: !!a.querySelector('.gc-input'), tiles: !!a.querySelector('.gc-build'), opts: !!a.querySelector('.gc-opt')} });
  const right = how === 'right';
  if (q.t === 's' && !q.tiles) { await act(p, 'tiles').click(); q.tiles = true }
- if (q.input) { const w = q.t === 'x' ? q.q[1] : q.t === 'l' ? q.q[2] : q.q[2].split('|')[0]; await p.fill('.gc-input', right ? w : 'xxxxxxxx'); await p.press('.gc-input', 'Enter') }
+ if (q.input) { const w = q.t === 'x' || q.t === 'j' ? q.q[1] : q.t === 'l' ? q.q[2] : q.q[2].split('|')[0]; await p.fill('.gc-input', right ? w : 'xxxxxxxx'); await p.press('.gc-input', 'Enter') }
  else if (q.tiles) {
   const want = await p.evaluate(({q, t}) => { const C = LerenGrammarCore, src = q[t === 's' ? 2 : 1]; return t === 's' ? [C.norm(src)] : C.orders(src).filter(o => o.tier === 1).map(o => C.norm(o.text)) }, q);
   const tiles = await p.$$eval('.gc-pool .gc-tilew', b => b.map(x => ({n: x.dataset.n, w: x.dataset.w}))), norm = await p.evaluate(a => a.map(x => LerenGrammarCore.norm(x)), tiles.map(t => t.w));
@@ -34,6 +34,23 @@ const shot = async (p, n) => { if (SHOTS) await p.screenshot({path: path.join(SH
 const store = (p, k = 'leren_grammar_v1') => p.evaluate(k => JSON.parse(localStorage.getItem(k) || 'null'), k), points = p => p.evaluate(() => Number(localStorage.getItem('poly_score') || 0));
 const watch = (p, errors) => { p.on('pageerror', e => errors.push(String(e))); p.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED|Failed to load resource/.test(m.text())) errors.push(m.text()) }) };
 
+// Dutch for a trade: two trades a language, all six parts through the interface; words change from «what does it mean» to «which word».
+async function trades(lang) {
+ const app = await start({poly_ui: lang, leren_auto_speech: 'false'}), p = await app.ctx.newPage(), errors = []; watch(p, errors); await p.goto(app.base); await p.waitForFunction(() => window.learningPath && typeof grammarOpen === 'function'); let n = 0;
+ try {
+  await open(p); await act(p, 'jobs').click(); const all = await p.$$eval('[data-job]', b => b.map(x => x.dataset.job)); assert.equal(all.length, 7); await layout(p, lang + ' trades'); await shot(p, lang + '-jobs'); await p.keyboard.press('Escape');
+  const k = ['uk', 'en', 'fr', 'ar'].indexOf(lang);
+  for (const id of all.filter((x, i) => i % 4 === k)) {
+   await p.evaluate(() => LerenGrammar.close(true)); await open(p, {job: id}); await layout(p, lang + ' ' + id); await shot(p, 'job-' + id);
+   if (n === 0) { await act(p, 'own').click(); assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('leren_grammar_job'))), id) }
+   await p.locator('[data-part="1"]').click();
+   for (let part = 1; part <= 6; part++) { const total = [10, 10, 8, 6, 7, 12][part - 1], kinds = new Set();
+    for (let i = 0; i < total; i++) { await p.waitForSelector('.gc-q[data-ex]'); if (i < 3 || i === total - 1) await layout(p, lang + ' ' + id + ' part ' + part + ' ' + i); if (id === 'bouw' && (part === 3 || part === 4) && !i) await shot(p, 'job-ex' + part); const r = await solve(p); assert(r.ok, r.id + ' ' + r.text); assert(r.id.startsWith('j:' + id + '.')); kinds.add(r.t); n++; await next(p) }
+    await p.waitForSelector('.gc-result'); assert.equal((await store(p)).l['j:' + id + '-' + part].b, total); await layout(p, lang + ' result'); if (part === 6) assert(kinds.size >= 4, 'the working day mixes: ' + [...kinds]); else await act(p, 'next-part').click() }
+   assert.equal(await p.locator('[data-act="next-part"]').count(), 0) }
+  assert.equal(await points(p), n * 5); assert.deepEqual(errors, []); console.log('PASS trades ' + lang + ': ' + all.filter((x, i) => i % 4 === k).join(', ') + ' — ' + n + ' exercises, no page errors');
+ } finally { await app.close() }
+}
 async function course(lang) {
  const app = await start({poly_ui: lang, leren_auto_speech: 'false'}), p = await app.ctx.newPage(), errors = []; watch(p, errors); await p.goto(app.base); await p.waitForFunction(() => window.learningPath && typeof grammarOpen === 'function');
  try {
@@ -131,6 +148,12 @@ async function flows() {
    for (const id of await p.$$eval('[data-talk]', b => b.map(x => x.dataset.talk))) { await home(); await p.locator('[data-link="speak"]').click(); await p.locator('[data-talk="' + id + '"]').click(); await p.evaluate(() => { LINES = [] }); await act(p, 'play').click(); await p.waitForFunction(() => LINES.length >= 10); assert.deepEqual(await p.evaluate(() => [LINES.length, new Set(LINES.map(l => l[1])).size]), [10, 2]); if (id === 'intro') { await act(p, 'cant').click(); assert.equal(await p.locator('.gc-lines p').count(), 10); await layout(p, 'dialogue text'); await shot(p, 'dialogue') }
     let n = 0; while (await p.locator('.gc-q').count()) { if (n === 2) { await layout(p, id + ' turn'); if (id === 'intro') await shot(p, 'turn') } const r = await solve(p); assert(r.ok, r.id + ' ' + r.text); n++; await next(p) } assert.equal(n, 7); assert.equal((await store(p)).l['t:' + id].b, 7) }
    assert.equal(await points(p) - pts, 8 * 7 * 5); await p.reload(); await p.waitForFunction(() => typeof grammarOpen === 'function' && window.learningPath) });
+  await step('trades: other people’s trades stay out of general practice, one’s own enters the day plan; a word asked again is typed later', async () => {
+   await home(); const out = await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('leren_grammar_v1') || '{"x":{}}'); return Object.keys(s.x).filter(k => k.startsWith('j:')).length }); assert.equal(out, 0);
+   await act(p, 'jobs').click(); await p.locator('[data-job="kok"]').click(); await act(p, 'own').click(); await home(); await p.locator('[data-min="15"]').click(); assert.equal(await p.locator('.gc-plan [data-k="job"]').count(), 1); await layout(p, 'plan with a trade');
+   for (const [streak, sel] of [[0, '.gc-opt'], [1, '.gc-opt'], [3, '.gc-input']]) { await p.evaluate(streak => { const s = JSON.parse(localStorage.getItem('leren_grammar_v1')); s.x['j:kok.w1'] = {seen: streak || 0, correct: streak, wrong: 0, streak, due: Date.now() + 9e8, t: Date.now(), known: false}; if (!streak) delete s.x['j:kok.w1']; localStorage.setItem('leren_grammar_v1', JSON.stringify(s)) }, streak);
+    await p.evaluate(() => LerenGrammar.close(true)); await open(p, {job: 'kok'}); await p.locator('[data-part="1"]').click(); await p.waitForSelector('.gc-q[data-ex="j:kok.w1"] ' + sel); if (streak === 3) { await p.fill('.gc-input', 'mes'); await p.press('.gc-input', 'Enter'); assert.equal(await p.$eval('.gc-q', a => a.dataset.ok), '1', 'without the article too') } else assert.equal((await solve(p)).ok, true) }
+   await p.evaluate(() => localStorage.setItem('leren_grammar_job', '""')) });
   await step('Belgian words: twelve, each labelled, the standard form next to a spoken or regional one', async () => { await home(); await p.locator('[data-link="vlaams"]').click(); assert.equal(await p.locator('.gc-vl').count(), 12); assert.equal(await p.locator('.gc-vl .gc-tag').count(), 12); await layout(p, 'Belgian words'); await shot(p, 'vlaams') });
   await step('day plan: minutes, review, words, speaking; it runs to the end', async () => {
    await home(); await p.locator('[data-min="30"]').click(); const plan = await p.$$eval('.gc-plan li', l => l.map(x => x.dataset.k)); assert(plan.includes('lesson') && plan.includes('review'), plan.join()); assert.equal(await p.locator('[data-min="30"][aria-pressed="true"]').count(), 1);
@@ -163,4 +186,4 @@ async function flows() {
   await new Promise(r => { server.closeAllConnections(); server.close(r) }); await c.setOffline(true); await q.reload(); await q.waitForFunction(() => typeof grammarOpen === 'function' && window.learningPath); await open(q); await q.locator('[data-lesson="zijn"]').click(); await act(q, 'start').click(); for (let k = 0; k < 3; k++) { assert((await solve(q)).ok); await next(q) } await q.reload(); await q.waitForFunction(() => typeof grammarOpen === 'function'); assert.equal(Object.keys((await store(q)).x).length, 3);
   console.log('PASS flows: offline after installation the centre opens with its style, works and saves') } finally { await b.close(); server.close() }
 }
-(async () => { for (const two of [['uk', 'ar'], ['en', 'fr']]) await Promise.all(two.filter(l => WHAT === 'all' || WHAT === l).map(course)); if (WHAT === 'all' || WHAT === 'flows') await flows() })().catch(e => { console.error(e); process.exit(1) });
+(async () => { for (const two of [['uk', 'ar'], ['en', 'fr']]) await Promise.all(two.filter(l => WHAT === 'all' || WHAT === l).map(course)); for (const two of [['uk', 'ar'], ['en', 'fr']]) await Promise.all(two.filter(l => WHAT === 'all' || WHAT === 'jobs-' + l).map(trades)); if (WHAT === 'all' || WHAT === 'flows') await flows() })().catch(e => { console.error(e); process.exit(1) });
