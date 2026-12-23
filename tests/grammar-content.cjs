@@ -13,7 +13,7 @@ const note = (n, at) => { assert(Array.isArray(n) && N[n[0]], at + ': unknown re
 for (const [k, v] of Object.entries(N)) { four(v, 'reason ' + k); const p = v.map(x => [...new Set(x.match(/\{\d\}/g) || [])].sort().join()); assert(p.every(x => x === p[0]), 'reason ' + k + ': the same words in every language') }
 
 // ---- lessons
-assert.deepEqual(L.map(l => l.id), ['zijn', 'hebben', 'pron', 'pres', 'order', 'inv', 'wh', 'yn', 'short', 'neg'], 'the ten lessons of the first module, ids never change');
+assert.deepEqual(L.map(l => l.id), ['zijn', 'hebben', 'pron', 'pres', 'order', 'inv', 'wh', 'yn', 'short', 'neg', 'art'], 'the ten lessons of the first module and the later ones, ids never change');
 const seenEx = new Map(), seenQ = new Map(), count = {}; let examples = 0, exercises = 0;
 const once = (map, k, at) => { assert(!map.has(k), at + ' repeats ' + map.get(k) + ': ' + k); map.set(k, at) };
 for (const l of L) {
@@ -53,6 +53,15 @@ const S = 'T:vandaag|V:werk|S:ik|P:thuis.';
 for (const ok of ['Vandaag werk ik thuis.', 'Ik werk vandaag thuis.', 'ik werk vandaag thuis', 'Thuis werk ik vandaag.']) assert(C.check(S, ok).ok, ok);
 assert.equal(C.check(S, 'Vandaag ik werk thuis.').ok, false); assert.equal(C.check(S, 'Vandaag ik werk thuis.').why[0], 'inv', 'the reason is inversion'); assert.equal(C.check(S, 'werk ik vandaag thuis').ok, false);
 assert.equal(C.typed('wekt', 'werkt', ['werk', 'werken']), 'close'); assert.equal(C.typed('werk', 'werkt', ['werk', 'werken']), 'no', 'another form is a mistake, not a typo');
+
+// ---- de / het: every singular noun after de or het in the lessons, verbs and situations has the article of the dictionary (dict/nl.json)
+{ const G = new Map(); for (const e of JSON.parse(fs.readFileSync(path.join(root, 'dict/nl.json'), 'utf8'))) if (e.p === 'n') G.set(e.w, (G.get(e.w) || '') + ' ' + (e.g || '')); const checked = new Set(), bad = [];
+ const dutch = [...L.flatMap(l => [...l.table.flat(), l.rule[1], l.tip[1], ...l.ex.map(e => e[0]), ...l.bad.map(b => b[1]), ...l.q.map(q => q[0] === 's' ? q[2] : q[0] === 'b' ? text(q[1]) : 'cg'.includes(q[0]) ? q[1].replace('___', q[2].split('|')[0]) : q[0] === 'a' ? q[1] + ' ' + q[2].split('|')[0] : q[1])]),
+  ...V.flatMap(v => [v.s, v.n, v.q].map(x => text(x[0]))), ...LerenGrammarTalk.flatMap(k => [...k.turns.flatMap(t => [t[0], t[2]]), ...k.q.flatMap(q => [q[0], q[2].split('|')[0]])])];
+ for (const s of dutch) for (const [, a, n] of C.norm(s).matchAll(/(?<![\p{L}])(de|het) (\p{L}+)/gu)) { const g = (G.get(n) || '').trim(); if (!g || n.endsWith('en') && a === 'de' || a + n === 'hetwas') continue; /* plurals; «het was» = it was */ checked.add(a + ' ' + n); if (!g.split(' ').join('/').split('/').includes(a)) bad.push(a + ' ' + n + ' (dictionary: ' + g + ') in «' + s + '»') }
+ assert(checked.size >= 25, 'articles checked: ' + checked.size); assert.deepEqual(bad, [], 'article differs from the dictionary');
+ for (const [w, a] of L.find(l => l.id === 'art').q.flatMap(q => Array.isArray(q[3]) && /^(het|de)word$/.test(q[3][0]) ? [[q[3][1], q[3][0].slice(0, -4)]] : [])) assert.equal((G.get(w) || '').trim(), a, 'reason for ' + w);
+ console.log('PASS: ' + checked.size + ' nouns with de / het agree with the dictionary') }
 
 // ---- verbs
 const WANT = 'zijn hebben gaan komen wonen werken leren spreken eten drinken slapen maken doen nemen geven kunnen moeten mogen willen weten begrijpen vragen antwoorden'.split(' ');

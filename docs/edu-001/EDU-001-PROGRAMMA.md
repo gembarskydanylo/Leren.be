@@ -37,7 +37,7 @@
 | 9 | Korte antwoorden | A1.1 | 🆕 урок 9 |
 | 10 | Niet en geen | A1.1 | 🆕 урок 10 (є також тема `niet`) |
 | 11 | Onregelmatige werkwoorden | A1.1–A2 | 🆕 тренажер (23 дієслова); ⬜ урок |
-| 12 | De, het en een | A1.1 | ✅ картки й гра de/het; ⬜ урок |
+| 12 | De, het en een | A1.1 | 🆕 урок 11; ✅ картки й гра de/het |
 | 13 | Meervoud | A1.1 | ✅ тема `plurals`; ⬜ урок |
 | 14 | Bezittelijke voornaamwoorden | A1.1 | ✅ тема `bezit`; ⬜ урок |
 | 15 | Aanwijzende voornaamwoorden | A1.2 | ⬜ урок |

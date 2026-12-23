@@ -1,7 +1,7 @@
 // EDU-001 · the learning centre in the real app, as a learner uses it (Chromium, emulated phone 390×844 and desktop; NOT a physical
-// device; synthetic learners, no network, no AI). Every exercise of the ten lessons is done through the interface.
+// device; synthetic learners, no network, no AI). Every exercise of all lessons is done through the interface.
 // Run: node tests/grammar-browser.cjs [uk|en|fr|ar|flows] (without an argument: everything)
-//  uk / en / fr / ar: all ten lessons, one after another with «next lesson», every answer right: 125 of 125, points, saved results,
+//  uk / en / fr / ar: all lessons, one after another with «next lesson», every answer right, points, saved results,
 //     no horizontal scroll, no untranslated text, no page errors;
 //  flows: wrong answers (reason, second try, repetition list), other right word orders, typing mistakes, drag and keyboard, hints,
 //     speaking with and without a microphone, verbs, builder, listening, day plan, words, points once per record, reload, two tabs,
@@ -41,10 +41,10 @@ async function course(lang) {
   // the learner's way in: «Learn» → the card
   await p.evaluate(() => openLearn()); await p.locator('[data-learn="grammar"]').click(); await p.waitForSelector('.gc-lessons'); await layout(p, lang + ' home'); await shot(p, lang + '-home');
   assert.equal(await p.$eval('.gc-stage', s => s.dir), lang === 'ar' ? 'rtl' : 'ltr');
-  const ids = await p.$$eval('[data-lesson]', b => b.map(x => x.dataset.lesson)); assert.equal(ids.length, 10); let done = 0, said = 0;
+  const ids = await p.$$eval('[data-lesson]', b => b.map(x => x.dataset.lesson)); const all = await p.evaluate(() => LerenGrammarLessons.map(l => l.q.length)), sum = all.reduce((a, b) => a + b, 0); assert.equal(ids.length, all.length); assert(all.length >= 11 && sum >= 139); let done = 0, said = 0;
   await p.locator('[data-lesson="' + ids[0] + '"]').click();
   for (let i = 0; i < ids.length; i++) {
-   await p.waitForSelector('.gc-intro'); await layout(p, lang + ' ' + ids[i] + ' rule'); if (!i || ids[i] === 'inv') await shot(p, lang + '-rule-' + ids[i]);
+   await p.waitForSelector('.gc-intro'); await layout(p, lang + ' ' + ids[i] + ' rule'); if (!i || ids[i] === 'inv' || ids[i] === 'art') await shot(p, lang + '-rule-' + ids[i]);
    assert((await p.$$('.gc-ex li')).length >= 8); await act(p, 'start').click(); const total = await p.evaluate(id => LerenGrammarLessons.find(l => l.id === id).q.length, ids[i]);
    for (let k = 0; k < total; k++) {
     const id = await p.$eval('.gc-q', a => a.dataset.ex); assert.equal(id, ids[i] + '.' + (k + 1)); if (k < 4 || k === total - 1) await layout(p, lang + ' ' + id);
@@ -53,8 +53,8 @@ async function course(lang) {
    assert.equal((await store(p)).l[ids[i]].b, total, 'saved'); assert.equal(await points(p), done * 5, 'five points per right answer');
    if (i < ids.length - 1) await act(p, 'next-lesson').click();
   }
-  assert.equal(done, 125); const st = await store(p); assert.equal(Object.keys(st.x).length, 125, 'every exercise has its repetition date'); assert.equal(await p.locator('[data-act="next-lesson"]').count(), 0);
-  assert.deepEqual(errors, []); console.log('PASS ' + lang + ': ten lessons, ' + done + ' exercises (' + said + ' spoken tasks built from words), ' + done * 5 + ' points, no page errors');
+  assert.equal(done, sum); const st = await store(p); assert.equal(Object.keys(st.x).length, sum, 'every exercise has its repetition date'); assert.equal(await p.locator('[data-act="next-lesson"]').count(), 0);
+  assert.deepEqual(errors, []); console.log('PASS ' + lang + ': ' + ids.length + ' lessons, ' + done + ' exercises (' + said + ' spoken tasks built from words), ' + done * 5 + ' points, no page errors');
  } finally { await app.close() }
 }
 
@@ -146,7 +146,7 @@ async function flows() {
   await step('existing progress is untouched; sync merges two devices; damaged data opens', async () => {
    const s = await p.evaluate(() => { const M = LerenMerge, x = (n, t) => ({seen: n, correct: n, wrong: 0, streak: n, due: 5, last: t, known: false}), a = {v: 1, l: {zijn: {b: 9, n: 13, t: 5}, inv: {b: 3, n: 12, t: 1}}, x: {'zijn.1': x(2, 9)}}, b = {v: 1, l: {zijn: {b: 13, n: 13, t: 2}, neg: {b: 1, n: 12, t: 1}}, x: {'neg.1': x(1, 3)}}, m = JSON.parse(M.mergeKey('leren_grammar_v1', undefined, JSON.stringify(a), JSON.stringify(b))); return {m, w: JSON.parse(localStorage.getItem('poly_progress')).w_1} });
    assert.equal(s.m.l.zijn.b, 13); assert.equal(s.m.l.inv.b, 3); assert.equal(s.m.l.neg.b, 1); assert.deepEqual(Object.keys(s.m.x).sort(), ['neg.1', 'zijn.1']); assert.equal(s.w.correct, 2, 'an old word card that is not due yet: nothing here answered it');
-   for (const bad of ['null', '[]', '"x"', '{', '{"l":5,"x":[]}', '{"v":1,"l":{"zijn":null},"x":{"zijn.1":7}}']) { await p.evaluate(b => localStorage.setItem('leren_grammar_v1', b), bad); await home(); assert.equal(await p.locator('[data-lesson]').count(), 10, bad) } });
+   for (const bad of ['null', '[]', '"x"', '{', '{"l":5,"x":[]}', '{"v":1,"l":{"zijn":null},"x":{"zijn.1":7}}']) { await p.evaluate(b => localStorage.setItem('leren_grammar_v1', b), bad); await home(); assert.equal(await p.locator('[data-lesson]').count(), await p.evaluate(() => LerenGrammarLessons.length), bad) } });
   await step('dark theme and desktop: layout; keyboard focus starts in the dialog; the rest of the page is inert', async () => {
    await p.evaluate(() => { localStorage.removeItem('leren_grammar_v1'); document.documentElement.dataset.theme = 'dark' }); await home(); await shot(p, 'dark-home'); assert(await p.evaluate(() => document.querySelector('.gc-stage').contains(document.activeElement) && document.querySelector('main').closest('[inert]') !== null)); await p.setViewportSize({width: 1280, height: 800}); await layout(p, 'desktop'); await shot(p, 'dark-desktop'); await p.setViewportSize({width: 320, height: 640}); await layout(p, '320 px'); await p.locator('[data-lesson="order"]').click(); await layout(p, '320 px rule'); await act(p, 'start').click(); await layout(p, '320 px exercise'); await p.setViewportSize({width: 390, height: 844}) });
   await step('the English course does not offer the Dutch centre', async () => { assert.equal(await p.evaluate(async () => { LerenGrammar.close(true); const t = targetLang; targetLang = 'en'; const r = await grammarOpen(); targetLang = t; return r }), false) });
