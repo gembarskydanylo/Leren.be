@@ -130,8 +130,8 @@ html.gc-open,html.gc-open body{overflow:hidden}
 .gc-jl>summary{min-height:44px;display:flex;align-items:center;font-weight:800;cursor:pointer}
 .gc-jl>summary::before{content:'▸';margin-inline-end:8px}.gc-jl[open]>summary::before{content:'▾'}
 .gc-pic{flex:none;margin-inline-start:auto;width:52px;height:52px;padding:4px;border-radius:12px;background:#fff}
-.gc-pic svg{display:block;width:100%;height:100%}
-.gc-pic.is-big{width:min(100%,220px);height:200px;margin-inline:auto;padding:16px;border:1px solid var(--lb-line);border-radius:var(--lb-r-md)}
+.gc-pic img{display:block;width:100%;height:100%;object-fit:contain}.gc-pic.is-text{display:grid;place-items:center;font-size:1.5rem;font-weight:700;text-align:center}
+.gc-pic.is-big{width:min(100%,220px);height:220px;margin-inline:auto;padding:12px;border:1px solid var(--lb-line);border-radius:var(--lb-r-md)}
 .gc-pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gc-pairs>div{display:grid;gap:8px;align-content:start}
 .gc-pairs .gc-opt{min-height:56px;padding:8px 10px;overflow-wrap:anywhere;hyphens:auto}
 .gc-pairs .gc-opt[aria-pressed=true]{border-color:var(--lb-brand);background:var(--lb-brand-soft)}

@@ -2,10 +2,9 @@
    add at the END only. The learner speaks to customers with «u», the owner of the salon says «je». */
 (()=>{'use strict';
  const T=(...a)=>a,X=s=>{const [nl,...t]=s.split('|');return {nl,tr:t}},W=s=>s.trim().split('\n').map(x=>X(x.trim())),D=s=>s.trim().split('\n').map(x=>{const a=x.trim().split('|');return [a[0],a.slice(1,5),a[5],a.slice(6)]});
- const S='#5b6b73',K='#2b3a40',O='#e2622a',Y='#f4b928',B='#a8642f',L='#d9a566',R='#c0502f',G='#9aa7ad',U='#2f7fb8',P=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`,Z=(d,c,w=4)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`,C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
  (globalThis.LerenGrammarJobsMore=globalThis.LerenGrammarJobsMore||{}).kapper={
   packs:[T('Приладдя й засоби','Tools and products','Outils et produits','الأدوات والمستحضرات'),T('Волосся й зачіски','Hair and styles','Cheveux et coiffures','الشعر والتسريحات'),T('У салоні','In the salon','Au salon','في الصالون')],
-  alike:['de borstel|de kam','de shampoo|de haarlak','de krullen|de staart|de vlecht|de pony|de scheiding','de baard|de snor','het tijdschrift|de agenda'],
+  alike:['de borstel|de kam','de shampoo|de haarlak','de krullen|de staart|de vlecht|de pony|de scheiding','de baard|de snor','het tijdschrift|de agenda','de kapmantel|de pony'],
   words:W(`de shampoo|шампунь|shampoo|shampoing|شامبو
    de conditioner|кондиціонер для волосся|conditioner|après-shampoing|بلسم الشعر
    de haarlak|лак для волосся|hairspray|laque|مثبت الشعر
@@ -146,35 +145,15 @@
      Ja, over zes weken, graag.|Так, через шість тижнів, будь ласка.|Yes, in six weeks, please.|Oui, dans six semaines, s’il vous plaît.|نعم، بعد ستة أسابيع من فضلك.|Past dinsdag om tien uur?|Підійде вівторок о десятій?|Does Tuesday at ten suit you?|Mardi à dix heures, ça vous va ?|هل يناسبك الثلاثاء في العاشرة؟
      Dat is perfect. Tot dan!|Чудово. До зустрічі!|That’s perfect. See you then!|C’est parfait. À bientôt !|ممتاز. إلى اللقاء!|Tot dan, en nog een fijne avond!|До зустрічі, гарного вечора!|See you then, and have a nice evening!|À bientôt, et bonne soirée !|إلى اللقاء، ومساء سعيد!`),
     q:[['Hoeveel is het samen?',T('Скільки виходить разом?','How much is it altogether?','Ça fait combien en tout ?','كم المجموع؟'),'Zestig euro.|Vijfenveertig euro.|Zes euro.'],['Wat koopt de klant nog?',T('Що ще купує клієнтка?','What else does the customer buy?','Qu’achète encore la cliente ?','ماذا تشتري الزبونة أيضًا؟'),'Shampoo.|Een borstel.|Haarlak.']]}],
-  pic:{
-   'de schaar':Z('M20 6l18 34M44 6L26 40',G,6)+C(32,29,3,K)+Z('M38 40q12 2 10 11t-10 5-4-16M26 40q-12 2-10 11t10 5 4-16',O,4.5),
-   'de kam':P('M6 20h52v12H6z',U)+Z('M9 32v16M15 32v16M21 32v16M27 32v16M33 32v16M39 32v16M45 32v16M51 32v16M56 32v16',U,3),
-   'de borstel':P('M34 26h26q3 3 0 7H34z',B)+P('M6 18h30q5 0 5 11t-5 11H6q-3-11 0-22z',O)+Z('M10 40v9M16 40v10M22 40v10M28 40v10M34 40v9',K,3),
-   'de haardroger':P('M14 14h26q12 0 12 12T40 38H14z',R)+P('M4 17h10v18H4z',K)+P('M28 38h12l4 20H32z','#8f3722')+C(38,26,6,'#ffb58d')+C(38,26,2,K),
-   'de tondeuse':P('M22 20h20l-2 38H24z',K)+P('M20 12h24v10H20z',G)+Z('M22 12V6M27 12V6M32 12V6M37 12V6M42 12V6',S,3)+P('M29 30h6v10h-6z',O),
-   'de spiegel':P('M32 4q18 0 18 22T32 48 14 26 32 4z',B)+P('M32 9q13 0 13 17T32 43 19 26 32 9z','#cfe9f2')+Z('M25 28l10-13M30 32l8-10','#fff',3)+P('M28 48h8v10h-8z',B)+P('M20 57h24v4H20z',B),
-   'de wasbak':P('M6 32h52q-2 18-18 18H24Q8 50 6 32z','#e9eef0')+P('M4 28h56v6H4z',G)+Z('M32 28V14q0-6 7-6t7 6',S,5)+P('M26 50h12v10H26z',G)+C(46,22,2.5,U),
-   'de handdoek':P('M12 8h40v48H12z',U)+P('M12 40h40v5H12zM12 48h40v3H12z','#cfe9f2')+Z('M6 8h52',B,5)+Z('M22 12v24M34 12v24','#5aa0d0',2),
-   'de baard':C(32,26,17,'#f2c49b')+P('M14 28q4 6 9 5 9-3 18 0 5 1 9-5 2 28-18 30-20-2-18-30z',B)+Z('M27 39q5 4 10 0','#7a2f1f',3)+C(26,24,2,K)+C(38,24,2,K),
-   'de pony':P('M12 30q0-22 20-22t20 22v26H42V28H22v28H12z',B)+P('M20 24h24v16q0 12-12 12T20 40z','#f2c49b')+P('M18 28q0-14 14-14t14 14l-4 3-3-3-4 3-3-3-4 3-3-3-4 3z','#c98443')+C(27,38,2,K)+C(37,38,2,K),
-   'de krullen':Z('M12 6q14 6 2 14t4 14-4 14 6 10M28 6q14 6 2 14t4 14-4 14 6 10M44 6q14 6 2 14t4 14-4 14 6 10',B,6),
-   'de shampoo':P('M18 22h28v34q0 4-4 4H22q-4 0-4-4z',U)+P('M26 14h12v8H26z',S)+Z('M32 14V7h12',S,4)+P('M23 32h18v16H23z','#fff')+C(29,40,3,U)+C(35,37,2,U)+C(36,43,2,U),
-   'de haarlak':P('M20 24h22v34q0 3-3 3H23q-3 0-3-3z',O)+P('M22 16h18v8H22z',G)+P('M27 8h9v8h-9z',K)+C(46,11,2,U)+C(52,7,2,U)+C(52,14,2,U)+C(58,10,2,U)+C(58,18,2,U)+P('M20 34h22v8H20z','#fff'),
-   'de krultang':Z('M8 56L30 34',K,9)+Z('M30 34L56 8',G,7)+Z('M28 28L50 6',S,3)+C(30,34,4,O)+Z('M8 56q-6 4-2 6',K,2),
-   'het scheermes':P('M12 8h40v14H12z',G)+P('M12 17h40v3H12z','#fff')+P('M10 6h44v5H10z',S)+P('M27 22h10l3 36q-8 5-16 0z',U)+Z('M29 32h6M29 39h6M29 46h7','#cfe9f2',2.5),
-   'de kapmantel':P('M26 8h12l3 6q15 10 17 44H6Q8 24 23 14z',K)+Z('M32 16v42M20 26l-4 32M44 26l4 32','#55676f',2)+Z('M25 10q7 7 14 0','#fff',3),
-   'de haarspeld':Z('M24 58V18q0-10 8-10t8 10v14l3 5-3 5 3 5-3 11',K,4),
-   'het elastiek':'<ellipse cx="32" cy="32" rx="22" ry="17" fill="none" stroke="#c0502f" stroke-width="8"/><ellipse cx="32" cy="32" rx="22" ry="17" fill="none" stroke="#e88a6c" stroke-width="2" stroke-dasharray="5 5"/>',
-   'de snor':P('M32 28q-8-8-15 0-6 7-13 3 3 13 15 12 9-1 13-8 4 7 13 8 12 1 15-12-7 4-13-3-7-8-15 0z',B),
-   'de vlecht':P('M22 4h20l-2 44H24z','#8a5324')+P('M22 4h20v10H22z',B)+P('M22 12q12 0 18 12-12 4-18-2zM42 12q-12 0-18 12 12 4 18-2z','#c98443')+P('M22 25q12 0 18 12-12 4-18-2zM42 25q-12 0-18 12 12 4 18-2z',B)+P('M22 38q12 0 16 10-10 3-16-2zM42 38q-12 0-16 10 10 3 16-2z','#c98443')+P('M27 49h10v4H27z',R)+P('M27 53h10l-5 9z',B),
-   'de staart':C(24,28,15,'#f2c49b')+P('M8 26Q8 8 26 8q14 0 16 14-14 6-18-2-6 8-16 6z',B)+P('M38 14q22-4 20 18-2 16-8 26-6-14-6-24 0-10-8-14z',B)+C(40,17,4,R)+C(18,30,2,K),
-   'de scheiding':P('M8 58Q6 10 31 8v14Q18 26 18 58zM56 58Q58 10 33 8v14q13 4 13 36z',B)+P('M18 34q4-10 14-12 10 2 14 12v8q0 14-14 14T18 42z','#f2c49b')+Z('M32 8v14','#f2c49b',3)+C(26,40,2,K)+C(38,40,2,K),
-   'het oor':P('M18 26Q18 6 35 6t15 18q0 9-7 14-4 3-5 10-2 10-11 10-7 0-7-8z','#f2c49b')+Z('M26 26q0-12 9-12t8 10q0 6-7 8t-4 9-6 5','#c98443',3.5),
-   'de stoel':P('M20 4h24v26H20z',R)+P('M12 28h40v10H12z','#a8401f')+P('M8 20h7v14H8zM49 20h7v14h-7z',K)+P('M28 38h8v14h-8z',G)+P('M16 52h32v6H16z',S)+Z('M14 48h12',K,3),
-   'de kassa':P('M8 34h48v22H8z',S)+P('M14 34l5-16h30l3 16z',G)+P('M34 6h20v11H34z',K)+P('M36 8h16v7H36z','#c9f0a8')+Z('M43 17v4',K,3)+C(24,24,1.8,K)+C(31,24,1.8,K)+C(38,24,1.8,K)+C(23,29,1.8,K)+C(31,29,1.8,K)+C(39,29,1.8,K)+P('M12 44h40v8H12z','#e9eef0')+Z('M28 48h8',K,2.5),
-   'de prijs':P('M8 30L30 8h24v24L32 54z',Y)+C(46,16,4,'#fff')+Z('M37 27q-9-3-12 5t6 10M22 31l9 4M21 36l8 4',K,3),
-   'de agenda':P('M10 10h44v46H10z','#fff')+P('M10 10h44v12H10z',R)+Z('M20 5v10M44 5v10',K,4)+Z('M16 30h32M16 38h32M16 46h20',G,2.5)+C(44,46,4,O),
-   'het tijdschrift':P('M12 6h36v50H12z','#f7d9c8')+P('M48 6l6 4v48H18l-6-2h36z',S)+P('M12 6h36v11H12z',R)+Z('M17 11.500h22','#fff',3.5)+C(30,32,8,'#f2c49b')+P('M20 38q-2-18 10-18t10 18l-4-8H24z',B)+Z('M18 47h24M18 51h16',K,2),
-   'de bezem':Z('M46 4L28 36',B,5)+P('M20 32l16 8-4 8-18-8z',R)+P('M14 40l18 8-6 13Q10 58 5 52z',Y)+Z('M16 45l-6 9M21 47l-5 11M26 49l-4 11','#b57f10',2)}
+  pic:{'de schaar':'./img/jobs/kapper/schaar.webp','de kam':'./img/jobs/kapper/kam.webp','de borstel':'./img/jobs/kapper/borstel.webp',
+   'de haardroger':'./img/jobs/kapper/haardroger.webp','de tondeuse':'./img/jobs/kapper/tondeuse.webp','de spiegel':'./img/jobs/kapper/spiegel.webp',
+   'de wasbak':'./img/jobs/kapper/wasbak.webp','de handdoek':'./img/study-302/bw_handdoek.webp','de baard':'./img/jobs/kapper/baard.webp',
+   'de pony':'./img/jobs/kapper/pony.webp','de krullen':'./img/jobs/kapper/krullen.webp','de shampoo':'./img/jobs/kapper/shampoo.webp',
+   'de haarlak':'./img/jobs/kapper/haarlak.webp','de krultang':'./img/jobs/kapper/krultang.webp','het scheermes':'./img/jobs/kapper/scheermes.webp',
+   'de kapmantel':'./img/jobs/kapper/kapmantel.webp','de haarspeld':'./img/jobs/kapper/haarspeld.webp','het elastiek':'./img/jobs/kapper/elastiek.webp',
+   'de snor':'./img/jobs/kapper/snor.webp','de vlecht':'./img/jobs/kapper/vlecht.webp','de staart':'./img/jobs/kapper/staart.webp',
+   'de scheiding':'./img/jobs/kapper/scheiding.webp','het oor':'./img/emoji/card-1f442.png','de stoel':'./img/jobs/kapper/stoel.webp',
+   'de kassa':'./img/jobs/kapper/kassa.webp','de prijs':'./img/jobs/kapper/prijs.webp','de agenda':'./img/jobs/kapper/agenda.webp',
+   'het tijdschrift':'./img/jobs/kapper/tijdschrift.webp','de bezem':'./img/emoji/card-1f9f9.png'}
  };
 })();

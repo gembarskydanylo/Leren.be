@@ -1,10 +1,9 @@
 /* EDU-003 · «Nederlands voor je werk», the builder at full size: the model for the other trades. Loaded when the trade is opened
    (not part of the first install). It ADDS to modules/grammar/jobs.js: words 21–50, hear / say 5–15; positions are exercise ids, so add at the END only.
    instr: [said, right meaning, wrong meaning, wrong meaning] · dict: [said, missing word, meaning] · gram: like lessons.js
-   day: the working day, nine more conversations {time, nl, tr, turns, q} · pic: drawings by word (own work, viewBox 0 0 64 64). */
+   day: the working day, nine more conversations {time, nl, tr, turns, q} · pic: 3D pictures by word (sources: img/jobs/README.md). */
 (()=>{'use strict';
  const T=(...a)=>a,X=s=>{const [nl,...t]=s.split('|');return {nl,tr:t}},W=s=>s.trim().split('\n').map(x=>X(x.trim())),D=s=>s.trim().split('\n').map(x=>{const a=x.trim().split('|');return [a[0],a.slice(1,5),a[5],a.slice(6)]});
- const S='#5b6b73',K='#2b3a40',O='#e2622a',Y='#f4b928',B='#a8642f',L='#d9a566',R='#c0502f',G='#9aa7ad',U='#2f7fb8',P=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`,Z=(d,c,w=4)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`,C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
  (globalThis.LerenGrammarJobsMore=globalThis.LerenGrammarJobsMore||{}).bouw={
   packs:[T('Інструменти й машини','Tools and machines','Outils et machines','الأدوات والآلات'),T('Матеріали','Materials','Matériaux','المواد'),T('Частини будинку','Parts of the building','Parties du bâtiment','أجزاء المبنى')],
   alike:['de plank|de balk','de baksteen|de muur','de emmer|de verf','de schroef|de spijker'], // never each other’s wrong answer in the picture game
@@ -148,38 +147,16 @@
      Schrijf het op je blad.|Запиши це у свій аркуш.|Write it on your sheet.|Note-le sur ta feuille.|اكتبها في ورقتك.|Dat doe ik. Tot morgen!|Зроблю. До завтра!|I will. See you tomorrow!|Je le fais. À demain !|سأفعل. إلى الغد!
      Tot morgen, en vergeet je helm niet!|До завтра, і не забудь каску!|See you tomorrow, and don’t forget your helmet!|À demain, et n’oublie pas ton casque !|إلى الغد، ولا تنسَ خوذتك!|Nee, die neem ik altijd mee.|Ні, я завжди беру її із собою.|I won’t, I always bring it.|Non, je le prends toujours.|لا، آخذها معي دائمًا.`),
     q:[['Hoeveel uren heeft hij gewerkt?',T('Скільки годин він відпрацював?','How many hours did he work?','Combien d’heures a-t-il travaillé ?','كم ساعة عمل؟'),'Acht uur.|Een halfuur.|Zes uur.'],['Waar komt het gereedschap?',T('Куди складають інструменти?','Where do the tools go?','Où met-on les outils ?','أين توضع الأدوات؟'),'In de container.|In de kelder.|In de auto.']]}],
-  pic:{
-   'de helm':P('M10 42C10 24 20 14 32 14s22 10 22 28z',Y)+P('M27 13h10l2 29H25z','#ffd766')+P('M5 42h54q2 7-4 7H9q-6 0-4-7z','#d99a12'),
-   'de veiligheidsschoenen':P('M14 14h18v16l18 7q8 3 8 11v4H12z',B)+P('M44 35q14 4 14 13v4H42z',G)+P('M10 52h50v5H10z',K)+Z('M22 24h9M22 30h11',Y,3),
-   'de handschoenen':P('M18 56V34L11 26q-3-5 2-6l9 7V12q0-4 4-4t4 4v10-12q0-4 4-4t4 4v13-9q0-4 4-4t4 4v14-5q0-4 3-4t3 4v15q0 9-7 14v4z',O)+P('M17 50h29v8H17z',K),
-   'de ladder':Z('M20 58L26 6M44 58L38 6',B,5)+Z('M23 46h19M24 36h16M26 26h13M27 16h11',L,5),
-   'de stelling':Z('M10 58V8M32 58V8M54 58V8',S,4)+Z('M10 56L32 34M54 56L32 34',G,3)+P('M6 30h52v5H6zM6 10h52v5H6z',L),
-   'de hamer':P('M29 22h7v36q0 3-3.500 3T29 58z',L)+P('M12 10h26q4 0 4 4h8v10h-8q0 3-4 3H26q-6-4-14 2-4-10 0-19z',S),
-   'de boormachine':P('M14 14h30v18H14z',U)+P('M20 32h12l4 20H22z',K)+P('M18 50h20v7H18z',S)+P('M44 18h7v10h-7z',G)+P('M51 21h11l-2 3H51z',K)+C(22,23,3,Y),
-   'de schroef':P('M20 8h24q0 9-8 10h-8q-8-1-8-10z',S)+P('M28 18h8v30l-4 10-4-10z',G)+Z('M26 25l12-4M26 32l12-4M26 39l12-4M27 46l10-4',K,3)+Z('M27 11h10',K,3),
-   'de spijker':P('M20 8h24v6H20z',S)+P('M29 14h6v36l-3 9-3-9z',G),
-   'de waterpas':P('M4 24h56v16H4z',Y)+P('M22 27h20v10H22z','#c9f0a8')+P('M29 29h7v6h-7z','#fff')+Z('M28 27v10M37 27v10',K,1.500)+C(11,32,3,K)+C(53,32,3,K),
-   'de rolmeter':P('M8 14h32q6 0 6 6v26H14q-6 0-6-6z',O)+C(26,30,10,Y)+P('M44 40h17v7H44z','#ffe48a')+Z('M49 41v3M54 41v3M59 40v9',K,2),
-   'de baksteen':P('M6 26l34-8 18 8-34 9z','#e07b55')+P('M6 26l18 9v16L6 41z','#a8401f')+P('M24 35l34-9v15l-34 10z',R),
-   'de tegel':P('M10 10h44v44H10z','#7fc4c9')+P('M14 14h36v36H14z','#b7e3e4')+P('M32 16l14 16-14 16-14-16z','#3a93a0')+P('M32 24l7 8-7 8-7-8z','#e9f7f6'),
-   'de muur':P('M4 10h56v44H4z','#e5d3c3')+P('M6 12h16v8H6zM25 12h16v8H25zM44 12h14v8H44zM6 23h7v8H6zM16 23h16v8H16zM35 23h16v8H35zM54 23h4v8h-4zM6 34h16v8H6zM25 34h16v8H25zM44 34h14v8H44zM6 45h7v7H6zM16 45h16v7H16zM35 45h16v7H35zM54 45h4v7h-4z',R),
-   'de kruiwagen':P('M14 20h40L44 40H24z',U)+Z('M4 16l10 4 14 20 8 12M44 40l-8 12',K,4)+C(20,50,8,K)+C(20,50,3,G),
-   'de schroevendraaier':P('M26 6h12q3 0 3 4l-2 20H25l-2-20q0-4 3-4z',O)+Z('M29 11v14M35 11v14','#ffb58d',2)+P('M30 30h4v22l3 4-2 4h-6l-2-4 3-4z',S),
-   'de tang':Z('M27 28L16 58M37 28l11 30',O,7)+P('M22 6q-8 12 3 22l7 4 7-4q11-10 3-22-1 8-6 10V8h-8v8q-5-2-6-10z',S)+C(32,28,4,K),
-   'de zaag':P('M22 22l38 8v14l-4-4-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4z',G)+P('M4 20q0-6 6-6h12v32H12q-8 0-8-8z',B)+P('M10 22h6v14h-6z','#fff'),
-   'de schop':P('M29 12h6v26h-6z',L)+Z('M24 8h16',B,6)+P('M19 36h26v10q0 9-13 15-13-6-13-15z',S),
-   'de emmer':Z('M12 22q20-28 40 0',S,3)+P('M10 22h44l-6 36H16z',U)+P('M8 19h48v7H8z','#1f5f8f'),
-   'de betonmolen':P('M22 10l20 8 8 14-12 12-18-4-8-16z',O)+P('M22 10l-10 14-5-6 9-12z',K)+Z('M32 40L18 56M34 40l14 16',S,5)+C(18,56,5,K)+C(48,56,5,K),
-   'de verfborstel':P('M28 4h8v20h-8z',B)+P('M18 24h28v9H18z',G)+P('M19 33h26l-3 24-4-4-4 6-5-6-4 5-4-4z',L)+P('M20 46h24l-2 11-4-4-4 6-5-6-4 5-4-4z',U),
-   'de kraan':P('M20 14h6v42h-6z',Y)+P('M6 14h54v5H6z',Y)+P('M23 4l22 10H8z','#d99a12')+P('M6 19h9v9H6zM12 54h22v6H12z',S)+Z('M50 19v16',K,2)+P('M44 35h12v9H44z',R),
-   'het zand':P('M4 54q12-10 20-26 6-9 14 0 8 18 22 26z',Y)+C(24,44,1.500,'#b57f10')+C(34,38,1.500,'#b57f10')+C(42,48,1.500,'#b57f10')+C(30,50,1.500,'#b57f10')+C(16,50,1.500,'#b57f10'),
-   'de plank':P('M4 40L48 14l12 6-44 27z',L)+P('M4 40l12 7v7L4 47z',B)+P('M16 47l44-27v7L16 54z','#c08a4c')+Z('M18 40l24-14M26 41l20-12',B,1.500),
-   'de verf':P('M12 20h40v34q0 4-20 4t-20-4z',G)+P('M12 20q20-7 40 0-20 7-40 0z',U)+P('M22 23h8v18q-4 6-8 0z',U)+Z('M12 24q20-34 40 0',S,2.500),
-   'de buis':P('M6 24h36q10 0 10 10v24H38V38H6z',G)+P('M4 20h7v22H4zM34 52h22v7H34z',S)+Z('M14 28h26q7 0 7 8v12','#d8e0e3',3),
-   'de trap':P('M6 58V46h12V36h12V26h12V16h16v42z',L)+Z('M6 46h12V36h12V26h12V16h16',B,4),
-   'het dak':P('M14 32h36v26H14z','#efe3d2')+P('M32 8L4 34l5 4 23-20 23 20 5-4z',R)+P('M27 42h10v16H27z',B),
-   'de kabel':Z('M8 12q26-6 22 12T44 36q10 2 8 10',K,5)+P('M44 44h16v10H44z',O)+Z('M48 54v6M56 54v6',S,3),
-   'het stopcontact':P('M8 8h48v48H8z','#e9eef0')+C(32,32,17,'#cfd8dc')+C(25,32,3.500,K)+C(39,32,3.500,K)+Z('M32 21v5',S,4),
-   'de balk':P('M4 34l40-18 16 7-40 19z',L)+P('M4 34l16 8v14L4 47z',B)+P('M20 42l40-19v13L20 56z','#b9803f')+Z('M9 41l6 3M9 45l6 3',L,1.500)}
+  pic:{'de helm':'./img/jobs/bouw/helm.webp','de veiligheidsschoenen':'./img/jobs/bouw/veiligheidsschoenen.webp','de handschoenen':'./img/jobs/bouw/handschoenen.webp',
+   'de ladder':'./img/jobs/bouw/ladder.webp','de stelling':'./img/jobs/bouw/stelling.webp','de hamer':'./img/jobs/bouw/hamer.webp',
+   'de boormachine':'./img/jobs/bouw/boormachine.webp','de schroef':'./img/jobs/bouw/schroef.webp','de spijker':'./img/jobs/bouw/spijker.webp',
+   'de waterpas':'./img/jobs/bouw/waterpas.webp','de rolmeter':'./img/jobs/bouw/rolmeter.webp','de baksteen':'./img/jobs/bouw/baksteen.webp',
+   'de tegel':'./img/jobs/bouw/tegel.webp','de muur':'./img/study-302/bw_muur.webp','de kruiwagen':'./img/jobs/bouw/kruiwagen.webp',
+   'de schroevendraaier':'./img/jobs/bouw/schroevendraaier.webp','de tang':'./img/jobs/bouw/tang.webp','de zaag':'./img/jobs/bouw/zaag.webp',
+   'de schop':'./img/jobs/bouw/schop.webp','de emmer':'./img/jobs/bouw/emmer.webp','de betonmolen':'./img/jobs/bouw/betonmolen.webp',
+   'de verfborstel':'./img/jobs/bouw/verfborstel.webp','de kraan':'./img/jobs/bouw/kraan.webp','het zand':'./img/jobs/bouw/zand.webp',
+   'de plank':'./img/jobs/bouw/plank.webp','de verf':'./img/jobs/bouw/verf.webp','de buis':'./img/jobs/bouw/buis.webp',
+   'de trap':'./img/study-302/bw_trap.webp','het dak':'./img/study-302/bw_dak.webp','de kabel':'./img/jobs/bouw/kabel.webp',
+   'het stopcontact':'./img/study-302/bw_stopcontact.webp','de balk':'./img/jobs/bouw/balk.webp'}
  };
 })();

@@ -93,7 +93,7 @@
   q:[['Hoe lang wordt het haar?',T('Якої довжини буде волосся?','How long will the hair be?','Quelle sera la longueur des cheveux ?','كم سيكون طول الشعر؟'),'Tot op de schouders.|Heel kort.|Tot op de rug.'],['Hoeveel betaalt de klant?',T('Скільки платить клієнтка?','How much does the customer pay?','Combien paie la cliente ?','كم تدفع الزبونة؟'),'Dertig euro.|Dertien euro.|Twee euro.']],
   be:['Ik ga naar de coiffeur.','spoken',T('У Фландрії часто кажуть «de coiffeur». Стандартно: «de kapper», а жінка — «de kapster».','In Flanders people often say “de coiffeur”. Standard: “de kapper”, or “de kapster” for a woman.','En Flandre, on dit souvent « de coiffeur ». Standard : « de kapper », ou « de kapster » pour une femme.','في فلاندرز يقولون كثيرًا «de coiffeur». الفصيح: «de kapper» وللمرأة «de kapster».')]},
 
- {id:'kok',icon:'🧑‍🍳',nl:'In de keuken',tr:T('Кухар','Cook','Cuisinier, cuisinière','طبّاخ'),
+ {id:'kok',icon:'🧑‍🍳',file:'./modules/grammar/jobs/kok.js?v=307',parts:25,nl:'In de keuken',tr:T('Кухар','Cook','Cuisinier, cuisinière','طبّاخ'),
   words:W(`het mes|ніж|knife|couteau|سكين
    de snijplank|дошка для нарізання|chopping board|planche à découper|لوح التقطيع
    de pan|сковорода|pan|poêle|مقلاة
