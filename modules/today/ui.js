@@ -31,7 +31,7 @@
    resultT:'Заняття завершено!',resultLexi:n=>cap((n?n+', ':'')+'чудова робота! Усе збережено, навіть без інтернету.'),minutes:(m,g)=>m<1?'менше хвилини · мета '+g+' хв':m+' з '+g+' хв сьогодні',goalMet:'Мету дня виконано ✓',
    badges:'Нові досягнення',nextT:'Наступний крок',cont:'Продовжити навчання',home:'На головну',
    nav:{today:'Сьогодні',learn:'Навчання',lexi:'Lexi',games:'Ігри',more:'Ще'},
-   more:{title:'Ще',dict:'Словник',progress:'Прогрес і досягнення',profile:'Профіль',tests:'Тести й іспити',life:'Історії LIFE',clock:'Годинник',free:'Вільна практика: усі теми',settings:'Налаштування',guides:'Практичні посібники українською',about:'Про lerenbe.com',close:'Закрити'},
+   more:{title:'Ще',dict:'Словник',progress:'Прогрес і досягнення',profile:'Профіль',tests:'Тести й іспити',grammar:'Навчальний центр: граматика й речення',life:'Історії LIFE',clock:'Годинник',free:'Вільна практика: усі теми',settings:'Налаштування',guides:'Практичні посібники українською',about:'Про lerenbe.com',close:'Закрити'},
    prof:{title:'Профіль',del:'Видалити ім’я',saved:'Збережено',failed:'Не вдалося зберегти: сховище браузера недоступне. Зміни діють лише до закриття сторінки.',noName:'Ім’я не вказано'},
    learn:{tests:'Тести й іспити',free:'Вільна практика',mistakes:'Повторити мої помилки'}},
   en:{hi:n=>n?'Hi, '+n+'!':'Hi!',todayTopic:t=>'Today: '+t,session:'Today’s session',about:m=>'≈ '+m+' min',
@@ -57,7 +57,7 @@
    resultT:'Session complete!',resultLexi:n=>cap((n?n+', ':'')+'great work! Everything is saved, even offline.'),minutes:(m,g)=>m<1?'under a minute · goal '+g+' min':m+' of '+g+' min today',goalMet:'Daily goal reached ✓',
    badges:'New achievements',nextT:'Next step',cont:'Continue learning',home:'Back to Today',
    nav:{today:'Today',learn:'Learn',lexi:'Lexi',games:'Games',more:'More'},
-   more:{title:'More',dict:'Dictionary',progress:'Progress and achievements',profile:'Profile',tests:'Tests and exams',life:'LIFE stories',clock:'Clock',free:'Free practice: all topics',settings:'Settings',guides:'Practical guides (in Ukrainian)',about:'About lerenbe.com',close:'Close'},
+   more:{title:'More',dict:'Dictionary',progress:'Progress and achievements',profile:'Profile',tests:'Tests and exams',grammar:'Learning centre: grammar and sentences',life:'LIFE stories',clock:'Clock',free:'Free practice: all topics',settings:'Settings',guides:'Practical guides (in Ukrainian)',about:'About lerenbe.com',close:'Close'},
    prof:{title:'Profile',del:'Delete my name',saved:'Saved',failed:'Could not save: browser storage is unavailable. Changes last only while this page is open.',noName:'No name set'},
    learn:{tests:'Tests and exams',free:'Free practice',mistakes:'Review my mistakes'}},
   fr:{hi:n=>n?'Bonjour, '+n+' !':'Bonjour !',todayTopic:t=>'Aujourd’hui : '+t,session:'La séance du jour',about:m=>'≈ '+m+' min',
@@ -83,7 +83,7 @@
    resultT:'Séance terminée !',resultLexi:n=>cap((n?n+', ':'')+'super travail ! Tout est enregistré, même hors ligne.'),minutes:(m,g)=>m<1?'moins d’une minute · objectif '+g+' min':m+' sur '+g+' min aujourd’hui',goalMet:'Objectif du jour atteint ✓',
    badges:'Nouveaux succès',nextT:'Étape suivante',cont:'Continuer à apprendre',home:'Retour à Aujourd’hui',
    nav:{today:'Aujourd’hui',learn:'Apprendre',lexi:'Lexi',games:'Jeux',more:'Plus'},
-   more:{title:'Plus',dict:'Dictionnaire',progress:'Progrès et succès',profile:'Profil',tests:'Tests et examens',life:'Histoires LIFE',clock:'Horloge',free:'Pratique libre : tous les thèmes',settings:'Réglages',guides:'Guides pratiques (en ukrainien)',about:'À propos de lerenbe.com',close:'Fermer'},
+   more:{title:'Plus',dict:'Dictionnaire',progress:'Progrès et succès',profile:'Profil',tests:'Tests et examens',grammar:'Centre d’apprentissage : grammaire et phrases',life:'Histoires LIFE',clock:'Horloge',free:'Pratique libre : tous les thèmes',settings:'Réglages',guides:'Guides pratiques (en ukrainien)',about:'À propos de lerenbe.com',close:'Fermer'},
    prof:{title:'Profil',del:'Supprimer mon prénom',saved:'Enregistré',failed:'Échec de l’enregistrement : stockage indisponible. Les changements durent tant que cette page reste ouverte.',noName:'Aucun prénom'},
    learn:{tests:'Tests et examens',free:'Pratique libre',mistakes:'Revoir mes erreurs'}},
   ar:{hi:n=>n?'مرحباً يا '+n+'!':'مرحباً!',todayTopic:t=>'اليوم: '+t,session:'درس اليوم',about:m=>'≈ '+m+' د',
@@ -109,7 +109,7 @@
    resultT:'اكتمل الدرس!',resultLexi:n=>(n?n+'، ':'')+'عمل رائع! كل شيء محفوظ، حتى دون إنترنت.',minutes:(m,g)=>m<1?'أقل من دقيقة · الهدف '+g+' د':m+' من '+g+' د اليوم',goalMet:'تحقق هدف اليوم ✓',
    badges:'إنجازات جديدة',nextT:'الخطوة التالية',cont:'تابع التعلّم',home:'العودة إلى اليوم',
    nav:{today:'اليوم',learn:'التعلّم',lexi:'Lexi',games:'الألعاب',more:'المزيد'},
-   more:{title:'المزيد',dict:'القاموس',progress:'التقدّم والإنجازات',profile:'الملف الشخصي',tests:'الاختبارات والامتحانات',life:'قصص LIFE',clock:'الساعة',free:'تدريب حر: كل المواضيع',settings:'الإعدادات',guides:'أدلة عملية (بالأوكرانية)',about:'حول lerenbe.com',close:'إغلاق'},
+   more:{title:'المزيد',dict:'القاموس',progress:'التقدّم والإنجازات',profile:'الملف الشخصي',tests:'الاختبارات والامتحانات',grammar:'مركز التعلّم: القواعد والجمل',life:'قصص LIFE',clock:'الساعة',free:'تدريب حر: كل المواضيع',settings:'الإعدادات',guides:'أدلة عملية (بالأوكرانية)',about:'حول lerenbe.com',close:'إغلاق'},
    prof:{title:'الملف الشخصي',del:'احذف اسمي',saved:'تم الحفظ',failed:'تعذّر الحفظ: تخزين المتصفح غير متاح. تبقى التغييرات ما دامت الصفحة مفتوحة.',noName:'لا يوجد اسم'},
    learn:{tests:'الاختبارات والامتحانات',free:'تدريب حر',mistakes:'راجع أخطائي'}}
  };
@@ -117,7 +117,7 @@
  const LEXI_IMG='./img/lexi/lexi.webp';
  // Own stylesheet, loaded by this module (not render-blocking in index.html: the perf budget of blocking styles is 45 KB gzip).
  // It is in the Service Worker cache, so offline it comes from there. Until it is ready a new block stays invisible (no flash).
- const CSS_HREF='./modules/today/style.css?v=305';let cssOk=false;
+ const CSS_HREF='./modules/today/style.css?v=306';let cssOk=false;
  const cssReady=(()=>{try{let l=document.querySelector('link[data-td-css]');if(!l){l=document.createElement('link');l.rel='stylesheet';l.href=CSS_HREF;l.dataset.tdCss='1';document.head.appendChild(l)}
   return new Promise(r=>{const done=()=>{cssOk=true;r()};if(l.sheet){done();return}l.addEventListener('load',done,{once:true});l.addEventListener('error',done,{once:true});setTimeout(done,2000)})}catch{cssOk=true;return Promise.resolve()}})();
  const styled=el=>{if(!cssOk){el.style.visibility='hidden';cssReady.then(()=>{el.style.visibility=''})}return el};

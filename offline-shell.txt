@@ -7,9 +7,9 @@
 <link rel="preload" as="script" href="./splash.js?v=305">
 <link rel="preload" as="script" href="./boot.js?v=305">
 <link rel="preload" as="script" href="./modules/review/srs.js?v=175">
-<link rel="preload" as="script" href="./modules/sync/merge.js?v=211">
+<link rel="preload" as="script" href="./modules/sync/merge.js?v=306">
 <link rel="preload" as="script" href="./modules/insights/core.js?v=176">
-<link rel="preload" as="script" href="./modules/courses/registry.js?v=305">
+<link rel="preload" as="script" href="./modules/courses/registry.js?v=306">
 <link rel="preload" as="script" href="./modules/learning-path/core.js?v=301">
 <link rel="preload" as="script" href="./modules/audio-manager/audio.js?v=305">
 <link rel="preload" as="script" href="./modules/course-player/ui.js?v=305">
@@ -33,9 +33,9 @@
 <link rel="preload" as="script" href="./modules/lesson-conversation/engine.js?v=292">
 <link rel="preload" as="script" href="./modules/lesson-conversation/lessons.js?v=292">
 <link rel="preload" as="script" href="./modules/lesson-conversation/core.js?v=292">
-<link rel="preload" as="script" href="./modules/lesson-conversation/ui.js?v=301">
+<link rel="preload" as="script" href="./modules/lesson-conversation/ui.js?v=306">
 <link rel="preload" as="script" href="./modules/ai-coach/core.js?v=301">
-<link rel="preload" as="script" href="./modules/ai-coach/ui.js?v=254">
+<link rel="preload" as="script" href="./modules/ai-coach/ui.js?v=306">
 <link rel="preload" as="script" href="./modules/lexi/engine.js?v=301">
 <link rel="preload" as="script" href="./modules/lexi/lesson-help.js?v=301">
 <link rel="preload" as="script" href="./modules/word-builder/art.js?v=150">
@@ -47,18 +47,18 @@
 <link rel="preload" as="script" href="./modules/learning-path/invitation.js?v=301">
 <link rel="preload" as="script" href="./modules/home-showcase/ui.js?v=305">
 <link rel="preload" as="script" href="./modules/guided/core.js?v=281">
-<link rel="preload" as="script" href="./modules/today/ui.js?v=305">
-<link rel="preload" as="script" href="./modules/focus-lesson/ui.js?v=301">
-<link rel="preload" as="script" href="./modules/learning-path/ui.js?v=305">
+<link rel="preload" as="script" href="./modules/today/ui.js?v=306">
+<link rel="preload" as="script" href="./modules/focus-lesson/ui.js?v=306">
+<link rel="preload" as="script" href="./modules/learning-path/ui.js?v=306">
 <link rel="preload" as="script" href="./modules/dialogues/translations.js?v=177">
 <link rel="preload" as="script" href="./course-curriculum.js?v=301">
-<link rel="preload" as="script" href="./app.js?v=305">
-<link rel="preload" as="script" href="./modules/exam/exam-core.js?v=264">
+<link rel="preload" as="script" href="./app.js?v=306">
+<link rel="preload" as="script" href="./modules/exam/exam-core.js?v=306">
 <link rel="preload" as="script" href="./modules/exam/exam11.js?v=305">
 <link rel="preload" as="script" href="./modules/exam/exam12-data.js?v=173">
 <link rel="preload" as="script" href="./modules/exam/exam12.js?v=305">
 <link rel="preload" as="script" href="./modules/diphthongs/lesson-core.js?v=87">
-<link rel="preload" as="script" href="./modules/diphthongs/widget.js?v=176">
+<link rel="preload" as="script" href="./modules/diphthongs/widget.js?v=306">
 <link rel="preload" as="script" href="./modules/book-words/data.js?v=301">
 <link rel="preload" as="script" href="./modules/card-art/check.js?v=305.1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -1122,6 +1122,7 @@ button.om-chip{cursor:pointer}button.om-chip:hover{border-color:var(--role-v)}
 <link rel="stylesheet" href="./modules/word-builder/style.css?v=172" data-lazy="word-builder" disabled>
 <link rel="stylesheet" href="./modules/kamer/style.css?v=282" data-lazy="kamer" disabled>
 <link rel="stylesheet" href="./modules/afval/style.css?v=297" data-lazy="afval" disabled>
+<link rel="stylesheet" href="./modules/grammar/style.css?v=306" data-lazy="grammar" disabled>
 <link rel="stylesheet" href="./modules/test-library/style.css?v=109">
 <link rel="stylesheet" href="./modules/game-gallery/style.css?v=301">
 
@@ -1413,9 +1414,9 @@ header .hdr-btn{min-width:44px;min-height:44px}main>header .hdr-stats .streak-pi
 
 <script src="./boot.js?v=305"></script>
 <script src="./modules/review/srs.js?v=175"></script>
-<script src="./modules/sync/merge.js?v=211"></script>
+<script src="./modules/sync/merge.js?v=306"></script>
 <script src="./modules/insights/core.js?v=176"></script>
-<script src="./modules/courses/registry.js?v=305"></script>
+<script src="./modules/courses/registry.js?v=306"></script>
 <script src="./modules/learning-path/core.js?v=301"></script>
 <script src="./modules/audio-manager/audio.js?v=305"></script>
 <script src="./modules/course-player/ui.js?v=305"></script>
@@ -1439,9 +1440,9 @@ header .hdr-btn{min-width:44px;min-height:44px}main>header .hdr-stats .streak-pi
 <script src="./modules/lesson-conversation/engine.js?v=292"></script>
 <script src="./modules/lesson-conversation/lessons.js?v=292"></script>
 <script src="./modules/lesson-conversation/core.js?v=292"></script>
-<script src="./modules/lesson-conversation/ui.js?v=301"></script>
+<script src="./modules/lesson-conversation/ui.js?v=306"></script>
 <script src="./modules/ai-coach/core.js?v=301"></script>
-<script src="./modules/ai-coach/ui.js?v=254"></script>
+<script src="./modules/ai-coach/ui.js?v=306"></script>
 <script src="./modules/lexi/engine.js?v=301" defer></script>
 <script src="./modules/lexi/lesson-help.js?v=301" defer></script>
 <script src="./modules/word-builder/art.js?v=150" defer></script>
@@ -1453,19 +1454,19 @@ header .hdr-btn{min-width:44px;min-height:44px}main>header .hdr-stats .streak-pi
 <script src="./modules/learning-path/invitation.js?v=301"></script>
 <script src="./modules/home-showcase/ui.js?v=305"></script>
 <script src="./modules/guided/core.js?v=281"></script>
-<script src="./modules/today/ui.js?v=305"></script>
-<script src="./modules/focus-lesson/ui.js?v=301"></script>
-<script src="./modules/learning-path/ui.js?v=305"></script>
+<script src="./modules/today/ui.js?v=306"></script>
+<script src="./modules/focus-lesson/ui.js?v=306"></script>
+<script src="./modules/learning-path/ui.js?v=306"></script>
 <script src="./modules/dialogues/translations.js?v=177"></script>
 <script src="./course-curriculum.js?v=301"></script>
-<script src="./app.js?v=305"></script>
+<script src="./app.js?v=306"></script>
   <div class="modes-wrapper" id="modeButtons"></div>
-   <script src="./modules/exam/exam-core.js?v=264" defer></script>
+   <script src="./modules/exam/exam-core.js?v=306" defer></script>
 <script src="./modules/exam/exam11.js?v=305" defer></script>
 <script src="./modules/exam/exam12-data.js?v=173" defer></script>
 <script src="./modules/exam/exam12.js?v=305" defer></script>
 <script src="./modules/diphthongs/lesson-core.js?v=87" defer></script>
-<script src="./modules/diphthongs/widget.js?v=176" defer></script>
+<script src="./modules/diphthongs/widget.js?v=306" defer></script>
 <script src="./modules/book-words/data.js?v=301" defer></script>
 <script src="./modules/card-art/check.js?v=305.1" defer></script>
 <!-- Cloudflare Web Analytics (cookieless visit statistics) --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "3149b6230dac4574be45cc1c1a12cdbd"}'></script><!-- End Cloudflare Web Analytics -->

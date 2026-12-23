@@ -43,6 +43,8 @@
   geen:['Перед іменником з een або без артикля пишемо geen: een auto → geen auto, tijd → geen tijd.','Before a noun with een or without an article, use geen: een auto → geen auto, tijd → geen tijd.','Devant un nom avec een ou sans article, on met geen : een auto → geen auto, tijd → geen tijd.','قبل اسم معه een أو بلا أداة نستعمل geen: ‏een auto → geen auto، tijd → geen tijd.'],
   niet:['Перед de, het, mijn, прикметником чи місцем — niet, а не geen.','With de, het, mijn, an adjective or a place use niet, not geen.','Avec de, het, mijn, un adjectif ou un lieu, on met niet, pas geen.','مع de و het و mijn أو صفة أو مكان نستعمل niet وليس geen.'],
   double:['Одне заперечення на речення: або niet, або geen.','One negation per sentence: niet or geen, not both.','Une seule négation par phrase : niet ou geen.','نفي واحد في الجملة: niet أو geen.'],
+  fit:['До «{0}» підходить форма «{1}».','The form that goes with “{0}” is “{1}”.','Avec « {0} », la bonne forme est « {1} ».','الصيغة المناسبة مع «{0}» هي «{1}».'],
+  odd:['Слово «{0}» тут зайве.','The word “{0}” does not belong here.','Le mot « {0} » est de trop ici.','الكلمة «{0}» زائدة هنا.'],
   hear:['Послухай ще раз повільно й зверни увагу на «{0}».','Listen again slowly and pay attention to “{0}”.','Réécoute lentement et fais attention à « {0} ».','استمع مرة أخرى ببطء وانتبه إلى «{0}».'],
   past:['Минулий час (imperfectum) дієслова {1}: «{0}».','Past tense (imperfectum) of {1}: “{0}”.','Imparfait (imperfectum) de {1} : « {0} ».','الماضي (imperfectum) من {1}: «{0}».'],
   perf:['Завершений минулий час (perfectum) дієслова {1}: «{0}».','Perfect tense (perfectum) of {1}: “{0}”.','Passé composé (perfectum) de {1} : « {0} ».','الماضي التام (perfectum) من {1}: «{0}».'],

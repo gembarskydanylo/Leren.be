@@ -1581,7 +1581,7 @@ const actMark=()=>{actInput=Date.now()};
 ["pointerdown","keydown","wheel","touchstart","scroll"].forEach(e=>addEventListener(e,actMark,{passive:true,capture:true}));
 document.addEventListener("visibilitychange",()=>{actTick=Date.now()});
 function actStep(now=Date.now()){
- const on=document.visibilityState==="visible"&&LEARN_VIEWS.includes(view),ms=LerenInsights.credit(actTick,now,actInput,on);actTick=now;if(!ms)return 0;
+ const on=document.visibilityState==="visible"&&(LEARN_VIEWS.includes(view)||document.documentElement.classList.contains("gc-open")),ms=LerenInsights.credit(actTick,now,actInput,on);actTick=now;if(!ms)return 0;
  const before=minutesToday();lsSet("leren_minutes_v2",LerenMerge.minutesAdd(lsGet("leren_minutes_v2",{}),DEVICE_ID,dayStr(),ms));
  if(minutesToday()!==before){goalCheck();updateStats()}return ms;
 }
@@ -4185,7 +4185,7 @@ function openClock(){switchCourse("a11");currentCat="nums";tab="clock";saveStore
 function openMore(){
  LerenToday.more({lang:uiLang,items:[
   {id:"profile",icon:"👤",run:openProfile},{id:"dict",icon:"🔎",run:()=>setView("dict")},{id:"progress",icon:"🏆",run:()=>setView("progress")},
-  {id:"tests",icon:"📝",run:()=>setView("toets")},{id:"life",icon:"🎬",run:()=>{location.href="./learn-life.html"}},{id:"clock",icon:"🕒",run:openClock},
+  {id:"tests",icon:"📝",run:()=>setView("toets")},{id:"grammar",icon:"🧩",run:()=>grammarOpen()},{id:"life",icon:"🎬",run:()=>{location.href="./learn-life.html"}},{id:"clock",icon:"🕒",run:openClock},
   {id:"free",icon:"🗂️",run:()=>openFree(false)},{id:"settings",icon:"⚙️",run:()=>$("settingsBtn").click()},
   // TEST-050 RC: the old home's footer links (guides, about) live here now; «Мої подарунки» = «Прогрес і досягнення»
   {id:"guides",icon:"📘",run:()=>{location.href="./guides/"}},{id:"about",icon:"ℹ️",run:()=>{try{LerenFocus.about(uiLang)}catch(e){}}}]});
@@ -5022,6 +5022,35 @@ function afvalStart(){
  if(window.LerenAfval&&window.LerenAfvalArt)return open();
  if(!window.LerenLazy){open();return}
  Promise.all(AFVAL_JS.map(src=>LerenLazy.script(src))).then(open);
+}
+// --- 15. EDU-001 «Leercentrum»: grammar, sentence builder, verbs, listening, day plan (modules/grammar). Nothing of it is on the
+// first screen: scripts and styles load when it is opened, the Service Worker keeps them for offline. Dutch course only.
+const GRAMMAR_JS=["./modules/smart/engine.js?v=306","./modules/grammar/core.js?v=306","./modules/grammar/notes.js?v=306","./modules/grammar/lessons.js?v=306","./modules/grammar/verbs.js?v=306","./modules/grammar/ui.js?v=306"];
+const GRAMMAR_FAIL={uk:"Навчальний центр не вдалося завантажити. Перевір інтернет і спробуй ще раз.",en:"The learning centre could not load. Check your connection and try again.",fr:"Le centre d’apprentissage n’a pas pu se charger. Vérifie ta connexion et réessaie.",ar:"تعذّر تحميل مركز التعلّم. تحقّق من الاتصال وحاول مرة أخرى."};
+const GRAMMAR_KEY="leren_grammar_v1";
+function grammarBridge(){
+ const sr=()=>!!(window.SpeechRecognition||window.webkitSpeechRecognition),level=()=>["a11","a12","a21"].includes(curLevel)?curLevel:"a11";
+ return {storage:localStorage,ui:()=>uiLang,explain:()=>explainLang(),level,minutes:()=>goalMin(),
+  say:(t,b,rate)=>say(t,b,null,rate,false,"phrase"),sayAuto:t=>autoSay(t,"phrase"),stop:()=>{++sayRequest;LerenAudio.stop()},
+  canListen:sr,listen:(ok,fail)=>listenOnce(a=>{skillSpoke();ok(a)},fail,["nl-BE","nl-NL"]),stopListening:how=>{if(gRec)how==="finish"?gRec.stop():gRec.abort()},
+  // One answer: the skill and the slip statistics, and a wrong sentence goes to «My mistakes».
+  log:(e,ok,wrong)=>{if(e.area==="listening")skillLog("luisteren",ok);else if(["g","b","l"].includes(e.t))skillLog("schrijven",ok);slipLog(e.area==="verbs"?"werkwoorden":"grammatica",ok);if(wrong&&wrong.nl)logMistake(wrong.nl,wrong.why||"")},
+  // The best result and its points are one commit; the same or a lower result pays nothing. -1 = could not be stored.
+  finish:(id,good,write)=>{const tx=progressTx([GRAMMAR_KEY]),record={limit:good*5};let ok=false;try{ok=write()&&(!id||!good||addXP(good*5,"gr:"+id,record))}catch(e){tx.abort();throw e}
+   if(!tx.commit(ok))return -1;updateStats();queueProgressSync();return record.gain||0},
+  dueWords:()=>dueItems(level()).length,
+  words:n=>{const pool=levelItems(level()).filter(x=>x.nl&&meaningFor(x));return dueItems(level()).slice(0,n).map(x=>{const tr=meaningFor(x),near=shuffle(pool.filter(y=>y.cat===x.cat&&meaningFor(y)!==tr&&y.nl!==x.nl)),far=shuffle(pool.filter(y=>meaningFor(y)!==tr&&y.nl!==x.nl)),seen=new Set([tr]),opts=[{text:tr,ok:true}];
+   for(const y of [...near,...far]){const m=meaningFor(y);if(opts.length>3)break;if(!seen.has(m)){seen.add(m);opts.push({text:m,ok:false})}}return {id:x.id,nl:(x.art_nl?x.art_nl+" ":"")+x.nl,tr,opts}}).filter(w=>w.opts.length>2)},
+  answerWord:(id,ok)=>{const s=stateFor(id);s.seen++;LerenSRS.update(s,ok);saveStore();queueProgressSync()},
+  buildLevel:()=>lsGet("leren_grammar_build",1),setBuildLevel:n=>lsSet("leren_grammar_build",n),saved:()=>queueProgressSync(),
+  lexi:(sc,ctx)=>lexiOpen(sc,ctx),closed:()=>{updateStats();if(learningPath&&view==="path")learningPath.refresh();renderDock()},
+  go:{words:()=>openFree(false),games:()=>setView("games"),exams:()=>setView("toets"),progress:()=>setView("progress"),read:()=>{location.href="./learn-life.html"},
+   speak:()=>openLearn(),write:()=>setView("toets")}};
+}
+function grammarOpen(opts){
+ if(targetLang!=="nl")return Promise.resolve(false);
+ const fail=()=>{toast(GRAMMAR_FAIL[uiLang]||GRAMMAR_FAIL.en);return false};if(!window.LerenLazy)return Promise.resolve(fail());
+ return Promise.all(GRAMMAR_JS.map(src=>LerenLazy.script(src))).then(r=>{if(!r.every(Boolean)||!window.LerenGrammar)return fail();LerenAudio.stop();LerenGrammar.open(grammarBridge(),opts);return true});
 }
 const ksU=()=>KS_UI[uiLang]||KS_UI.en;
 const KS_SETS={
@@ -6557,7 +6586,7 @@ function initLearningPath(){
   // concurrent write only while the progress was not replaced in another tab.
   transaction:()=>progressTx(),repairAllowed:()=>progressEpochOk(),
   // TEST-050 Guided Learning: on/off, an existing learner (for the one-time name question), Lexi reachable (local check, no request).
-  guided:()=>guidedOn(),existing:()=>hasLearningHistory(),learn:()=>openLearn(),tests:()=>setView("toets"),
+  guided:()=>guidedOn(),existing:()=>hasLearningHistory(),learn:()=>openLearn(),grammar:()=>grammarOpen(),tests:()=>setView("toets"),
   lexiAvailable:()=>{try{const L=lexi();return !!L&&L.availability().ok}catch(e){return false}},
   // Writing practice of an A1.2 topic: tasks from the A1.2 exam data, opened in the exam editor with "back to the lesson".
   writeTasks:(ch,lang)=>{const ids=(window.EXAM12_DATA&&EXAM12_DATA.TOPIC_WRITE[ch])||[];if(!window.EXAM12)return [];return ids.map(id=>EXAM12.tasks().find(w=>w.id===id)).filter(Boolean).map(w=>({id:w.id,title:w.title[lang]||w.title.en,best:EXAM12.writeBest(w.id)}))},
@@ -6702,7 +6731,7 @@ const UPD_UI={uk:{t:"Вийшла нова версія застосунку",ve
  fr:{t:"Une nouvelle version de l’application est disponible",ver:"version",go:"Mettre à jour",done:"✓ Application mise à jour vers la version "},
  ar:{t:"يتوفر إصدار جديد من التطبيق",ver:"الإصدار",go:"تحديث",done:"✓ تم تحديث التطبيق إلى الإصدار "}};
 const updU=()=>UPD_UI[uiLang]||UPD_UI.uk;
-const RELEASE_VERSION="305";
+const RELEASE_VERSION="306";
 const RELEASE_UI={
  uk:["Що нового","Закрити","Нові ілюстрації до 445 карток.","Оновлено «Сьогодні» й прогрес на карті.","Виправлено озвучування слів і чергу реплік у діалогах."],
  en:["What’s new","Close","New illustrations for 445 cards.","A refreshed Today screen and progress on the learning map.","Improved pronunciation and dialogue playback."],
