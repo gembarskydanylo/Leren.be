@@ -265,7 +265,7 @@
   q:[['Waar heeft mevrouw pijn?',T('Що болить у пані?','Where does the lady have pain?','Où la dame a-t-elle mal ?','أين الألم عند السيدة؟'),'Aan haar knie.|Aan haar rug.|Aan haar hand.'],['Wat brengt Iryna?',T('Що принесе Ірина?','What does Iryna bring?','Qu’apporte Iryna ?','ماذا تحضر إيرينا؟'),'De rollator.|De rolstoel.|Het ontbijt.']],
   be:['Zij werkt in een rusthuis.','spoken',T('У Фландрії кажуть «het rusthuis». Офіційна назва — «het woonzorgcentrum», скорочено WZC.','In Flanders people say “het rusthuis”. The official name is “het woonzorgcentrum”, WZC for short.','En Flandre, on dit « het rusthuis ». Le nom officiel est « het woonzorgcentrum », en abrégé WZC.','في فلاندرز يقولون «het rusthuis». الاسم الرسمي «het woonzorgcentrum» ومختصره WZC.')]},
 
- {id:'koerier',icon:'🚚',nl:'Pakjes leveren',tr:T('Кур’єр, доставка','Delivery driver','Livreur, livreuse','عامل توصيل'),
+ {id:'koerier',icon:'🚚',file:'./modules/grammar/jobs/koerier.js?v=307',parts:25,nl:'Pakjes leveren',tr:T('Кур’єр, доставка','Delivery driver','Livreur, livreuse','عامل توصيل'),
   words:W(`het pakje|посилка|parcel|colis|طرد
    de bestelwagen|фургон|van|camionnette|شاحنة صغيرة
    de fiets|велосипед|bike|vélo|دراجة
