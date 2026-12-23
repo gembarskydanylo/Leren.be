@@ -22,7 +22,7 @@ const card=()=>({seen:1,correct:0,wrong:0,streak:0,due:0,known:false});
 
 // 5. The app uses the same rules everywhere (lessons, games and the guided route) and no old fixed interval is left.
 {const html=require(__dirname+'/lib/app-source.cjs')();assert(!/\(s\.streak>=3\?3:1\)\*864e5/.test(html),'old fixed interval removed');
- assert.equal((html.match(/LerenSRS\.update\(s,/g)||[]).length,9,'4 lesson/game modes × right and wrong + the guided route');
+ assert.equal((html.match(/LerenSRS\.update\(s,/g)||[]).length,10,'4 lesson/game modes × right and wrong + the guided route + a word in the learning centre (EDU-001)');
  assert(html.includes('<script src="./modules/review/srs.js?v=175"></script>'));assert(read('sw.js').includes('"./modules/review/srs.js?v=175"'));}
 
 // 6. Guided route: warm-up of up to 5 words of the current course, route mistakes first, once a day, from 3 words.

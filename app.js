@@ -5025,13 +5025,13 @@ function afvalStart(){
 }
 // --- 15. EDU-001 «Leercentrum»: grammar, sentence builder, verbs, listening, day plan (modules/grammar). Nothing of it is on the
 // first screen: scripts and styles load when it is opened, the Service Worker keeps them for offline. Dutch course only.
-const GRAMMAR_JS=["./modules/smart/engine.js?v=306","./modules/grammar/core.js?v=306","./modules/grammar/notes.js?v=306","./modules/grammar/lessons.js?v=306","./modules/grammar/verbs.js?v=306","./modules/grammar/ui.js?v=306"];
+const GRAMMAR_JS=["./modules/smart/engine.js?v=306","./modules/grammar/core.js?v=306","./modules/grammar/notes.js?v=306","./modules/grammar/lessons.js?v=306","./modules/grammar/verbs.js?v=306","./modules/grammar/talk.js?v=306","./modules/grammar/ui.js?v=306"];
 const GRAMMAR_FAIL={uk:"Навчальний центр не вдалося завантажити. Перевір інтернет і спробуй ще раз.",en:"The learning centre could not load. Check your connection and try again.",fr:"Le centre d’apprentissage n’a pas pu se charger. Vérifie ta connexion et réessaie.",ar:"تعذّر تحميل مركز التعلّم. تحقّق من الاتصال وحاول مرة أخرى."};
 const GRAMMAR_KEY="leren_grammar_v1";
 function grammarBridge(){
  const sr=()=>!!(window.SpeechRecognition||window.webkitSpeechRecognition),level=()=>["a11","a12","a21"].includes(curLevel)?curLevel:"a11";
  return {storage:localStorage,ui:()=>uiLang,explain:()=>explainLang(),level,minutes:()=>goalMin(),
-  say:(t,b,rate)=>say(t,b,null,rate,false,"phrase"),sayAuto:t=>autoSay(t,"phrase"),stop:()=>{++sayRequest;LerenAudio.stop()},
+  say:(t,b,rate)=>say(t,b,null,rate,false,"phrase"),sayAuto:t=>autoSay(t,"phrase"),line:(t,b,rate,who,done)=>say(t,b,done,rate,false,"phrase",who),stop:()=>{++sayRequest;LerenAudio.stop()},
   canListen:sr,listen:(ok,fail)=>listenOnce(a=>{skillSpoke();ok(a)},fail,["nl-BE","nl-NL"]),stopListening:how=>{if(gRec)how==="finish"?gRec.stop():gRec.abort()},
   // One answer: the skill and the slip statistics, and a wrong sentence goes to «My mistakes».
   log:(e,ok,wrong)=>{if(e.area==="listening")skillLog("luisteren",ok);else if(["g","b","l"].includes(e.t))skillLog("schrijven",ok);slipLog(e.area==="verbs"?"werkwoorden":"grammatica",ok);if(wrong&&wrong.nl)logMistake(wrong.nl,wrong.why||"")},
@@ -5045,7 +5045,7 @@ function grammarBridge(){
   buildLevel:()=>lsGet("leren_grammar_build",1),setBuildLevel:n=>lsSet("leren_grammar_build",n),saved:()=>queueProgressSync(),
   lexi:(sc,ctx)=>lexiOpen(sc,ctx),closed:()=>{updateStats();if(learningPath&&view==="path")learningPath.refresh();renderDock()},
   go:{words:()=>openFree(false),games:()=>setView("games"),exams:()=>setView("toets"),progress:()=>setView("progress"),read:()=>{location.href="./learn-life.html"},
-   speak:()=>openLearn(),write:()=>setView("toets")}};
+   write:()=>setView("toets")}};
 }
 function grammarOpen(opts){
  if(targetLang!=="nl")return Promise.resolve(false);

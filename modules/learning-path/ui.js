@@ -356,14 +356,14 @@
   function levelChoices(){return [['A1.1','a11'],['A1.2','a12'],['A2','a21']].map(([level])=>({level,active:level===model.main,soon:!model.levels.includes(level),...(model.levels.includes(level)?model.courseStats(level):{done:0,total:0}),pick:()=>askMain(level)}))}
   function learnHub(){
    if(globalThis.LerenHomeV2?.picker)root.appendChild(LerenHomeV2.picker({lang,levels:levelChoices()}));
-   if(bridge.grammar){ // EDU-001: the learning centre (grammar, sentences, verbs) at the top of «Learn»
-    const G={uk:['Граматика й речення','10 уроків, конструктор речень, 23 дієслова'],en:['Grammar and sentences','10 lessons, a sentence builder, 23 verbs'],fr:['Grammaire et phrases','10 leçons, construction de phrases, 23 verbes'],ar:['القواعد والجمل','10 دروس، تكوين الجمل، 23 فعلًا']}[lang],c=button('',()=>{bridge.stop();bridge.grammar()},'lp-grammar'),x=node('span');
-    c.dataset.learn='grammar';const i=node('span','lp-grammar-ic','🧩');i.setAttribute('aria-hidden','true');x.append(node('strong','',G[0]),node('small','',G[1]));c.append(i,x);root.appendChild(c)}
    const L=TD.tr(lang).learn,row=node('div','td-learn-row');
    const b=(label,fn,id)=>{const x=button(label,fn);x.dataset.learn=id;row.appendChild(x)};
    if(bridge.tests)b(L.tests,()=>bridge.tests(),'tests');b(L.free,()=>{bridge.stop();bridge.free()},'free');
    if(model.mistakes().length)b(L.mistakes,()=>{model.beginReview();go('lesson')},'mistakes');
    root.appendChild(row);
+   if(bridge.grammar){ // EDU-001: the learning centre (grammar, sentences, verbs) right after the learn actions
+    const G={uk:['Граматика й речення','10 уроків, конструктор речень, 23 дієслова'],en:['Grammar and sentences','10 lessons, a sentence builder, 23 verbs'],fr:['Grammaire et phrases','10 leçons, construction de phrases, 23 verbes'],ar:['القواعد والجمل','10 دروس، تكوين الجمل، 23 فعلًا']}[lang],c=button('',()=>{bridge.stop();bridge.grammar()},'lp-grammar'),x=node('span');
+    c.dataset.learn='grammar';const i=node('span','lp-grammar-ic','🧩');i.setAttribute('aria-hidden','true');x.append(node('strong','',G[0]),node('small','',G[1]));c.append(i,x);root.appendChild(c)}
   }
   function openMap(ch=null){mapChapter=ch;if(ch)mapLevel=course.chapters.find(c=>c.id===ch)?.level||mapLevel;go('map')}
   function topicTile(ch){const stats=model.stats(ch.id);return LerenFocus.topic({chapter:ch,title:title(ch),lang,...stats,done:stats.done,total:stats.total,current:model.recommended()?.chapter===ch.id,onOpen:()=>openMap(ch.id)})}

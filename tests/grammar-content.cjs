@@ -4,7 +4,7 @@
 // It does not prove that the translations read naturally: French and Arabic still need a native reader (docs/EDU-001-TEST-RESULTS.md).
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const root = path.join(__dirname, '..');
-for (const f of ['review/srs', 'smart/engine', 'grammar/core', 'grammar/notes', 'grammar/lessons', 'grammar/verbs']) require(path.join(root, 'modules', f + '.js'));
+for (const f of ['review/srs', 'smart/engine', 'grammar/core', 'grammar/notes', 'grammar/lessons', 'grammar/verbs', 'grammar/talk']) require(path.join(root, 'modules', f + '.js'));
 const C = LerenGrammarCore, L = LerenGrammarLessons, V = LerenGrammarVerbs, N = LerenGrammarNotes, text = src => C.orders(src)[0].text;
 const four = (a, at) => { assert(Array.isArray(a) && a.length === 4, at + ': four languages'); a.forEach((x, i) => assert(typeof x === 'string' && x.trim().length > 1, at + ' language ' + i));
  assert(/[а-яіїєґ]/i.test(a[0]), at + ': Ukrainian'); assert(/[\u0600-\u06ff]/.test(a[3]), at + ': Arabic'); assert(!/[а-яіїєґ\u0600-\u06ff]/i.test(a[1] + a[2]), at + ': English / French alphabet');
@@ -65,4 +65,13 @@ for (const v of V) { four(v.tr, v.inf); assert(words.has(v.inf), v.inf + ': in t
 // regular spelling: stem / stem+t / infinitive
 for (const inf of ['wonen', 'werken', 'leren', 'spreken', 'drinken', 'slapen', 'maken', 'nemen', 'geven', 'begrijpen', 'vragen', 'antwoorden']) { const v = V.find(x => x.inf === inf); assert.equal(v.f[1], v.f[0] + 't'); assert.equal(v.f[2], v.f[1]); assert.equal(v.f[3], inf); assert.equal(v.f[4], v.f[0]) }
 
+// ---- situations and Belgian words
+const K = LerenGrammarTalk, W = LerenGrammarVlaams; let turns = 0;
+assert.deepEqual(K.map(k => k.id), ['intro', 'family', 'address', 'way', 'food', 'doctor', 'teacher', 'work'], 'the eight situations of the brief');
+for (const k of K) { four(k.tr, k.id); assert.equal(k.turns.length, 5, k.id); assert(k.q.length >= 2, k.id);
+ k.turns.forEach(([a, ta, b, tb], i) => { const at = k.id + ' turn ' + (i + 1); turns++; four(ta, at); four(tb, at); for (const x of [a, b]) assert(/^[A-Z].*[.!?]$/.test(x), at + ': ' + x); assert(b.split(' ').length <= 9, at + ': a line a beginner can say') });
+ k.q.forEach(([q, tq, o], i) => { const at = k.id + ' question ' + (i + 1), a = o.split('|'); four(tq, at); assert(/\?$/.test(q), at); assert(a.length === 3 && new Set(a).size === 3, at) }) }
+assert(W.length >= 10); for (const [w, s, std, n] of W) { assert(['standard', 'spoken', 'regional'].includes(s), w); assert(std, w); four(n, w); if (s !== 'standard') assert.notEqual(C.norm(w), C.norm(std), w + ': has a standard form') }
+for (const s of ['standard', 'spoken', 'regional']) assert(W.some(w => w[1] === s), s);
+console.log('PASS: ' + K.length + ' situations with ' + turns + ' turns, ' + W.length + ' Belgian words labelled');
 console.log('PASS: ' + L.length + ' lessons, ' + examples + ' examples, ' + exercises + ' exercises ' + JSON.stringify(count) + ', no duplicates; ' + src.length + ' built sentences with ' + orders + ' accepted orders; ' + V.length + ' verbs; ' + Object.keys(N).length + ' reasons; all texts in uk / en / fr / ar');
