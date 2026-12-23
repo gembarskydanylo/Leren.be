@@ -1666,7 +1666,7 @@ async function backupRestore(txt){
 function backupDone(r){const bu=backupU();if(!r||!r.ok){alert(bu.bad+(r&&r.error?" ("+r.error+")":""));return}alert(bu.restored);location.reload()}
 // Pick a backup file; closing the picker without a file offers pasting the text (older backups were clipboard text).
 function backupImportPick(){
- const inp=document.createElement("input");inp.type="file";inp.accept=".json,.txt,application/json,text/plain";let used=false;
+ const inp=document.createElement("input");inp.type="file";inp.name="backup";inp.accept=".json,.txt,application/json,text/plain";let used=false;
  const paste=()=>{if(used)return;used=true;const txt=prompt(backupU().paste);if(txt)backupRestore(txt).then(backupDone)};
  inp.onchange=()=>{const f=inp.files&&inp.files[0];if(!f){paste();return}used=true;f.text().then(backupRestore).then(backupDone).catch(()=>backupDone(null))};
  inp.addEventListener("cancel",paste);inp.click();
@@ -2191,7 +2191,7 @@ const AUDIO_PREFS_T={uk:{autoAudio:"Автоматична вимова",autoAdv
 function renderAudioPrefs(){
  const box=$("voiceDialog")?.querySelector(".voice-dialog-content");if(!box)return;$("audioPrefs")?.remove();
  const T=AUDIO_PREFS_T[uiLang]||AUDIO_PREFS_T.uk,p=LerenAudio.prefs,wrap=el("div","audio-prefs");wrap.id="audioPrefs";
- for(const k of ["autoAudio","answerSounds","lexiVoice"]){const lab=el("label","audio-pref"),c=document.createElement("input");c.type="checkbox";c.setAttribute("role","switch");c.checked=!!p[k];c.dataset.pref=k;
+ for(const k of ["autoAudio","answerSounds","lexiVoice"]){const lab=el("label","audio-pref"),c=document.createElement("input");c.type="checkbox";c.name=k;c.setAttribute("role","switch");c.checked=!!p[k];c.dataset.pref=k;
   c.onchange=()=>{LerenAudio.set(k,c.checked);if(k==="autoAudio"){autoSpeech=c.checked;updateHeader()}};lab.append(c,el("span","",T[k]));wrap.appendChild(lab)}
  // TEST-053: how long the right answer stays (Fast 2 s / Normal 3 s / Slow 5 s / Manual), one choice for every lesson.
  const adv=el("fieldset","audio-pref audio-advance");adv.appendChild(el("legend","",T.autoAdvance));
@@ -4411,7 +4411,7 @@ function welcomeNl(step=1,st={goal:10}){
   const back=s=>{const b=el("button","tour-skip onb-back",o.back);b.type="button";b.onclick=()=>welcomeNl(s,st);return b};
   if(step===1){
    const list=el("ul","welcome-list");w.items.forEach(t=>list.appendChild(el("li","",t)));
-   const langRow=el("label","onb-lang"),sel=el("select","lang-select onb-lang-select");langRow.append(el("span","goal-hint",o.lang),sel);
+   const langRow=el("label","onb-lang"),sel=el("select","lang-select onb-lang-select");sel.name="language";langRow.append(el("span","goal-hint",o.lang),sel);
    UI_LANGS.forEach(l=>{const op=el("option","",LANG_NAMES[l]||l);op.value=l;sel.appendChild(op)});sel.value=uiLang;
    sel.onchange=()=>{changeUiLang(sel.value);const p=$("uiLangPicker");if(p)p.value=uiLang;welcomeNl(1,st)};
    const gl=LerenInsights.ui(uiLang).min,row=el("div","welcome-goals");row.setAttribute("role","group");row.setAttribute("aria-label",w.goal);
@@ -4918,7 +4918,7 @@ function micBox(onAnswer,opts){ // mic button + typing fallback; onAnswer(altern
  const g=gU(),box=el("div","g-mic"),st=el("p","g-heard");
  const mic=el("button","btn primary g-mic-btn",g.mic);mic.type="button";
  const typeB=el("button","btn",g.type);typeB.type="button";
- const form=el("form","g-type");form.hidden=true;const inp=el("input");inp.type="text";inp.autocomplete="off";inp.setAttribute("autocapitalize","off");inp.setAttribute("spellcheck","false");inp.lang=targetLang;inp.setAttribute("aria-label",g.write);
+ const form=el("form","g-type");form.hidden=true;const inp=el("input");inp.type="text";inp.name="answer";inp.autocomplete="off";inp.setAttribute("autocapitalize","off");inp.setAttribute("spellcheck","false");inp.lang=targetLang;inp.setAttribute("aria-label",g.write);
  const ok=el("button","btn primary",g.send);ok.type="submit";form.append(inp,ok);
  let spoken=null;
  form.onsubmit=e=>{e.preventDefault();const v=inp.value.trim();if(!v)return;if(spoken)skillSpoke();const a=spoken&&spoken[0].trim()===v?spoken:[v];spoken=null;st.textContent="";onAnswer(a)};
@@ -5613,7 +5613,7 @@ function dcRender(res){
  const top=el("div","q");top.appendChild(el("small","",g.write)); // the yellow buttons already say "listen"; no extra big icon
  const row1=el("div","row");const h=el("button","listen",getUI().repeat||"🔊");h.type="button";h.onclick=()=>say(it.t,h);const sl=el("button","listen",g.slow);sl.type="button";sl.onclick=()=>saySlow(it.t);row1.append(h,sl);top.appendChild(row1);card.appendChild(top);
  if(!res){
-  const form=el("form","g-type");const inp=el("input");inp.type="text";inp.autocomplete="off";inp.setAttribute("autocapitalize","off");inp.setAttribute("spellcheck","false");inp.lang="nl";inp.setAttribute("aria-label",g.write);
+  const form=el("form","g-type");const inp=el("input");inp.type="text";inp.name="answer";inp.autocomplete="off";inp.setAttribute("autocapitalize","off");inp.setAttribute("spellcheck","false");inp.lang="nl";inp.setAttribute("aria-label",g.write);
   const ok=el("button","btn primary",g.check);ok.type="submit";form.append(inp,ok);
   form.onsubmit=e=>{e.preventDefault();if(!inp.value.trim())return;const a=gNorm(inp.value),b=gNorm(it.t);const good=a===b;if(good)s.ok++;skillLog("schrijven",good);dcRender({good,typed:inp.value})};
   card.appendChild(form);if(!s.played){s.played=true;setTimeout(()=>{if(view==="games"&&gState===s&&form.isConnected)say(it.t)},300)}return;
@@ -6048,7 +6048,7 @@ const aiMsgs=msgs=>msgs.slice(-12).map(m=>({role:m.role,content:m.alts&&m.alts.l
 function aiConsent(title,go,ask){
  if(lsGet("leren_ai_consent18",false))return true; // AI chat is for adults: consent includes 18+
  {const g=aiU(),card=gHead("ai",title,"");const h=el("div","st-head");const av=el("div","st-av");av.innerHTML=lexiAv();h.append(av,el("div","st-say",ask&&g.askIntro?g.askIntro:g.intro));card.appendChild(h);
-  const box=el("div","ai-consent");box.append(el("h3","",g.consentT),el("p","",g.consent));const age=el("label","ai-age");const cb=el("input");cb.type="checkbox";age.append(cb,el("span","",g.adult));box.appendChild(age);const ok=el("button","btn primary",g.agree);ok.disabled=true;cb.onchange=()=>{ok.disabled=!cb.checked};ok.onclick=()=>{if(!cb.checked)return;lsSet("leren_ai_consent18",true);go()};box.appendChild(ok);card.appendChild(box);return false}
+  const box=el("div","ai-consent");box.append(el("h3","",g.consentT),el("p","",g.consent));const age=el("label","ai-age");const cb=el("input");cb.type="checkbox";cb.name="adult";age.append(cb,el("span","",g.adult));box.appendChild(age);const ok=el("button","btn primary",g.agree);ok.disabled=true;cb.onchange=()=>{ok.disabled=!cb.checked};ok.onclick=()=>{if(!cb.checked)return;lsSet("leren_ai_consent18",true);go()};box.appendChild(ok);card.appendChild(box);return false}
 }
 function aiStart(scene,scenario){ // TEST-032: conversations open the Lexi chat; the A1.1 mock speaking exam keeps its own screen
  if(!(scene&&scene.id==="exam11"))return lexiOpen(scene?"roleplay":scenario||"free",scene?{scene:scene.id}:{});
@@ -6071,7 +6071,7 @@ function aiRender(){
  if(s.exam){const ex=s.exam,n=ex.list.length,cur=ex.list[Math.min(ex.i,n-1)];const p=el("p","ex-progress",ex.done?(uiLang==="uk"?"✅ Пробний іспит завершено":"✅ Mock exam finished"):(uiLang==="uk"?"Тема ":"Topic ")+cur.ti+"/6 · "+cur.tn+" · "+(uiLang==="uk"?"питання ":"question ")+(ex.i+1)+"/"+n);if(!ex.done&&s.msgs.length>2){const rs=el("button","ex-restart",uiLang==="uk"?"↺ Почати заново":"↺ Start over");rs.type="button";rs.onclick=()=>aiStart({id:"exam11",fromExam:true,fresh:true});p.appendChild(rs)}card.appendChild(p);$("barfill").style.width=Math.round((ex.done?n:ex.i)/n*100)+"%"}
  if(!s.exam){
   const labels={uk:["Стиль спілкування","💬 Вільна розмова","👨‍🏫 Викладач","🐢 Повільна практика"],en:["Conversation style","💬 Free talk","👨‍🏫 Teacher","🐢 Slow practice"],fr:["Style de conversation","💬 Conversation libre","👨‍🏫 Professeur","🐢 Pratique lente"],ar:["أسلوب المحادثة","💬 محادثة حرة","👨‍🏫 المعلم","🐢 تدريب بطيء"]};
-  const words=labels[uiLang]||labels.en,wrap=el("div","row ai-style-row"),lab=el("label","",words[0]+" "),sel=el("select","ai-style-select");
+  const words=labels[uiLang]||labels.en,wrap=el("div","row ai-style-row"),lab=el("label","",words[0]+" "),sel=el("select","ai-style-select");sel.name="style";
   [["talk",words[1]],["teacher",words[2]],["slow",words[3]]].forEach(([value,title])=>{const opt=el("option","",title);opt.value=value;sel.appendChild(opt)});
   sel.value=["talk","teacher","slow"].includes(s.style)?s.style:"teacher";sel.disabled=!!(s.busy||s.helpBusy);
   sel.setAttribute("aria-label",words[0]);sel.onchange=()=>{if(s.busy||s.helpBusy)return;s.style=sel.value;lsSet("leren_ai_style",s.style);s.styleNotice=({uk:"Режим змінено. Наступна відповідь буде в новому стилі.",en:"Style changed. The next reply will use this style.",fr:"Style modifié. La prochaine réponse utilisera ce style.",ar:"تم تغيير النمط. ستستخدم الإجابة التالية هذا النمط."})[uiLang]||"Style changed";aiRender()};
@@ -6202,7 +6202,7 @@ function askRender(){
  {const mb0=aiMemoryBox(askRender);if(mb0)card.appendChild(mb0)}card.appendChild(chat);
  if(s.err)card.appendChild(el("p","st-fb bad",s.err));
  if(!s.msgs.length){const chips=el("div","ai-chips");((s.focus==="exam11"&&window.EXAM11&&EXAM11.chips())||(s.focus==="exam12"&&window.EXAM12&&EXAM12.chips())||g.chips[targetLang]||g.chips.nl).forEach(q=>{const c=el("button","btn ai-chip",q);c.type="button";c.onclick=()=>askSend(q);chips.appendChild(c)});card.appendChild(chips)}
- const form=el("form","g-type");const inp=el("input");inp.type="text";inp.autocomplete="off";inp.maxLength=s.focus==="exam11"?1600:600;inp.placeholder=g.askPh;inp.setAttribute("aria-label",g.askPh);if(s.askDraft){inp.value=s.askDraft;s.askDraft=""}
+ const form=el("form","g-type");const inp=el("input");inp.type="text";inp.name="question";inp.autocomplete="off";inp.maxLength=s.focus==="exam11"?1600:600;inp.placeholder=g.askPh;inp.setAttribute("aria-label",g.askPh);if(s.askDraft){inp.value=s.askDraft;s.askDraft=""}
  const ok=el("button","btn primary",g.send);ok.type="submit";ok.disabled=s.busy;form.append(inp,ok);
  form.onsubmit=e=>{e.preventDefault();if(!inp.value.trim())return;const a=s.askAlts&&s.askAlts[0]===inp.value?s.askAlts:null;s.askAlts=null;askSend(inp.value,a)};
  if(window.SpeechRecognition||window.webkitSpeechRecognition){ // questions are asked in the interface language

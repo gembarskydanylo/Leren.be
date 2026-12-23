@@ -108,7 +108,7 @@
   ar:['سرعة الصوت','استمع مجددًا','أحسنت!','إجابات صحيحة','أيام متتالية','د','الهدف اليومي','تابع التعلم','راجع الكلمات','إنهاء','تمارين إضافية','اكتمل الدرس']
  };
  function soundTools(lang,audio,play){
-  const t=labels[lang],row=node('div','fl-audio'),rate=node('select','fl-rate'),again=node('button','fl-replay','↻ '+t[1]);
+  const t=labels[lang],row=node('div','fl-audio'),rate=node('select','fl-rate'),again=node('button','fl-replay','↻ '+t[1]);rate.name='speed';
   rate.setAttribute('aria-label',t[0]);rate.dir='ltr';
   for(const n of [0.7,0.85,1]){const opt=node('option','',n+'×');opt.value=String(n);rate.appendChild(opt)}
   rate.value=String(audio.prefs.rate);

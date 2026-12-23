@@ -101,7 +101,7 @@
      const row=node('div','ex-row');row.append(button(C.reset,()=>{order=[];question()}),button(C.next+' →',()=>{answers[it.id]=order.map(k=>it.tiles[k]).join(' ');advance()},'cp-btn cp-primary'));body.appendChild(row);return;
     }
     body.appendChild(node('p','cp-q',it.prompt[ui]||it.prompt.uk));
-    const f=node('form','ex-form'),inp=node('input','ex-input');inp.type='text';inp.lang='en';inp.autocomplete='off';inp.setAttribute('autocapitalize','sentences');inp.maxLength=120;inp.setAttribute('aria-label',C.type);inp.placeholder=C.type;
+    const f=node('form','ex-form'),inp=node('input','ex-input');inp.type='text';inp.name='answer';inp.lang='en';inp.autocomplete='off';inp.setAttribute('autocapitalize','sentences');inp.maxLength=120;inp.setAttribute('aria-label',C.type);inp.placeholder=C.type;
     f.append(inp,button(C.next+' →',()=>{},'cp-btn cp-primary'));f.lastChild.type='submit';f.onsubmit=e=>{e.preventDefault();answers[it.id]=inp.value.trim();advance()};body.appendChild(f);setTimeout(()=>inp.focus(),50);return;
    }
    // speaking: practice only
@@ -165,7 +165,7 @@
     if(it.kind==='order'){body.appendChild(node('p','cp-q',C.order));const line=node('p','ex-line',ord.map(j=>it.tiles[j]).join(' ')||'…');line.lang='en';body.appendChild(line);
      const tiles=node('div','ex-tiles');it.tiles.forEach((w,j)=>{const b=button(w,()=>{ord.push(j);show()},'cp-opt ex-tile');b.disabled=ord.includes(j);tiles.appendChild(b)});body.appendChild(tiles);
      body.append(button(C.reset,()=>{ord=[];show()}),button(C.next+' →',()=>{fb={ok:E.check(it,ord.map(j=>it.tiles[j]).join(' '))};show()},'cp-btn cp-primary'));return}
-    body.appendChild(node('p','cp-q',it.prompt[ui]||it.prompt.uk));const f=node('form','ex-form'),inp=node('input','ex-input');inp.type='text';inp.lang='en';inp.placeholder=C.type;inp.setAttribute('aria-label',C.type);
+    body.appendChild(node('p','cp-q',it.prompt[ui]||it.prompt.uk));const f=node('form','ex-form'),inp=node('input','ex-input');inp.type='text';inp.name='answer';inp.lang='en';inp.placeholder=C.type;inp.setAttribute('aria-label',C.type);
     const sb=button(C.next+' →',()=>{},'cp-btn cp-primary');sb.type='submit';f.append(inp,sb);f.onsubmit=e=>{e.preventDefault();fb={ok:E.check(it,inp.value)};show()};body.appendChild(f);
    };
    show();
