@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 env:
   # published releases (and the open 304) that learners may update from; 1970e5aa and fddbca97: older releases of the upgrade tests
-  RELEASES: 3d5ed1171325cd878e825e339e0d6472088ac768 a96550c84a7c8433945e8e7c77bf6ad6158002de a377e087667a25947c285c4e07ffe6f2eebfa116 3a709bb835cf3edb3f1c75ba276283f42348c20c 8abc80c22e18813a8fccd2c5d5030137b196e161 1970e5aaea32ba3f3b1ee28e01e736548b28e889 fddbca97743e0e1f910801c7a2a23b9bd419ee7f
+  RELEASES: 3d5ed1171325cd878e825e339e0d6472088ac768 a96550c84a7c8433945e8e7c77bf6ad6158002de a377e087667a25947c285c4e07ffe6f2eebfa116 3a709bb835cf3edb3f1c75ba276283f42348c20c 8abc80c22e18813a8fccd2c5d5030137b196e161 b1954f92f216cbea7582fe858505519850284822 1970e5aaea32ba3f3b1ee28e01e736548b28e889 fddbca97743e0e1f910801c7a2a23b9bd419ee7f
 jobs:
   tests:
     name: tests ${{ matrix.part }}/3
@@ -76,6 +76,7 @@ jobs:
           - {release: '304', prev: a377e087667a25947c285c4e07ffe6f2eebfa116}
           - {release: '305', prev: 3a709bb835cf3edb3f1c75ba276283f42348c20c}
           - {release: '306', prev: 8abc80c22e18813a8fccd2c5d5030137b196e161}
+          - {release: '307', prev: b1954f92f216cbea7582fe858505519850284822}
     steps: *setup
   firestore:
     runs-on: ubuntu-latest
