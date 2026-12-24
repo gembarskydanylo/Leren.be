@@ -63,7 +63,7 @@ footer{max-width:1200px;margin:auto;padding:16px 40px 35px;display:flex;gap:25px
 .review-card.is-flagged{border:2px solid #d1495b;background:#fff1f1}
 .review-card .flag{margin:0 0 8px;color:#a32b14;font-weight:800;font-size:14px}
 
-/* 308 · star choice (none preselected), who can read it, a note for the team */
+/* 309 · star choice (none preselected), who can read it, a note for the team */
 fieldset{border:0;margin:0;padding:0;min-width:0}legend{font-weight:900;padding:0;margin:0 0 6px}
 .star-row{display:flex;gap:4px;direction:ltr;justify-content:flex-start}
 .star{position:relative;width:48px;height:48px;display:grid;place-items:center;cursor:pointer;border-radius:12px}
@@ -75,3 +75,4 @@ fieldset{border:0;margin:0;padding:0;min-width:0}legend{font-weight:900;padding:
 .flag.is-team{background:#e4f1ff;color:#0b4a7a}
 @media(max-width:480px){.hero img{top:auto;bottom:22px;right:18px;width:84px;opacity:1}.hero p:not(.eyebrow){padding-right:0}}
 .review-card:has(.is-team) .moderation button{background:#fff;color:#9b2f22;border:1px solid #e6c3bd}.flag.is-team{padding:6px 10px;border-radius:8px}
+.hero-cta[hidden]{display:none}

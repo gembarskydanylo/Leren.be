@@ -1,4 +1,4 @@
-// 308 · Texts of the reviews page in uk / en / fr / ar and its language switch. Works without a connection; the form itself needs
+// 309 · Texts of the reviews page in uk / en / fr / ar and its language switch. Works without a connection; the form itself needs
 // reviews.js (Firebase). Language: ?lang=, else the app's interface language (poly_ui), else Ukrainian.
 (()=>{'use strict';
 const copy={
@@ -12,7 +12,7 @@ const copy={
   "readTitle": "Що кажуть учні",
   "loading": "Завантажуємо відгуки…",
   "empty": "Поки що тут порожньо. Твій відгук може бути першим.",
-  "loadError": "Не вдалося завантажити відгуки. Перевір з’єднання та онови сторінку.",
+  "loadError": "Не вдалося завантажити відгуки. Перевір з’єднання та онови сторінку.", "needNet": "Щоб надіслати відгук, потрібен інтернет. Онови сторінку, коли з’явиться зв’язок.",
   "yourVoice": "Твій голос",
   "writeTitle": "Одне речення теж рахується",
   "writeIntro": "Яка фраза вже стала тобі в пригоді? Чого бракує? Пошта й реєстрація не потрібні.",
@@ -64,7 +64,7 @@ const copy={
   "readTitle": "What learners say",
   "loading": "Loading reviews…",
   "empty": "Nothing here yet. Yours could be the first review.",
-  "loadError": "Could not load reviews. Check your connection and refresh.",
+  "loadError": "Could not load reviews. Check your connection and refresh.", "needNet": "You need an internet connection to send a review. Refresh the page when you are online.",
   "yourVoice": "Your voice",
   "writeTitle": "One sentence is enough",
   "writeIntro": "Which phrase has already helped you? What is missing? No email or registration is needed.",
@@ -116,7 +116,7 @@ const copy={
   "readTitle": "Ce qu’en disent les apprenants",
   "loading": "Chargement des avis…",
   "empty": "Rien pour le moment. Ton avis peut être le premier.",
-  "loadError": "Impossible de charger les avis. Vérifie ta connexion.",
+  "loadError": "Impossible de charger les avis. Vérifie ta connexion.", "needNet": "Il faut une connexion internet pour envoyer un avis. Actualise la page quand tu es en ligne.",
   "yourVoice": "À toi de parler",
   "writeTitle": "Une seule phrase suffit",
   "writeIntro": "Quelle phrase t’a déjà servi ? Qu’est-ce qui manque ? Ni e-mail ni inscription.",
@@ -168,7 +168,7 @@ const copy={
   "readTitle": "ماذا يقول المتعلمون",
   "loading": "جارٍ تحميل الآراء…",
   "empty": "لا شيء هنا بعد. قد يكون رأيك الأول.",
-  "loadError": "تعذر تحميل الآراء. تحقق من اتصال الإنترنت.",
+  "loadError": "تعذر تحميل الآراء. تحقق من اتصال الإنترنت.", "needNet": "تحتاج إلى الإنترنت لإرسال رأيك. حدّث الصفحة عند عودة الاتصال.",
   "yourVoice": "رأيك مهم",
   "writeTitle": "جملة واحدة تكفي",
   "writeIntro": "أي عبارة أفادتك حتى الآن؟ ما الذي ينقص؟ لا حاجة إلى بريد أو تسجيل.",
@@ -222,8 +222,10 @@ function apply(){const t=copy[lang];document.documentElement.lang=lang;document.
 if(q.get('team')==='1'){const r=document.querySelector('input[name="kind"][value="team"]');if(r)r.checked=true}
 document.querySelectorAll('input[name="kind"]').forEach(r=>r.addEventListener('change',()=>{$('reviewConsent').checked=false;consent()}));
 $('language').addEventListener('change',e=>{if(!valid.includes(e.target.value))return;lang=e.target.value;try{localStorage.setItem('poly_ui',lang)}catch(x){}apply()});
-window.LerenReviewCopy={t:()=>copy[lang],lang:()=>lang,team,onChange:f=>subs.push(f),ready:false};
+const api=window.LerenReviewCopy={t:()=>copy[lang],lang:()=>lang,team,onChange:f=>subs.push(f),ready:false};
 apply();
-// Firebase could not be loaded (offline, blocked): say so instead of a form that does nothing.
-setTimeout(()=>{if(!window.LerenReviewCopy.ready){$('listStatus').textContent=copy[lang].loadError;$('listStatus').hidden=false}},12000);
+// Firebase could not be loaded (offline, blocked): say so, and offer no button that does nothing.
+function down(){if(api.ready)return;$('listStatus').textContent=copy[lang].loadError;$('listStatus').hidden=false;$('formStatus').textContent=copy[lang].needNet;document.querySelector('.hero-cta').hidden=true}
+addEventListener('error',e=>{if(/\/reviews\.js/.test(e.target?.src||''))down()},true);setTimeout(down,12000);
+api.up=()=>{api.ready=true;$('formStatus').textContent='';document.querySelector('.hero-cta').hidden=false;$('submitReview').disabled=false};
 })();

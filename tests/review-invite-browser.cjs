@@ -1,4 +1,4 @@
-// 308 · The app asks for a review once in a while and never in the way: not before 3 finished lessons / trade parts, «Later» = 14 days,
+// 309 · The app asks for a review once in a while and never in the way: not before 3 finished lessons / trade parts, «Later» = 14 days,
 // never after a review was sent, one question at a time; «Something missing?» after a lesson or trade part and «Your review» in More.
 // Synthetic learners, no network; Chromium with an emulated phone, NOT a physical device. Run: node tests/review-invite-browser.cjs
 const assert = require('node:assert/strict'), path = require('node:path'), {start} = require('./lib/local-app.cjs'), DAY = 864e5;

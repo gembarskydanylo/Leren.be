@@ -1,4 +1,4 @@
-/* 308 · «Your opinion»: a quiet card at the end of «Сьогодні» after the third finished lesson or trade part. Loaded only when it is due
+/* 309 · «Your opinion»: a quiet card at the end of «Сьогодні» after the third finished lesson or trade part. Loaded only when it is due
    (feedbackDue in app.js). Never blocks a lesson, gives no points or gifts, asks again after 14 days at the earliest and never after a
    review was sent. It only opens reviews.html; nothing is sent from here. */
 (()=>{'use strict';

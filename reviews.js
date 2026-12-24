@@ -113,4 +113,4 @@ onAuthStateChanged(auth,user=>{
  loadOwn(user);
 });
 getRedirectResult(auth).catch(error=>console.error('Moderation sign-in:',error));
-T.ready=true;$('submitReview').disabled=false;count();loadPublic();
+T.up();count();loadPublic();

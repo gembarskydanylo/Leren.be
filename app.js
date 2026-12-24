@@ -5027,7 +5027,7 @@ function afvalStart(){
 }
 // --- 15. EDU-001 «Leercentrum»: grammar, sentence builder, verbs, listening, day plan (modules/grammar). Nothing of it is on the
 // first screen: scripts and styles load when it is opened, the Service Worker keeps them for offline. Dutch course only.
-const GRAMMAR_JS=["./modules/smart/engine.js?v=306","./modules/grammar/core.js?v=307","./modules/grammar/notes.js?v=307","./modules/grammar/lessons.js?v=307","./modules/grammar/verbs.js?v=306","./modules/grammar/talk.js?v=306","./modules/grammar/jobs.js?v=307","./modules/grammar/ui.js?v=308"];
+const GRAMMAR_JS=["./modules/smart/engine.js?v=306","./modules/grammar/core.js?v=307","./modules/grammar/notes.js?v=307","./modules/grammar/lessons.js?v=307","./modules/grammar/verbs.js?v=306","./modules/grammar/talk.js?v=306","./modules/grammar/jobs.js?v=309","./modules/grammar/ui.js?v=309"];
 const GRAMMAR_FAIL={uk:"Навчальний центр не вдалося завантажити. Перевір інтернет і спробуй ще раз.",en:"The learning centre could not load. Check your connection and try again.",fr:"Le centre d’apprentissage n’a pas pu se charger. Vérifie ta connexion et réessaie.",ar:"تعذّر تحميل مركز التعلّم. تحقّق من الاتصال وحاول مرة أخرى."};
 const GRAMMAR_KEY="leren_grammar_v1";
 // EDU-003: the trades by name [icon, uk, en, fr, ar] for the first-run setup and the cards on Today / Learn (jobs.js itself loads on demand).
@@ -5035,10 +5035,10 @@ const TRADES={bouw:["👷","Будівельник","Builder","Ouvrier du bâtim
 const tradeName=id=>TRADES[id]&&TRADES[id][1+Math.max(0,["uk","en","fr","ar"].indexOf(uiLang))];
 const myTrade=()=>{const id=lsGet("leren_grammar_job","");return Object.hasOwn(TRADES,id)?{id,icon:TRADES[id][0],name:tradeName(id)}:null};
 let jobLink=(/[?&]beroep=([a-z]{2,12})\b/.exec(location.search)||[])[1]||"",jobOpening=false,jobFrom=""; // …/?beroep=kapper (firstVisit)
-// 308: a review is asked after 3 finished lessons / trade parts, not again for 14 days after «Later», never after one was sent.
+// 309: a review is asked after 3 finished lessons / trade parts, not again for 14 days after «Later», never after one was sent.
 const reviewUrl=team=>"./reviews.html?lang="+uiLang+(team?"&team=1":"")+"#write";
 function reviewInvite(root,done){const r=lsGet("leren_review_v1",null)||{},g=lsGet(GRAMMAR_KEY,null)||{};if(done+Object.keys(g.l||{}).length<3||r.done||Date.now()-(r.later||0)<12096e5)return;
- LerenLazy.script("./modules/feedback/ui.js?v=308").then(ok=>{if(ok&&root.isConnected&&!root.querySelector(".td-ask"))root.appendChild(LerenFeedback.card(uiLang))})}
+ LerenLazy.script("./modules/feedback/ui.js?v=309").then(ok=>{if(ok&&root.isConnected&&!root.querySelector(".td-ask"))root.appendChild(LerenFeedback.card(uiLang))})}
 function grammarBridge(){
  const sr=()=>!!(window.SpeechRecognition||window.webkitSpeechRecognition),level=()=>["a11","a12","a21"].includes(curLevel)?curLevel:"a11";
  return {storage:localStorage,ui:()=>uiLang,explain:()=>explainLang(),level,minutes:()=>goalMin(),
@@ -6746,7 +6746,7 @@ const UPD_UI={uk:{t:"Вийшла нова версія застосунку",ve
  fr:{t:"Une nouvelle version de l’application est disponible",ver:"version",go:"Mettre à jour",done:"✓ Application mise à jour vers la version "},
  ar:{t:"يتوفر إصدار جديد من التطبيق",ver:"الإصدار",go:"تحديث",done:"✓ تم تحديث التطبيق إلى الإصدار "}};
 const updU=()=>UPD_UI[uiLang]||UPD_UI.uk;
-const RELEASE_VERSION="308";
+const RELEASE_VERSION="309";
 const RELEASE_UI={
  uk:["Що нового","Закрити","Нові ілюстрації до 445 карток.","Оновлено «Сьогодні» й прогрес на карті.","Виправлено озвучування слів і чергу реплік у діалогах."],
  en:["What’s new","Close","New illustrations for 445 cards.","A refreshed Today screen and progress on the learning map.","Improved pronunciation and dialogue playback."],

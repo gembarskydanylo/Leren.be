@@ -1,4 +1,4 @@
-// 308 · Reviews are open again. This page must stay honest: no stars preselected, critical reviews welcome, nobody's text is published
+// 309 · Reviews are open again. This page must stay honest: no stars preselected, critical reviews welcome, nobody's text is published
 // without the owner, a message for the team can never be published, no reward, one sentence is enough, no name needed.
 // Firebase is replaced by a small fake (no network, no real documents). Chromium with an emulated phone, NOT a physical device.
 // Run: node tests/reviews-honest.cjs
@@ -53,6 +53,9 @@ export const writeBatch=()=>{const o=[];return{set:(r,v)=>o.push(()=>setDoc(r,v)
    if (process.env.SHOTS) await p.screenshot({path: path.join(process.env.SHOTS, 'reviews-admin.png'), fullPage: true});
    await pub.locator('.moderation button').first().click(); await p.waitForSelector('#reviewList .review-card'); assert.match(await p.textContent('#reviewList'), /Замало вправ/); await team.locator('.moderation button').click(); await p.waitForFunction(() => !Object.keys(window.__db.reviews_pending).length);
    assert.deepEqual(await p.evaluate(() => Object.keys(window.__db.reviews_public)), ['u2'], 'the team message never became public'); assert.deepEqual(errors, []); await ctx.close() }
+  { // Firebase itself does not load: no dead buttons, and the page says why, at once and in the learner's language
+   const ctx = await br.newContext({viewport: {width: 360, height: 800}}); await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort()); const p = await ctx.newPage(); await p.goto(base + '?lang=fr');
+   await p.waitForFunction(() => /connexion/.test(document.getElementById('formStatus').textContent), null, {timeout: 6000}); assert.equal(await p.isDisabled('#submitReview'), true); assert.equal(await p.isVisible('.hero-cta'), false); await ctx.close() }
   { // the database refuses or there is no connection: the text stays in the form and the learner is told
    const {p, ctx} = await open('?lang=uk'); await p.evaluate(() => { window.__down = true }); await p.locator('[name="rating"][value="5"]').check(); await p.fill('#reviewText', 'Сьогодні замовив каву нідерландською.'); await p.locator('#reviewConsent').check(); await p.click('#submitReview'); await p.waitForSelector('#formStatus.error');
    assert.match(await p.inputValue('#reviewText'), /замовив каву/); assert.equal(await p.evaluate(() => localStorage.getItem('leren_review_v1')), null); await ctx.close() }

@@ -47,12 +47,12 @@
 <link rel="preload" as="script" href="./modules/learning-path/invitation.js?v=301">
 <link rel="preload" as="script" href="./modules/home-showcase/ui.js?v=305">
 <link rel="preload" as="script" href="./modules/guided/core.js?v=281">
-<link rel="preload" as="script" href="./modules/today/ui.js?v=308">
+<link rel="preload" as="script" href="./modules/today/ui.js?v=309">
 <link rel="preload" as="script" href="./modules/focus-lesson/ui.js?v=306">
-<link rel="preload" as="script" href="./modules/learning-path/ui.js?v=308">
+<link rel="preload" as="script" href="./modules/learning-path/ui.js?v=309">
 <link rel="preload" as="script" href="./modules/dialogues/translations.js?v=177">
 <link rel="preload" as="script" href="./course-curriculum.js?v=301">
-<link rel="preload" as="script" href="./app.js?v=308">
+<link rel="preload" as="script" href="./app.js?v=309">
 <link rel="preload" as="script" href="./modules/exam/exam-core.js?v=306">
 <link rel="preload" as="script" href="./modules/exam/exam11.js?v=305">
 <link rel="preload" as="script" href="./modules/exam/exam12-data.js?v=173">
@@ -1454,12 +1454,12 @@ header .hdr-btn{min-width:44px;min-height:44px}main>header .hdr-stats .streak-pi
 <script src="./modules/learning-path/invitation.js?v=301"></script>
 <script src="./modules/home-showcase/ui.js?v=305"></script>
 <script src="./modules/guided/core.js?v=281"></script>
-<script src="./modules/today/ui.js?v=308"></script>
+<script src="./modules/today/ui.js?v=309"></script>
 <script src="./modules/focus-lesson/ui.js?v=306"></script>
-<script src="./modules/learning-path/ui.js?v=308"></script>
+<script src="./modules/learning-path/ui.js?v=309"></script>
 <script src="./modules/dialogues/translations.js?v=177"></script>
 <script src="./course-curriculum.js?v=301"></script>
-<script src="./app.js?v=308"></script>
+<script src="./app.js?v=309"></script>
   <div class="modes-wrapper" id="modeButtons"></div>
    <script src="./modules/exam/exam-core.js?v=306" defer></script>
 <script src="./modules/exam/exam11.js?v=305" defer></script>
