@@ -83,19 +83,20 @@ function count(){const n=$('reviewText').value.trim().length;$('charCount').text
 $('reviewText').addEventListener('input',count);
 $('reviewForm').addEventListener('submit',async event=>{
  event.preventDefault();
+ if(!navigator.onLine||$('submitReview').disabled)return;
  if(!$('reviewForm').reportValidity()||$('reviewForm').website.value)return;
  const name=$('reviewName').value.trim(),text=$('reviewText').value.trim(),rating=Number($('reviewForm').rating.value),team=T.team();
  if(name.length===1){$('reviewName').focus();return}if(!(rating>=1&&rating<=5)||text.length>MAX)return;
  if(text.length<MIN){$('formStatus').textContent=t().left.replace('{n}',MIN-text.length);$('formStatus').classList.add('error');$('reviewText').focus();return}
  if(swears(name)||swears(text)){$('formStatus').textContent=t().noSwear;$('formStatus').classList.add('error');return}
- const button=$('submitReview');button.disabled=true;button.textContent=t().sending;$('formStatus').textContent='';$('formStatus').classList.remove('error');
+ T.setSending(true);$('formStatus').textContent='';$('formStatus').classList.remove('error');
  try{
   const user=auth.currentUser|| (await signInAnonymously(auth)).user;
   await setDoc(doc(db,'reviews_pending',user.uid),{name:name||t().anon,text:(team?TEAM:'')+text,rating,locale:T.lang(),createdAt:serverTimestamp()});
   try{localStorage.setItem('leren_review_v1',JSON.stringify({done:Date.now()}))}catch(e){} // the app no longer asks
   $('formStatus').textContent=t()[team?'sentTeam':'sent'];$('reviewForm').reset();count();document.querySelector('input[name="kind"]').dispatchEvent(new Event('change'));
  }catch(error){console.error('Review submission:',error);$('formStatus').textContent=t().sendError;$('formStatus').classList.add('error')}
- finally{button.disabled=false;button.textContent=t().send}
+ finally{T.setSending(false)}
 });
 $('adminLogin').addEventListener('click',async()=>{
  try{const provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});await signInWithPopup(auth,provider)}

@@ -7,11 +7,11 @@
 const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
 const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'utf8');
 const scripts = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"[^>]*><\/script>/g)].map(m => m[1]);
-const hints = [...html.matchAll(/<link rel="preload" as="script" href="([^"]+)">/g)].map(m => m[1]);
+const hints = [...html.matchAll(/<link rel="preload" as="script"(?: fetchpriority="low")? href="([^"]+)">/g)].map(m => m[1]);
 assert(scripts.length > 40, 'scripts found: ' + scripts.length);
 assert.deepEqual(hints, scripts, 'preload hints = <script src> list (same files, same ?v=, same order)');
 const csp = html.indexOf('http-equiv="Content-Security-Policy"'), first = html.indexOf('<link rel="preload" as="script"');
 assert(csp > 0 && csp < first, 'the CSP comes first and also applies to the hints');
 assert(html.indexOf('<link rel="preload" as="script"', html.indexOf('</head>')) < 0, 'hints are in <head>');
-assert(!/<link rel="preload" as="script" href="https?:/.test(html), 'no external preload');
+assert(hints.every(url => url.startsWith('./')), 'no external preload');
 console.log('PASS: ' + hints.length + ' script preload hints after the CSP = the <script src> list (no waterfall, no double download)');

@@ -1,6 +1,32 @@
 /* lerenbe.com main app script (was inline in index.html until v181: an external file lets the CSP drop 'unsafe-inline').
    Classic script, loaded right after course-curriculum.js; top-level names stay global as before. */
 "use strict";
+// A navigation can lose the standalone SRS request during a worker handover.
+// Keep the identical scheduler available synchronously before any progress code.
+// tests/srs-startup-310.cjs checks the copy against modules/review/srs.js.
+if (!globalThis.LerenSRS) {
+/* Spaced repetition for word cards. Pure functions, no DOM or storage.
+   A card state is {seen,correct,wrong,streak,due,known} (stored in poly_progress); the format does not change.
+   Right answers push the next review further away (1, 3, 7, 14, 30 days); a wrong answer brings the word back today
+   and starts the steps again, so forgotten words come back more often. */
+(()=>{'use strict';
+ const DAY=864e5,STEPS=[1,3,7,14,30];
+ // Days until the next review after `streak` right answers in a row.
+ const interval=streak=>STEPS[Math.min(Math.max(streak,1),STEPS.length)-1];
+ function update(s,ok,now=Date.now()){
+  if(ok){s.correct++;s.streak++;s.due=now+interval(s.streak)*DAY}
+  else{s.wrong++;s.streak=0;s.due=now}
+  s.known=s.streak>=2;s.t=now;return s; // t: time of the answer, the newer answer decides the schedule when devices merge
+ }
+ // Higher = review sooner: words answered wrong more often, then words that waited longest past their date.
+ const weight=(s,now=Date.now())=>(s.wrong-s.correct/2)*10+Math.min(30,Math.max(0,(now-s.due)/DAY));
+ // Due cards (seen and past their date), most urgent first. `state(id)` returns the card state.
+ function due(items,state,now=Date.now()){
+  return items.filter(x=>{const s=state(x.id);return s.seen>0&&s.due<=now}).map((x,i)=>({x,i,w:weight(state(x.id),now)})).sort((a,b)=>b.w-a.w||a.i-b.i).map(o=>o.x);
+ }
+ globalThis.LerenSRS={DAY,STEPS,interval,update,weight,due};
+})();
+}
 // LerenBe 276: refused localStorage writes, counted by lsSet, saveStore and addXP (see progressTx).
 let storageFails=0;
 const $=id=>document.getElementById(id);
@@ -6746,12 +6772,12 @@ const UPD_UI={uk:{t:"Вийшла нова версія застосунку",ve
  fr:{t:"Une nouvelle version de l’application est disponible",ver:"version",go:"Mettre à jour",done:"✓ Application mise à jour vers la version "},
  ar:{t:"يتوفر إصدار جديد من التطبيق",ver:"الإصدار",go:"تحديث",done:"✓ تم تحديث التطبيق إلى الإصدار "}};
 const updU=()=>UPD_UI[uiLang]||UPD_UI.uk;
-const RELEASE_VERSION="309";
+const RELEASE_VERSION="310";
 const RELEASE_UI={
- uk:["Що нового","Закрити","Нові ілюстрації до 445 карток.","Оновлено «Сьогодні» й прогрес на карті.","Виправлено озвучування слів і чергу реплік у діалогах."],
- en:["What’s new","Close","New illustrations for 445 cards.","A refreshed Today screen and progress on the learning map.","Improved pronunciation and dialogue playback."],
- fr:["Nouveautés","Fermer","De nouvelles illustrations pour 445 cartes.","L’écran Aujourd’hui et le suivi de la progression ont été revus.","Prononciation et lecture des dialogues améliorées."],
- ar:["ما الجديد","إغلاق","رسوم جديدة لـ 445 بطاقة.","تحديث شاشة اليوم وعرض التقدم على خريطة التعلم.","تحسين النطق وترتيب تشغيل الحوار."]
+ uk:["Що нового","Закрити","Перший екран з’являється швидше.","Форма відгуку попереджає про втрату зв’язку.","Коли інтернет повернеться, можна надіслати введений текст без перезавантаження."],
+ en:["What’s new","Close","The first screen appears sooner.","The review form lets you know when you go offline.","When you reconnect, send your draft without reloading."],
+ fr:["Nouveautés","Fermer","Le premier écran apparaît plus vite.","Le formulaire te signale la perte de connexion.","Une fois reconnecté, tu peux envoyer ton avis sans recharger la page."],
+ ar:["ما الجديد","إغلاق","تظهر الشاشة الأولى بشكل أسرع.","ينبّهك نموذج التقييم عند انقطاع الاتصال.","يمكنك إرسال النص عند عودة الاتصال دون إعادة تحميل الصفحة."]
 };
 // The running build, not the previous notes revision, determines what this device has seen.
 function announceRelease(){

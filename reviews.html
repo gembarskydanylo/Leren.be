@@ -23,13 +23,13 @@
   <label for="reviewText" data-i18n="textLabel">Твій відгук</label><textarea id="reviewText" name="text" rows="4" maxlength="597" required placeholder="Наприклад: сьогодні на роботі мені допомогла фраза…"></textarea><small id="charCount" role="status">0 / 597</small>
   <label for="reviewName" data-i18n="nameLabel">Ім’я або псевдонім (необов’язково)</label><input id="reviewName" name="name" type="text" autocomplete="nickname" maxlength="50" placeholder="Наприклад, Олена">
   <fieldset class="kind-field"><legend data-i18n="kindLabel">Хто це прочитає?</legend><label class="kind"><input type="radio" name="kind" value="public" checked><span data-i18n="kindPublic">Усі: на цій сторінці після перевірки</span></label><label class="kind"><input type="radio" name="kind" value="team"><span data-i18n="kindTeam">Лише команда LerenBe</span></label></fieldset>
-  <label class="consent"><input id="reviewConsent" type="checkbox" required><span data-consent>Дозволяю опублікувати моє ім’я або псевдонім, оцінку та текст відгуку. Не вказуватиму приватні дані.</span></label><input class="honeypot" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button id="submitReview" type="submit" disabled data-i18n="send">Надіслати відгук</button><p id="formStatus" class="form-status" role="status"></p></form>
+  <label class="consent"><input id="reviewConsent" type="checkbox" required><span data-consent>Дозволяю опублікувати моє ім’я або псевдонім, оцінку та текст відгуку. Не вказуватиму приватні дані.</span></label><input class="honeypot" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button id="submitReview" type="submit" disabled data-i18n="send">Надіслати відгук</button><p id="connectionStatus" role="status" hidden></p><p id="formStatus" class="form-status" role="status"></p></form>
  </section></div>
  <section id="admin" class="admin" aria-labelledby="admin-heading"><button id="adminLogin" class="admin-login" type="button" data-i18n="adminLogin">Модерація для власника</button><p id="adminMessage" role="status"></p><div id="adminPanel" hidden><div class="admin-head"><h2 id="admin-heading" data-i18n="adminTitle">Нові відгуки на перевірці</h2><button id="adminLogout" type="button" data-i18n="logout">Вийти</button></div><p id="adminStatus" role="status"></p><div id="pendingList" class="review-list"></div></div></section>
 </main>
 <footer><a href="./" data-i18n="back">← На головну</a><a href="./privacy.html" data-i18n="privacy">Конфіденційність</a></footer>
-<script src="./reviews-i18n.js?v=309"></script>
+<script src="./reviews-i18n.js?v=310"></script>
 <!-- 309: reviews are open again. The form writes to reviews_pending (anonymous Firebase sign-in); only the owner publishes. noindex until there are reviews to read. -->
-<script type="module" src="./reviews.js?v=309"></script>
+<script type="module" src="./reviews.js?v=310"></script>
 </body>
 </html>

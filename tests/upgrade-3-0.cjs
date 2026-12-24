@@ -143,9 +143,9 @@ const CHANGES = /^(leren_release_seen|leren_upd_done|leren_sync_at|leren_sync_ba
    await page.evaluate(() => { lessonMode = 'quiz'; mode = 'quiz'; setView('lesson'); buildNav(); newRound() }); await page.waitForSelector('#card .opt', {timeout: 15000});
    assert.deepEqual(errors, [], name + ': no page errors');
    // the reviews page and its texts come from the new cache too (production 263 had the beta snapshot): offline it opens the
-   // the open form of release 309 (noindex, reviews-i18n.js?v=309), never an old page
-   if (name === 'new learner') { const rv = await page.evaluate(n => caches.open(n).then(async c => ({html: await (await c.match('./reviews.html'))?.text(), now: !!await c.match('./reviews-i18n.js?v=309'), old: !!await c.match('./reviews-i18n.js?v=1') || !!await c.match('./reviews-i18n.js?v=2')})), curCache);
-    assert.match(rv.html || '', /name="robots" content="noindex"/, 'reviews.html in the new cache is noindex'); assert.match(rv.html, /name="rating"/, 'reviews.html in the new cache is the open form'); assert.ok(rv.now && !rv.old, 'reviews-i18n.js?v=309 cached, ?v=1 and ?v=2 gone');
+   // the open form of release 309 (noindex, reviews-i18n.js?v=310), never an old page
+   if (name === 'new learner') { const rv = await page.evaluate(n => caches.open(n).then(async c => ({html: await (await c.match('./reviews.html'))?.text(), now: !!await c.match('./reviews-i18n.js?v=310'), old: !!await c.match('./reviews-i18n.js?v=1') || !!await c.match('./reviews-i18n.js?v=2')})), curCache);
+    assert.match(rv.html || '', /name="robots" content="noindex"/, 'reviews.html in the new cache is noindex'); assert.match(rv.html, /name="rating"/, 'reviews.html in the new cache is the open form'); assert.ok(rv.now && !rv.old, 'reviews-i18n.js?v=310 cached, ?v=1 and ?v=2 gone');
     await page.goto(B + 'reviews.html'); await page.waitForFunction(() => document.getElementById('formStatus').textContent.length > 20, null, {timeout: 15000}); const t = await page.evaluate(() => ({robots: document.querySelector('meta[name=robots]')?.content, write: !!document.querySelector('a[href="#write"]')?.getClientRects().length, send: !document.getElementById('submitReview').disabled}));
     assert.equal(t.robots, 'noindex', 'offline reviews page is the new one'); assert.equal(t.write, false, 'no «Write a review» button offline'); assert.equal(t.send, false, 'offline the form cannot be sent and says why') }
    results.push(`${name} (XP ${vb.xp}, lessons ${vb.lessons}, LIFE ${vb.life}, ${Object.keys(before).length} keys)`);

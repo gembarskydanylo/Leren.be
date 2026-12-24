@@ -20,7 +20,7 @@ export const onAuthStateChanged=(a,f)=>{a.on=f;setTimeout(()=>f(a.currentUser),0
 const snap=(c,id)=>({id,data:()=>db()[c][id],exists:()=>!!db()[c][id]});
 export const collection=(d,c)=>({c}),doc=(d,c,id)=>({c,id}),query=x=>x,orderBy=()=>{},limit=()=>{},serverTimestamp=()=>({toDate:()=>new Date()});
 export const getDocs=async q=>{const l=Object.keys(db()[q.c]).map(id=>snap(q.c,id));return{empty:!l.length,size:l.length,forEach:f=>l.forEach(f)}},getDoc=async r=>snap(r.c,r.id);
-export const setDoc=async(r,v)=>{if(window.__down)throw new Error('offline');db()[r.c][r.id]=v},deleteDoc=async r=>{delete db()[r.c][r.id]};
+export const setDoc=async(r,v)=>{window.__writes=(window.__writes||0)+1;if(window.__hold)await window.__hold;if(window.__down)throw new Error('offline');db()[r.c][r.id]=v},deleteDoc=async r=>{delete db()[r.c][r.id]};
 export const writeBatch=()=>{const o=[];return{set:(r,v)=>o.push(()=>setDoc(r,v)),delete:r=>o.push(()=>deleteDoc(r)),commit:async()=>{for(const f of o)await f()}}};`;
 (async () => {
  const {chromium} = require('playwright'), T = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.woff': 'font/woff'};
@@ -59,6 +59,38 @@ export const writeBatch=()=>{const o=[];return{set:(r,v)=>o.push(()=>setDoc(r,v)
   { // the database refuses or there is no connection: the text stays in the form and the learner is told
    const {p, ctx} = await open('?lang=uk'); await p.evaluate(() => { window.__down = true }); await p.locator('[name="rating"][value="5"]').check(); await p.fill('#reviewText', 'Сьогодні замовив каву нідерландською.'); await p.locator('#reviewConsent').check(); await p.click('#submitReview'); await p.waitForSelector('#formStatus.error');
    assert.match(await p.inputValue('#reviewText'), /замовив каву/); assert.equal(await p.evaluate(() => localStorage.getItem('leren_review_v1')), null); await ctx.close() }
+  for(const lang of ['uk','en','fr','ar']){
+   const {p,ctx}=await open('?lang='+lang), draft='A synthetic draft that survives losing connection.';
+   await p.fill('#reviewText',draft);
+   await p.check('[name="rating"][value="4"]'); await p.check('#reviewConsent');
+   await ctx.setOffline(true);
+   await p.waitForFunction(()=>!navigator.onLine && document.querySelector('#submitReview').disabled && document.querySelector('#connectionStatus')?.innerText.trim(),null,{timeout:5000});
+   assert(await p.isVisible('#connectionStatus'));
+   await p.evaluate(()=>document.querySelector('#reviewForm').requestSubmit());
+   assert.deepEqual(await pending(p),[]);
+   await ctx.setOffline(false);
+   await p.waitForFunction(()=>!document.querySelector('#submitReview').disabled);
+   assert(await p.isHidden('#connectionStatus'));
+   assert.equal(await p.inputValue('#reviewText'),draft);
+   assert(await p.isChecked('#reviewConsent')); assert(await p.isChecked('[name="rating"][value="4"]'));
+   await p.click('#submitReview');
+   await p.waitForFunction(()=>document.querySelector('#reviewText').value==='');
+   assert.deepEqual((await pending(p)).map(r=>r.text),[draft]);
+   await ctx.close();
+  }
+  { // A reconnect cannot unlock a write that is still in progress.
+   const {p,ctx}=await open('?lang=en');
+   await p.fill('#reviewText','Synthetic message that should only be sent once.');
+   await p.check('[name="rating"][value="4"]'); await p.check('#reviewConsent');
+   await p.evaluate(()=>{window.__hold=new Promise(resolve=>window.__release=resolve)});
+   await p.click('#submitReview'); await p.waitForFunction(()=>window.__writes===1);
+   await ctx.setOffline(true); await p.waitForSelector('#connectionStatus');
+   await ctx.setOffline(false); await p.waitForSelector('#connectionStatus',{state:'hidden'});
+   assert(await p.isDisabled('#submitReview'));
+   await p.evaluate(()=>{document.querySelector('#reviewForm').requestSubmit();window.__release()});
+   await p.waitForFunction(()=>!document.querySelector('#submitReview').disabled);
+   assert.equal(await p.evaluate(()=>window.__writes),1); await ctx.close();
+  }
   console.log('PASS: reviews in uk / en / fr / ar; no preselected stars; critical and nameless reviews accepted; only the owner publishes; team messages cannot be published; a failed send keeps the text');
  } finally { await br.close(); server.close() }
 })().catch(e => { console.error(e); process.exit(1) });

@@ -3,66 +3,80 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com https://www.google.com https://static.cloudflareinsights.com; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://www.google.com https://leren-ai.gembarsky-d.workers.dev https://cloudflareinsights.com; frame-src 'self' https://leren-be.firebaseapp.com https://accounts.google.com https://www.google.com; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<!-- Prioritize startup styles and keep the remaining scripts parallel. -->
 <link rel="preload" as="image" href="./img/home/hero-cat-v196-512.webp" fetchpriority="high">
 <link rel="preload" as="script" href="./splash.js?v=305">
 <link rel="preload" as="script" href="./boot.js?v=305">
-<link rel="preload" as="script" href="./modules/review/srs.js?v=175">
-<link rel="preload" as="script" href="./modules/sync/merge.js?v=306">
-<link rel="preload" as="script" href="./modules/insights/core.js?v=176">
-<link rel="preload" as="script" href="./modules/courses/registry.js?v=306">
-<link rel="preload" as="script" href="./modules/learning-path/core.js?v=301">
-<link rel="preload" as="script" href="./modules/audio-manager/audio.js?v=305">
-<link rel="preload" as="script" href="./modules/course-player/ui.js?v=305">
-<link rel="preload" as="script" href="./modules/rewards/core.js?v=174">
-<link rel="preload" as="script" href="./modules/companion/ui.js?v=305">
-<link rel="preload" as="script" href="./modules/scenes/map.js?v=165">
-<link rel="preload" as="script" href="./modules/card-art/art.js?v=297">
-<link rel="preload" as="script" href="./modules/card-art/people.js?v=135">
-<link rel="preload" as="script" href="./modules/card-art/food.js?v=135">
-<link rel="preload" as="script" href="./modules/card-art/things.js?v=135">
-<link rel="preload" as="script" href="./modules/card-art/places.js?v=135">
-<link rel="preload" as="script" href="./modules/card-art/more-people.js?v=135">
-<link rel="preload" as="script" href="./modules/card-art/more-things.js?v=135">
-<link rel="preload" as="script" href="./modules/rewards/gifts.js?v=174">
-<link rel="preload" as="script" href="./modules/rewards/ui.js?v=305">
-<link rel="preload" as="script" href="./modules/focused-home/ui.js?v=305">
-<link rel="preload" as="script" href="./modules/home-v2/ui.js?v=306">
-<link rel="preload" as="script" href="./modules/desktop-home/ui.js?v=150">
-<link rel="preload" as="script" href="./modules/test-library/ui.js?v=297">
-<link rel="preload" as="script" href="./modules/lesson-conversation/content.js?v=292">
-<link rel="preload" as="script" href="./modules/lesson-conversation/engine.js?v=292">
-<link rel="preload" as="script" href="./modules/lesson-conversation/lessons.js?v=292">
-<link rel="preload" as="script" href="./modules/lesson-conversation/core.js?v=292">
-<link rel="preload" as="script" href="./modules/lesson-conversation/ui.js?v=306">
-<link rel="preload" as="script" href="./modules/ai-coach/core.js?v=301">
-<link rel="preload" as="script" href="./modules/ai-coach/ui.js?v=306">
-<link rel="preload" as="script" href="./modules/lexi/engine.js?v=301">
-<link rel="preload" as="script" href="./modules/lexi/lesson-help.js?v=301">
-<link rel="preload" as="script" href="./modules/word-builder/art.js?v=150">
-<link rel="preload" as="script" href="./modules/emoji/cards.js?v=146">
-<link rel="preload" as="script" href="./modules/emoji/variants.js?v=147">
-<link rel="preload" as="script" href="./modules/emoji/renderer.js?v=177">
-<link rel="preload" as="script" href="./modules/word-builder/game.js?v=290">
-<link rel="preload" as="script" href="./modules/kamer/game.js?v=306">
-<link rel="preload" as="script" href="./modules/learning-path/invitation.js?v=301">
-<link rel="preload" as="script" href="./modules/home-showcase/ui.js?v=305">
-<link rel="preload" as="script" href="./modules/guided/core.js?v=281">
-<link rel="preload" as="script" href="./modules/today/ui.js?v=309">
-<link rel="preload" as="script" href="./modules/focus-lesson/ui.js?v=306">
-<link rel="preload" as="script" href="./modules/learning-path/ui.js?v=309">
-<link rel="preload" as="script" href="./modules/dialogues/translations.js?v=177">
-<link rel="preload" as="script" href="./course-curriculum.js?v=301">
-<link rel="preload" as="script" href="./app.js?v=309">
-<link rel="preload" as="script" href="./modules/exam/exam-core.js?v=306">
-<link rel="preload" as="script" href="./modules/exam/exam11.js?v=305">
-<link rel="preload" as="script" href="./modules/exam/exam12-data.js?v=173">
-<link rel="preload" as="script" href="./modules/exam/exam12.js?v=305">
-<link rel="preload" as="script" href="./modules/diphthongs/lesson-core.js?v=87">
-<link rel="preload" as="script" href="./modules/diphthongs/widget.js?v=306">
-<link rel="preload" as="script" href="./modules/book-words/data.js?v=301">
-<link rel="preload" as="script" href="./modules/card-art/check.js?v=305.1">
+<link rel="preload" as="style" href="./modules/learning-path/style.css?v=305">
+<link rel="preload" as="style" href="./modules/rewards/style.css?v=102">
+<link rel="preload" as="style" href="./modules/companion/style.css?v=297">
+<link rel="preload" as="style" href="./modules/focused-home/style.css?v=263">
+<link rel="preload" as="style" href="./modules/home-v2/style.css?v=6">
+<link rel="preload" as="style" href="./modules/desktop-home/style.css?v=290">
+<link rel="preload" as="style" href="./modules/test-library/style.css?v=109">
+<link rel="preload" as="style" href="./modules/game-gallery/style.css?v=301">
+<link rel="preload" as="style" href="./modules/design-system/tokens.css?v=2">
+<link rel="preload" as="style" href="./modules/design-system/foundation.css?v=2">
+<link rel="preload" as="style" href="./modules/design-system/home.css?v=2">
+<link rel="preload" as="style" href="./modules/design-system/learning.css?v=298">
+<link rel="preload" as="style" href="./modules/design-system/engagement.css?v=3">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/review/srs.js?v=175">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/sync/merge.js?v=306">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/insights/core.js?v=176">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/courses/registry.js?v=306">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/learning-path/core.js?v=301">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/audio-manager/audio.js?v=305">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/course-player/ui.js?v=305">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/rewards/core.js?v=174">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/companion/ui.js?v=305">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/scenes/map.js?v=165">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/card-art/art.js?v=297">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/card-art/people.js?v=135">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/card-art/food.js?v=135">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/card-art/things.js?v=135">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/card-art/places.js?v=135">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/card-art/more-people.js?v=135">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/card-art/more-things.js?v=135">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/rewards/gifts.js?v=174">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/rewards/ui.js?v=305">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/focused-home/ui.js?v=305">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/home-v2/ui.js?v=306">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/desktop-home/ui.js?v=150">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/test-library/ui.js?v=297">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/lesson-conversation/content.js?v=292">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/lesson-conversation/engine.js?v=292">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/lesson-conversation/lessons.js?v=292">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/lesson-conversation/core.js?v=292">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/lesson-conversation/ui.js?v=306">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/ai-coach/core.js?v=301">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/ai-coach/ui.js?v=306">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/lexi/engine.js?v=301">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/lexi/lesson-help.js?v=301">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/word-builder/art.js?v=150">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/emoji/cards.js?v=146">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/emoji/variants.js?v=147">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/emoji/renderer.js?v=177">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/word-builder/game.js?v=290">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/kamer/game.js?v=306">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/learning-path/invitation.js?v=301">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/home-showcase/ui.js?v=305">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/guided/core.js?v=281">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/today/ui.js?v=309">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/focus-lesson/ui.js?v=306">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/learning-path/ui.js?v=309">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/dialogues/translations.js?v=177">
+<link rel="preload" as="script" fetchpriority="low" href="./course-curriculum.js?v=301">
+<link rel="preload" as="script" fetchpriority="low" href="./app.js?v=310">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/exam/exam-core.js?v=306">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/exam/exam11.js?v=305">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/exam/exam12-data.js?v=173">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/exam/exam12.js?v=305">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/diphthongs/lesson-core.js?v=87">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/diphthongs/widget.js?v=306">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/book-words/data.js?v=301">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/card-art/check.js?v=305.1">
 <meta name="theme-color" content="#EB6A00">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -169,8 +183,7 @@ header{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-
 .lang-select,.theme-btn,.score-pill{min-height:38px;border-radius:var(--r-sm);border:0;font-weight:800;font-size:13px}
 .lang-select option{background:#fff;color:#2A1D12}
 .lang-select{background:#FFFFFF;color:#2A1D12;padding:0 8px;box-shadow:0 var(--depth-sm) 0 rgba(120,50,0,.35);cursor:pointer}
-/* Interface language is a first-glance choice, not a hidden setting.
-   The header control stays visible on mobile, desktop, and RTL layouts. */
+/* Header language control */
 .header-language{display:flex;align-items:center;gap:6px;flex:none;max-width:100%}
 .header-language label{font-size:12px;font-weight:900;white-space:nowrap;color:#fff}
 .header-language .hl-box{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:3px;min-width:56px;min-height:44px;padding:0 8px;border:2px solid rgba(255,255,255,.85);border-radius:12px;background:#fff;color:#2A1D12;font-weight:900;font-size:13px;line-height:1;white-space:nowrap;box-shadow:0 3px 0 rgba(120,50,0,.35)}
@@ -1108,8 +1121,7 @@ button.om-chip{cursor:pointer}button.om-chip:hover{border-color:var(--role-v)}
 /* TEST-032 · Lexi chat (modules/lexi/chat.js) full screen over the app; its own styles live in a shadow root */
 .lexi-host{position:fixed;inset:0;z-index:2147483000;overflow:auto;overscroll-behavior:contain;background:#f6f2e9}.lexi-host[data-theme=dark]{background:#15241f}html.lexi-open,html.lexi-open body{overflow:hidden}
 </style>
-<!-- Release 283: a stylesheet with data-lazy … disabled is not downloaded with the first screen; LerenLazy (boot.js) switches it
-     on, at this same place in the cascade, when its screen opens. English and French lessons load the same way (LerenCourses.load). -->
+<!-- LerenLazy enables disabled styles in place to preserve cascade order. -->
 <link rel="stylesheet" href="./modules/learning-path/style.css?v=305">
 <link rel="stylesheet" href="./modules/course-player/style.css?v=5" data-lazy="course-player" disabled>
 <link rel="stylesheet" href="./modules/learning-path/invitation.css?v=1" data-lazy="invitation" disabled>
@@ -1138,9 +1150,7 @@ button.om-chip{cursor:pointer}button.om-chip:hover{border-color:var(--role-v)}
 .ai-style-row{display:flex;align-items:center;gap:8px;margin:10px 0;flex-wrap:wrap}.ai-style-row label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.9rem}.ai-style-select{max-width:100%;min-width:0;padding:7px 9px;border:1px solid var(--line,#ddd);border-radius:10px;background:var(--card,#fff);color:var(--fg,#222);font:inherit}
 </style>
 <style id="lexi-exam-b">
-/* TEST-033 · AI exam screens (A1.1 mock speaking exam, exam writing check) in the TEST-030 Concept B look: light canvas,
-   dark-green brand, Lexi's avatar beside her replies, one composer card. Only #card.lexi-b (set by aiRender / askRender
-   for exam screens, removed by gHead / setView); the exam logic and markup are unchanged. Tokens = design-lab/test-030/tokens.css. */
+/* TEST-033: Lexi exam screens only. */
 #card.lexi-b{--lb-canvas:#f6f2e9;--lb-paper:#fffdf7;--lb-ink:#173e33;--lb-muted:#516553;--lb-line:#d1dac8;--lb-control:#7b8d79;--lb-brand:#225a45;--lb-on-brand:#fffef7;--lb-soft:#e8eddd;--lb-success:#25633c;--lb-error:#9d303d;--lb-error-soft:#fcebed;--lb-avatar:#f6f2e9;background:var(--lb-paper);color:var(--lb-ink);border-color:var(--lb-line)}
 :root[data-theme="dark"] #card.lexi-b{--lb-canvas:#15241f;--lb-paper:#20352a;--lb-ink:#f1f4e7;--lb-muted:#bdccba;--lb-line:#476047;--lb-control:#8b9d86;--lb-brand:#ecb284;--lb-on-brand:#223629;--lb-soft:#304836;--lb-success:#acdeb6;--lb-error:#ffc1c9;--lb-error-soft:#4c2c34;--lb-avatar:#f6f2e9}
 #card.lexi-b .g-back,#card.lexi-b .ex-restart,#card.lexi-b .ai-tr[aria-expanded="true"]{color:var(--lb-brand)}
@@ -1235,6 +1245,7 @@ header .hdr-btn{min-width:44px;min-height:44px}main>header .hdr-stats .streak-pi
   </header>
 
   <section id="learningPath" class="learning-path" data-views="path" aria-label="Навчальний маршрут">
+    <script src="./boot.js?v=305"></script>
         <article class="seo-shell">
      <h2>Нідерландська мова українською — курси A1.1 і A1.2</h2>
      <p>lerenbe.com — безкоштовний тренажер нідерландської (фламандської) мови для україномовних початківців у Бельгії та Нідерландах. Уроки крок за кроком: вивчи слова, послухай їх і перевір себе. Як на курсах CVO та inburgering.</p>
@@ -1412,7 +1423,6 @@ header .hdr-btn{min-width:44px;min-height:44px}main>header .hdr-stats .streak-pi
 <div id="searchModal" hidden></div>
 <button type="button" id="searchBtn" hidden></button><button type="button" id="searchClose" hidden></button>
 
-<script src="./boot.js?v=305"></script>
 <script src="./modules/review/srs.js?v=175"></script>
 <script src="./modules/sync/merge.js?v=306"></script>
 <script src="./modules/insights/core.js?v=176"></script>
@@ -1459,7 +1469,7 @@ header .hdr-btn{min-width:44px;min-height:44px}main>header .hdr-stats .streak-pi
 <script src="./modules/learning-path/ui.js?v=309"></script>
 <script src="./modules/dialogues/translations.js?v=177"></script>
 <script src="./course-curriculum.js?v=301"></script>
-<script src="./app.js?v=309"></script>
+<script src="./app.js?v=310"></script>
   <div class="modes-wrapper" id="modeButtons"></div>
    <script src="./modules/exam/exam-core.js?v=306" defer></script>
 <script src="./modules/exam/exam11.js?v=305" defer></script>
