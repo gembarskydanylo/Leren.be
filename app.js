@@ -1575,12 +1575,20 @@ function progressRepair(){
  const s=LerenMerge.xpTotal(xpStored());if(s!==score){score=s;updateStats()}
  return wrote;
 }
+// 311: one tab at a time puts its writes back. When ten tabs answered the same event together, each wrote the ledger it had just read
+// over the others' and the total went down for a moment (docs/edu-001/REL-311-STABILNIST.md). Without Web Locks, or when a sleeping tab keeps the others waiting for 1.5 s: at once, as before.
+let repairAsked=false;
+function repairSoon(){
+ const L=globalThis.navigator?.locks;if(!L?.request){progressRepair();return}
+ if(repairAsked)return;repairAsked=true;
+ L.request("leren-repair",{signal:globalThis.AbortSignal?.timeout?.(1500)},()=>{repairAsked=false;progressRepair()}).catch(()=>{repairAsked=false;progressRepair()});
+}
 globalThis.addEventListener?.("storage",e=>{
  if(e.storageArea&&e.storageArea!==localStorage)return;
  if(e.key===PROGRESS_EPOCH_KEY&&e.newValue!==progressEpoch){location.reload();return} // the whole progress was replaced elsewhere
  // A removed key or a cleared storage is deliberate: nothing is written back.
  if(e.key===null||e.newValue===null)return;
- if(e.key==="leren_xp_v2"||e.key==="poly_score"||e.key==="leren_today_v1"||/^leren_path_rewards_v1(@[a-z]{2})?$/.test(e.key))progressRepair();
+ if(e.key==="leren_xp_v2"||e.key==="poly_score"||e.key==="leren_today_v1"||/^leren_path_rewards_v1(@[a-z]{2})?$/.test(e.key))repairSoon();
 });
 // A tab that was frozen or in the back/forward cache missed storage events: check once when it is shown again.
 globalThis.addEventListener?.("pageshow",e=>{if(e.persisted)progressRepair()});
@@ -5062,6 +5070,13 @@ const tradeName=id=>TRADES[id]&&TRADES[id][1+Math.max(0,["uk","en","fr","ar"].in
 const myTrade=()=>{const id=lsGet("leren_grammar_job","");return Object.hasOwn(TRADES,id)?{id,icon:TRADES[id][0],name:tradeName(id)}:null};
 let jobLink=(/[?&]beroep=([a-z]{2,12})\b/.exec(location.search)||[])[1]||"",jobOpening=false,jobFrom=""; // …/?beroep=kapper (firstVisit)
 // 309: a review is asked after 3 finished lessons / trade parts, not again for 14 days after «Later», never after one was sent.
+// 311: the learner's own trade also works without a connection. An update empties the cache, so ten seconds after the start its file and
+// pictures (0.3–0.5 MB, the worker answers from its cache when they are there) are read once, one by one; never on data saver.
+async function tradeOffline(){const own=myTrade();if(!own||targetLang!=="nl"||navigator.onLine===false||navigator.connection?.saveData||!navigator.serviceWorker?.controller||!window.LerenLazy)return false;
+ if(!await LerenLazy.script(GRAMMAR_JS.find(f=>f.includes("/jobs.js"))))return false;const file=LerenGrammarJobs.find(j=>j.id===own.id)?.file;if(!file||!await LerenLazy.script(file))return false;
+ // The file itself is read with fetch too, so that it surely goes through the worker.
+ for(const src of new Set([file,...Object.values(LerenGrammarJobsMore[own.id].pic)]))try{await (await fetch(src)).blob()}catch(e){return false}return true}
+setTimeout(()=>{tradeOffline().catch(()=>{})},1e4);
 const reviewUrl=team=>"./reviews.html?lang="+uiLang+(team?"&team=1":"")+"#write";
 function reviewInvite(root,done){const r=lsGet("leren_review_v1",null)||{},g=lsGet(GRAMMAR_KEY,null)||{};if(done+Object.keys(g.l||{}).length<3||r.done||Date.now()-(r.later||0)<12096e5)return;
  LerenLazy.script("./modules/feedback/ui.js?v=309").then(ok=>{if(ok&&root.isConnected&&!root.querySelector(".td-ask"))root.appendChild(LerenFeedback.card(uiLang))})}
@@ -6772,7 +6787,7 @@ const UPD_UI={uk:{t:"Вийшла нова версія застосунку",ve
  fr:{t:"Une nouvelle version de l’application est disponible",ver:"version",go:"Mettre à jour",done:"✓ Application mise à jour vers la version "},
  ar:{t:"يتوفر إصدار جديد من التطبيق",ver:"الإصدار",go:"تحديث",done:"✓ تم تحديث التطبيق إلى الإصدار "}};
 const updU=()=>UPD_UI[uiLang]||UPD_UI.uk;
-const RELEASE_VERSION="310";
+const RELEASE_VERSION="311";
 const RELEASE_UI={
  uk:["Що нового","Закрити","Перший екран з’являється швидше.","Форма відгуку попереджає про втрату зв’язку.","Коли інтернет повернеться, можна надіслати введений текст без перезавантаження."],
  en:["What’s new","Close","The first screen appears sooner.","The review form lets you know when you go offline.","When you reconnect, send your draft without reloading."],
