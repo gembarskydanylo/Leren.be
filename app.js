@@ -6746,12 +6746,12 @@ const UPD_UI={uk:{t:"Вийшла нова версія застосунку",ve
  fr:{t:"Une nouvelle version de l’application est disponible",ver:"version",go:"Mettre à jour",done:"✓ Application mise à jour vers la version "},
  ar:{t:"يتوفر إصدار جديد من التطبيق",ver:"الإصدار",go:"تحديث",done:"✓ تم تحديث التطبيق إلى الإصدار "}};
 const updU=()=>UPD_UI[uiLang]||UPD_UI.uk;
-const RELEASE_VERSION="309";
+const RELEASE_VERSION="310";
 const RELEASE_UI={
- uk:["Що нового","Закрити","Нові ілюстрації до 445 карток.","Оновлено «Сьогодні» й прогрес на карті.","Виправлено озвучування слів і чергу реплік у діалогах."],
- en:["What’s new","Close","New illustrations for 445 cards.","A refreshed Today screen and progress on the learning map.","Improved pronunciation and dialogue playback."],
- fr:["Nouveautés","Fermer","De nouvelles illustrations pour 445 cartes.","L’écran Aujourd’hui et le suivi de la progression ont été revus.","Prononciation et lecture des dialogues améliorées."],
- ar:["ما الجديد","إغلاق","رسوم جديدة لـ 445 بطاقة.","تحديث شاشة اليوم وعرض التقدم على خريطة التعلم.","تحسين النطق وترتيب تشغيل الحوار."]
+ uk:["Що нового","Закрити","Перший екран з’являється швидше.","Форма відгуку попереджає про втрату зв’язку.","Коли інтернет повернеться, можна надіслати введений текст без перезавантаження."],
+ en:["What’s new","Close","The first screen appears sooner.","The review form lets you know when you go offline.","When you reconnect, send your draft without reloading."],
+ fr:["Nouveautés","Fermer","Le premier écran apparaît plus vite.","Le formulaire te signale la perte de connexion.","Une fois reconnecté, tu peux envoyer ton avis sans recharger la page."],
+ ar:["ما الجديد","إغلاق","تظهر الشاشة الأولى بشكل أسرع.","ينبّهك نموذج التقييم عند انقطاع الاتصال.","يمكنك إرسال النص عند عودة الاتصال دون إعادة تحميل الصفحة."]
 };
 // The running build, not the previous notes revision, determines what this device has seen.
 function announceRelease(){

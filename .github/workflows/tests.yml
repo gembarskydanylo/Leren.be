@@ -77,6 +77,7 @@ jobs:
           - {release: '305', prev: 3a709bb835cf3edb3f1c75ba276283f42348c20c}
           - {release: '306', prev: 8abc80c22e18813a8fccd2c5d5030137b196e161}
           - {release: '307', prev: b1954f92f216cbea7582fe858505519850284822}
+          - {release: '309', prev: 405b913d6c7f98fe6bce09487c07e267189b2a03}
     steps: *setup
   firestore:
     runs-on: ubuntu-latest

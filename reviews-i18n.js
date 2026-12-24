@@ -12,7 +12,7 @@ const copy={
   "readTitle": "Що кажуть учні",
   "loading": "Завантажуємо відгуки…",
   "empty": "Поки що тут порожньо. Твій відгук може бути першим.",
-  "loadError": "Не вдалося завантажити відгуки. Перевір з’єднання та онови сторінку.", "needNet": "Щоб надіслати відгук, потрібен інтернет. Онови сторінку, коли з’явиться зв’язок.",
+  "offline": "Немає інтернету. Залиш сторінку відкритою, доки зв’язок не відновиться.", "loadError": "Не вдалося завантажити відгуки. Перевір з’єднання та онови сторінку.", "needNet": "Щоб надіслати відгук, потрібен інтернет. Онови сторінку, коли з’явиться зв’язок.",
   "yourVoice": "Твій голос",
   "writeTitle": "Одне речення теж рахується",
   "writeIntro": "Яка фраза вже стала тобі в пригоді? Чого бракує? Пошта й реєстрація не потрібні.",
@@ -64,7 +64,7 @@ const copy={
   "readTitle": "What learners say",
   "loading": "Loading reviews…",
   "empty": "Nothing here yet. Yours could be the first review.",
-  "loadError": "Could not load reviews. Check your connection and refresh.", "needNet": "You need an internet connection to send a review. Refresh the page when you are online.",
+  "offline": "You’re offline. Keep this page open until you reconnect.", "loadError": "Could not load reviews. Check your connection and refresh.", "needNet": "You need an internet connection to send a review. Refresh the page when you are online.",
   "yourVoice": "Your voice",
   "writeTitle": "One sentence is enough",
   "writeIntro": "Which phrase has already helped you? What is missing? No email or registration is needed.",
@@ -116,7 +116,7 @@ const copy={
   "readTitle": "Ce qu’en disent les apprenants",
   "loading": "Chargement des avis…",
   "empty": "Rien pour le moment. Ton avis peut être le premier.",
-  "loadError": "Impossible de charger les avis. Vérifie ta connexion.", "needNet": "Il faut une connexion internet pour envoyer un avis. Actualise la page quand tu es en ligne.",
+  "offline": "Tu es hors ligne. Garde cette page ouverte jusqu’au retour de la connexion.", "loadError": "Impossible de charger les avis. Vérifie ta connexion.", "needNet": "Il faut une connexion internet pour envoyer un avis. Actualise la page quand tu es en ligne.",
   "yourVoice": "À toi de parler",
   "writeTitle": "Une seule phrase suffit",
   "writeIntro": "Quelle phrase t’a déjà servi ? Qu’est-ce qui manque ? Ni e-mail ni inscription.",
@@ -168,7 +168,7 @@ const copy={
   "readTitle": "ماذا يقول المتعلمون",
   "loading": "جارٍ تحميل الآراء…",
   "empty": "لا شيء هنا بعد. قد يكون رأيك الأول.",
-  "loadError": "تعذر تحميل الآراء. تحقق من اتصال الإنترنت.", "needNet": "تحتاج إلى الإنترنت لإرسال رأيك. حدّث الصفحة عند عودة الاتصال.",
+  "offline": "لا يوجد اتصال بالإنترنت. أبقِ الصفحة مفتوحة حتى يعود الاتصال.", "loadError": "تعذر تحميل الآراء. تحقق من اتصال الإنترنت.", "needNet": "تحتاج إلى الإنترنت لإرسال رأيك. حدّث الصفحة عند عودة الاتصال.",
   "yourVoice": "رأيك مهم",
   "writeTitle": "جملة واحدة تكفي",
   "writeIntro": "أي عبارة أفادتك حتى الآن؟ ما الذي ينقص؟ لا حاجة إلى بريد أو تسجيل.",
@@ -227,5 +227,17 @@ apply();
 // Firebase could not be loaded (offline, blocked): say so, and offer no button that does nothing.
 function down(){if(api.ready)return;$('listStatus').textContent=copy[lang].loadError;$('listStatus').hidden=false;$('formStatus').textContent=copy[lang].needNet;document.querySelector('.hero-cta').hidden=true}
 addEventListener('error',e=>{if(/\/reviews\.js/.test(e.target?.src||''))down()},true);setTimeout(down,12000);
-api.up=()=>{api.ready=true;$('formStatus').textContent='';document.querySelector('.hero-cta').hidden=false;$('submitReview').disabled=false};
+let sending=false;
+function refreshSend(){
+ const offline=!navigator.onLine, notice=$('connectionStatus'),button=$('submitReview');
+ notice.hidden=!offline;
+ notice.textContent=offline?copy[lang].offline:'';
+ button.disabled=!api.ready||offline||sending;
+ button.textContent=copy[lang][sending?'sending':'send'];
+}
+api.setSending=value=>{sending=value;refreshSend()};
+api.up=()=>{api.ready=true;$('formStatus').textContent='';document.querySelector('.hero-cta').hidden=false;refreshSend()};
+api.onChange(refreshSend);
+for(const event of ['offline','online','pageshow'])addEventListener(event,refreshSend);
+refreshSend();
 })();
