@@ -23,7 +23,12 @@ const headScripts=head.match(/<script[^>]*>/g);assert.deepEqual([...headScripts]
 // HTML page or template uses on*="…" handlers or javascript: URLs.
 const real=fs.readFileSync('index.html','utf8');
 for(const t of real.match(/<script\b[^>]*>/g))assert(/\bsrc=/.test(t)||/type="application\/ld\+json"/.test(t),'inline script: '+t);
-assert(/<script src="\.\/boot\.js\?v=\d+"><\/script>\n<script src="\.\/modules\/review\/srs\.js/.test(real),'boot.js (error reports) loads before every other script');
+// 310: the static home page now sits between boot and srs. Check execution order, including intervening scripts.
+const startupTags=real.match(/<script\b[^>]*>/gi).filter(tag=>!/^<script type="application\/ld\+json">$/.test(tag));
+assert.match(startupTags[0],/^<script src="\.\/splash\.js\?v=\d+">$/);
+assert.match(startupTags[1],/^<script src="\.\/boot\.js\?v=\d+">$/, 'synchronous boot before all app modules');
+assert.match(startupTags[2],/^<script src="\.\/modules\/review\/srs\.js\?v=\d+">$/, 'srs is the first module');
+assert.equal(startupTags.filter(tag=>tag.includes('/boot.js?')).length,1,'boot executes exactly once');
 for(const f of ['index.html','app.js','privacy.html','modules/clock/widget.html','modules/diphthongs/widget.html'])assert(!/\son[a-z]+=["']|javascript:/i.test(read(f)),f+': inline handler');
 // The modules still load before the main script, in the same order as before.
 const order=[...html.matchAll(/<script src="\.\/(modules\/[^"?]+|course-curriculum\.js)\?v=\d+"( defer)?><\/script>/g)].map(m=>m[1]);
