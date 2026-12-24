@@ -260,7 +260,7 @@
     stats:{week:stats.week,streak:stats.streak,min:stats.min,goal:stats.goal,pct:cs.total?Math.round(cs.done/cs.total*100):0,course:model.course},
     lexi:{available:bridge.lexiAvailable?.()!==false,onOpen:()=>bridge.chat?.()},
     ask:G.askName(store,bridge.existing?.())?{onSave:(n,ai)=>{G.setName(store,n,ai);G.saveProfile(store,{namePrompt:'done'});render()},onLater:()=>{G.saveProfile(store,{namePrompt:'later'});render()}}:null,
-    onStart:()=>{if(placing){go('placement');return}guidedStart()},onLearn:()=>bridge.learn?bridge.learn():openMap()});tradeCard();
+    onStart:()=>{if(placing){go('placement');return}guidedStart()},onLearn:()=>bridge.learn?bridge.learn():openMap()});tradeCard();if(!placing)bridge.invite?.(root,Object.keys(model.state.completed).length);
   }
   // «Start learning»: resume today's unfinished session, or plan a new one (a finished one is extended the same day).
   function guidedStart(){
