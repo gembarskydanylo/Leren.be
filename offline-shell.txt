@@ -6,7 +6,7 @@
 <!-- Prioritize startup styles and keep the remaining scripts parallel. -->
 <link rel="preload" as="image" href="./img/home/hero-cat-v196-512.webp" fetchpriority="high">
 <link rel="preload" as="script" href="./splash.js?v=305">
-<link rel="preload" as="script" href="./boot.js?v=305">
+<link rel="preload" as="script" href="./boot.js?v=311">
 <link rel="preload" as="style" href="./modules/learning-path/style.css?v=305">
 <link rel="preload" as="style" href="./modules/rewards/style.css?v=102">
 <link rel="preload" as="style" href="./modules/companion/style.css?v=297">
@@ -1246,7 +1246,7 @@ header .hdr-btn{min-width:44px;min-height:44px}main>header .hdr-stats .streak-pi
   </header>
 
   <section id="learningPath" class="learning-path" data-views="path" aria-label="Навчальний маршрут">
-    <script src="./boot.js?v=305"></script>
+    <script src="./boot.js?v=311"></script>
         <article class="seo-shell">
      <h2>Нідерландська мова українською — курси A1.1 і A1.2</h2>
      <p>lerenbe.com — безкоштовний тренажер нідерландської (фламандської) мови для україномовних початківців у Бельгії та Нідерландах. Уроки крок за кроком: вивчи слова, послухай їх і перевір себе. Як на курсах CVO та inburgering.</p>
