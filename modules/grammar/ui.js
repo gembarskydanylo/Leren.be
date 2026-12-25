@@ -122,9 +122,11 @@
   document.body.appendChild(stage);inert.forEach(n=>{n.inert=true});document.documentElement.classList.add('gc-open');
   globalThis.LerenLazy?.gate(stage,'grammar');
   const me=live={stage,inert,opener,pushed:false,closing:false,then:null,bridge,back:null,pop:null};
-  try{history.pushState({gram:1},'');me.pushed=true}catch{}
+  // five entries {gram:1}…{gram:5}, filled up at every tap: Chrome skips entries that are added without one, so none can be added after a Back
+  const at=()=>{try{return history.state?.gram||0}catch{return 0}},stock=()=>{if(live===me&&!me.closing)try{for(let i=at()+1;i<=5;i++)history.pushState({gram:i},'');me.pushed=true}catch{}};
+  stock();stage.addEventListener('click',e=>{if(e.isTrusted)setTimeout(stock,0)},true);
   const goBack=()=>{if(me.back)me.back();else close()};
-  me.pop=()=>{if(me.closing||!me.back){shut(me);return}try{history.pushState({gram:1},'')}catch{}goBack()};
+  me.pop=()=>{const n=at();if(me.closing||!me.back){shut(me);if(n&&!me.closing)history.go(-n);return}goBack()};
   addEventListener('popstate',me.pop);
   me.esc=e=>{if(e.key==='Escape'&&!e.defaultPrevented){e.stopPropagation();goBack()}};addEventListener('keydown',me.esc,true);
   bBack.onclick=goBack;bX.onclick=()=>me.guard?me.guard(()=>close()):close();
@@ -396,6 +398,6 @@
   me.stage.remove();me.inert.forEach(n=>{n.inert=false});document.documentElement.classList.remove('gc-open');stage=null;live=null;try{me.opener?.isConnected&&me.opener.focus({preventScroll:true})}catch{}
   me.bridge.closed?.();if(me.then)setTimeout(me.then,0)}
  function close(now){const me=live;if(!me||me.closing)return;me.closing=true;
-  if(!now&&me.pushed&&history.state&&history.state.gram){history.back();setTimeout(()=>shut(me),400)}else shut(me)}
+  if(!now&&me.pushed&&history.state&&history.state.gram){history.go(-history.state.gram);setTimeout(()=>shut(me),400)}else shut(me)}
  globalThis.LerenGrammar={open,close,INDEX,KEY};
 })();

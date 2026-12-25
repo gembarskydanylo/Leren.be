@@ -15,10 +15,15 @@
  function fileFor(value) {
   const key=strip(value),f=exact[key]||exact[value];return f?f+".png":null;
  }
+ // The emoji of the device: when we have no picture for it, or its picture cannot be loaded (offline, never seen before).
+ function plain(value, className, decorative) {
+  const s=document.createElement('span');s.className=className+' is-text';s.dataset.noLocalEmoji='';s.textContent=value;if(decorative)s.setAttribute('aria-hidden','true');else{s.setAttribute('role','img');s.setAttribute('aria-label',value)}return s;
+ }
  function make(value, className='lbe-emoji', decorative=true) {
-  // No pack match: our drawing for this emoji if there is one, else the neutral book (never a random cat).
+  // No pack match: our drawing for this emoji if there is one, else the emoji itself (a gear was shown as a blue book).
   const A=globalThis.LerenCardArt?.A||{},file=fileFor(value),art=!file&&(A[value]||A[strip(value)]||A[strip(value)+'\uFE0F']);
-  const img=document.createElement('img');img.className=className;img.src=file?assetBase+file:art?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(art.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ')):assetBase+'animal-11.png';// The picture stands for the emoji: alt keeps the character (copy & paste, text readers, image-off). Next to words that
+  if(!file&&!art)return plain(value,className,decorative);
+  const img=document.createElement('img');img.onerror=()=>img.replaceWith(plain(img.alt||value,img.className,img.hasAttribute('aria-hidden')));img.className=className;img.src=file?assetBase+file:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(art.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '));// The picture stands for the emoji: alt keeps the character (copy & paste, text readers, image-off). Next to words that
   // already say it ("🎧 Послухати") screen readers skip it; on its own it is read like the emoji would be.
   img.alt=value;if(decorative)img.setAttribute('aria-hidden','true');else img.setAttribute('role','img');img.decoding='async';return img;
  }

@@ -6133,7 +6133,7 @@ const aiMsgs=msgs=>msgs.slice(-12).map(m=>({role:m.role,content:m.alts&&m.alts.l
 function aiConsent(title,go,ask){
  if(lsGet("leren_ai_consent18",false))return true; // AI chat is for adults: consent includes 18+
  {const g=aiU(),card=gHead("ai",title,"");const h=el("div","st-head");const av=el("div","st-av");av.innerHTML=lexiAv();h.append(av,el("div","st-say",ask&&g.askIntro?g.askIntro:g.intro));card.appendChild(h);
-  const box=el("div","ai-consent");box.append(el("h3","",g.consentT),el("p","",g.consent));const age=el("label","ai-age");const cb=el("input");cb.type="checkbox";cb.name="adult";age.append(cb,el("span","",g.adult));box.appendChild(age);const ok=el("button","btn primary",g.agree);ok.disabled=true;cb.onchange=()=>{ok.disabled=!cb.checked};ok.onclick=()=>{if(!cb.checked)return;lsSet("leren_ai_consent18",true);go()};box.appendChild(ok);card.appendChild(box);return false}
+  const box=el("div","ai-consent");const pr=el("a","","Privacy");pr.href="./privacy.html";box.append(el("h3","",g.consentT),el("p","",g.consent),pr);const age=el("label","ai-age");const cb=el("input");cb.type="checkbox";cb.name="adult";age.append(cb,el("span","",g.adult));box.appendChild(age);const ok=el("button","btn primary",g.agree);ok.disabled=true;cb.onchange=()=>{ok.disabled=!cb.checked};ok.onclick=()=>{if(!cb.checked)return;lsSet("leren_ai_consent18",true);go()};box.appendChild(ok);card.appendChild(box);return false}
 }
 function aiStart(scene,scenario){ // TEST-032: conversations open the Lexi chat; the A1.1 mock speaking exam keeps its own screen
  if(!(scene&&scene.id==="exam11"))return lexiOpen(scene?"roleplay":scenario||"free",scene?{scene:scene.id}:{});
@@ -6789,10 +6789,10 @@ const UPD_UI={uk:{t:"Вийшла нова версія застосунку",ve
 const updU=()=>UPD_UI[uiLang]||UPD_UI.uk;
 const RELEASE_VERSION="311";
 const RELEASE_UI={
- uk:["Що нового","Закрити","Перший екран з’являється швидше.","Форма відгуку попереджає про втрату зв’язку.","Коли інтернет повернеться, можна надіслати введений текст без перезавантаження."],
- en:["What’s new","Close","The first screen appears sooner.","The review form lets you know when you go offline.","When you reconnect, send your draft without reloading."],
- fr:["Nouveautés","Fermer","Le premier écran apparaît plus vite.","Le formulaire te signale la perte de connexion.","Une fois reconnecté, tu peux envoyer ton avis sans recharger la page."],
- ar:["ما الجديد","إغلاق","تظهر الشاشة الأولى بشكل أسرع.","ينبّهك نموذج التقييم عند انقطاع الاتصال.","يمكنك إرسال النص عند عودة الاتصال دون إعادة تحميل الصفحة."]
+ uk:["Що нового","Закрити","«Назад» повертає на крок назад, а не закриває додаток.","Обрана професія працює без інтернету.","У професіях виправлено фрази, пояснення й картинки."],
+ en:["What’s new","Close","Back goes one step back instead of closing the app.","Your chosen profession works offline.","Better phrases, explanations and pictures for professions."],
+ fr:["Nouveautés","Fermer","« Retour » revient d’un écran au lieu de fermer l’appli.","Le métier choisi fonctionne sans connexion.","Phrases, explications et images des métiers corrigées."],
+ ar:["ما الجديد","إغلاق","زر الرجوع يعود خطوة واحدة ولا يغلق التطبيق.","تعمل المهنة التي اخترتها دون إنترنت.","تصحيح العبارات والشروحات والصور في المهن."]
 };
 // The running build, not the previous notes revision, determines what this device has seen.
 function announceRelease(){
@@ -6896,10 +6896,10 @@ const TOUR_STEPS=[
   fr:["Bienvenue sur lerenbe.com ! 👋","Un entraîneur de néerlandais A1, comme aux cours CVO et inburgering. En une minute, je te fais visiter. Tu peux rouvrir ce guide à tout moment : ⚙ Réglages → « Guide »."],
   ar:["مرحبًا بك في lerenbe.com! 👋","مدرّب للغة الهولندية بمستوى A1، مثل دروس CVO والاندماج. خلال دقيقة سأعرّفك على التطبيق. يمكنك فتح هذا الشرح مجددًا: ⚙ الإعدادات ← «الشرح»."]},
  {id:"topic",at:["#topicBar"],
-  uk:["Тема уроку","Тут видно рівень і тему, яку ти зараз вчиш. Натисни «Змінити», щоб вибрати рівень (A1.1, A1.2), розділ і тему. A1.2 відкривається за 1000 балів або тестом на рівень."],
-  en:["Lesson topic","This shows your level and the topic you are studying. Tap “Change” to pick a level (A1.1, A1.2), a section and a topic. A1.2 unlocks at 1000 points or with the level test."],
-  fr:["Thème de la leçon","Ici, ton niveau et le thème en cours. Touche « Changer » pour choisir un niveau (A1.1, A1.2), une rubrique et un thème. A1.2 s'ouvre à 1000 points ou avec le test de niveau."],
-  ar:["موضوع الدرس","هنا يظهر مستواك والموضوع الذي تدرسه. اضغط «تغيير» لاختيار المستوى (A1.1، A1.2) والقسم والموضوع. يُفتح A1.2 عند 1000 نقطة أو باختبار المستوى."]},
+  uk:["Тема уроку","Тут видно рівень і тему, яку ти зараз вчиш. Натисни «Змінити», щоб вибрати рівень (A1.1, A1.2, A2), розділ і тему."],
+  en:["Lesson topic","This shows your level and the topic you are studying. Tap “Change” to pick a level (A1.1, A1.2, A2), a section and a topic."],
+  fr:["Thème de la leçon","Ici, ton niveau et le thème en cours. Touche « Changer » pour choisir un niveau (A1.1, A1.2, A2), une rubrique et un thème."],
+  ar:["موضوع الدرس","هنا يظهر مستواك والموضوع الذي تدرسه. اضغط «تغيير» لاختيار المستوى (A1.1، A1.2، A2) والقسم والموضوع."]},
  {id:"modes",at:["#lessonModes"],
   uk:["Як вчити тему","<b>Вчити</b> — нове слово з прикладом · <b>Тест</b> — вибери переклад · <b>Слухати</b> — почуй і вибери значення · <b>Речення</b> — склади речення з карток · <b>Повтор</b> — слова, у яких ти помилявся."],
   en:["How to practise","<b>Study</b> — a new word with an example · <b>Quiz</b> — pick the translation · <b>Listen</b> — hear it and pick the meaning · <b>Build</b> — make a sentence from cards · <b>Review</b> — words you got wrong."],
@@ -6911,10 +6911,10 @@ const TOUR_STEPS=[
   fr:["L'exercice","Ici, la question et les réponses. « 🔊 Encore » relit le mot. Après ta réponse, tu vois une explication et le bouton « Suivant »."],
   ar:["التمرين","هنا السؤال وخيارات الإجابة. زر «🔊 مرة أخرى» ينطق الكلمة من جديد. بعد الإجابة يظهر شرح وزر «التالي»."]},
  {id:"dock",at:["#modeButtons"],
-  uk:["П’ять розділів","<b>Урок</b> — навчання за темами · <b>Ігри</b> — діалоги, говоріння, бліц, Memory, диктант · <b>Toets</b> — міні-іспити, як на курсі · <b>Словник</b> — знайди будь-яке слово й послухай його · <b>Прогрес</b> — бали, серія днів, результати іспитів."],
-  en:["Five sections","<b>Lesson</b> — learn by topic · <b>Games</b> — dialogues, speaking, blitz, memory, dictation · <b>Toets</b> — mini exams like in class · <b>Dictionary</b> — look up any word and hear it · <b>Progress</b> — points, streak and exam results."],
-  fr:["Cinq rubriques","<b>Leçon</b> — apprendre par thème · <b>Jeux</b> — dialogues, oral, blitz, memory, dictée · <b>Toets</b> — mini-examens comme en classe · <b>Dico</b> — cherche un mot et écoute-le · <b>Progrès</b> — points, série et résultats."],
-  ar:["خمسة أقسام","<b>الدرس</b> — التعلّم حسب الموضوع · <b>ألعاب</b> — حوارات ونطق وتحدٍّ وذاكرة وإملاء · <b>Toets</b> — امتحانات قصيرة كما في الصف · <b>القاموس</b> — ابحث عن كلمة واستمع إليها · <b>التقدّم</b> — النقاط والسلسلة والنتائج."]},
+  uk:["П’ять розділів","<b>Сьогодні</b> — що робити зараз · <b>Навчання</b> — усі теми, граматика й професії · <b>Lexi</b> — розмова й запитання · <b>Ігри</b> — діалоги, говоріння, бліц · <b>Ще</b> — словник, тести, прогрес, вільна практика."],
+  en:["Five sections","<b>Today</b> — what to do now · <b>Learn</b> — all topics, grammar and professions · <b>Lexi</b> — conversation and questions · <b>Games</b> — dialogues, speaking, blitz · <b>More</b> — dictionary, tests, progress, free practice."],
+  fr:["Cinq rubriques","<b>Aujourd’hui</b> — quoi faire maintenant · <b>Apprendre</b> — thèmes, grammaire et métiers · <b>Lexi</b> — conversation et questions · <b>Jeux</b> — dialogues, oral, blitz · <b>Plus</b> — dico, tests, progrès, pratique libre."],
+  ar:["خمسة أقسام","<b>اليوم</b> — ماذا تفعل الآن · <b>التعلّم</b> — كل المواضيع والقواعد والمهن · <b>Lexi</b> — محادثة وأسئلة · <b>الألعاب</b> — حوارات ونطق وتحدٍّ · <b>المزيد</b> — القاموس والاختبارات والتقدّم والتدريب الحر."]},
  {id:"stats",at:["#streakPill","#score"],
   uk:["🔥 Серія і ⭐ бали","🔥 — скільки днів поспіль ти виконуєш ціль дня. ⭐ — твої бали: нове або забуте слово дає 10, вже добре відоме — 2. Натисни на 🔥, щоб відкрити прогрес."],
   en:["🔥 Streak and ⭐ points","🔥 is how many days in a row you've reached your daily goal. ⭐ are your points: a new or forgotten word gives 10, a well-known one gives 2. Tap 🔥 to open your progress."],
@@ -6927,19 +6927,19 @@ const TOUR_STEPS=[
   ar:["⚙ الإعدادات","هنا تختار اللغة التي تتعلّمها (🇧🇪 BE — الهولندية كما في بلجيكا) ولغة الشرح والصوت والنطق التلقائي والوضع الداكن وهدف اليوم وهذا الشرح."]},
  {id:"voice",at:["#settingsBtn"],actions:["pickVoice","sample"],
   uk:["🎙 Хто озвучує слова",
-   "Слова читає не записаний диктор, а голос, вбудований у твій телефон чи комп’ютер. Тому на різних пристроях звучання різне.",
+   "Багато слів і речень записано бельгійськими голосами. Решту читає голос твого телефону чи комп’ютера, тому на різних пристроях він звучить по-різному.",
    "⚙ Налаштування → «Голос озвучення» → «Вибрати». Обери голос з позначкою <b>nl-BE</b> (бельгійський) або <b>nl-NL</b> (нідерландський) і натисни «▶ Прослухати зразок». Вибір збережеться.",
    "Немає нідерландського голосу? <b>Android:</b> Налаштування → Спеціальні можливості → Синтез мовлення → Встановити голосові дані → Nederlands. <b>iPhone:</b> Параметри → Доступність → Усний вміст → Голоси → Nederlands."],
   en:["🎙 Who reads the words",
-   "The words are not read by a recorded speaker but by the voice built into your phone or computer. That's why it sounds different on every device.",
+   "Many words and sentences are recorded in Belgian voices. The rest is read by the voice of your phone or computer, which sounds different on every device.",
    "⚙ Settings → “Speech voice” → “Choose”. Pick a voice marked <b>nl-BE</b> (Belgian) or <b>nl-NL</b> (Netherlands) and press “▶ Play sample”. Your choice is saved.",
    "No Dutch voice? <b>Android:</b> Settings → Accessibility → Text-to-speech → Install voice data → Nederlands. <b>iPhone:</b> Settings → Accessibility → Spoken Content → Voices → Dutch."],
   fr:["🎙 Qui lit les mots",
-   "Les mots ne sont pas lus par un enregistrement, mais par la voix intégrée à ton téléphone ou ordinateur. Le son change donc d'un appareil à l'autre.",
+   "Beaucoup de mots et de phrases sont enregistrés avec des voix belges. Le reste est lu par la voix de ton téléphone ou ordinateur, différente d'un appareil à l'autre.",
    "⚙ Réglages → « Voix » → « Choisir ». Prends une voix marquée <b>nl-BE</b> (belge) ou <b>nl-NL</b> (Pays-Bas) et appuie sur « ▶ Écouter un exemple ». Ton choix est enregistré.",
    "Pas de voix néerlandaise ? <b>Android :</b> Paramètres → Accessibilité → Synthèse vocale → Installer les données vocales → Nederlands. <b>iPhone :</b> Réglages → Accessibilité → Contenu énoncé → Voix → Néerlandais."],
   ar:["🎙 من يقرأ الكلمات",
-   "لا يقرأ الكلمات قارئ مسجَّل، بل الصوت المدمج في هاتفك أو حاسوبك، لذلك يختلف الصوت من جهاز لآخر.",
+   "كثير من الكلمات والجمل مسجَّل بأصوات بلجيكية. والباقي يقرؤه صوت هاتفك أو حاسوبك، لذلك يختلف من جهاز لآخر.",
    "⚙ الإعدادات ← «صوت النطق» ← «اختيار». اختر صوتًا مكتوبًا عليه <b>nl-BE</b> (بلجيكي) أو <b>nl-NL</b> (هولندي) ثم اضغط «▶ استمع إلى عيّنة». سيُحفظ اختيارك.",
    "لا يوجد صوت هولندي؟ <b>أندرويد:</b> الإعدادات ← إمكانية الوصول ← تحويل النص إلى كلام ← تثبيت بيانات الصوت ← Nederlands. <b>آيفون:</b> الإعدادات ← تسهيلات الاستخدام ← المحتوى المنطوق ← الأصوات ← الهولندية."]},
  {id:"auto",at:["#settingsBtn"],actions:["auto"],
