@@ -81,7 +81,7 @@ def pillow(loc,c,s=(1.5,1.0,.42),rot=(0,0,0),b=.25):
         for i in range(n):
             for j in range(n): k=o+i*(n+1)+j; g=(k,k+n+1,k+n+2,k+1); f.append(g if q==0 else g[::-1])
     return fin(mesh(v,f),M(c,.85,0,0,bump=b,scale=5),loc,rot,sub=1)
-def kussen(): pillow((0,0,0),'#F4F7FB',(1.55,1.0,.5),(14,0,0)); pillow((.1,.35,-.62),'#A9CBF5',(1.6,1.05,.42),(6,0,8)); return dict(az=24,el=26)
+def kussen(): pillow((0,0,0),'#7FB2F0',(1.5,1.15,.62),(62,0,-6)); pillow((-.25,-.62,-.42),'#FFFFFF',(1.35,.95,.55),(48,0,8)); return dict(az=20,el=20)
 def deken():
     c=M('#D9534F',.95,0,0,bump=.7,scale=35); l=M('#F6D7A8',.95,0,0,bump=.7,scale=35)
     for i in range(4): z=-.62+i*.36; box((2.5-i*.05,1.7,.32),(0,0,z),c,bev=.15,seg=8); cyl(.17,2.45-i*.05,(0,-.78,z),c,(0,90,0),bev=.05); [box((.16,1.95,.335),(x,-.02,z),l,bev=.15,seg=8) for x in(-.7,.7)]

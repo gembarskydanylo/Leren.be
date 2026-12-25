@@ -5061,7 +5061,7 @@ function afvalStart(){
 }
 // --- 15. EDU-001 «Leercentrum»: grammar, sentence builder, verbs, listening, day plan (modules/grammar). Nothing of it is on the
 // first screen: scripts and styles load when it is opened, the Service Worker keeps them for offline. Dutch course only.
-const GRAMMAR_JS=["./modules/smart/engine.js?v=306","./modules/grammar/core.js?v=307","./modules/grammar/notes.js?v=307","./modules/grammar/lessons.js?v=307","./modules/grammar/verbs.js?v=306","./modules/grammar/talk.js?v=306","./modules/grammar/jobs.js?v=309","./modules/grammar/ui.js?v=309"];
+const GRAMMAR_JS=["./modules/smart/engine.js?v=306","./modules/grammar/core.js?v=307","./modules/grammar/notes.js?v=311","./modules/grammar/lessons.js?v=307","./modules/grammar/verbs.js?v=306","./modules/grammar/talk.js?v=311","./modules/grammar/jobs.js?v=311","./modules/grammar/ui.js?v=311"];
 const GRAMMAR_FAIL={uk:"Навчальний центр не вдалося завантажити. Перевір інтернет і спробуй ще раз.",en:"The learning centre could not load. Check your connection and try again.",fr:"Le centre d’apprentissage n’a pas pu se charger. Vérifie ta connexion et réessaie.",ar:"تعذّر تحميل مركز التعلّم. تحقّق من الاتصال وحاول مرة أخرى."};
 const GRAMMAR_KEY="leren_grammar_v1";
 // EDU-003: the trades by name [icon, uk, en, fr, ar] for the first-run setup and the cards on Today / Learn (jobs.js itself loads on demand).

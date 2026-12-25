@@ -13,6 +13,8 @@
   end:['«{0}» стоїть у самому кінці речення.','“{0}” goes to the very end of the sentence.','« {0} » va tout à la fin de la phrase.','«{0}» يأتي في آخر الجملة.'],
   nietpos:['Niet стоїть після часу, але перед місцем, напрямком і прикметником: «Ik ben vandaag niet ziek».','Niet comes after the time, but before a place, a direction or an adjective: “Ik ben vandaag niet ziek”.','Niet vient après le temps, mais avant un lieu, une direction ou un adjectif : « Ik ben vandaag niet ziek ».','تأتي niet بعد الزمن وقبل المكان أو الاتجاه أو الصفة: «Ik ben vandaag niet ziek».'],
   nietend:['Тут niet заперечує всю дію, тому стоїть у кінці.','Here niet negates the whole action, so it goes at the end.','Ici, niet nie toute l’action : il va à la fin.','هنا تنفي niet الفعل كله، لذلك تأتي في النهاية.'],
+  orderq:['Усі слова правильні, але порядок інший. У запитанні спершу дієслово або питальне слово, а потім — хто.','The words are right, the order is not. In a question the verb or the question word comes first, then who.','Les mots sont justes, pas l’ordre. Dans une question : d’abord le verbe ou le mot interrogatif, puis qui.','الكلمات صحيحة لكن الترتيب مختلف. في السؤال يأتي الفعل أو كلمة الاستفهام أولًا ثم الفاعل.'],
+  model:['Усі слова правильні, але порядок інший. Порівняй зі зразком.','The words are right, the order is not. Compare it with the example.','Les mots sont justes, pas l’ordre. Compare avec le modèle.','الكلمات صحيحة لكن الترتيب مختلف. قارن مع النموذج.'],
   order:['Усі слова правильні, але порядок інший. Звичний порядок: хто — дієслово — коли — що — де.','The words are right, the order is not. Usual order: who — verb — when — what — where.','Les mots sont justes, pas l’ordre. Ordre habituel : qui — verbe — quand — quoi — où.','الكلمات صحيحة لكن الترتيب مختلف. الترتيب المعتاد: من — الفعل — متى — ماذا — أين.'],
   open:['«{0}» стоїть на початку, а після нього йде звичайне речення.','“{0}” stands at the beginning, then a normal sentence follows.','« {0} » vient au début, puis une phrase normale.','«{0}» تأتي في البداية ثم جملة عادية.'],
   short:['Використай усі слова.','Use all the words.','Utilise tous les mots.','استعمل كل الكلمات.'],
@@ -70,6 +72,6 @@
   hear:['Послухай ще раз повільно й зверни увагу на «{0}».','Listen again slowly and pay attention to “{0}”.','Réécoute lentement et fais attention à « {0} ».','استمع مرة أخرى ببطء وانتبه إلى «{0}».'],
   past:['Минулий час (imperfectum) дієслова {1}: «{0}».','Past tense (imperfectum) of {1}: “{0}”.','Imparfait (imperfectum) de {1} : « {0} ».','الماضي (imperfectum) من {1}: «{0}».'],
   perf:['Завершений минулий час (perfectum) дієслова {1}: «{0}».','Perfect tense (perfectum) of {1}: “{0}”.','Passé composé (perfectum) de {1} : « {0} ».','الماضي التام (perfectum) من {1}: «{0}».'],
-  noun:['У книжному правопису слово пишеться так: «{0}».','The correct spelling is “{0}”.','L’orthographe correcte est « {0} ».','الكتابة الصحيحة هي «{0}».']
+  noun:['У книжному правописі слово пишеться так: «{0}».','The correct spelling is “{0}”.','L’orthographe correcte est « {0} ».','الكتابة الصحيحة هي «{0}».']
  };
 })();
