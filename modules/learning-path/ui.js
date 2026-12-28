@@ -362,7 +362,7 @@
    if(model.mistakes().length)b(L.mistakes,()=>{model.beginReview();go('lesson')},'mistakes');
    root.appendChild(row);
    if(bridge.grammar){ // EDU-001: the learning centre (grammar, sentences, verbs) right after the learn actions
-    const G={uk:['Граматика й речення','13 уроків, конструктор речень, 23 дієслова'],en:['Grammar and sentences','13 lessons, a sentence builder, 23 verbs'],fr:['Grammaire et phrases','13 leçons, construction de phrases, 23 verbes'],ar:['القواعد والجمل','13 درسًا، تكوين الجمل، 23 فعلًا']}[lang],c=button('',()=>{bridge.stop();bridge.grammar()}),x=node('span');
+    const G={uk:['Граматика й речення','16 уроків, конструктор речень, 23 дієслова'],en:['Grammar and sentences','16 lessons, a sentence builder, 23 verbs'],fr:['Grammaire et phrases','16 leçons, construction de phrases, 23 verbes'],ar:['القواعد والجمل','16 درسًا، تكوين الجمل، 23 فعلًا']}[lang],c=button('',()=>{bridge.stop();bridge.grammar()}),x=node('span');
     c.className='lp-grammar';c.dataset.learn='grammar';const i=node('span','lp-grammar-ic','🧩');i.setAttribute('aria-hidden','true');x.append(node('strong','',G[0]),node('small','',G[1]));c.append(i,x);root.appendChild(c);tradeCard()}
   }
   // EDU-003 «Nederlands voor je werk»: «Професії» on Today and Learn for everyone: the learner’s own trade, or the list to choose from

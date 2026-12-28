@@ -43,9 +43,9 @@
 | 15 | Aanwijzende voornaamwoorden | A1.2 | ⬜ урок |
 | 16 | Voorzetsels | A1.2 | ⬜ урок |
 | 17 | Bijvoeglijke naamwoorden | A1.2 | ✅ `adjectives`, `comparison`; ⬜ урок |
-| 18 | Modale werkwoorden | A1.2 | ✅ `modal`; 🆕 у тренажері та конструкторі; ⬜ урок |
-| 19 | Scheidbare werkwoorden | A1.2 | ✅ `separable`; ⬜ урок |
-| 20 | Voltooide tijd | A1.2 | ✅ `perfectum`; 🆕 у тренажері; ⬜ урок |
+| 18 | Modale werkwoorden | A1.2 | 🆕 урок 14; ✅ `modal`, тренажер і конструктор |
+| 19 | Scheidbare werkwoorden | A1.2 | 🆕 урок 15; ✅ `separable` |
+| 20 | Voltooide tijd | A1.2 | 🆕 урок 16; ✅ `perfectum`, тренажер |
 | 21 | Toekomende tijd | A1.2 | ✅ `toekomst`; ⬜ урок |
 | 22 | Reflexieve werkwoorden | A2.1 | ✅ `a2zich`; ⬜ урок |
 | 23 | Verleden tijd | A2.1 | ✅ `a2imp1`, `a2imp2`; 🆕 у тренажері; ⬜ урок |

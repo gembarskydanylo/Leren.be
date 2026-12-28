@@ -22,6 +22,8 @@
  // The part after the verb. 1 = usual, 2 = heard and understood, not what a course teaches, 0 = wrong.
  function middle(list){
   const s=list.findIndex(p=>p.k==='S'),e=list.findIndex(p=>p.k==='E');
+  // «Ik sta op om zeven uur»: a time or place with a preposition may follow the last verb. Heard everywhere, not what a course teaches first.
+  if(e>=0&&e===list.length-2&&'TP'.includes(list[e+1].k)&&/^(om|in|op|bij|met|voor|na|aan|tot|tijdens|rond) /i.test(list[e+1].t))return middle([...list.slice(0,e),list[e+1],list[e]])?2:0;
   if(s>0||e>=0&&e!==list.length-1)return 0;
   const m=list.filter(p=>p.k!=='S'&&p.k!=='E');
   const usual=a=>a.every((p,i)=>a.slice(i+1).every(q=>W[p.k]<=W[q.k]||p.k==='K'&&q.k==='T'||p.k==='P'&&q.k==='O'||p.k==='O'&&q.k==='T'&&p.free));
