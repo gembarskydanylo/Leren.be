@@ -11,7 +11,7 @@
 .pp-badge{border-radius:10px;background:var(--lb-brand-soft);color:var(--lb-brand);box-shadow:none}.pp-streak{background:var(--lb-warning-soft);color:var(--lb-warning)}
 .set-list{border-radius:16px;overflow:hidden}.set-row{background:var(--lb-surface);padding:16px;gap:12px;border-bottom:1px solid var(--lb-line)}.set-l{color:var(--lb-ink);font-size:1rem}.set-row .btn{min-height:44px;box-shadow:none}
 .sheet-panel{max-width:600px;width:100%;padding:24px;max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain}
-.sheet-panel .set-row{flex-wrap:wrap}.sheet-panel .set-row select{max-width:100%}.sheet-panel .sheet-head{margin-bottom:16px;gap:16px}
+.sheet-panel .set-row{flex-wrap:wrap}.sheet-panel .set-l{flex:1 1 9rem}.sheet-panel .set-row select{max-width:100%}.sheet-panel .sheet-head{margin-bottom:16px;gap:16px}
 .voice-dialog{padding:24px}.voice-dialog select{background:var(--lb-subtle);color:var(--lb-ink);border:1px solid var(--lb-line);min-height:48px}
 .goal-card,.goal-panel,.comp-progress{background:var(--lb-surface);border-radius:20px;border:1px solid var(--lb-line)}
 .rewards-dialog,.gift-modal,.rewards-panel{background:var(--lb-surface);color:var(--lb-ink);border-radius:24px;border-color:var(--lb-line)}

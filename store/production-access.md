@@ -38,7 +38,7 @@
 
 ### What changes did you make to your app based on what you learned during your closed test?
 > During the test I released more than 100 updates (the app is a web app wrapped as a Trusted Web Activity, so fixes reach testers immediately). Based on feedback I:
-> • slowed down the Dutch voice, added a second recorded Belgian voice (female tutor Dafna) and fixed device voices for English and French;
+> • slowed down the Dutch voice, added a second recorded Belgian voice (a female voice) and fixed device voices for English and French;
 > • made the microphone listen longer and let users stop it with a tap;
 > • changed reminders so the permission is requested only once and the switch shows its state clearly;
 > • added a full A2 course (9 chapters, including grammar) and mock exams modelled on the NT2 exams, and turned real class practice tests into revision content;

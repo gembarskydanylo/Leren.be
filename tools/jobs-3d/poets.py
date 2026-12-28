@@ -1,9 +1,18 @@
 from lib import *
 import random
-def dweil():
-    s=M('#9FB4C8',.3,.3); a=[cyl(.06,2.9,(0,0,.75),M(BL,.3),bev=.01),sph(.09,(0,0,2.2),M(DK)),cyl(.2,.22,(0,0,-.72),M(DK)),cyl(.34,.12,(0,0,-.84),M(BL))]; random.seed(3)
-    for i in range(46): an=i*2.399; r=.08+.26*math.sqrt(i/46); x,y=math.cos(an),math.sin(an); L=1.9+random.random()*.25; a.append(tube([(x*r,y*r,-.86),(x*(r+.22),y*(r+.22),-1.15),(x*(r+.42),y*(r+.42),-L+.2)],.07,M('#F1EBDD' if i%4 else '#8CC4F2',.85,0,0),radii=[.8,1.1,.9]))
-    turn((0,18,0),a); return dict(az=14,el=12)
+def dweil(): # a floor cloth (dweil), wrung out over the rim of a bucket: not a mop
+    b=M(BL,.3); lathe([(0,-1.0),(.72,-1.0),(.95,.55),(1.02,.58),(1.02,.66),(.9,.66),(.68,-.9),(0,-.9)],b); tor(.98,.035,(0,0,.62),steel(),(0,0,0)); cyl(.86,.02,(0,0,.3),M('#A9DDF7',.08,0,1),bev=.005)
+    c=M('#E9A23B',.95,0,0,bump=.55,scale=26); s=M('#C8501E',.95,0,0,bump=.4,scale=26); n=36; k=30
+    def p(i,j,o=0):
+        u=i/n*2-1; v=j/k; a=v*2.5; w=.98+.16*v
+        x=u*w+.05*math.sin(v*9+u*3); f=.07*math.sin(u*11+v*2)*(.35+v)
+        if v<.3: y=-.55-.45*(v/.3); z=.45+.3*math.sin(v/.3*math.pi/2)
+        else: q=(v-.3)/.7; y=-1.05-.1*math.sin(q*3)-f; z=.75-.12*(1-math.cos(min(1,q*4)*math.pi/2))-q*1.55-.08*math.cos(u*5)*q
+        return (x*.78,y+o,z+o*.3)
+    for m,j0,j1,o in((c,0,k,0),(s,24,26,-.012)):
+        v=[p(i,j,o) for i in range(n+1) for j in range(j0,j1+1)]; h=j1-j0+1; q=mesh(v,[(i*h+j,(i+1)*h+j,(i+1)*h+j+1,i*h+j+1) for i in range(n) for j in range(h-1)]); fin(q,m,(0,0,0),(0,0,0),ang=180); t=q.modifiers.new('t','SOLIDIFY'); t.thickness=.06 if not o else .03
+    for x,z,r in((-.3,-1.12,.06),(.25,-1.2,.05)): sph(r,(x,-1.1,z),M('#8FD0F5',.05,0,1),(1,1,1.4))
+    return dict(az=22,el=16)
 def stofzuiger():
     r=M(RE,.2,0,.8); d=M(DK,.4); sph(1,(0,0,0),r,(1.05,.78,.62)); box((1.0,.9,.14),(-.05,0,.5),d,bev=.06); tube([(-.35,0,.62),(-.2,0,.85),(.3,0,.85),(.45,0,.6)],.075,d); cyl(.16,.2,(.98,0,.12),d,(0,90,0))
     for y in(-.7,.7): tor(.32,.13,(-.45,y,-.38),d,(90,0,0)); cyl(.2,.1,(-.45,y*1.08,-.38),M(YE),(90,0,0))

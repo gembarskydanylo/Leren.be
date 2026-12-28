@@ -83,7 +83,7 @@ const DEVICE_ONLY = ['leren_learner_name', 'leren_today_v1'];
   for (const [name, P] of Object.entries(PROFILES)) {
    root = R.old; offline = false;
    const ctx = await browser.newContext({viewport: {width: 390, height: 844}, hasTouch: true}), page = await ctx.newPage(), errors = [], navs = [];
-   page.on('pageerror', e => errors.push(e.message)); page.on('framenavigated', f => { if (f === page.mainFrame()) navs.push(Date.now()) });
+   page.on('pageerror', e => errors.push(e.message)); page.on('domcontentloaded', () => navs.push(Date.now())); // 311: loads of the page; «framenavigated» also counts the app's own Back entries, which reload nothing
    await ctx.route(/^https?:\/\/(?!localhost)/, r => r.abort());
    await page.addInitScript(s => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v) }, P.seed);
    await page.goto(B); await page.waitForFunction(() => navigator.serviceWorker.controller, null, {timeout: 60000}).catch(async () => { await page.reload(); await page.waitForFunction(() => navigator.serviceWorker.controller, null, {timeout: 60000}) });

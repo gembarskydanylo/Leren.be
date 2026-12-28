@@ -108,5 +108,5 @@ def route():
     def pin(x,y,c): lathe([(0,0),(.05,.08),(.27,.55),(.3,.72),(.24,.92),(0,1.02)],M(c,.18,0,1),(x,y,z)); sph(.12,(x,y-.22,z+.74),M(WH,.3))
     pin(-1.2,-.7,GR); pin(1.05,.55,RE); return dict(az=14,el=38)
 def boete():
-    w=M('#FFF6D8',.6); t=[box((1.5,.05,2.2),(0,0,0),w,bev=.02),box((1.5,.06,.42),(0,-.005,.88),M(RE,.4),bev=.02)]+[box((ww,.03,.08),(-.6+ww/2,-.04,z),M('#7A8591',.6),bev=.01) for z,ww in((.4,1.1),(.2,.8),(.0,1.15))]; turn((0,6,0),t); text('BOETE',.3,(-.09,-.06,.87),M(WH)); text('€ 58',.42,(.06,-.05,-.55),M(RE)); return dict(az=16,el=8)
+    w=M('#FFF6D8',.6); t=[box((1.5,.05,2.2),(0,0,0),w,bev=.02),box((1.5,.06,.42),(0,-.005,.88),M(RE,.4),bev=.02)]+[box((ww,.03,.08),(-.6+ww/2,-.04,z),M('#7A8591',.6),bev=.01) for z,ww in((.4,.65),(.2,.55),(.0,.68))]; turn((0,6,0),t); cyl(.13,.05,(-.42,-.05,.88),M(WH),(90,0,0)); box((.46,.05,.46),(.42,-.06,.2),M(BL,.3),bev=.05); text('P',.4,(.42,-.1,.2),M(WH)); text('€ 58',.42,(.06,-.05,-.55),M(RE)); return dict(az=16,el=8)
 ALL=dict(bestelwagen=bestelwagen,laadruimte=laadruimte,helm=helm,stuur=stuur,band=band,slot=slot,fietstas=fietstas,regenjas=regenjas,code=code,poort=poort,kruispunt=kruispunt,parkeerplaats=parkeerplaats,fooi=fooi,handtekening=handtekening,route=route,boete=boete)

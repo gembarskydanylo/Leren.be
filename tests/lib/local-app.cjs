@@ -17,4 +17,4 @@ async function start(extraSeed = {}) {
  const tab = async () => { const p = await ctx.newPage(); await p.goto(base); await p.waitForFunction(() => typeof addXP === 'function' && window.LerenGuided && window.learningPath, null, {timeout: 30000}); return p };
  return {base, browser, ctx, tab, close: async () => { await browser.close(); server.close() }};
 }
-module.exports = {start, root};
+module.exports = {start, root, SEED};

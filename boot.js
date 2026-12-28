@@ -1,4 +1,15 @@
 /* lerenbe.com: loaded before every other script (end of <body>), so it sees their errors. */
+// 311: a reload can cut off the preload of a file, and its <script> or stylesheet then fails with it: one lost module stopped app.js (about 1
+// fast reload in 100). A lost file of this site is asked for once more: a blocking script in its place, before the next one runs.
+(()=>{const again=new Set();
+const retry=n=>{const css=n.tagName==="LINK"&&n.rel==="stylesheet"&&!n.dataset.lazy,src=css?n.href:n.tagName==="SCRIPT"&&!n.async&&n.src;
+ if(!src||document.readyState==="complete"||!src.startsWith(location.origin+"/")||again.has(src))return;again.add(src);
+ if(!css&&!n.defer&&document.readyState==="loading"){document.write('<script src="'+n.getAttribute("src")+'"><\/script>');return}
+ const c=document.createElement(n.tagName);for(const a of n.attributes)c.setAttribute(a.name,a.value);
+ if(css)n.after(c);else{c.async=false;document.head.appendChild(c)}};
+addEventListener("error",e=>{if(e.target&&e.target.tagName)retry(e.target)},true);
+for(const n of document.querySelectorAll('link[rel="stylesheet"]:not([disabled])'))if(!n.sheet)retry(n); // the ones above this script have already loaded or failed
+})();
 // Clickjacking guard: GitHub Pages cannot send X-Frame-Options / frame-ancestors (and <meta> CSP ignores frame-ancestors),
 // so a page on another site that puts the app in an <iframe> gets only a link that opens lerenbe.com in the whole tab.
 // Same-origin frames (our own widgets, tests) are left alone.

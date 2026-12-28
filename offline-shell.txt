@@ -6,7 +6,7 @@
 <!-- Prioritize startup styles and keep the remaining scripts parallel. -->
 <link rel="preload" as="image" href="./img/home/hero-cat-v196-512.webp" fetchpriority="high">
 <link rel="preload" as="script" href="./splash.js?v=305">
-<link rel="preload" as="script" href="./boot.js?v=305">
+<link rel="preload" as="script" href="./boot.js?v=311">
 <link rel="preload" as="style" href="./modules/learning-path/style.css?v=305">
 <link rel="preload" as="style" href="./modules/rewards/style.css?v=102">
 <link rel="preload" as="style" href="./modules/companion/style.css?v=297">
@@ -19,7 +19,7 @@
 <link rel="preload" as="style" href="./modules/design-system/foundation.css?v=2">
 <link rel="preload" as="style" href="./modules/design-system/home.css?v=2">
 <link rel="preload" as="style" href="./modules/design-system/learning.css?v=298">
-<link rel="preload" as="style" href="./modules/design-system/engagement.css?v=3">
+<link rel="preload" as="style" href="./modules/design-system/engagement.css?v=311">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/review/srs.js?v=175">
@@ -57,7 +57,7 @@
 <link rel="preload" as="script" fetchpriority="low" href="./modules/word-builder/art.js?v=150">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/emoji/cards.js?v=146">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/emoji/variants.js?v=147">
-<link rel="preload" as="script" fetchpriority="low" href="./modules/emoji/renderer.js?v=177">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/emoji/renderer.js?v=311">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/word-builder/game.js?v=290">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/kamer/game.js?v=306">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/learning-path/invitation.js?v=301">
@@ -68,7 +68,7 @@
 <link rel="preload" as="script" fetchpriority="low" href="./modules/learning-path/ui.js?v=309">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/dialogues/translations.js?v=177">
 <link rel="preload" as="script" fetchpriority="low" href="./course-curriculum.js?v=301">
-<link rel="preload" as="script" fetchpriority="low" href="./app.js?v=310">
+<link rel="preload" as="script" fetchpriority="low" href="./app.js?v=311">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/exam/exam-core.js?v=306">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/exam/exam11.js?v=305">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/exam/exam12-data.js?v=173">
@@ -77,6 +77,7 @@
 <link rel="preload" as="script" fetchpriority="low" href="./modules/diphthongs/widget.js?v=306">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/book-words/data.js?v=301">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/card-art/check.js?v=305.1">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/back/back.js?v=311">
 <meta name="theme-color" content="#EB6A00">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -627,7 +628,7 @@ footer a{color:inherit}
 .tour-row .btn{min-height:44px;padding:0 16px}
 .tour-row .btn.primary{margin-inline-start:auto}
 .tour-skip{background:none;border:0;color:var(--ink-2);font:inherit;font-weight:800;font-size:14px;padding:10px 4px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-@media (max-width:420px){.tour-row .btn{padding:0 12px}.tour-card h2{font-size:18px}}
+@media (max-width:420px){.tour-row{flex-wrap:wrap}.tour-row .btn{padding:0 12px}.tour-card h2{font-size:18px}}
 /* ---------- RTL (Arabic explanations) ---------- */
 [dir="rtl"] .nav-fade-wrap::after{right:auto;left:0;background:linear-gradient(270deg,transparent,var(--bg))}
 
@@ -1220,7 +1221,7 @@ header .hdr-btn{min-width:44px;min-height:44px}main>header .hdr-stats .streak-pi
 <link rel="stylesheet" href="./modules/design-system/foundation.css?v=2">
 <link rel="stylesheet" href="./modules/design-system/home.css?v=2">
 <link rel="stylesheet" href="./modules/design-system/learning.css?v=298">
-<link rel="stylesheet" href="./modules/design-system/engagement.css?v=3">
+<link rel="stylesheet" href="./modules/design-system/engagement.css?v=311">
 
 <div id="splash" hidden></div>
 <script src="./splash.js?v=305"></script>
@@ -1245,7 +1246,7 @@ header .hdr-btn{min-width:44px;min-height:44px}main>header .hdr-stats .streak-pi
   </header>
 
   <section id="learningPath" class="learning-path" data-views="path" aria-label="Навчальний маршрут">
-    <script src="./boot.js?v=305"></script>
+    <script src="./boot.js?v=311"></script>
         <article class="seo-shell">
      <h2>Нідерландська мова українською — курси A1.1 і A1.2</h2>
      <p>lerenbe.com — безкоштовний тренажер нідерландської (фламандської) мови для україномовних початківців у Бельгії та Нідерландах. Уроки крок за кроком: вивчи слова, послухай їх і перевір себе. Як на курсах CVO та inburgering.</p>
@@ -1367,7 +1368,7 @@ header .hdr-btn{min-width:44px;min-height:44px}main>header .hdr-stats .streak-pi
         <select id="targetLangPicker" class="set-select" aria-labelledby="targetLabel">
           <option value="nl">🇧🇪 Nederlands</option><option value="en">🇬🇧 English</option><option value="fr">🇫🇷 Français</option><option value="de" disabled>🇩🇪 Deutsch</option>
         </select></div>
-      <div class="set-row"><span class="ico" data-ico="book"></span><span class="set-l"><span id="explainLabel"></span><small id="explainHint"></small></span>
+      <div class="set-row"><span class="ico" data-ico="study"></span><span class="set-l"><span id="explainLabel"></span><small id="explainHint"></small></span>
         <select id="explainLangPicker" class="set-select" aria-labelledby="explainLabel">
           <option value="auto">auto</option><option value="uk">Українська</option><option value="en">English</option><option value="fr">Français</option><option value="ar">العربية</option>
         </select></div>
@@ -1458,7 +1459,7 @@ header .hdr-btn{min-width:44px;min-height:44px}main>header .hdr-stats .streak-pi
 <script src="./modules/word-builder/art.js?v=150" defer></script>
 <script src="./modules/emoji/cards.js?v=146"></script>
 <script src="./modules/emoji/variants.js?v=147"></script>
-<script src="./modules/emoji/renderer.js?v=177"></script>
+<script src="./modules/emoji/renderer.js?v=311"></script>
 <script src="./modules/word-builder/game.js?v=290" defer></script>
 <script src="./modules/kamer/game.js?v=306" defer></script>
 <script src="./modules/learning-path/invitation.js?v=301"></script>
@@ -1469,7 +1470,7 @@ header .hdr-btn{min-width:44px;min-height:44px}main>header .hdr-stats .streak-pi
 <script src="./modules/learning-path/ui.js?v=309"></script>
 <script src="./modules/dialogues/translations.js?v=177"></script>
 <script src="./course-curriculum.js?v=301"></script>
-<script src="./app.js?v=310"></script>
+<script src="./app.js?v=311"></script>
   <div class="modes-wrapper" id="modeButtons"></div>
    <script src="./modules/exam/exam-core.js?v=306" defer></script>
 <script src="./modules/exam/exam11.js?v=305" defer></script>
@@ -1479,6 +1480,7 @@ header .hdr-btn{min-width:44px;min-height:44px}main>header .hdr-stats .streak-pi
 <script src="./modules/diphthongs/widget.js?v=306" defer></script>
 <script src="./modules/book-words/data.js?v=301" defer></script>
 <script src="./modules/card-art/check.js?v=305.1" defer></script>
+<script src="./modules/back/back.js?v=311" defer></script>
 <!-- Cloudflare Web Analytics (cookieless visit statistics) --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "3149b6230dac4574be45cc1c1a12cdbd"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

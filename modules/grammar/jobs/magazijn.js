@@ -17,7 +17,7 @@
    de veiligheidsschoenen|захисне взуття|safety shoes|chaussures de sécurité|أحذية السلامة
    de pakbon|накладна|packing slip|bon de livraison|إيصال التسليم
    de voorraad|запас товару|stock|stock|مخزون
-   het artikel|артикул|item|article|صنف
+   het artikel|товар|item|article|صنف
    het gewicht|вага|weight|poids|وزن
    de gang|прохід між стелажами|aisle|allée|ممر
    het vak|комірка стелажа|bin location|case|خانة الرف
@@ -76,7 +76,7 @@
    ['w','Deze doos is niet zwaar.','Deze doos is geen zwaar.|Deze doos niet is zwaar.',['niet'],T('Ця коробка не важка.','This box isn’t heavy.','Ce carton n’est pas lourd.','هذا الصندوق ليس ثقيلًا.')],
    ['g','We hebben drie ___ nodig.','scanners',['pls','scanner','scanners'],T('Нам потрібні три сканери.','We need three scanners.','Il nous faut trois scanners.','نحتاج إلى ثلاثة ماسحات.'),'scanner','scanneren'],
    ['c','Er liggen veel ___ in het rek.','dozen|doosen|doos',['plone','doos','dozen'],T('На стелажі лежить багато коробок.','There are many boxes on the rack.','Il y a beaucoup de cartons sur l’étagère.','توجد صناديق كثيرة على الرف.')],
-   ['c','___ etiket hangt aan de doos.','Het|De|Die',['hetword','etiket'],T('Етикетка висить на коробці.','The label is on the box.','L’étiquette est sur le carton.','البطاقة على الصندوق.')],
+   ['c','___ etiket zit op de doos.','Het|De|Die',['hetword','etiket'],T('Етикетка наклеєна на коробку.','The label is on the box.','L’étiquette est sur le carton.','البطاقة على الصندوق.')],
    ['c','Is dit ___ scanner, Tom?','jouw|jij|jou',['possjou'],T('Це твій сканер, Томе?','Is this your scanner, Tom?','C’est ton scanner, Tom ?','هل هذا ماسحك يا توم؟')],
    ['b','V:heb|S:je|T:vandaag|O:de late shift?','hebt',T('Ти сьогодні в пізню зміну?','Do you have the late shift today?','Tu es du soir aujourd’hui ?','هل ورديتك مسائية اليوم؟')],
    ['b','S:ik|V:moet|T:vandaag|O:de vrachtwagen|E:lossen.','moeten',T('Сьогодні я маю розвантажити вантажівку.','I have to unload the lorry today.','Je dois décharger le camion aujourd’hui.','يجب أن أفرغ الشاحنة اليوم.')],
@@ -127,9 +127,9 @@
    {time:'12:45',nl:'Veilig tillen',tr:T('Коротке навчання: як піднімати','A short training: how to lift','Petite formation : bien soulever','تدريب قصير: كيف ترفع'),
     turns:D(`Kijk, je buigt eerst je knieën.|Дивись: спершу згинаєш коліна.|Look, first you bend your knees.|Regarde, tu plies d’abord les genoux.|انظر، اثنِ ركبتيك أولًا.|En mijn rug blijft recht?|А спина лишається рівною?|And my back stays straight?|Et mon dos reste droit ?|وظهري يبقى مستقيمًا؟
      Precies. Hou de doos dicht bij je.|Саме так. Тримай коробку близько до себе.|Exactly. Keep the box close to you.|Exactement. Garde le carton près de toi.|بالضبط. أبقِ الصندوق قريبًا منك.|Zo voelt het veel lichter.|Так набагато легше.|It feels much lighter this way.|C’est beaucoup plus léger comme ça.|هكذا يبدو أخف بكثير.
-     En draai nooit met je rug.|І ніколи не повертай спину.|And never twist your back.|Et ne tourne jamais le dos.|ولا تلفّ ظهرك أبدًا.|Dus ik draai met mijn voeten?|Отже, я повертаюся ногами?|So I turn with my feet?|Donc je tourne avec les pieds ?|إذن أدور بقدميّ؟
+     En draai nooit met je rug.|І ніколи не скручуй спину.|And never twist your back.|Et ne tords jamais le dos.|ولا تلفّ ظهرك أبدًا.|Dus ik draai met mijn voeten?|Отже, я повертаюся ногами?|So I turn with my feet?|Donc je tourne avec les pieds ?|إذن أدور بقدميّ؟
      Juist. En wat doe je bij dertig kilo?|Правильно. А що робиш, якщо тридцять кіло?|Right. And what do you do with thirty kilos?|Oui. Et que fais-tu avec trente kilos ?|صحيح. وماذا تفعل مع ثلاثين كيلو؟|Dan vraag ik een collega.|Тоді кличу колегу.|Then I ask a colleague.|Alors je demande à un collègue.|أطلب مساعدة زميل.
-     Of je neemt de transpallet.|Або береш рокло.|Or you take the pallet jack.|Ou tu prends le transpalette.|أو تأخذ العربة الرافعة.|Oké, ik onthoud het.|Гаразд, запам’ятаю.|OK, I’ll remember that.|D’accord, je retiens.|حسنًا، سأتذكر ذلك.`),
+     Of je neemt de transpallet.|Або береш візок для палет.|Or you take the pallet jack.|Ou tu prends le transpalette.|أو تأخذ العربة الرافعة.|Oké, ik onthoud het.|Гаразд, запам’ятаю.|OK, I’ll remember that.|D’accord, je retiens.|حسنًا، سأتذكر ذلك.`),
     q:[['Wat buig je eerst?',T('Що згинаєш спершу?','What do you bend first?','Que plies-tu d’abord ?','ماذا تثني أولًا؟'),'Je knieën.|Je rug.|Je armen.'],['Wat doet hij bij dertig kilo?',T('Що він робить із тридцятьма кілограмами?','What does he do with thirty kilos?','Que fait-il avec trente kilos ?','ماذا يفعل مع ثلاثين كيلو؟'),'Hij vraagt een collega.|Hij tilt alleen.|Hij stopt met werken.']]},
    {time:'13:30',nl:'De vrachtwagen laden',tr:T('Вантажите вантажівку вдвох','Loading the lorry together','Charger le camion à deux','تحميل الشاحنة معًا'),
     turns:D(`Hoe laat vertrekt deze vrachtwagen?|О котрій їде ця вантажівка?|When does this lorry leave?|Ce camion part à quelle heure ?|متى تغادر هذه الشاحنة؟|Om twee uur. We hebben weinig tijd.|О другій. У нас мало часу.|At two. We don’t have much time.|À deux heures. On a peu de temps.|الساعة الثانية. لدينا وقت قليل.
