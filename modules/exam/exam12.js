@@ -37,4 +37,5 @@ const D=window.EXAM12_DATA;
 const tabs=()=>{try{return LerenCurriculum.advanced.filter(c=>!(LerenCurriculum.a2Ids||[]).includes(c[0])).flatMap(c=>c[2])}catch(e){return []}};
 window.EXAM12=LerenExam.make({KEY:"leren_exam12",T,...D,wordTabs:tabs(),focus:"exam12",examName:"examen A1.2",ai:null,proefGram:6,min:4,
  chips:L=>L==="uk"?["Перевір мій лист орендодавцю","Потренуй мене: perfectum з hebben чи zijn","5 речень з omdat про мій день","Як написати скаргу в магазин?"]:["Check my message to the landlord","Practise the perfect: hebben or zijn","5 sentences with omdat about my day","How do I write a complaint to a shop?"]});
+window.EXAM12.copy=T; // the A2.1 exam (exam21.js) uses the same buttons and messages
 })();

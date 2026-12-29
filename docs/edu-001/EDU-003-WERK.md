@@ -4,7 +4,7 @@
 
 ## Стандарт професії
 
-Усі сім професій (будівельник, перукар, кухар, прибирання, склад, догляд, доставка) виконують стандарт:
+Перші сім професій (будівельник, перукар, кухар, прибирання, склад, догляд, доставка) виконують стандарт:
 
 | Вимога | У кожній професії |
 |---|---|
@@ -31,7 +31,7 @@
 
 ## Черга
 
-1. Нові професії (пропозиція власника): Elektricien, Loodgieter, Schilder, Schrijnwerker, Automecanicien, Tuinier, Kelner, Winkelmedewerker, Vrachtwagenchauffeur, Productiemedewerker, Hotelmedewerker, Landbouwmedewerker, Systeembeheerder, Kinderbegeleider.
+1. Другий рівень для 14 нових професій. Перший рівень (20 слів, 8 фраз, розмова, 41 вправа) додано в релізі 316: Elektricien, Loodgieter, Schilder, Schrijnwerker, Automecanicien, Tuinier, Kelner, Winkelmedewerker, Vrachtwagenchauffeur, Productiemedewerker, Hotelmedewerker, Landbouwmedewerker, Systeembeheerder, Kinderbegeleider.
 2. Спільний блок «Влаштуватися на роботу»: співбесіда, договір, графік, зарплата.
 
 ## Потрібна перевірка людьми

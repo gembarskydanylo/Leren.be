@@ -1413,7 +1413,7 @@ function rewardFacts(){
   chapters:course.chapters.filter(c=>c.lessons.length&&c.lessons.every(l=>Object.hasOwn(done||{},l.id))).length,
   perfect:TOETS.filter(t=>best[t.id]===t.questions.length&&t.questions.length>0).length,streak:Math.max(streakState().n,streakState().best),
   // Words learned (2 right answers in a row), final exams passed (mock exam 60% or more), whole courses completed.
-  words:learnedCount(),exams:["leren_exam11","leren_exam12"].filter(k=>{const e=lsGet(k,{});return !!(e&&e.best&&e.best.proef>=LerenRewards.EXAM_BADGE_PCT)}).length,
+  words:learnedCount(),exams:["leren_exam11","leren_exam12","leren_exam21"].filter(k=>{const e=lsGet(k,{});return !!(e&&e.best&&e.best.proef>=LerenRewards.EXAM_BADGE_PCT)}).length,
   a11:full("A1.1")?1:0,a12:full("A1.2")?1:0};
 }
 function rewardCheck(celebrate=false){
@@ -1595,7 +1595,7 @@ globalThis.addEventListener?.("pageshow",e=>{if(e.persisted)progressRepair()});
 globalThis.document?.addEventListener?.("visibilitychange",()=>{if(document.visibilityState==="visible")progressRepair()});
 // ========== INSIGHTS: skills, active study minutes, daily goal, streak, Lexi's advice (logic: modules/insights/core.js) ==========
 // Progress by skill is kept per course (A1.1 / A1.2): the course of the exam, otherwise the course being studied.
-const examCourse=key=>key==="leren_exam12"?"a12":"a11";
+const examCourse=key=>key==="leren_exam21"?"a21":key==="leren_exam12"?"a12":"a11";
 function skillLog(skill,ok,lv=curLevel){lsSet("leren_skills_v2",LerenMerge.skillAdd(lsGet("leren_skills_v2",{}),DEVICE_ID,lv,skill,ok))}
 function skillSpoke(lv=curLevel){lsSet("leren_skills_v2",LerenMerge.skillAdd(lsGet("leren_skills_v2",{}),DEVICE_ID,lv,"spreken"))}
 function slipLog(tag,ok,lv=curLevel){lsSet("leren_slips_v2",LerenMerge.slipAdd(lsGet("leren_slips_v2",{}),DEVICE_ID,lv,tag,ok))}
@@ -1628,8 +1628,10 @@ function goalCheck(){
  rewardCheck(true);queueProgressSync();if(typeof pushSync==="function")pushSync();updateStats();return true;
 }
 // Facts for Peter's advice, from results already saved on this device.
-// TEST-027: the exam of a course (A1.1, A1.2). A2 has no exam: before, it showed and advised the A1.1 exam.
-function examOf(lv){return lv==="a12"?{E:window.EXAM12,key:"leren_exam12"}:lv==="a11"?{E:window.EXAM11,key:"leren_exam11"}:{E:null,key:null}}
+// The exam of a course. The A2.1 exam loads when it is opened (openExam21): until then its E is undefined, its saved results count.
+function examOf(lv){return lv==="a12"?{E:window.EXAM12,key:"leren_exam12"}:lv==="a11"?{E:window.EXAM11,key:"leren_exam11"}:lv==="a21"?{E:window.EXAM21,key:"leren_exam21"}:{E:null,key:null}}
+const EXAM21_JS=["./modules/exam/exam21-data.js?v=316","./modules/exam/exam21.js?v=316"];
+async function openExam21(){for(const f of EXAM21_JS)if(!window.EXAM21&&!await window.LerenLazy?.script(f))break;if(curLevel!=="a21")return;if(window.EXAM21)EXAM21.open();else{startToets();toast(({uk:"Іспит не завантажився. Перевір інтернет.",fr:"L’examen n’a pas pu se charger. Vérifie ta connexion.",ar:"تعذّر تحميل الامتحان. تحقّق من الاتصال."})[uiLang]||"The exam could not load. Check your connection.")}}
 function adviceFor(lv=curLevel){
  const {E,key:ek}=examOf(lv),exam=ek?lsGet(ek,{}):{},best=lsGet("poly_toetsbest",{});
  const tests=TOETS.filter(t=>t.kind!=="leveltest"&&(t.lvl||"a11")===lv&&Number.isFinite(best[t.id])).map(t=>({id:t.id,title:t.title[uiLang]||t.title.en||t.id,best:best[t.id],total:t.questions.length}));
@@ -3216,7 +3218,7 @@ function startToets(){
   $("barfill").style.width="0%";$("barfill").parentElement.setAttribute("aria-valuenow","0");
   LerenTestLibrary.render({card:$("card"),el,tests:TOETS,level:curLevel,lang:uiLang,best:lsGet("poly_toetsbest",{}),
     topicInfo:(id,lang)=>LerenCurriculum.topicInfo(id,lang),unlocked:levelUnlocked,
-    exam:curLevel==="a11"&&window.EXAM11?()=>EXAM11.open():curLevel==="a12"&&window.EXAM12?()=>EXAM12.open():null,
+    exam:curLevel==="a11"&&window.EXAM11?()=>EXAM11.open():curLevel==="a12"&&window.EXAM12?()=>EXAM12.open():curLevel==="a21"&&targetLang==="nl"?openExam21:null,
     changeLevel:id=>{if(!levelUnlocked(id)){$("card").classList.remove("test-library");showLevelLocked(levelById(id));return}curLevel=id;const c=levelCats()[0];currentCat=c.id;tab=c.tabs.find(tabVisible)||"all";saveStore();buildNav();startToets()},
     open:t=>{toetsId=t.id;toetsQ=0;toetsRight=0;toetsLocked=false;if(t.id==="diphthongs")diphTheory();else nextToetsQuestion()}
   });
@@ -5061,11 +5063,11 @@ function afvalStart(){
 }
 // --- 15. EDU-001 «Leercentrum»: grammar, sentence builder, verbs, listening, day plan (modules/grammar). Nothing of it is on the
 // first screen: scripts and styles load when it is opened, the Service Worker keeps them for offline. Dutch course only.
-const GRAMMAR_JS=["./modules/smart/engine.js?v=306","./modules/grammar/core.js?v=314","./modules/grammar/notes.js?v=314","./modules/grammar/lessons.js?v=314","./modules/grammar/verbs.js?v=306","./modules/grammar/talk.js?v=314","./modules/grammar/jobs.js?v=314","./modules/grammar/ui.js?v=314"];
+const GRAMMAR_JS=["./modules/smart/engine.js?v=306","./modules/grammar/core.js?v=314","./modules/grammar/notes.js?v=314","./modules/grammar/lessons.js?v=314","./modules/grammar/verbs.js?v=306","./modules/grammar/talk.js?v=314","./modules/grammar/jobs.js?v=316","./modules/grammar/ui.js?v=314"];
 const GRAMMAR_FAIL={uk:"Навчальний центр не вдалося завантажити. Перевір інтернет і спробуй ще раз.",en:"The learning centre could not load. Check your connection and try again.",fr:"Le centre d’apprentissage n’a pas pu se charger. Vérifie ta connexion et réessaie.",ar:"تعذّر تحميل مركز التعلّم. تحقّق من الاتصال وحاول مرة أخرى."};
 const GRAMMAR_KEY="leren_grammar_v1";
 // EDU-003: the trades by name [icon, uk, en, fr, ar] for the first-run setup and the cards on Today / Learn (jobs.js itself loads on demand).
-const TRADES={bouw:["👷","Будівельник","Builder","Ouvrier du bâtiment","عامل بناء"],kapper:["💇","Перукар","Hairdresser","Coiffeur, coiffeuse","حلاق"],kok:["🧑‍🍳","Кухар","Cook","Cuisinier, cuisinière","طبّاخ"],poets:["🧽","Прибирання","Cleaner","Nettoyage","عامل تنظيف"],magazijn:["📦","Працівник складу","Warehouse worker","Magasinier","عامل مستودع"],zorg:["🩺","Догляд за людьми","Care worker","Aide-soignant(e)","عامل رعاية"],koerier:["🚚","Кур’єр, доставка","Delivery driver","Livreur, livreuse","عامل توصيل"]};
+const TRADES={bouw:["👷","Будівельник","Builder","Ouvrier du bâtiment","عامل بناء"],kapper:["💇","Перукар","Hairdresser","Coiffeur, coiffeuse","حلاق"],kok:["🧑‍🍳","Кухар","Cook","Cuisinier, cuisinière","طبّاخ"],poets:["🧽","Прибирання","Cleaner","Nettoyage","عامل تنظيف"],magazijn:["📦","Працівник складу","Warehouse worker","Magasinier","عامل مستودع"],zorg:["🩺","Догляд за людьми","Care worker","Aide-soignant(e)","عامل رعاية"],koerier:["🚚","Кур’єр, доставка","Delivery driver","Livreur, livreuse","عامل توصيل"],elektricien:["🔌","Електрик","Electrician","Électricien","كهربائي"],loodgieter:["🚰","Сантехнік","Plumber","Plombier","سبّاك"],schilder:["🎨","Маляр","Painter","Peintre en bâtiment","دهّان"],schrijnwerker:["🪚","Столяр","Joiner","Menuisier","نجّار"],automecanicien:["🔧","Автомеханік","Car mechanic","Mécanicien auto","ميكانيكي سيارات"],tuinier:["🌳","Садівник","Gardener","Jardinier","بستاني"],kelner:["☕","Офіціант","Waiter","Serveur","نادل"],winkel:["🛍️","Продавець","Shop assistant","Vendeur","بائع"],vrachtwagen:["🚛","Водій вантажівки","Lorry driver","Chauffeur poids lourd","سائق شاحنة"],productie:["🏭","Оператор виробництва","Production worker","Ouvrier de production","عامل إنتاج"],hotel:["🛎️","Працівник готелю","Hotel worker","Employé d’hôtel","عامل فندق"],landbouw:["🚜","Працівник ферми","Farm worker","Ouvrier agricole","عامل زراعي"],it:["💻","Системний адміністратор","System administrator","Administrateur système","مدير أنظمة"],kinderen:["🧸","Вихователь у дитсадку","Childcare worker","Accueillant d’enfants","مربّي أطفال"]};
 const tradeName=id=>TRADES[id]&&TRADES[id][1+Math.max(0,["uk","en","fr","ar"].indexOf(uiLang))];
 const myTrade=()=>{const id=lsGet("leren_grammar_job","");return Object.hasOwn(TRADES,id)?{id,icon:TRADES[id][0],name:tradeName(id)}:null};
 let jobLink=(/[?&]beroep=([a-z]{2,12})\b/.exec(location.search)||[])[1]||"",jobOpening=false,jobFrom=""; // …/?beroep=kapper (firstVisit)
@@ -6266,7 +6268,7 @@ function askStart(opts){ // TEST-032: questions open the Lexi chat; the exam wri
  return askStartExam(opts)}
 function askStartExam(opts){
  const g=aiU();gState={lexiRetry:()=>askStartExam(opts)};if(lexiBlocked(g.askTitle))return;if(!aiConsent(g.askTitle,()=>askStartExam(opts),true))return;
- gState={ask:true,msgs:[],busy:false,focus:opts&&opts.focus||null,scenario:opts&&opts.scenario==="lesson"?"lesson":"grammar",lexiCtx:opts&&opts.lexiCtx||null,fromExam:opts&&opts.focus==="exam11"?"EXAM11":opts&&opts.focus==="exam12"?"EXAM12":false};askRender();
+ gState={ask:true,msgs:[],busy:false,focus:opts&&opts.focus||null,scenario:opts&&opts.scenario==="lesson"?"lesson":"grammar",lexiCtx:opts&&opts.lexiCtx||null,fromExam:opts&&opts.focus==="exam11"?"EXAM11":opts&&opts.focus==="exam12"?opts.from||"EXAM12":false};askRender();
  if(opts&&opts.send)askSend(opts.send);
 }
 function askRender(){
@@ -6787,7 +6789,7 @@ const UPD_UI={uk:{t:"Вийшла нова версія застосунку",ve
  fr:{t:"Une nouvelle version de l’application est disponible",ver:"version",go:"Mettre à jour",done:"✓ Application mise à jour vers la version "},
  ar:{t:"يتوفر إصدار جديد من التطبيق",ver:"الإصدار",go:"تحديث",done:"✓ تم تحديث التطبيق إلى الإصدار "}};
 const updU=()=>UPD_UI[uiLang]||UPD_UI.uk;
-const RELEASE_VERSION="314";
+const RELEASE_VERSION="316";
 const RELEASE_UI={
  uk:["Що нового","Закрити","Оновили ілюстрації на 162 картках.","Додали 48 нових 3D-малюнків.","У вправах на кількість тепер легше порахувати предмети."],
  en:["What’s new","Close","Updated the pictures on 162 cards.","Added 48 new 3D illustrations.","Counting exercises now show clearer groups of objects."],

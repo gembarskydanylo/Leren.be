@@ -51,7 +51,7 @@ assert(EXAM12.speakScript().length>=18);
 for(const f of ['exam-core','exam11','exam12-data','exam12']){const url=html.match(new RegExp('<script src="(\\./modules/exam/'+f+'\\.js\\?v=\\d+)"'))[1];assert(sw.includes('"'+url+'"'),'Offline: '+url)}
 assert(html.indexOf('exam/exam-core.js')<html.indexOf('exam/exam11.js')&&html.indexOf('exam/exam12-data.js')<html.indexOf('exam/exam12.js'),'Load order');
 assert(html.includes('curLevel==="a12"&&window.EXAM12?()=>EXAM12.open()'));
-assert(read('modules/test-library/ui.js').includes("level==='a12'?u.exam12:u.exam"));
+assert(read('modules/test-library/ui.js').includes("level==='a12'?u.exam12:level==='a21'?u.exam12.replace('A1.2','A2.1'):u.exam)"));
 assert(read('tools/ai-worker.js').includes('["exam11", "exam12"].includes(body.focus)'));
 assert(read('tools/collect-audio-texts.js').includes('EXAM12.texts()'));
 console.log(`PASS: A1.1 exam unchanged; A1.2 exam ${D.LEZEN.length} reading, ${D.LUISTEREN.length} listening, ${D.GRAM.length} grammar, ${D.WRITE.length} writing tasks with valid models and tips, ${D.SPREKEN.length*6} speaking questions; registered offline and in Tests`);

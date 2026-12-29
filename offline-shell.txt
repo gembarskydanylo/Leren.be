@@ -23,9 +23,9 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/review/srs.js?v=175">
-<link rel="preload" as="script" fetchpriority="low" href="./modules/sync/merge.js?v=306">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/sync/merge.js?v=316">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/insights/core.js?v=176">
-<link rel="preload" as="script" fetchpriority="low" href="./modules/courses/registry.js?v=306">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/courses/registry.js?v=316">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/learning-path/core.js?v=301">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/audio-manager/audio.js?v=305">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/course-player/ui.js?v=305">
@@ -44,7 +44,7 @@
 <link rel="preload" as="script" fetchpriority="low" href="./modules/focused-home/ui.js?v=305">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/home-v2/ui.js?v=306">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/desktop-home/ui.js?v=150">
-<link rel="preload" as="script" fetchpriority="low" href="./modules/test-library/ui.js?v=297">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/test-library/ui.js?v=316">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/lesson-conversation/content.js?v=292">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/lesson-conversation/engine.js?v=292">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/lesson-conversation/lessons.js?v=292">
@@ -68,11 +68,11 @@
 <link rel="preload" as="script" fetchpriority="low" href="./modules/learning-path/ui.js?v=314">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/dialogues/translations.js?v=177">
 <link rel="preload" as="script" fetchpriority="low" href="./course-curriculum.js?v=301">
-<link rel="preload" as="script" fetchpriority="low" href="./app.js?v=314">
-<link rel="preload" as="script" fetchpriority="low" href="./modules/exam/exam-core.js?v=306">
+<link rel="preload" as="script" fetchpriority="low" href="./app.js?v=316">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/exam/exam-core.js?v=316">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/exam/exam11.js?v=305">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/exam/exam12-data.js?v=173">
-<link rel="preload" as="script" fetchpriority="low" href="./modules/exam/exam12.js?v=305">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/exam/exam12.js?v=316">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/diphthongs/lesson-core.js?v=87">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/diphthongs/widget.js?v=306">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/book-words/data.js?v=301">
@@ -1425,9 +1425,9 @@ header .hdr-btn{min-width:44px;min-height:44px}main>header .hdr-stats .streak-pi
 <button type="button" id="searchBtn" hidden></button><button type="button" id="searchClose" hidden></button>
 
 <script src="./modules/review/srs.js?v=175"></script>
-<script src="./modules/sync/merge.js?v=306"></script>
+<script src="./modules/sync/merge.js?v=316"></script>
 <script src="./modules/insights/core.js?v=176"></script>
-<script src="./modules/courses/registry.js?v=306"></script>
+<script src="./modules/courses/registry.js?v=316"></script>
 <script src="./modules/learning-path/core.js?v=301"></script>
 <script src="./modules/audio-manager/audio.js?v=305"></script>
 <script src="./modules/course-player/ui.js?v=305"></script>
@@ -1446,7 +1446,7 @@ header .hdr-btn{min-width:44px;min-height:44px}main>header .hdr-stats .streak-pi
 <script src="./modules/focused-home/ui.js?v=305"></script>
 <script src="./modules/home-v2/ui.js?v=306"></script>
 <script src="./modules/desktop-home/ui.js?v=150"></script>
-<script src="./modules/test-library/ui.js?v=297"></script>
+<script src="./modules/test-library/ui.js?v=316"></script>
 <script src="./modules/lesson-conversation/content.js?v=292"></script>
 <script src="./modules/lesson-conversation/engine.js?v=292"></script>
 <script src="./modules/lesson-conversation/lessons.js?v=292"></script>
@@ -1470,12 +1470,12 @@ header .hdr-btn{min-width:44px;min-height:44px}main>header .hdr-stats .streak-pi
 <script src="./modules/learning-path/ui.js?v=314"></script>
 <script src="./modules/dialogues/translations.js?v=177"></script>
 <script src="./course-curriculum.js?v=301"></script>
-<script src="./app.js?v=314"></script>
+<script src="./app.js?v=316"></script>
   <div class="modes-wrapper" id="modeButtons"></div>
-   <script src="./modules/exam/exam-core.js?v=306" defer></script>
+   <script src="./modules/exam/exam-core.js?v=316" defer></script>
 <script src="./modules/exam/exam11.js?v=305" defer></script>
 <script src="./modules/exam/exam12-data.js?v=173" defer></script>
-<script src="./modules/exam/exam12.js?v=305" defer></script>
+<script src="./modules/exam/exam12.js?v=316" defer></script>
 <script src="./modules/diphthongs/lesson-core.js?v=87" defer></script>
 <script src="./modules/diphthongs/widget.js?v=306" defer></script>
 <script src="./modules/book-words/data.js?v=301" defer></script>
