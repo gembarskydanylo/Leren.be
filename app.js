@@ -4324,6 +4324,7 @@ function renderShellText(){
  const n=navU(),u=getUI(),p=pgU();
  const sb=$("settingsBtn");sb.replaceChildren(ico("settings"));sb.title=n.settings;sb.setAttribute("aria-label",n.settings);
  $("settingsTitle").textContent=n.settings;$("topicsTitle").textContent=n.topics;$("lblLevel").textContent=n.level;
+ document.querySelector(".bar[role=progressbar]")?.setAttribute("aria-label",n.progress);
  document.querySelectorAll(".sheet-x").forEach(x=>{x.replaceChildren(ico("close"));x.setAttribute("aria-label",n.close)});
  renderLangRows();
  $("voiceRowLabel").textContent=n.voice;
