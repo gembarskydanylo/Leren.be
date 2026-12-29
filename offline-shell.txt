@@ -68,7 +68,7 @@
 <link rel="preload" as="script" fetchpriority="low" href="./modules/learning-path/ui.js?v=312">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/dialogues/translations.js?v=177">
 <link rel="preload" as="script" fetchpriority="low" href="./course-curriculum.js?v=301">
-<link rel="preload" as="script" fetchpriority="low" href="./app.js?v=312">
+<link rel="preload" as="script" fetchpriority="low" href="./app.js?v=313">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/exam/exam-core.js?v=306">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/exam/exam11.js?v=305">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/exam/exam12-data.js?v=173">
@@ -76,7 +76,7 @@
 <link rel="preload" as="script" fetchpriority="low" href="./modules/diphthongs/lesson-core.js?v=87">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/diphthongs/widget.js?v=306">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/book-words/data.js?v=301">
-<link rel="preload" as="script" fetchpriority="low" href="./modules/card-art/check.js?v=305.1">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/card-art/check.js?v=313">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/back/back.js?v=311">
 <meta name="theme-color" content="#EB6A00">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1470,7 +1470,7 @@ header .hdr-btn{min-width:44px;min-height:44px}main>header .hdr-stats .streak-pi
 <script src="./modules/learning-path/ui.js?v=312"></script>
 <script src="./modules/dialogues/translations.js?v=177"></script>
 <script src="./course-curriculum.js?v=301"></script>
-<script src="./app.js?v=312"></script>
+<script src="./app.js?v=313"></script>
   <div class="modes-wrapper" id="modeButtons"></div>
    <script src="./modules/exam/exam-core.js?v=306" defer></script>
 <script src="./modules/exam/exam11.js?v=305" defer></script>
@@ -1479,7 +1479,7 @@ header .hdr-btn{min-width:44px;min-height:44px}main>header .hdr-stats .streak-pi
 <script src="./modules/diphthongs/lesson-core.js?v=87" defer></script>
 <script src="./modules/diphthongs/widget.js?v=306" defer></script>
 <script src="./modules/book-words/data.js?v=301" defer></script>
-<script src="./modules/card-art/check.js?v=305.1" defer></script>
+<script src="./modules/card-art/check.js?v=313" defer></script>
 <script src="./modules/back/back.js?v=311" defer></script>
 <!-- Cloudflare Web Analytics (cookieless visit statistics) --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "3149b6230dac4574be45cc1c1a12cdbd"}'></script><!-- End Cloudflare Web Analytics -->
 </body>

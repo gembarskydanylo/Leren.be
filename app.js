@@ -1299,7 +1299,7 @@ function questionPicture(it,context={}){
  // TEST-055B: the hiding rule (LerenPictureCheck «incorrect» → picture "none") comes BEFORE the scene picture. On 298 the scene was
  // looked up first, so course_kt_31 «mond» and k1_pen «pen» still showed the scene the picture audit had marked as wrong.
  const hiddenId=String(it?.id||"");
- const studySrc=globalThis.LerenPictureCheck?.studySrc?.(hiddenId);
+ const studySrc=globalThis.LerenPictureCheck?.studySrc?.(hiddenId,context.study===true);
  if(studySrc && context.study===true){
   const box=el("div","question-picture scene-3d"),img=el("img");
   img.alt=label;img.style.objectFit="contain";img.onerror=()=>box.remove();
@@ -6787,12 +6787,12 @@ const UPD_UI={uk:{t:"Вийшла нова версія застосунку",ve
  fr:{t:"Une nouvelle version de l’application est disponible",ver:"version",go:"Mettre à jour",done:"✓ Application mise à jour vers la version "},
  ar:{t:"يتوفر إصدار جديد من التطبيق",ver:"الإصدار",go:"تحديث",done:"✓ تم تحديث التطبيق إلى الإصدار "}};
 const updU=()=>UPD_UI[uiLang]||UPD_UI.uk;
-const RELEASE_VERSION="312";
+const RELEASE_VERSION="313";
 const RELEASE_UI={
- uk:["Що нового","Закрити","«Назад» повертає на крок назад, а не закриває додаток.","Обрана професія працює без інтернету.","У професіях виправлено фрази, пояснення й картинки."],
- en:["What’s new","Close","Back goes one step back instead of closing the app.","Your chosen profession works offline.","Better phrases, explanations and pictures for professions."],
- fr:["Nouveautés","Fermer","« Retour » revient d’un écran au lieu de fermer l’appli.","Le métier choisi fonctionne sans connexion.","Phrases, explications et images des métiers corrigées."],
- ar:["ما الجديد","إغلاق","زر الرجوع يعود خطوة واحدة ولا يغلق التطبيق.","تعمل المهنة التي اخترتها دون إنترنت.","تصحيح العبارات والشروحات والصور في المهن."]
+ uk:["Що нового","Закрити","Оновили ілюстрації на 162 картках.","Додали 48 нових 3D-малюнків.","У вправах на кількість тепер легше порахувати предмети."],
+ en:["What’s new","Close","Updated the pictures on 162 cards.","Added 48 new 3D illustrations.","Counting exercises now show clearer groups of objects."],
+ fr:["Nouveautés","Fermer","Les images de 162 cartes ont été mises à jour.","48 nouvelles illustrations 3D.","Les objets sont plus faciles à compter dans les exercices."],
+ ar:["ما الجديد","إغلاق","حدّثنا صور 162 بطاقة.","أضفنا 48 رسماً جديداً ثلاثي الأبعاد.","أصبح عدّ الأشياء في التمارين أسهل."]
 };
 // The running build, not the previous notes revision, determines what this device has seen.
 function announceRelease(){
