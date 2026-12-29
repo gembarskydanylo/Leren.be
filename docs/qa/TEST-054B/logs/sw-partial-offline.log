@@ -1,0 +1,2 @@
+NOTE: origin/main is this release (leren-be-v298): previous release release-290 (leren-be-v290)
+PASS: partial update leren-be-v290 → leren-be-v298 — modules/learning-path/core.js 503 → leren-be-v290 kept, offline 290 OK; back online → leren-be-v298 only, offline 298 + lesson OK | modules/today/ui.js 503 → leren-be-v290 kept, offline 290 OK; back online → leren-be-v298 only, offline 298 + lesson OK | modules/focus-lesson/style.css 503 → leren-be-v290 kept, offline 290 OK; back online → leren-be-v298 only, offline 298 + lesson OK

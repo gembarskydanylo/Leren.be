@@ -1,0 +1,77 @@
+{
+  "lessons": 457,
+  "outcomes": [
+    {
+      "label": "0",
+      "passed": 0,
+      "unique": 0,
+      "mastered": 0,
+      "xpModel": 0,
+      "mistakes": 5,
+      "next": "comm:phrases:0"
+    },
+    {
+      "label": "25",
+      "passed": 0,
+      "unique": 0,
+      "mastered": 0,
+      "xpModel": 10,
+      "mistakes": 5,
+      "next": "comm:phrases:0"
+    },
+    {
+      "label": "50",
+      "passed": 20,
+      "unique": 20,
+      "mastered": 10,
+      "xpModel": 315,
+      "mistakes": 27,
+      "next": "people:animals:5"
+    },
+    {
+      "label": "75",
+      "passed": 36,
+      "unique": 36,
+      "mastered": 21,
+      "xpModel": 605,
+      "mistakes": 32,
+      "next": "travelTime:time:0"
+    },
+    {
+      "label": "100",
+      "passed": 40,
+      "unique": 40,
+      "mastered": 40,
+      "xpModel": 865,
+      "mistakes": 0,
+      "next": "travelTime:clock:5"
+    },
+    {
+      "label": "guess",
+      "passed": 4,
+      "unique": 4,
+      "mastered": 0,
+      "xpModel": 70,
+      "mistakes": 13,
+      "next": "comm:phrases:20"
+    },
+    {
+      "label": "improve",
+      "passed": 32,
+      "unique": 32,
+      "mastered": 28,
+      "xpModel": 630,
+      "mistakes": 11,
+      "next": "nums:weather:0"
+    },
+    {
+      "label": "review",
+      "passed": 40,
+      "unique": 32,
+      "mastered": 32,
+      "xpModel": 685,
+      "mistakes": 0,
+      "next": "nums:weather:0"
+    }
+  ]
+}

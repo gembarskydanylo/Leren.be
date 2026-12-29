@@ -1,0 +1,1 @@
+PASS: learner name and today plan stay on the device — export, push, cloud restore + rewrite, backup import, own name kept (synthetic learner, fake Firestore)

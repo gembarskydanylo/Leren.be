@@ -1,0 +1,10 @@
+{"snapshot":true,"backup":true}
+device-only microphone preference must be absent
++ actual - expected
+
+  {
++   backup: true,
++   snapshot: true
+-   backup: false,
+-   snapshot: false
+  }

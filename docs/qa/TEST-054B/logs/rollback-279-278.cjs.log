@@ -1,0 +1,4 @@
+PASS: rollback leren-be-v264 → leren-be-v298 → leren-be-v278 → leren-be-v298 with a real worker, update bar + one tap each way: every key kept, XP / lessons unchanged, name and today plan stay off sync and backups, 264 interface online + offline, 273 Today back after rolling forward — learner since 264 (XP 150, lessons 4, 20 keys); new on 273 (XP 10, lessons 1, 18 keys)
+ - learner since 264: lesson left in 273 → after rollback still open → on 273 again «Продовжити заняття · крок 1 з 2»
+ - new on 273: 264 added a deserved badge lesson-1
+ - new on 273: lesson left in 273 → after rollback still open → on 273 again «Продовжити заняття · крок 1 з 2»

@@ -1,0 +1,131 @@
+{
+  "stat": {
+    "nl": {
+      "topics": 156,
+      "unique": 2073,
+      "lacking": {
+        "count": 0,
+        "examples": []
+      },
+      "duplicate": {
+        "count": 67,
+        "examples": [
+          [
+            "gr_stofzuigen",
+            [
+              [
+                "graag",
+                "stofzuigen"
+              ],
+              [
+                "bwpoetsen",
+                "stofzuigen"
+              ]
+            ]
+          ],
+          [
+            "vx_5",
+            [
+              [
+                "verbs",
+                "drinken"
+              ],
+              [
+                "bwdokter2",
+                "drinken"
+              ]
+            ]
+          ],
+          [
+            "vx_6",
+            [
+              [
+                "verbs",
+                "slapen"
+              ],
+              [
+                "bwdokter2",
+                "slapen"
+              ]
+            ]
+          ],
+          [
+            "art_huis",
+            [
+              [
+                "dehet",
+                "huis"
+              ],
+              [
+                "bwwonen3",
+                "huis"
+              ]
+            ]
+          ]
+        ]
+      },
+      "conflicts": {
+        "count": 0,
+        "examples": []
+      }
+    },
+    "en": {
+      "topics": 36,
+      "unique": 360,
+      "lacking": {
+        "count": 0,
+        "examples": []
+      },
+      "duplicate": {
+        "count": 0,
+        "examples": []
+      },
+      "conflicts": {
+        "count": 0,
+        "examples": []
+      }
+    },
+    "fr": {
+      "topics": 18,
+      "unique": 180,
+      "lacking": {
+        "count": 0,
+        "examples": []
+      },
+      "duplicate": {
+        "count": 0,
+        "examples": []
+      },
+      "conflicts": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  },
+  "promptIssues": [],
+  "badCount": 394,
+  "packShape": {
+    "version": "number",
+    "generated": "boolean",
+    "note": "string",
+    "style": "string",
+    "negative": "string",
+    "count": "number",
+    "batches": "number",
+    "items": 402
+  },
+  "sceneBypass": [
+    {
+      "id": "course_kt_31",
+      "word": "mond",
+      "picture": "none",
+      "scene": "./img/scenes/course_kt_31.webp"
+    },
+    {
+      "id": "k1_pen",
+      "word": "pen",
+      "picture": "none",
+      "scene": "./img/scenes/k1_pen.webp"
+    }
+  ]
+}

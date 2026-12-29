@@ -1,0 +1,15 @@
+BASE PASS tests/audit-canary-browser.cjs
+BASE PASS tests/contrast-browser.cjs
+BASE PASS v3:layout-overflow-audit
+BASE PASS v3:perf-budget
+CAUGHT checks: overflow off (1 s) — AssertionError [ERR_ASSERTION]: check «overflow» missed a 640 px row on a 360 px screen (0 px)
+CAUGHT checks: rtl (Arabic) off (1 s) — AssertionError [ERR_ASSERTION]: check «rtl» missed a left-to-right page in an Arabic interface: ["html lang=en for a ar interface"]
+CAUGHT checks: rtl (others) off (1 s) — AssertionError [ERR_ASSERTION]: check «rtl» missed an English page marked right-to-left: []
+CAUGHT checks: contrast off (1 s) — AssertionError [ERR_ASSERTION]: check «contrast» missed its planted defect #canary-contrast; it reported: []
+CAUGHT contrast-browser: grey text (16 s) — AssertionError [ERR_ASSERTION]: low contrast: [["light/today",[{"t":"UK","tag":"SPAN.","fg":"rgb(214, 214, 214)","bg":"rgb(239, 239, 232)","ratio":1.26},{"t":"0","tag":"S
+CAUGHT layout-overflow-audit: page wider than a phone (29 s) — FAIL layout-overflow-audit.cjs 29s
+CAUGHT layout-overflow-audit: page error (35 s) — FAIL layout-overflow-audit.cjs 35s
+CAUGHT perf-budget: stylesheet with href before rel (1 s) — FAIL perf-budget.cjs 1s
+CAUGHT perf-budget: external blocking script (0 s) — FAIL perf-budget.cjs 0s
+
+mutants 9: caught 9, survived 0, not applied 0, skipped 0
