@@ -63,6 +63,164 @@
  function pick(n,words=WORDS){const st=load(),score=w=>{const s=st[w[0]];return s?s.ok*2-s.miss:-5};return shuffle(words).sort((a,b)=>score(a)-score(b)).slice(0,n)}
  function tiles(word){let t;do{t=shuffle([...word].map((ch,i)=>({ch,i})))}while(word.length>2&&t.map(x=>x.ch).join('')===word);return t}
 
+ const pictures = Object.freeze({
+  "krant": "./img/emoji/kb-krant.png",
+  "regenbui": "./img/emoji/travel-16.png",
+  "appel": "./img/emoji/food-20.png",
+  "banaan": "./img/emoji/food-19.png",
+  "brood": "./img/games/cards/brood.webp",
+  "kaas": "./img/emoji/food-11.png",
+  "melk": "./img/emoji/food-02.png",
+  "koffie": "./img/emoji/food-30.png",
+  "ei": "./img/games/cards/ei.webp",
+  "tomaat": "./img/emoji/food-22.png",
+  "vis": "./img/games/cards/vis.webp",
+  "taart": "./img/games/cards/taart.webp",
+  "water": "./img/games/cards/water.webp",
+  "huis": "./img/study-302/art_huis.webp",
+  "deur": "./img/emoji/animal-02.png",
+  "raam": "./img/emoji/animal-03.png",
+  "stoel": "./img/emoji/animal-05.png",
+  "tafel": "./img/study-302/hom_9.webp",
+  "bed": "./img/emoji/animal-04.png",
+  "lamp": "./img/study-302/hom_11.webp",
+  "sleutel": "./img/emoji/animal-09.png",
+  "auto": "./img/emoji/travel-01.png",
+  "fiets": "./img/emoji/travel-02.png",
+  "bus": "./img/emoji/travel-03.png",
+  "trein": "./img/study-302/tr_8.webp",
+  "hond": "./img/emoji/card-1f415.png",
+  "kat": "./img/games/cards/kat.webp",
+  "vogel": "./img/games/cards/vogel.webp",
+  "jas": "./img/emoji/clothes-03.png",
+  "schoen": "./img/games/cards/schoen.webp",
+  "bril": "./img/emoji/animal-18.png",
+  "tas": "./img/emoji/animal-17.png",
+  "paraplu": "./img/games/cards/paraplu.webp",
+  "chauffeur": "./img/study-302/job_4.webp",
+  "dokter": "./img/games/cards/dokter.webp",
+  "zon": "./img/emoji/travel-15.png",
+  "regen": "./img/emoji/travel-16.png",
+  "boom": "./img/emoji/travel-19.png",
+  "bloem": "./img/study-302/bw_bloem.webp",
+  "boek": "./img/emoji/animal-11.png",
+  "pen": "./img/emoji/animal-15.png",
+  "klok": "./img/emoji/card-1f563.png",
+  "telefoon": "./img/study-302/bw_telefoon.webp",
+  "brief": "./img/games/cards/brief.webp",
+  "peer": "./img/games/cards/peer.webp",
+  "wortel": "./img/games/cards/wortel.webp",
+  "aardappel": "./img/emoji/food-23.png",
+  "soep": "./img/emoji/food-04.png",
+  "bord": "./img/study-313/shared-bord.webp",
+  "kom": "./img/study-313/shared-kom.webp",
+  "lepel": "./img/emoji/card-1f944.png",
+  "vork": "./img/study-313/shared-vork.webp",
+  "mes": "./img/study-302/bw_mes.webp",
+  "potlood": "./img/emoji/card-270f.png",
+  "broek": "./img/emoji/clothes-05.png",
+  "trui": "./img/emoji/clothes-02.png",
+  "sinaasappel": "./img/games/cards/sinaasappel.webp",
+  "citroen": "./img/games/cards/citroen.webp",
+  "aardbei": "./img/emoji/food-39.png",
+  "koekje": "./img/emoji/food-10.png",
+  "pizza": "./img/games/cards/pizza.webp",
+  "kast": "./img/emoji/animal-10.png",
+  "spiegel": "./img/study-302/bw_spiegel.webp",
+  "sofa": "./img/study-302/bw_sofa.webp",
+  "kopje": "./img/games/cards/kopje.webp",
+  "glas": "./img/emoji/food-40.png",
+  "fles": "./img/study-302/bw_fles.webp",
+  "pan": "./img/games/cards/pan.webp",
+  "vliegtuig": "./img/games/cards/vliegtuig.webp",
+  "boot": "./img/games/cards/boot.webp",
+  "tram": "./img/emoji/travel-04.png",
+  "brug": "./img/games/cards/brug.webp",
+  "paard": "./img/games/cards/paard.webp",
+  "koe": "./img/emoji/card-1f404.png",
+  "varken": "./img/emoji/card-1f416.png",
+  "konijn": "./img/games/cards/konijn.webp",
+  "eend": "./img/games/cards/eend.webp",
+  "sok": "./img/games/cards/sok.webp",
+  "pet": "./img/emoji/clothes-14.png",
+  "handschoen": "./img/games/cards/handschoen.webp",
+  "jurk": "./img/emoji/clothes-06.png",
+  "sjaal": "./img/emoji/clothes-13.png",
+  "maan": "./img/emoji/travel-18.png",
+  "ster": "./img/emoji/fx-2b50.png",
+  "wolk": "./img/games/cards/wolk.webp",
+  "berg": "./img/games/cards/berg.webp",
+  "vuur": "./img/games/cards/vuur.webp",
+  "man": "./img/emoji/card-1f468.png",
+  "vrouw": "./img/emoji/card-1f469.png",
+  "kind": "./img/emoji/card-1f9d2.png",
+  "computer": "./img/emoji/animal-20.png",
+  "bal": "./img/emoji/card-26bd.png",
+  "schaar": "./img/games/cards/schaar.webp",
+  "hamer": "./img/games/cards/hamer.webp",
+  "ballon": "./img/games/cards/ballon.webp",
+  "cadeau": "./img/games/cards/cadeau.webp",
+  "kaars": "./img/games/cards/kaars.webp",
+  "schoenen": "./img/study-313/schoenen.webp",
+  "lift": "./img/study-302/b_lift.webp",
+  "toilet": "./img/study-302/bw_wc.webp",
+  "bad": "./img/study-302/bw_bad.webp",
+  "douche": "./img/study-302/bw_douche.webp",
+  "televisie": "./img/study-302/bw_televisietoestel.webp",
+  "stad": "./img/study-302/bw_stad.webp",
+  "woning": "./img/study-302/art_huis.webp",
+  "woonhuis": "./img/study-302/art_huis.webp",
+  "woonst": "./img/study-302/art_huis.webp",
+  "bezem": "./img/study-302/bw_bezem.webp",
+  "flacon": "./img/study-302/bw_flacon.webp",
+  "douchegel": "./img/study-302/bw_douchegel.webp",
+  "shampoo": "./img/study-302/bw_shampoo.webp",
+  "blikje": "./img/study-302/bw_blikje.webp",
+  "drankkarton": "./img/study-302/bw_drankkarton.webp",
+  "brik": "./img/study-302/bw_drankkarton.webp",
+  "blad": "./img/study-302/bw_blad.webp",
+  "bokaal": "./img/study-302/bw_bokaal.webp",
+  "lichaam": "./img/study-302/bod_13.webp",
+  "hersens": "./img/study-302/bw_hersens.webp",
+  "hersenen": "./img/study-302/bw_hersens.webp",
+  "gezicht": "./img/study-302/bod_2.webp",
+  "mond": "./img/study-302/bod_6.webp",
+  "lippen": "./img/study-302/bw_lippen.webp",
+  "tand": "./img/study-302/bod_7.webp",
+  "tong": "./img/study-302/course_ex10_21.webp",
+  "neus": "./img/study-302/bod_5.webp",
+  "oog": "./img/study-302/bod_3.webp",
+  "oor": "./img/study-302/bod_4.webp",
+  "hart": "./img/study-302/bod_12.webp",
+  "long": "./img/study-302/bw_long.webp",
+  "hand": "./img/study-302/bod_8.webp",
+  "vinger": "./img/study-302/bod_18.webp",
+  "duim": "./img/study-302/bw_duim.webp",
+  "wijsvinger": "./img/study-302/bod_18.webp",
+  "been": "./img/study-302/bod_10.webp",
+  "voet": "./img/study-302/bod_11.webp",
+  "teen": "./img/study-302/bod_19.webp",
+  "spier": "./img/study-302/bw_spier.webp",
+  "stethoscoop": "./img/study-302/bw_stethoscoop.webp",
+  "snoep": "./img/study-302/bw_snoep.webp",
+  "ziekenhuis": "./img/study-302/doc_11.webp",
+  "hospitaal": "./img/study-302/doc_11.webp",
+  "gewonde": "./img/study-302/bw_gewonde.webp",
+  "zieke": "./img/study-302/bw_zieke.webp",
+  "gevaar": "./img/study-302/bw_gevaarlijk.webp",
+  "politie": "./img/study-302/bw_politie.webp",
+  "agent": "./img/study-302/bw_agent.webp",
+  "politieman": "./img/study-302/bw_agent.webp",
+  "huwelijk": "./img/study-302/course_ex9_30.webp",
+  "locomotief": "./img/study-302/bw_locomotief.webp",
+  "bagage": "./img/study-302/bw_bagage.webp",
+  "voetbal": "./img/study-302/bw_voetbal.webp",
+  "atletiek": "./img/study-302/bw_atletiek.webp",
+  "kaartje": "./img/study-302/bw_kaartje.webp",
+  "shirt": "./img/emoji/clothes-01.png",
+  "sokken": "./img/emoji/clothes-11.png",
+  "boekentas": "./img/emoji/clothes-18.png"
+});
  function start(host){
   // The host may pass the words of the selected course: [word, article, plural, uk, en, fr, ar, picture].
   const own=host.words?.(),lang=host.lang(),u=tr(lang),list=pick(ROUND,own&&own.length>=ROUND?own:WORDS);let i=0,firstTry=0,xp=0;const results=[];
@@ -70,12 +228,25 @@
   const btn=(text,cls,fn)=>{const b=node('button',cls,text);b.type='button';b.onclick=fn;return b};
   const pts=n=>{n=Math.abs(Number(n)||0);if(lang==='uk')return n%10===1&&n%100!==11?'бал':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'бали':'балів';return ({en:n===1?'point':'points',fr:n>1?'points':'point',ar:'نقاط'})[lang]||'points'}; // 285: «бали», as in the header
   let keyHandler=null;const unbind=()=>{if(keyHandler){document.removeEventListener('keydown',keyHandler);keyHandler=null}};
+  function illustrate(art,w){
+   const word=w[0];
+   const fallback=()=>{
+    art.innerHTML=globalThis.LerenWordArt?LerenWordArt.svg(word,meaning(w,lang)):'';
+    if(!art.firstChild&&w[7]&&host.picture){const img=host.picture(w[7],word);if(img)art.appendChild(img)}
+   };
+   if(Object.hasOwn(pictures,word)){
+    const img=node('img','wb-emoji');img.alt=meaning(w,lang);img.draggable=false;
+    img.addEventListener('error',fallback,{once:true});img.src=pictures[word];art.appendChild(img);
+   }else fallback();
+  }
   function round(){
    unbind();const w=list[i],word=w[0],card=host.head(u.title,u.sub);host.bar(i/list.length);card.classList.add('wb-host');
    const st={placed:[],pool:tiles(word),wrong:0,hints:0,shownHint:false,solved:false,gaveUp:false,bad:new Set()};
    const box=node('section','wb');box.dir=lang==='ar'?'rtl':'ltr';
    const top=node('div','wb-top');top.append(node('span','wb-count',(i+1)+' / '+list.length),node('span','wb-xp','+'+xp+' '+pts(xp)));
-   const pic=node('figure','wb-pic');pic.append(node('figcaption','',u.ask));const art=node('div','wb-art');art.innerHTML=globalThis.LerenWordArt?LerenWordArt.svg(word,meaning(w,lang)):'';if(!art.innerHTML&&w[7]&&host.picture){const img=host.picture(w[7],word);if(img)art.appendChild(img)}pic.appendChild(art);
+   const pic=node('figure','wb-pic');pic.append(node('figcaption','',u.ask));
+   const art=node('div','wb-art');
+   illustrate(art,w);pic.appendChild(art);
    // Course words use shared app pictures that can fit several words: the translation makes the task unambiguous.
    if(w[7])pic.appendChild(node('p','wb-meaning',meaning(w,lang)));
    const hintLine=node('p','wb-hint-line');
@@ -141,11 +312,11 @@
   function end(){
    unbind();const card=host.head(u.title,u.sub);host.bar(1);card.classList.add('wb-host');const box=node('section','wb wb-end');box.dir=lang==='ar'?'rtl':'ltr';
    box.append(node('h2','',u.done),node('p','wb-big',firstTry+' '+u.of+' '+list.length),node('p','',u.score),node('p','wb-xp','+'+xp+' '+pts(xp)),node('h3','',u.words));
-   const ul=node('ul','wb-list');for(const r of results){const li=node('li',r.ok?'is-ok':'is-miss');const mini=node('span','wb-mini');mini.innerHTML=globalThis.LerenWordArt?LerenWordArt.svg(r.w[0]):'';const txt=node('span','wb-li-txt');const nl=node('strong','',r.w[1]+' '+r.w[0]);nl.lang='nl';txt.append(nl,node('small','',meaning(r.w,lang)));const say=btn('🔊','wb-say',()=>host.say(r.w[1]+' '+r.w[0]));say.setAttribute('aria-label',u.listen+' · '+r.w[0]);li.append(mini,txt,say);ul.appendChild(li)}
+   const ul=node('ul','wb-list');for(const r of results){const li=node('li',r.ok?'is-ok':'is-miss');const mini=node('span','wb-mini');illustrate(mini,r.w);const txt=node('span','wb-li-txt');const nl=node('strong','',r.w[1]+' '+r.w[0]);nl.lang='nl';txt.append(nl,node('small','',meaning(r.w,lang)));const say=btn('🔊','wb-say',()=>host.say(r.w[1]+' '+r.w[0]));say.setAttribute('aria-label',u.listen+' · '+r.w[0]);li.append(mini,txt,say);ul.appendChild(li)}
    box.appendChild(ul);const row=node('div','row');row.append(btn(u.again,'btn primary',()=>start(host)),btn(u.other,'btn',host.home));box.appendChild(row);card.appendChild(box);
    host.done(xp);
   }
   round();
  }
- globalThis.LerenWordBuilder={start,WORDS,tr,KEY};
+ globalThis.LerenWordBuilder={start,WORDS,tr,KEY,pictures};
 })();
