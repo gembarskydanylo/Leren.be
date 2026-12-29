@@ -13,7 +13,7 @@ const note = (n, at) => { assert(Array.isArray(n) && N[n[0]], at + ': unknown re
 for (const [k, v] of Object.entries(N)) { four(v, 'reason ' + k); const p = v.map(x => [...new Set(x.match(/\{\d\}/g) || [])].sort().join()); assert(p.every(x => x === p[0]), 'reason ' + k + ': the same words in every language') }
 
 // ---- lessons
-assert.deepEqual(L.map(l => l.id), ['zijn', 'hebben', 'pron', 'pres', 'order', 'inv', 'wh', 'yn', 'short', 'neg', 'art', 'plural', 'poss'], 'the ten lessons of the first module and the later ones, ids never change');
+assert.deepEqual(L.map(l => l.id), ['zijn', 'hebben', 'pron', 'pres', 'order', 'inv', 'wh', 'yn', 'short', 'neg', 'art', 'plural', 'poss', 'modal', 'sep', 'perf'], 'the ten lessons of the first module and the later ones, ids never change');
 const seenEx = new Map(), seenQ = new Map(), count = {}; let examples = 0, exercises = 0;
 const once = (map, k, at) => { assert(!map.has(k), at + ' repeats ' + map.get(k) + ': ' + k); map.set(k, at) };
 for (const l of L) {
@@ -52,6 +52,12 @@ for (const [id, s, odd] of src) {
 const S = 'T:vandaag|V:werk|S:ik|P:thuis.';
 for (const ok of ['Vandaag werk ik thuis.', 'Ik werk vandaag thuis.', 'ik werk vandaag thuis', 'Thuis werk ik vandaag.']) assert(C.check(S, ok).ok, ok);
 assert.equal(C.check(S, 'Vandaag ik werk thuis.').ok, false); assert.equal(C.check(S, 'Vandaag ik werk thuis.').why[0], 'inv', 'the reason is inversion'); assert.equal(C.check(S, 'werk ik vandaag thuis').ok, false);
+for (const ok of ['Ik sta om zeven uur op.', 'Om zeven uur sta ik op.', 'Ik sta op om zeven uur.']) assert(C.check('S:ik|V:sta|T:om zeven uur|E:op.', ok).ok, ok); assert.equal(C.check('S:ik|V:sta|T:om zeven uur|E:op.', 'Ik sta op om zeven uur.').tier, 2);
+assert.equal(C.check('S:ik|V:heb|T:gisteren|O:een fiets|E:gekocht.', 'Ik heb gekocht gisteren een fiets.').ok, false, 'an object never follows the last verb'); assert.equal(C.check('S:ik|V:heb|O:een fiets|E:gekocht.', 'Ik heb gekocht een fiets.').why[0], 'end');
+// 312: the helper verb and the participle in the reasons and the table agree with the dictionary and the verb trainer
+{ const D = new Map(JSON.parse(fs.readFileSync(path.join(root, 'dict/nl.json'), 'utf8')).filter(e => e.p === 'v').map(e => [e.w, e.f || ''])), l = L.find(x => x.id === 'perf'); let n = 0;
+ for (const [w, f] of l.table) { assert(D.has(w), w); const z = /aux=z/.test(D.get(w)) || ['gaan', 'komen', 'blijven'].includes(w); /* the dictionary marks zijn only for some verbs */ assert.equal(/^ik ben /.test(f), z, w + ': helper verb'); const v = V.find(x => x.inf === w); if (v) assert.equal(v.d, f); n++ }
+ for (const [w] of L.find(x => x.id === 'sep').table) { assert(/sep=/.test(D.get(w) || ''), w + ': separable in the dictionary'); n++ } console.log('PASS: ' + n + ' verbs of the lessons on separable verbs and the perfect agree with the dictionary') }
 assert.equal(C.typed('wekt', 'werkt', ['werk', 'werken']), 'close'); assert.equal(C.typed('werk', 'werkt', ['werk', 'werken']), 'no', 'another form is a mistake, not a typo');
 
 // ---- de / het: every singular noun after de or het in the lessons, verbs and situations has the article of the dictionary (dict/nl.json)
