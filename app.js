@@ -1443,9 +1443,7 @@ function itemsFor(k=tab){
 }
 
 // TEST-055B (QA-054-005): four separate languages — the interface (uiLang: menus, buttons, hints), the language the learner
-// studies (the course: learnLang), the explanation language (translations of words and sentences, examples, the dictionary and
-// Lexi's explanations; «auto» = the interface) and the microphone language (Lexi: leren_lexi_mic_v1). Explanations are never in
-// the studied language itself (English explained in English): then they use the interface, or Ukrainian.
+// (details: docs/APP-JS-NOTES.md)
 const EXPLAIN_KEY="leren_explain_lang";
 const learnLang=()=>{try{return window.LerenCourses?LerenCourses.current(localStorage):"nl"}catch(e){return "nl"}};
 function explainLang(){let l=validStored(EXPLAIN_KEY,UI_LANGS,"")||uiLang;const s=learnLang();if(l===s)l=uiLang!==s?uiLang:"uk";return l}
@@ -2038,8 +2036,7 @@ function afterLangChange(){
  if(typeof acctRender==="function")acctRender();if(typeof renderPushRow==="function")renderPushRow(); // blocks built once at start
 }
 // TEST-055B (QA-054-005): «Мова, яку вчу» → English / Français opens that course (Beta), exactly as the onboarding does; Dutch
-// closes it. It no longer turns the Dutch cards into English / French answers. A course in the interface language is refused
-// (QA-054-023: English explained in English): its option is disabled in Settings.
+// (details: docs/APP-JS-NOTES.md)
 function changeTargetLang(l){
  if(!LANGS.includes(l))return;const R=window.LerenCourses,P=window.LerenCoursePlayer;targetLang="nl";
  if(l!=="nl"&&(l===uiLang||!R||!P||!R.choose(localStorage,l))){renderLangRows();return}
@@ -2360,8 +2357,7 @@ function makeOptions(cur){
  // are never offered as a wrong answer: they are linked (book words «=id») or mean the same once «(BE)», «(NL)» … are dropped.
  const bare=v=>String(v||"").toLowerCase().replace(/\([^)]*\)/g,"").replace(/\s+/g," ").trim();
  // TEST-055B (QA-054-002): a word that shares a whole meaning with the asked one (het afval «сміття, відходи» / het vuilnis «сміття»,
- // de balie «стійка, віконце» / het loket «віконце / каса») is a right answer too. Brackets stay part of the meaning
- // («рука (кисть)» and «рука (від плеча)» differ), so only true synonyms are left out.
+ // (details: docs/APP-JS-NOTES.md)
  const whole=v=>String(v||"").toLowerCase().replace(/\([^)]*\)/g,m=>m.replace(/[\/,;]/g," ")).split(/[\/,;]|\s[–-]\s/).map(z=>z.replace(/\s+/g," ").trim()).filter(Boolean);
  const mine=new Set(whole(meaningFor(cur))),shares=x=>whole(meaningFor(x)).some(z=>mine.has(z));
  const same=(a,b)=>a.pair===b.id||b.pair===a.id||(a.pair&&a.pair===b.pair)||bare(meaningFor(a))===bare(meaningFor(b))||bare(labelFor(a))===bare(labelFor(b))||shares(a);
@@ -2526,12 +2522,7 @@ function answer(ok,btn){
  lessonFlow(ok);
 }
 // TEST-052 · the learning flow of the topic lessons (quiz, listening, review), as in the learning path:
-// · a right answer: praise and the word are heard, then the next question opens by itself;
-// · a wrong answer: the right answer is shown and said, «Далі» waits for the learner, and the word comes back once,
-//   two questions later in the same round.
-// TEST-053: the move is planned by the audio manager (LerenAudio.advance): the answer stays at least 2 / 3 / 5 s (Fast /
-// Normal / Slow, more for long sentences), never while the word is still loading or playing, with reading time after it;
-// Manual = only «Далі». A tap in the answer (🔊 again, Lexi), leaving the lesson, a newer card or a hidden tab stop it.
+// (details: docs/APP-JS-NOTES.md)
 function lessonFlow(ok){
  clearTimeout(autoNextTimer);if(window.LerenAudio)LerenAudio.cancelAdvance();
  if(!ok){if(mode!=="study"&&item&&!requeued.has(item.id)){requeued.add(item.id);deck.splice(Math.max(0,deck.length-2),0,item);roundTotal++;$("prog").textContent=getUI().lessonProgress+" "+q+" / "+roundTotal}return}
@@ -5072,8 +5063,7 @@ const tradeName=id=>TRADES[id]&&TRADES[id][1+Math.max(0,["uk","en","fr","ar"].in
 const myTrade=()=>{const id=lsGet("leren_grammar_job","");return Object.hasOwn(TRADES,id)?{id,icon:TRADES[id][0],name:tradeName(id)}:null};
 let jobLink=(/[?&]beroep=([a-z]{2,12})\b/.exec(location.search)||[])[1]||"",jobOpening=false,jobFrom=""; // …/?beroep=kapper (firstVisit)
 // 309: a review is asked after 3 finished lessons / trade parts, not again for 14 days after «Later», never after one was sent.
-// 311: the learner's own trade also works without a connection. An update empties the cache, so ten seconds after the start its file and
-// pictures (0.3–0.5 MB, the worker answers from its cache when they are there) are read once, one by one; never on data saver.
+// (details: docs/APP-JS-NOTES.md)
 async function tradeOffline(){const own=myTrade();if(!own||targetLang!=="nl"||navigator.onLine===false||navigator.connection?.saveData||!navigator.serviceWorker?.controller||!window.LerenLazy)return false;
  if(!await LerenLazy.script(GRAMMAR_JS.find(f=>f.includes("/jobs.js"))))return false;const file=LerenGrammarJobs.find(j=>j.id===own.id)?.file;if(!file||!await LerenLazy.script(file))return false;
  // The file itself is read with fetch too, so that it surely goes through the worker.
@@ -6114,8 +6104,7 @@ const aiMemory=()=>String(lsGet("leren_ai_memory","")||"");
 const aiMemRev=()=>Number(lsGet("leren_ai_memrev",0))||0;
 function aiForget(){lsSet("leren_ai_memory","");lsSet("leren_ai_memrev",aiMemRev()+1);if(gState&&Array.isArray(gState.msgs)){gState.memoFrom=gState.msgs.length;gState.memoAt=gState.msgs.filter(m=>m.role==="user").length}}
 // TEST-055B (UX-054-05, owner: AI only where it is needed; the Worker counts a notes request like a reply): the notes are asked
-// for once per conversation, when it is closed, only with the learner's memory consent (without it the answer was thrown
-// away) and only after at least 3 new messages of the learner (a short chat has nothing new to note).
+// (details: docs/APP-JS-NOTES.md)
 const AI_MEMO_MIN=3;
 async function aiRemember(s){
  if(!s||!Array.isArray(s.msgs))return;
@@ -6554,8 +6543,7 @@ async function acctDelete(){
  }catch(e){toast(e&&/popup-closed|cancelled-popup|user-mismatch|user-cancelled/.test(e.code||"")?u.delCancel:u.err)}
 }
 // FIX-061C: the account copy and its marker deleted/{uid} change in ONE commit, and only the server's answer counts: a failed or
-// unanswered request leaves the copy as it was, the deletion stays pending and success is never shown. A new registration has a new
-// uid. 403 → the plain deletion of the own copy (tests/firestore-account-deletion.cjs covers both sets of Rules).
+// (details: docs/APP-JS-NOTES.md)
 const fsRoot=()=>"projects/"+PUSH_CONFIG.projectId+"/databases/(default)/documents";
 async function fsErase(){
  prodOnly();const t=await acct.user.getIdToken(),base=fsRoot(),uid=acct.user.uid;
@@ -6815,8 +6803,7 @@ function announceRelease(){
  details.append(summary,el("strong","",u[0]),list);
  box.append(details,close);
  // Above Today when there is room. If it would push «Почати навчання» under the bottom bar or out of the first screen (short
- // phones, 360×780 with wide system fonts, large text), it goes right after the learning path block instead — outside it,
- // because the path re-renders its own children. Still marked as seen only once it is on screen (below).
+ // (details: docs/APP-JS-NOTES.md)
  header.after(box);
  const path=document.getElementById('learningPath'),go=path&&path.querySelector('[data-action=start]');
  if(go&&go.getClientRects().length){
@@ -7034,10 +7021,7 @@ $("helpBtn").addEventListener("click",()=>{closeSheet("settingsSheet");setTimeou
 function updateHelpBtn(){}
 if(targetLang!=="nl")setTimeout(firstRun,600);
 // The Dutch route has its own home (next lesson, "I already know some Dutch"), so brand-new learners only get the welcome screen: no level question, no legacy tour.
-// TEST-055B (deferred onboarding): it used to open 600 ms after start-up, while «Почати навчання» was already on screen for 0.6–0.9 s
-// (emulated phone): a quick tap started a lesson and skipped the onboarding for good, a slightly later one landed on a course chip
-// of the opening dialog (French instead of the tap on «Почати навчання»). A new learner now gets the dialog at the end of start(),
-// in the same task that first draws the home, so the home is never painted without it (600 ms stays only as a safety net).
+// (details: docs/APP-JS-NOTES.md)
 function firstVisit(){
  // TEST-060B: on a real first visit the language screen (splash.js) is open. The onboarding used to open over it (<dialog> is in
  // the top layer), in Ukrainian, and the language screen came back after «Пропустити й почати урок». It waits for the choice now.
