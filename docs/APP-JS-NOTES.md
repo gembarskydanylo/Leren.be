@@ -179,3 +179,82 @@ Long explanatory comments moved here in release 279 to keep the first-screen bud
 // Compared with sorted keys: the browser may list stored keys in a different order after a write.
 // Same content, whatever the order of keys (also inside each stored value).
 ```
+
+## TEST-055B (QA-054-005): four separate languages — the interface (uiLang: menus, buttons, hints), the
+
+```js
+// TEST-055B (QA-054-005): four separate languages — the interface (uiLang: menus, buttons, hints), the language the learner
+// studies (the course: learnLang), the explanation language (translations of words and sentences, examples, the dictionary and
+// Lexi's explanations; «auto» = the interface) and the microphone language (Lexi: leren_lexi_mic_v1). Explanations are never in
+// the studied language itself (English explained in English): then they use the interface, or Ukrainian.
+```
+
+## TEST-055B (QA-054-005): «Мова, яку вчу» → English / Français opens that course (Beta), exactly as th
+
+```js
+// TEST-055B (QA-054-005): «Мова, яку вчу» → English / Français opens that course (Beta), exactly as the onboarding does; Dutch
+// closes it. It no longer turns the Dutch cards into English / French answers. A course in the interface language is refused
+// (QA-054-023: English explained in English): its option is disabled in Settings.
+```
+
+## TEST-055B (QA-054-002): a word that shares a whole meaning with the asked one (het afval «сміття, ві
+
+```js
+ // TEST-055B (QA-054-002): a word that shares a whole meaning with the asked one (het afval «сміття, відходи» / het vuilnis «сміття»,
+ // de balie «стійка, віконце» / het loket «віконце / каса») is a right answer too. Brackets stay part of the meaning
+ // («рука (кисть)» and «рука (від плеча)» differ), so only true synonyms are left out.
+```
+
+## TEST-052 · the learning flow of the topic lessons (quiz, listening, review), as in the learning path
+
+```js
+// TEST-052 · the learning flow of the topic lessons (quiz, listening, review), as in the learning path:
+// · a right answer: praise and the word are heard, then the next question opens by itself;
+// · a wrong answer: the right answer is shown and said, «Далі» waits for the learner, and the word comes back once,
+//   two questions later in the same round.
+// TEST-053: the move is planned by the audio manager (LerenAudio.advance): the answer stays at least 2 / 3 / 5 s (Fast /
+// Normal / Slow, more for long sentences), never while the word is still loading or playing, with reading time after it;
+// Manual = only «Далі». A tap in the answer (🔊 again, Lexi), leaving the lesson, a newer card or a hidden tab stop it.
+```
+
+## 309: a review is asked after 3 finished lessons / trade parts, not again for 14 days after «Later», 
+
+```js
+// 309: a review is asked after 3 finished lessons / trade parts, not again for 14 days after «Later», never after one was sent.
+// 311: the learner's own trade also works without a connection. An update empties the cache, so ten seconds after the start its file and
+// pictures (0.3–0.5 MB, the worker answers from its cache when they are there) are read once, one by one; never on data saver.
+```
+
+## TEST-055B (UX-054-05, owner: AI only where it is needed; the Worker counts a notes request like a re
+
+```js
+// TEST-055B (UX-054-05, owner: AI only where it is needed; the Worker counts a notes request like a reply): the notes are asked
+// for once per conversation, when it is closed, only with the learner's memory consent (without it the answer was thrown
+// away) and only after at least 3 new messages of the learner (a short chat has nothing new to note).
+```
+
+## FIX-061C: the account copy and its marker deleted/{uid} change in ONE commit, and only the server's 
+
+```js
+// FIX-061C: the account copy and its marker deleted/{uid} change in ONE commit, and only the server's answer counts: a failed or
+// unanswered request leaves the copy as it was, the deletion stays pending and success is never shown. A new registration has a new
+// uid. 403 → the plain deletion of the own copy (tests/firestore-account-deletion.cjs covers both sets of Rules).
+```
+
+## Above Today when there is room. If it would push «Почати навчання» under the bottom bar or out of th
+
+```js
+ // Above Today when there is room. If it would push «Почати навчання» under the bottom bar or out of the first screen (short
+ // phones, 360×780 with wide system fonts, large text), it goes right after the learning path block instead — outside it,
+ // because the path re-renders its own children. Still marked as seen only once it is on screen (below).
+```
+
+## The Dutch route has its own home (next lesson, "I already know some Dutch"), so brand-new learners o
+
+```js
+// The Dutch route has its own home (next lesson, "I already know some Dutch"), so brand-new learners only get the welcome screen: no level question, no legacy tour.
+// TEST-055B (deferred onboarding): it used to open 600 ms after start-up, while «Почати навчання» was already on screen for 0.6–0.9 s
+// (emulated phone): a quick tap started a lesson and skipped the onboarding for good, a slightly later one landed on a course chip
+// of the opening dialog (French instead of the tap on «Почати навчання»). A new learner now gets the dialog at the end of start(),
+// in the same task that first draws the home, so the home is never painted without it (600 ms stays only as a safety net).
+```

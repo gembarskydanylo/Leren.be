@@ -40,7 +40,7 @@ const watch = (p, errors) => { p.on('pageerror', e => errors.push(String(e))); p
 async function trades(lang) {
  const app = await start({poly_ui: lang, leren_auto_speech: 'false'}), p = await app.ctx.newPage(), errors = []; watch(p, errors); await p.goto(app.base); await p.waitForFunction(() => window.learningPath && typeof grammarOpen === 'function'); let n = 0;
  try {
-  await open(p); await act(p, 'jobs').click(); const all = await p.$$eval('[data-job]', b => b.map(x => x.dataset.job)); assert.equal(all.length, 7); await layout(p, lang + ' trades'); await shot(p, lang + '-jobs'); await p.keyboard.press('Escape');
+  await open(p); await act(p, 'jobs').click(); const all = await p.$$eval('[data-job]', b => b.map(x => x.dataset.job)); assert.equal(all.length, 21); await layout(p, lang + ' trades'); await shot(p, lang + '-jobs'); await p.keyboard.press('Escape');
   const k = ['uk', 'en', 'fr', 'ar'].indexOf(lang);
   for (const id of all.filter((x, i) => i % 4 === k)) {
    await p.evaluate(() => LerenGrammar.close(true)); await open(p, {job: id}); await layout(p, lang + ' ' + id); await shot(p, 'job-' + id);
@@ -180,7 +180,7 @@ async function flows() {
   await step('the car: a theme for everyone, six parts, not a trade; its results are saved', async () => {
    await home(); await act(p, 'auto').click(); assert.equal(await p.locator('[data-part]').count(), 6); assert.equal(await act(p, 'own').isVisible(), false, 'nobody’s trade'); await layout(p, 'car'); await shot(p, 'car');
    for (const part of [1, 2, 3, 4, 5, 6]) { await p.evaluate(() => LerenGrammar.close(true)); await open(p, {theme: 'auto'}); await p.locator('[data-part="' + part + '"]').click(); let n = 0; while (await p.locator('.gc-q').count()) { if (!n) await layout(p, 'car part ' + part); const r = await solve(p); assert(r.ok, r.id + ' ' + r.text); n++; await next(p) } assert(n >= 6); assert.equal((await store(p)).l['j:auto-' + part].b, n) }
-   await home(); await act(p, 'jobs').click(); assert.equal(await p.locator('[data-job]').count(), 7, 'not in the list of trades'); await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('leren_grammar_v1')); for (const k of Object.keys(s.x)) if (k.startsWith('j:auto')) delete s.x[k]; localStorage.setItem('leren_grammar_v1', JSON.stringify(s)) }) });
+   await home(); await act(p, 'jobs').click(); assert.equal(await p.locator('[data-job]').count(), 21, 'not in the list of trades'); await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('leren_grammar_v1')); for (const k of Object.keys(s.x)) if (k.startsWith('j:auto')) delete s.x[k]; localStorage.setItem('leren_grammar_v1', JSON.stringify(s)) }) });
   await step('trades: other people’s trades stay out of general practice, one’s own enters the day plan; a word asked again is typed later', async () => {
    await home(); const out = await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('leren_grammar_v1') || '{"x":{}}'); return Object.keys(s.x).filter(k => k.startsWith('j:')).length }); assert.equal(out, 0);
    await act(p, 'jobs').click(); await p.locator('[data-job="kok"]').click(); await act(p, 'own').click(); await home(); await p.locator('[data-min="15"]').click(); assert.equal(await p.locator('.gc-plan [data-k="job"]').count(), 1); await layout(p, 'plan with a trade');

@@ -1,4 +1,4 @@
-/* Leren.be — exam preparation engine shared by the course exams (A1.1: exam11.js, A1.2: exam12.js).
+/* Leren.be — exam preparation engine shared by the course exams (A1.1: exam11.js, A1.2: exam12.js, A2.1: exam21.js).
  * Parts: reading, listening, writing (with checklists), speaking, words, grammar and a mock exam.
  * LerenExam.make(data) returns {open, texts, chips, speakScript, data, …}. Uses the app's globals
  * (el, $, tgt, say, listenOnce, toast, addXP, lsGet, lsSet, shuffle, uiLang). */
@@ -116,7 +116,7 @@ function mkWoord(w,i,all){
  return dir?{kind:"mc",pair:w,q:X().inNl(m(w)),o:[w[0],...others.map(x=>x[0])],ok:w[0],nlOpts:true}
   :{kind:"mc",pair:w,q:X().means(w[0]),o:[m(w),...others.map(m)],ok:m(w),nlQ:w[0]};
 }
-function mkGram(g){return g.w?{src:"gram",kind:"order",w:g.w,a:g.a,e:tr(g.e),u:g.u}:{src:"gram",kind:"mc",gap:g.s,full:fullGap(g),o:g.o,ok:g.o[0],e:tr(g.e),u:g.u,nlOpts:true}}
+function mkGram(g){return g.w?{src:"gram",kind:"order",w:g.w,a:g.a,alt:g.alt,e:tr(g.e),u:g.u}:{src:"gram",kind:"mc",gap:g.s,full:fullGap(g),o:g.o,ok:g.o[0],e:tr(g.e),u:g.u,nlOpts:true}}
 function build(part){
  if(part==="lezen")return LEZEN.map(mkLezen);
  if(part==="luisteren")return LUISTEREN.map(mkLuisteren);
@@ -177,7 +177,7 @@ function ask(){
   // Tiles carry no capital letter or full stop: otherwise the first and last word give the order away.
   const flat=w=>w.replace(/[.,!?]+$/,"").toLowerCase(),line=el("div","ex-line"),pool=el("div","ex-pool"),picked=[];
   const draw=()=>{line.replaceChildren(...picked.map(w=>nl(flat(w))));};
-  shuffle(it.w).forEach(w=>{const b=el("button","opt ex-chip");b.type="button";b.appendChild(nl(flat(w)));b.onclick=()=>{if(b.disabled)return;picked.push(w);b.disabled=true;draw();if(picked.length===it.w.length){const ok=picked.map(flat).join(" ")===it.a.split(" ").map(flat).join(" ");answer(ok,null,pool,it.a)}};pool.appendChild(b)});
+  shuffle(it.w).forEach(w=>{const b=el("button","opt ex-chip");b.type="button";b.appendChild(nl(flat(w)));b.onclick=()=>{if(b.disabled)return;picked.push(w);b.disabled=true;draw();if(picked.length===it.w.length){const mine=picked.map(flat).join(" "),ok=[it.a,...(it.alt||[])].some(a=>a.split(" ").map(flat).join(" ")===mine);answer(ok,null,pool,it.a)}};pool.appendChild(b)});
   const clr=el("button","btn",u.clear);clr.type="button";clr.onclick=()=>{picked.length=0;pool.querySelectorAll("button").forEach(b=>b.disabled=false);draw()};
   c.append(line,pool,clr);
  }
@@ -249,7 +249,7 @@ function write(w,back){
  md.onclick=()=>{model.hidden=!model.hidden;md.textContent=model.hidden?u.wModel:u.wHideModel};
  row.append(ck,md);
  if(typeof AI_ENDPOINT!=="undefined"&&AI_ENDPOINT){const ai=el("button","btn",String(U().wAi||"").replace(/Peter|بيتر/g,"Lexi"));ai.type="button";ai.onclick=()=>{const t=ta.value.trim();if(t.length<20){toast(U().wAiEmpty);return}
-  askStart({focus:D.focus,send:"Kijk mijn e-mail na ("+D.examName+"). Opdracht: "+w.task+(w.card?"\nUitnodiging: "+w.card.replace(/\n/g," "):"")+"\n\nMijn e-mail:\n"+t})};row.appendChild(ai)}
+  askStart({focus:D.focus,from:D.from,send:"Kijk mijn e-mail na ("+D.examName+"). Opdracht: "+w.task+(w.card?"\nUitnodiging: "+w.card.replace(/\n/g," "):"")+"\n\nMijn e-mail:\n"+t})};row.appendChild(ai)}
  c.append(row,res,model);
 }
 // ---------------- SPEAKING ----------------

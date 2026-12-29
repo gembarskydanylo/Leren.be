@@ -120,7 +120,7 @@
   leren_xp_v2:(b,l,c)=>xpMerge(l,c),leren_minutes_v2:(b,l,c)=>minutesMerge(l,c),leren_skills_v2:(b,l,c)=>skillsMerge(l,c),leren_slips_v2:(b,l,c)=>slipsMerge(l,c),
   poly_progress:wordsMerge,leren_path_v1:pathMerge,poly_streak:(b,l,c)=>streakMerge(l,c),leren_achievements_v1:(b,l,c)=>achievementsMerge(l,c),
   leren_grammar_v1:grammarMerge, // EDU-001
-  leren_week:(b,l,c)=>weekMerge(l,c),leren_exam11:examMerge,leren_exam12:examMerge};
+  leren_week:(b,l,c)=>weekMerge(l,c),leren_exam11:examMerge,leren_exam12:examMerge,leren_exam21:examMerge};
  // A course in another language keeps its results under the same key with a language suffix (leren_path_v1@en,
  // modules/courses/registry.js); it merges and is checked by the rule of the base key. Dutch keys have no suffix.
  const baseKey=k=>String(k).replace(/@[a-z]{2}$/,'');
@@ -148,7 +148,7 @@
   leren_achievements_v1:v=>obj(v)&&obj(v.earned)&&Object.values(v.earned).every(x=>typeof x==='string'&&!Number.isNaN(Date.parse(x))),
   poly_streak:v=>obj(v)&&(v.n===undefined||Number.isFinite(v.n))&&(v.last===undefined||typeof v.last==='string'),
   leren_grammar_v1:v=>obj(v)&&(v.l===undefined||obj(v.l))&&(v.x===undefined||obj(v.x)),
-  leren_exam11:v=>obj(v)&&(v.best===undefined||obj(v.best)),leren_exam12:v=>obj(v)&&(v.best===undefined||obj(v.best)),
+  leren_exam11:v=>obj(v)&&(v.best===undefined||obj(v.best)),leren_exam12:v=>obj(v)&&(v.best===undefined||obj(v.best)),leren_exam21:v=>obj(v)&&(v.best===undefined||obj(v.best)),
   leren_xp_v2:v=>obj(v)&&Number.isFinite(v.base??0)&&(v.g===undefined||obj(v.g))&&(v.d===undefined||obj(v.d)),
   leren_minutes_v2:v=>obj(v)&&obj(v.dev),leren_skills_v2:v=>obj(v)&&obj(v.dev),leren_slips_v2:v=>obj(v)&&obj(v.dev),
   leren_minutes_v1:v=>obj(v),leren_skills_v1:v=>obj(v),leren_slips_v1:v=>obj(v),leren_goal_min:s=>/^\d{1,2}$/.test(s)};
