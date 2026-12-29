@@ -5054,7 +5054,7 @@ function afvalStart(){
 }
 // --- 15. EDU-001 «Leercentrum»: grammar, sentence builder, verbs, listening, day plan (modules/grammar). Nothing of it is on the
 // first screen: scripts and styles load when it is opened, the Service Worker keeps them for offline. Dutch course only.
-const GRAMMAR_JS=["./modules/smart/engine.js?v=306","./modules/grammar/core.js?v=314","./modules/grammar/notes.js?v=314","./modules/grammar/lessons.js?v=314","./modules/grammar/verbs.js?v=306","./modules/grammar/talk.js?v=314","./modules/grammar/jobs.js?v=316","./modules/grammar/ui.js?v=314"];
+const GRAMMAR_JS=["./modules/smart/engine.js?v=306","./modules/grammar/core.js?v=314","./modules/grammar/notes.js?v=314","./modules/grammar/lessons.js?v=314","./modules/grammar/verbs.js?v=306","./modules/grammar/talk.js?v=314","./modules/grammar/jobs.js?v=317","./modules/grammar/ui.js?v=314"];
 const GRAMMAR_FAIL={uk:"Навчальний центр не вдалося завантажити. Перевір інтернет і спробуй ще раз.",en:"The learning centre could not load. Check your connection and try again.",fr:"Le centre d’apprentissage n’a pas pu se charger. Vérifie ta connexion et réessaie.",ar:"تعذّر تحميل مركز التعلّم. تحقّق من الاتصال وحاول مرة أخرى."};
 const GRAMMAR_KEY="leren_grammar_v1";
 // EDU-003: the trades by name [icon, uk, en, fr, ar] for the first-run setup and the cards on Today / Learn (jobs.js itself loads on demand).
@@ -6777,7 +6777,7 @@ const UPD_UI={uk:{t:"Вийшла нова версія застосунку",ve
  fr:{t:"Une nouvelle version de l’application est disponible",ver:"version",go:"Mettre à jour",done:"✓ Application mise à jour vers la version "},
  ar:{t:"يتوفر إصدار جديد من التطبيق",ver:"الإصدار",go:"تحديث",done:"✓ تم تحديث التطبيق إلى الإصدار "}};
 const updU=()=>UPD_UI[uiLang]||UPD_UI.uk;
-const RELEASE_VERSION="316";
+const RELEASE_VERSION="317";
 const RELEASE_UI={
  uk:["Що нового","Закрити","Оновили ілюстрації на 162 картках.","Додали 48 нових 3D-малюнків.","У вправах на кількість тепер легше порахувати предмети."],
  en:["What’s new","Close","Updated the pictures on 162 cards.","Added 48 new 3D illustrations.","Counting exercises now show clearer groups of objects."],

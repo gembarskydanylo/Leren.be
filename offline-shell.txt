@@ -68,7 +68,7 @@
 <link rel="preload" as="script" fetchpriority="low" href="./modules/learning-path/ui.js?v=314">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/dialogues/translations.js?v=177">
 <link rel="preload" as="script" fetchpriority="low" href="./course-curriculum.js?v=301">
-<link rel="preload" as="script" fetchpriority="low" href="./app.js?v=316">
+<link rel="preload" as="script" fetchpriority="low" href="./app.js?v=317">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/exam/exam-core.js?v=316">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/exam/exam11.js?v=305">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/exam/exam12-data.js?v=173">
@@ -1470,7 +1470,7 @@ header .hdr-btn{min-width:44px;min-height:44px}main>header .hdr-stats .streak-pi
 <script src="./modules/learning-path/ui.js?v=314"></script>
 <script src="./modules/dialogues/translations.js?v=177"></script>
 <script src="./course-curriculum.js?v=301"></script>
-<script src="./app.js?v=316"></script>
+<script src="./app.js?v=317"></script>
   <div class="modes-wrapper" id="modeButtons"></div>
    <script src="./modules/exam/exam-core.js?v=316" defer></script>
 <script src="./modules/exam/exam11.js?v=305" defer></script>
