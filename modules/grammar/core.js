@@ -3,9 +3,10 @@
    - a wrong order gets a reason (why), not only «wrong»;
    - an exercise keeps the state shape of a word card, scheduled by LerenSRS + LerenSmart (modules/review, modules/smart).
    Parts: X fixed opening («Ja,») · Q question word · S subject · V conjugated verb · T time · K known object · O object ·
-   N niet · P place · D direction · A predicate · E verb at the end. */
+   N niet · P place · D direction · A predicate · E verb at the end ·
+   R reflexive word (me, zich; right after the verb or the subject) · B a clause with omdat / dat / als, kept whole. */
 (()=>{'use strict';
- const DAY=864e5,W={S:0,T:1,K:1.5,O:2,N:3,P:4,D:5,A:5,E:9};
+ const DAY=864e5,W={S:0,R:.5,T:1,K:1.5,O:2,N:3,P:4,D:5,A:5,E:9};
  const norm=s=>String(s||'').toLowerCase().replace(/[’‘`]/g,"'").replace(/[.,!?;:«»"]/g,' ').replace(/\s+/g,' ').trim();
  const cap=s=>s.replace(/^(['’]\w\s+)?(\p{L})/u,(m,a,b)=>(a||'')+b.toUpperCase());
  // jij/je drops the -t behind the verb («jij werkt», «werk jij»), so its verb form fits one order only — except these.
@@ -13,14 +14,15 @@
 
  function parse(src){
   const end=/[.?!]$/.exec(src)?.[0]||'.';
-  const parts=src.replace(/[.?!]$/,'').split('|').map((p,i)=>{const m=/^([XQSVTKONPDAE]):(.+)$/.exec(p.trim());if(!m)throw Error('Bad sentence part: '+src);return {k:m[1],t:m[2],i}});
+  const parts=src.replace(/[.?!]$/,'').split('|').map((p,i)=>{const m=/^([XQSVRTKONPDAEB]):(.+)$/.exec(p.trim());if(!m)throw Error('Bad sentence part: '+src);return {k:m[1],t:m[2],i}});
   const type=end==='?'?(parts.some(p=>p.k==='Q')?'wh':'yn'):'st';
   return {parts,end,type};
  }
- const text=(list,end)=>cap(list.map(p=>p.t).join(' '))+end;
+ const text=(list,end)=>cap(list.map((p,i)=>p.t+(p.k==='B'&&i<list.length-1?',':'')).join(' '))+end;
  const perms=a=>a.length<2?[a]:a.flatMap((x,i)=>perms([...a.slice(0,i),...a.slice(i+1)]).map(r=>[x,...r]));
  // The part after the verb. 1 = usual, 2 = heard and understood, not what a course teaches, 0 = wrong.
  function middle(list){
+  const b=list.findIndex(p=>p.k==='B');if(b>=0)return b===list.length-1&&b>0?middle(list.slice(0,b)):0;
   const s=list.findIndex(p=>p.k==='S'),e=list.findIndex(p=>p.k==='E');
   // «Ik sta op om zeven uur»: a time or place with a preposition may follow the last verb. Heard everywhere, not what a course teaches first.
   if(e>=0&&e===list.length-2&&'TP'.includes(list[e+1].k)&&/^(om|in|op|bij|met|voor|na|aan|tot|tijdens|rond) /i.test(list[e+1].t))return middle([...list.slice(0,e),list[e+1],list[e]])?2:0;
@@ -40,8 +42,8 @@
   if(type==='wh'){const Q=rest.find(p=>p.k==='Q');for(const m of perms(rest.filter(p=>p!==Q))){const t=middle(m);if(t)add([Q,V,...m],t)}}
   if(type==='st'){
    const S=rest.find(p=>p.k==='S'),first=parts.filter(p=>p.k!=='X')[0]===S,jij=S&&/^(jij|je)$/i.test(S.t)&&!SAME.has(V.t.toLowerCase());
-   for(const f of rest){if(f.k==='N'||f.k==='E'||jij&&(f===S)!==first)continue;
-    for(const m of perms(rest.filter(p=>p!==f))){const t=middle(m);if(t)add([f,V,...m],Math.max(t,'STP'.includes(f.k)?1:2))}}
+   for(const f of rest){if('NER'.includes(f.k)||jij&&(f===S)!==first)continue;
+    for(const m of perms(rest.filter(p=>p!==f))){const t=middle(m);if(t)add([f,V,...m],Math.max(t,'STP'.includes(f.k)||f.k==='B'&&!/^dat /i.test(f.t)?1:2))}}
   }
   return [...out.values()];
  }
@@ -59,20 +61,21 @@
   const {parts,type}=parse(src),need=norm(parts.map(p=>p.t).join(' ')).split(' ').length;
   if(a.split(' ').filter(Boolean).length<need)return {ok:false,best,why:['short']};
   const seq=split(a.split(' '),parts);
-  if(!seq){const g=parts.find(p=>norm(p.t).includes(' ')&&!a.includes(norm(p.t)));return {ok:false,best,why:g?['chunk',g.t]:['order']}}
+  if(!seq){const g=parts.find(p=>norm(p.t).includes(' ')&&!a.includes(norm(p.t)));return {ok:false,best,why:g?g.k==='B'?['subend',g.t.split(' ')[0]]:['chunk',g.t]:['order']}}
   const s=seq.filter(p=>p.k!=='X'),v=s.findIndex(p=>p.k==='V'),V=s[v],S=s.find(p=>p.k==='S'),low=p=>p?p.t:'';
   let why=['order'];
   if(seq[0]!==s[0]?false:parts.some(p=>p.k==='X'))why=['open',low(parts.find(p=>p.k==='X'))];
   else if(type==='yn')why=v!==0?['yn',V.t]:s[1]!==S?['sub',low(S),V.t]:tail(s);
   else if(type==='wh')why=s[0].k!=='Q'?['wh',low(s.find(p=>p.k==='Q'))]:v!==1?['whv',V.t]:S&&s[2]!==S?['sub',low(S),V.t]:tail(s);
   else if(v===0)why=['v1',V.t];
-  else if(v>=2)why=s[0]===S?['v2',V.t]:['inv',s[0].t,V.t,low(S)];
+  else if(v>=2)why=s[0].k==='B'?['subinv',V.t]:s[0]===S?['v2',V.t]:['inv',s[0].t,V.t,low(S)];
   else if(s[0]!==S&&s[2]!==S)why=['sub',low(S),V.t];
   else if(S&&/^(jij|je)$/i.test(S.t)&&!all.some(o=>o.seq[0]===s[0].k))why=['jijform',V.t];
   else why=tail(s);
   return {ok:false,best,why};
  }
- function tail(s){const e=s.findIndex(p=>p.k==='E'),n=s.findIndex(p=>p.k==='N');
+ function tail(s){if(s[s.length-1].k==='B')s=s.slice(0,-1);const e=s.findIndex(p=>p.k==='E'),n=s.findIndex(p=>p.k==='N'),r=s.findIndex(p=>p.k==='R');
+  if(r>=0&&!'VS'.includes(s[r-1]?.k))return ['reflpos',s[r].t];
   if(e>=0&&e!==s.length-1)return ['end',s[e].t];
   if(n>=0&&s.some((p,i)=>i>n&&'TK'.includes(p.k)||i<n&&i>1&&'PDA'.includes(p.k)))return ['nietpos'];
   return ['order']}
@@ -100,7 +103,7 @@
   const Sm=globalThis.LerenSmart;if(Sm){Sm.observe(s,{ok,ms,hint,prevT,prevStreak,now});Sm.adjust(s,{ok,ms,hint,now})}
   return s}
  const AREAS=['words','grammar','order','verbs','listening','writing','speaking'];
- const areaOf=(ex,lesson)=>({b:'order',l:'listening',h:'listening',g:'writing',s:'speaking',v:'verbs'})[ex.t]||(['zijn','hebben','pres'].includes(lesson)?'verbs':['order','inv','yn','short'].includes(lesson)?'order':'grammar');
+ const areaOf=(ex,lesson)=>({b:'order',l:'listening',h:'listening',g:'writing',s:'speaking',v:'verbs'})[ex.t]||(['zijn','hebben','pres','irr','imp'].includes(lesson)?'verbs':['order','inv','yn','short','sub'].includes(lesson)?'order':'grammar');
  // Accuracy per area from the last answers of each exercise; null until 4 answers.
  function areas(state,index){const a=Object.fromEntries(AREAS.map(k=>[k,{ok:0,n:0}]));
   for(const [id,s] of Object.entries(state.x)){const e=index.get(id);if(!e)continue;const r=typeof s.r==='string'&&s.r?s.r:'1'.repeat(s.correct)+'0'.repeat(s.wrong);for(const c of r.slice(-8)){a[e.area].n++;if(c==='1')a[e.area].ok++}}

@@ -13,7 +13,7 @@
 | **Розділи курсу** | ✅ 12: comm, people, nums, travelTime, birthday, opening, forms, dag, plans, health, food, shopping | ✅ 16: past, holiday, travel, service, wonen, contact, reading, grammar2, daily, work, zorg, stad, school, vrijetijd, sociaal, future | ✅ 9: a2work, a2wonen, a2zorg, a2admin, a2school, a2geld, a2nieuws, a2samen, a2gram | Робочі наради, договір і права, громада, медіа, здоров’я детально, довкілля |
 | **Словник (орієнтир)** | 500–600 слів | до 1000 | до 1500 | до 2000 |
 | **Аудіювання** | ✅ слова, речення, номери; 🆕 диктант слова, схожі речення, 8 коротких діалогів | ✅ іспит A1.2, розмови в уроках | ✅ діалоги розділів; ⬜ оголошення | ⬜ новини, інструктаж |
-| **Усне мовлення** | 🆕 8 ситуацій; ✅ Lexi | ✅ рольові розмови Lexi, розмова посеред уроку | ✅ Lexi; ⬜ ситуації A2 | ⬜ аргументи, скарга, співбесіда |
+| **Усне мовлення** | 🆕 16 ситуацій; ✅ Lexi | ✅ рольові розмови Lexi, розмова посеред уроку | ✅ Lexi; ⬜ ситуації A2 | ⬜ аргументи, скарга, співбесіда |
 | **Читання** | ✅ формуляр, години роботи | ✅ оголошення, листи, LIFE | ✅ договір, лист комуни | ⬜ стаття, інструкція |
 | **Письмо** | ✅ формуляр; 🆕 форми дієслова, конструктор | ✅ завдання A1.2 (повідомлення) | ✅ лист, заява | ⬜ скарга, мотивація |
 | **Вимова** | ✅ дифтонги ui / ij / eu, довгі й короткі голосні | ✅ ті самі вправи на словах рівня | ⬜ наголос, редукція | ⬜ ритм речення |
@@ -36,20 +36,20 @@
 | 8 | Ja/nee-vragen | A1.1 | 🆕 урок 8 |
 | 9 | Korte antwoorden | A1.1 | 🆕 урок 9 |
 | 10 | Niet en geen | A1.1 | 🆕 урок 10 (є також тема `niet`) |
-| 11 | Onregelmatige werkwoorden | A1.1–A2 | 🆕 тренажер (23 дієслова); ⬜ урок |
+| 11 | Onregelmatige werkwoorden | A1.1–A2 | 🆕 тренажер (23 дієслова); 🆕 урок 17 |
 | 12 | De, het en een | A1.1 | 🆕 урок 11; ✅ картки й гра de/het |
 | 13 | Meervoud | A1.1 | 🆕 урок 12; ✅ тема `plurals` |
 | 14 | Bezittelijke voornaamwoorden | A1.1 | 🆕 урок 13; ✅ тема `bezit` |
-| 15 | Aanwijzende voornaamwoorden | A1.2 | ⬜ урок |
-| 16 | Voorzetsels | A1.2 | ⬜ урок |
-| 17 | Bijvoeglijke naamwoorden | A1.2 | ✅ `adjectives`, `comparison`; ⬜ урок |
+| 15 | Aanwijzende voornaamwoorden | A1.2 | 🆕 урок 18 |
+| 16 | Voorzetsels | A1.2 | 🆕 урок 19 |
+| 17 | Bijvoeglijke naamwoorden | A1.2 | ✅ `adjectives`, `comparison`; 🆕 урок 20 |
 | 18 | Modale werkwoorden | A1.2 | 🆕 урок 14; ✅ `modal`, тренажер і конструктор |
 | 19 | Scheidbare werkwoorden | A1.2 | 🆕 урок 15; ✅ `separable` |
 | 20 | Voltooide tijd | A1.2 | 🆕 урок 16; ✅ `perfectum`, тренажер |
-| 21 | Toekomende tijd | A1.2 | ✅ `toekomst`; ⬜ урок |
-| 22 | Reflexieve werkwoorden | A2.1 | ✅ `a2zich`; ⬜ урок |
-| 23 | Verleden tijd | A2.1 | ✅ `a2imp1`, `a2imp2`; 🆕 у тренажері; ⬜ урок |
-| 24 | Bijzinnen (omdat, dat, als) | A2.1 | ✅ `a2bijzin`; ⬜ урок |
+| 21 | Toekomende tijd | A1.2 | ✅ `toekomst`; 🆕 урок 21 |
+| 22 | Reflexieve werkwoorden | A2.1 | ✅ `a2zich`; 🆕 урок 22 |
+| 23 | Verleden tijd | A2.1 | ✅ `a2imp1`, `a2imp2`; 🆕 у тренажері; 🆕 урок 23 |
+| 24 | Bijzinnen (omdat, dat, als) | A2.1 | ✅ `a2bijzin`; 🆕 урок 24 |
 
 У брифі окремими пунктами стоять «Regelmatige werkwoorden» і «Tegenwoordige tijd»; тут вони в одному уроці. Рядок 24 додано від себе, бо без нього A2 неповний.
 

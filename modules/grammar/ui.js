@@ -2,7 +2,7 @@
    Opens over the app (like the course player), loads only when opened. Everything outside grammar goes through `bridge`
    (app.js grammarOpen): speech, microphone, XP, mistakes list, word cards, other screens. No network, no AI here. */
 (()=>{'use strict';
- const C=globalThis.LerenGrammarCore,L=globalThis.LerenGrammarLessons,VERBS=globalThis.LerenGrammarVerbs,TALK=globalThis.LerenGrammarTalk,VLAAMS=globalThis.LerenGrammarVlaams,JOBS=globalThis.LerenGrammarJobs,NOTES=globalThis.LerenGrammarNotes,KEY='leren_grammar_v1',LANGS=['uk','en','fr','ar'];
+ const C=globalThis.LerenGrammarCore,L=globalThis.LerenGrammarLessons,VERBS=globalThis.LerenGrammarVerbs,TALK=globalThis.LerenGrammarTalk,VLAAMS=globalThis.LerenGrammarVlaams,JOBS=globalThis.LerenGrammarJobs,THEMES=globalThis.LerenGrammarThemes,NOTES=globalThis.LerenGrammarNotes,KEY='leren_grammar_v1',LANGS=['uk','en','fr','ar'];
  const COPY={
   title:['Навчальний центр','Learning centre','Centre d’apprentissage','مركز التعلّم'],close:['Закрити','Close','Fermer','إغلاق'],back:['Назад','Back','Retour','رجوع'],
   today:['Сьогодні','Today','Aujourd’hui','اليوم'],howLong:['Скільки маєш часу?','How much time do you have?','Combien de temps as-tu ?','كم عندك من الوقت؟'],min:['{0} хв','{0} min','{0} min','{0} د'],start:['Почати','Start','Commencer','ابدأ'],
@@ -21,6 +21,7 @@
   tC:['Обери правильне слово','Choose the right word','Choisis le bon mot','اختر الكلمة الصحيحة'],tG:['Впиши слово','Type the word','Écris le mot','اكتب الكلمة'],tB:['Склади речення','Build the sentence','Construis la phrase','كوّن الجملة'],tQ:['Склади запитання','Build the question','Construis la question','كوّن السؤال'],tW:['Яке речення правильне?','Which sentence is right?','Quelle phrase est correcte ?','أي جملة صحيحة؟'],tH:['Що ти чуєш?','What do you hear?','Qu’entends-tu ?','ماذا تسمع؟'],tL:['Послухай і впиши слово','Listen and type the word','Écoute et écris le mot','استمع واكتب الكلمة'],tA:['Обери відповідь','Choose the answer','Choisis la réponse','اختر الجواب'],tS:['Скажи вголос','Say it aloud','Dis-le à voix haute','قلها بصوت عالٍ'],tD:['Послухай розмову й дай відповідь','Listen to the conversation and answer','Écoute la conversation et réponds','استمع إلى المحادثة وأجب'],talkIntro:['Спершу послухай розмову. Потім говори за другу людину.','First listen to the conversation. Then speak for the second person.','Écoute d’abord la conversation. Ensuite, parle à la place de la deuxième personne.','استمع أولًا إلى المحادثة. ثم تكلّم مكان الشخص الثاني.'],text:['Показати текст','Show the text','Afficher le texte','أظهر النص'],flemish:['Як кажуть у Бельгії','How people say it in Belgium','Comment on dit en Belgique','كيف يقولون في بلجيكا'],flemishS:['Вчися стандартної мови, а ці слова впізнавай на слух.','Learn standard Dutch, and recognise these words when you hear them.','Apprends le néerlandais standard et reconnais ces mots à l’oral.','تعلّم الهولندية الفصيحة، وتعرّف على هذه الكلمات عند سماعها.'],std:['стандартно','standard','standard','فصيح'],
   tX:['Диктант: напиши, що чуєш','Dictation: write what you hear','Dictée : écris ce que tu entends','إملاء: اكتب ما تسمعه'],
   jobs:['Професії','Professions','Métiers','المهن'],goWords:['Вчити слова','Learn the words','Apprendre les mots','تعلّم الكلمات'],goPhrases:['Вчити фрази','Learn the phrases','Apprendre les phrases','تعلّم العبارات'],goAgain:['Повторити найслабші','Repeat the weakest','Revoir les plus faibles','راجع الأضعف'],jobsS:['Обери професію: слова, фрази й розмови саме для неї','Choose your trade: its own words, phrases and conversations','Choisis ton métier : ses mots, ses phrases, ses conversations','اختر مهنتك: كلماتها وعباراتها ومحادثاتها'],
+  auto:['Автомобіль','The car','La voiture','السيارة'],autoS:['Слова, фрази й розмова в автосервісі','Words, phrases and a talk at the garage','Mots, phrases et une conversation au garage','كلمات وعبارات ومحادثة في ورشة السيارات'],thPart5:['Розмова','A conversation','Une conversation','محادثة'],thPart6:['Усе разом','All together','Tout ensemble','الكل معًا'],
   myJob:['Моя професія','My trade','Mon métier','مهنتي'],setJob:['Це моя професія','This is my trade','C’est mon métier','هذه مهنتي'],pJob:['Для роботи: {0}','For work: {0}','Pour le travail : {0}','للعمل: {0}'],
   part1:['Слова: перші десять','Words: the first ten','Mots : les dix premiers','الكلمات: العشر الأولى'],part2:['Слова: ще десять','Words: ten more','Mots : dix de plus','الكلمات: عشر أخرى'],part3:['Фрази: зрозумій і скажи','Phrases: understand and say','Phrases : comprendre et dire','العبارات: افهم وقل'],part4:['Що відповісти?','What do you answer?','Que réponds-tu ?','بماذا تجيب؟'],part5:['Розмова на роботі','A conversation at work','Une conversation au travail','محادثة في العمل'],part6:['Робочий день: усе разом','A working day: all together','Une journée de travail : tout ensemble','يوم عمل: كل شيء معًا'],
   allWords:['Усі слова','All words','Tous les mots','كل الكلمات'],youHear:['Тобі скажуть','You will hear','On te dira','سيقال لك'],youSay:['Ти скажеш','You will say','Tu diras','ستقول'],
@@ -73,7 +74,7 @@
   s.turns.forEach((x,i)=>INDEX.set('t:'+s.id+'.'+(i+1),{id:'t:'+s.id+'.'+(i+1),lesson:'t:'+s.id,t:'s',q:['s',x[3],x[2],x[0],x[1]],area:'speaking',talk:s}))}
 
  // Trades: five parts with their own exercises, the sixth mixes them. id = j:<trade>.<kind><position>.
- for(const j of JOBS){const add=(k,part,q,area,more)=>{const id='j:'+j.id+'.'+k;INDEX.set(id,{id,lesson:'j:'+j.id+'-'+part,t:q[0],q,area,job:j,...more})};
+ for(const j of [...JOBS,...THEMES]){const add=(k,part,q,area,more)=>{const id='j:'+j.id+'.'+k;INDEX.set(id,{id,lesson:'j:'+j.id+'-'+part,t:q[0],q,area,job:j,...more})};
   j.words.forEach((w,i)=>add('w'+(i+1),i<10?1:2,['j',w.nl,w.tr],'words'));j.hear.forEach((w,i)=>add('h'+(i+1),3,['k',w.nl,w.tr],'listening'));j.say.forEach((w,i)=>add('s'+(i+1),3,['s',w.tr,w.nl],'speaking'));
   j.react.forEach((r,i)=>add('r'+(i+1),4,['a',r[0],r[1],['key',r[2]],r[3]],'words'));j.build.forEach((b,i)=>add('b'+(i+1),4,['b',b[0],b[1],b[2]],'order'));
   j.q.forEach((q,i)=>add('q'+(i+1),5,['d',q[0],q[2],q[1]],'listening',{talk:j}));j.turns.forEach((x,i)=>add('t'+(i+1),5,['s',x[3],x[2],x[0],x[1]],'speaking',{talk:j}))}
@@ -111,9 +112,9 @@
   JOBS.forEach(attach);
   const myJob=()=>JOBS.find(j=>j.id===bridge.job?.())||null,jobNext=j=>{const s=load();return partsOf(j).find(n=>!partDone(s,j,n))||6};
   const partDone=(s,j,n)=>{const r=s.l['j:'+j.id+'-'+n];return !!r&&(n!==25||r.b/r.n>=PASS)};
-  const partName=(j,n)=>n>=7&&n<=9?tr(j.big.packs[n-7]):n>=16&&n<=24?j.big.day[n-16].nl:t('part'+n);
+  const partName=(j,n)=>n>=7&&n<=9?tr(j.big.packs[n-7]):n>=16&&n<=24?j.big.day[n-16].nl:t((j.theme&&(n===5||n===6)?'thPart':'part')+n);
   // exercises of a trade turn up in general practice only for the learner’s own trade or once met
-  const lvOk=e=>e.t==='m'?false:e.job?e.job===myJob()||!!load().x[e.id]:!e.lv||e.lv<=({a11:1,a12:2,a21:3})[bridge.level()]||!!load().x[e.id];
+  const lvOk=e=>e.t==='m'?false:e.job&&!e.job.theme?e.job===myJob()||!!load().x[e.id]:!e.lv||e.lv<=({a11:1,a12:2,a21:3})[bridge.level()]||!!load().x[e.id];
 
   stage=node('section','gc-stage');stage.setAttribute('role','dialog');stage.setAttribute('aria-modal','true');stage.lang=LANGS[ui];stage.dir=ui===3?'rtl':'ltr';
   const head=node('div','gc-head'),bBack=node('button','gc-ic'),h=node('h1','gc-title'),bX=node('button','gc-ic','✕');bBack.type=bX.type='button';bBack.append(node('span','gc-arrow','‹'));bBack.setAttribute('aria-label',t('back'));bX.setAttribute('aria-label',t('close'));h.tabIndex=-1;h.id='gcTitle';stage.setAttribute('aria-labelledby','gcTitle');
@@ -151,7 +152,7 @@
     b.append(node('span','gc-num',r?'✓':String(i+1)),m);if(r)b.append(node('span','gc-best',r.b+'/'+r.n));li.append(b);ol.append(li)});g.append(ol);body.append(g);
    const p=node('section');p.append(node('h2','',t('practice')));const tiles=node('div','gc-tiles');
    const tile=(act,ic,a,b,run,off)=>{const x=btn('',run,'gc-tile');x.dataset.act=act;const i=node('span','gc-tic',ic);i.setAttribute('aria-hidden','true');x.append(i,node('strong','',a),node('small','',b));x.disabled=!!off;tiles.append(x)};
-   tile('build','🧩',t('build'),t('buildS'),builder);tile('verbs','🔁',t('verbs'),t('verbsS'),verbs);
+   tile('build','🧩',t('build'),t('buildS'),builder);THEMES.forEach(j=>tile(j.id,j.icon,t(j.id),t(j.id+'S'),()=>job(j)));tile('verbs','🔁',t('verbs'),t('verbsS'),verbs);
    tile('listen','🎧',t('listen'),t('listenS'),()=>practice('listening'));tile('mistakes','🎯',t('mistakes'),D.length?t('mistakesS',D.length):t('mistakesNone'),()=>mistakes(),!D.length);p.append(tiles);body.append(p);
    const o=node('section');o.append(node('h2','',t('sections')));const nav=node('div','gc-links');
    const link=(id,k,run)=>{const b=btn('',run,'gc-link');b.dataset.link=id;b.append(nl('strong','',({words:'Woordenschat',speak:'Spreken',read:'Lezen',write:'Schrijven',games:'Oefenen',lexi:'Lexi',exams:'Examens',progress:'Mijn voortgang',vlaams:'In Vlaanderen'})[id]),node('small','',t(k)));nav.append(b)};
@@ -164,8 +165,8 @@
   // ---------- Dutch for a trade
   function jobs(){screen(t('jobs'),home);const s=load();body.append(node('p','gc-muted',t('jobsS')));const nav=node('div','gc-links'),m=myJob();
    JOBS.forEach(j=>{const n=ORDER.filter(k=>partDone(s,j,k)).length,all=j.parts||6,b=btn('',()=>job(j),'gc-link'+(n===all?' is-done':'')+(j===m?' is-mine':''));b.dataset.job=j.id;const i=node('span','gc-tic',j.icon);i.setAttribute('aria-hidden','true');b.append(i,node('strong','',tr(j.tr)),nl('small','',j.nl));if(n)b.append(node('span','gc-best',n+'/'+all));nav.append(b)});body.append(nav)}
-  function job(j){screen(tr(j.tr),jobs);const s=load(),lead=node('div','gc-row gc-jobhead'),ic=node('span','gc-tic',j.icon);ic.setAttribute('aria-hidden','true');lead.append(ic,nl('p','gc-lead',j.nl));body.append(lead);
-   const own=btn(t('setJob'),()=>{const on=myJob()!==j;bridge.setJob?.(on?j.id:'');own.setAttribute('aria-pressed',String(on))},'gc-chip gc-own');own.dataset.act='own';own.setAttribute('aria-pressed',String(myJob()===j));body.append(own);
+  function job(j){screen(tr(j.tr),j.theme?home:jobs);const s=load(),lead=node('div','gc-row gc-jobhead'),ic=node('span','gc-tic',j.icon);ic.setAttribute('aria-hidden','true');lead.append(ic,nl('p','gc-lead',j.nl));body.append(lead);
+   const own=btn(t('setJob'),()=>{const on=myJob()!==j;bridge.setJob?.(on?j.id:'');own.setAttribute('aria-pressed',String(on))},'gc-chip gc-own');own.dataset.act='own';own.setAttribute('aria-pressed',String(myJob()===j));body.append(own);own.hidden=!!j.theme;
    attach(j);
    // straight to work for who already knows some Dutch: the first unfinished part of words or phrases, later the ten least known
    const fast=node('div','gc-links gc-fast');[['goWords','🔤',[1,2,7,8,9],['j']],['goPhrases','💬',[3,10,11],['k','s']]].forEach(([k,icon,parts,kinds])=>{const list=parts.filter(n=>partItems(j,n).length),n=list.find(x=>!partDone(s,j,x)),
@@ -391,7 +392,7 @@
     box.append(lineEl,pool);if(odd)box.append(node('p','gc-muted',t('oddNote')));const row=node('div','gc-actions');row.append(ok,hint);box.append(row,hintP,help,liveEl);host.append(box);draw2()}
    step();
   }
-  if(opts.lesson&&lesson(opts.lesson))intro(opts.lesson);else if(opts.screen==='build')builder();else if(opts.screen==='verbs')verbs();else if(opts.screen==='jobs')jobs();else if(opts.job){const j=JOBS.find(x=>x.id===opts.job);j?job(j):jobs()}else home();
+  if(opts.lesson&&lesson(opts.lesson))intro(opts.lesson);else if(opts.screen==='build')builder();else if(opts.screen==='verbs')verbs();else if(opts.screen==='jobs')jobs();else if(opts.theme){const j=THEMES.find(x=>x.id===opts.theme);j?job(j):home()}else if(opts.job){const j=JOBS.find(x=>x.id===opts.job);j?job(j):jobs()}else home();
   return stage;
  }
  function shut(me){if(!me.stage.isConnected)return;removeEventListener('popstate',me.pop);removeEventListener('keydown',me.esc,true);try{me.bridge.stop();me.bridge.stopListening?.()}catch{}

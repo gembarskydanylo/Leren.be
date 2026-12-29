@@ -29,6 +29,7 @@ html.gc-open,html.gc-open body{overflow:hidden}
 .gc-today,.gc-card{padding:16px;border:1px solid var(--lb-line);border-radius:var(--lb-r-lg);background:var(--lb-surface)}
 .gc-times{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .gc-chip{min-height:44px;padding:8px 2px;border:1.5px solid var(--lb-control);border-radius:999px;background:var(--lb-surface);color:inherit;font:700 .9375rem/1 var(--lb-font);cursor:pointer}
+.gc-own[hidden]{display:none}
 .gc-chip[aria-pressed=true]{border-color:var(--lb-teal);background:var(--lb-teal);color:#fff}
 .gc-plan{list-style:none;padding:0;display:grid;gap:8px}
 .gc-plan li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px}

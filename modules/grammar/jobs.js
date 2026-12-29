@@ -308,4 +308,45 @@
   q:[['Waarom is de koerier te laat?',T('Чому кур’єр запізнився?','Why is the delivery driver late?','Pourquoi le livreur est-il en retard ?','لماذا تأخر عامل التوصيل؟'),'Er is file.|Hij heeft geen adres.|De lift is kapot.'],['Wat doet de klant?',T('Що робить клієнтка?','What does the customer do?','Que fait la cliente ?','ماذا تفعل الزبونة؟'),'Zij tekent voor het pakje.|Zij betaalt het pakje.|Zij belt de politie.']],
   be:['Ik woon op het gelijkvloers.','standard',T('У Бельгії перший поверх (на рівні вулиці) — «het gelijkvloers», а «de eerste verdieping» — уже наш другий. У Нідерландах кажуть «de begane grond».','In Belgium the ground floor is “het gelijkvloers”; “de eerste verdieping” is one floor up. In the Netherlands people say “de begane grond”.','En Belgique, le rez-de-chaussée est « het gelijkvloers » ; « de eerste verdieping » est le premier étage. Aux Pays-Bas, on dit « de begane grond ».','في بلجيكا الطابق الأرضي هو «het gelijkvloers» و«de eerste verdieping» هو الطابق الأول فوقه. في هولندا يقولون «de begane grond».')]}
  ];
+ // Themes for everyone: the shape of a trade without the second level, not in the list of trades (ui.js shows them on the home screen). Ids never change.
+ globalThis.LerenGrammarThemes=[
+ {id:'auto',theme:true,icon:'🚗',nl:'Met de auto',tr:T('Автомобіль','The car','La voiture','السيارة'),
+  words:W(`het rijbewijs|водійські права|driving licence|permis de conduire|رخصة القيادة
+   de autosleutel|ключ від авто|car key|clé de voiture|مفتاح السيارة
+   het stuur|кермо|steering wheel|volant|المقود
+   de rem|гальмо|brake|frein|المكبح
+   de versnelling|передача|gear|vitesse (rapport)|ترس السرعة
+   het gaspedaal|педаль газу|accelerator|accélérateur|دواسة الوقود
+   de veiligheidsgordel|пасок безпеки|seat belt|ceinture de sécurité|حزام الأمان
+   de band|шина|tyre|pneu|إطار
+   de koplamp|фара|headlight|phare|المصباح الأمامي
+   de ruitenwisser|склоочисник|windscreen wiper|essuie-glace|ماسحة الزجاج
+   de batterij|акумулятор|battery|batterie|البطارية
+   de motor|двигун|engine|moteur|المحرّك
+   de olie|олива|oil|huile|الزيت
+   het tankstation|заправка|petrol station|station-service|محطة الوقود
+   de garage|автосервіс|garage (repairs)|garage|ورشة السيارات
+   de pech|поломка в дорозі|breakdown|panne|عطل في الطريق
+   het ongeval|аварія|accident|accident|حادث
+   de verzekering|страхування|insurance|assurance|التأمين
+   de keuring|техогляд|vehicle inspection|contrôle technique|الفحص الفني
+   de nummerplaat|номерний знак|number plate|plaque d’immatriculation|لوحة الأرقام`),
+  hear:W(`Uw remmen zijn versleten.|Ваші гальма зношені.|Your brakes are worn.|Vos freins sont usés.|مكابحك مستهلكة.
+   De auto is morgen klaar.|Авто буде готове завтра.|The car will be ready tomorrow.|La voiture sera prête demain.|ستكون السيارة جاهزة غدًا.
+   Mag ik uw rijbewijs zien?|Можна побачити Ваші права?|May I see your driving licence?|Je peux voir votre permis de conduire ?|هل يمكنني رؤية رخصة قيادتك؟
+   U mag hier niet parkeren.|Тут не можна паркуватися.|You may not park here.|Vous ne pouvez pas vous garer ici.|يُمنع الوقوف هنا.`),
+  say:W(`Mijn auto start niet.|Моє авто не заводиться.|My car won’t start.|Ma voiture ne démarre pas.|محرك سيارتي لا يشتغل.
+   Ik heb een lekke band.|У мене пробите колесо.|I have a flat tyre.|J’ai un pneu crevé.|عندي إطار مثقوب.
+   Kunt u de olie controleren?|Можете перевірити оливу?|Can you check the oil?|Pouvez-vous vérifier l’huile ?|هل يمكنك فحص الزيت؟
+   Hoeveel kost de herstelling?|Скільки коштує ремонт?|How much does the repair cost?|Combien coûte la réparation ?|كم يكلف الإصلاح؟`),
+  react:[['Wanneer kunt u de auto brengen?','Morgen om acht uur.|Met de trein.|Drie euro.','wanneer',T('Коли Ви можете привезти авто?','When can you bring the car?','Quand pouvez-vous amener la voiture ?','متى يمكنك إحضار السيارة؟')],['Op welke brandstof rijdt uw auto?','Diesel.|Dertig kilometer.|Een rode auto.','brandstof',T('На якому пальному їздить Ваше авто?','What fuel does your car run on?','Avec quel carburant roule votre voiture ?','أي وقود تستعمل سيارتك؟')],['Is er iemand gewond?','Nee, gelukkig niet.|Ja, om tien uur.|Nee, ik heb een fiets.','gewond',T('Хтось постраждав?','Is anyone hurt?','Y a-t-il des blessés ?','هل أصيب أحد؟')]],
+  build:[['S:ik|V:breng|T:morgen|O:de auto|D:naar de garage.','brengt',T('Завтра я відвезу авто в автосервіс.','I’m taking the car to the garage tomorrow.','J’amène la voiture au garage demain.','سآخذ السيارة إلى الورشة غدًا.')],['V:kunt|S:u|O:deze band|E:vervangen?','vervangt',T('Ви можете замінити цю шину?','Can you replace this tyre?','Pouvez-vous remplacer ce pneu ?','هل يمكنك تغيير هذا الإطار؟')],['T:volgende week|V:moet|S:mijn auto|D:naar de keuring.','moeten',T('Наступного тижня моєму авто треба на техогляд.','My car has to go for its inspection next week.','La semaine prochaine, ma voiture doit passer au contrôle technique.','الأسبوع القادم يجب أن تذهب سيارتي إلى الفحص الفني.')]],
+  turns:[['Garage Peeters, goedemiddag.',T('Автосервіс «Пеетерс», добрий день.','Peeters garage, good afternoon.','Garage Peeters, bonjour.','ورشة بيترس، مساء الخير.'),'Goedemiddag, mijn auto maakt een raar geluid.',T('Добрий день, моє авто видає дивний звук.','Good afternoon, my car is making a strange noise.','Bonjour, ma voiture fait un bruit bizarre.','مساء الخير، سيارتي تُصدر صوتًا غريبًا.')],
+   ['Wanneer hoort u dat geluid?',T('Коли Ви чуєте цей звук?','When do you hear that noise?','Quand entendez-vous ce bruit ?','متى تسمع هذا الصوت؟'),'Altijd als ik rem.',T('Завжди, коли гальмую.','Whenever I brake.','Chaque fois que je freine.','دائمًا عندما أكبح.')],
+   ['Dan controleren we de remmen. Past vrijdag?',T('Тоді перевіримо гальма. П’ятниця підходить?','Then we’ll check the brakes. Does Friday suit you?','Alors nous vérifions les freins. Vendredi, ça va ?','إذن نفحص المكابح. هل يناسبك يوم الجمعة؟'),'Ja, vrijdagochtend is goed.',T('Так, у п’ятницю вранці добре.','Yes, Friday morning is fine.','Oui, vendredi matin, c’est bon.','نعم، صباح الجمعة مناسب.')],
+   ['Hebt u een vervangwagen nodig?',T('Вам потрібне підмінне авто?','Do you need a replacement car?','Avez-vous besoin d’une voiture de remplacement ?','هل تحتاج إلى سيارة بديلة؟'),'Nee, ik neem de bus.',T('Ні, я поїду автобусом.','No, I’ll take the bus.','Non, je prends le bus.','لا، سآخذ الحافلة.')],
+   ['Goed, we bellen u met de prijs.',T('Добре, ми зателефонуємо й назвемо ціну.','Good, we’ll call you with the price.','Bien, nous vous appelons pour le prix.','جيد، سنتصل بك لنخبرك بالسعر.'),'Perfect, tot vrijdag!',T('Чудово, до п’ятниці!','Perfect, see you on Friday!','Parfait, à vendredi !','ممتاز، إلى يوم الجمعة!')]],
+  q:[['Wat is het probleem met de auto?',T('Що не так з авто?','What is the problem with the car?','Quel est le problème de la voiture ?','ما مشكلة السيارة؟'),'Hij maakt een raar geluid.|Hij start niet.|Hij heeft een lekke band.'],['Wanneer brengt de klant de auto?',T('Коли клієнт привезе авто?','When does the customer bring the car?','Quand le client amène-t-il la voiture ?','متى يحضر الزبون السيارة؟'),'Vrijdagochtend.|Maandagochtend.|Vrijdagavond.']],
+  be:['Mijn auto moet naar de keuring.','standard',T('«De keuring» або «autokeuring» — обов’язковий техогляд у Бельгії. У Нідерландах це називають «apk».','“De keuring” or “autokeuring” is the compulsory vehicle inspection in Belgium. In the Netherlands it is called “apk”.','« De keuring » ou « autokeuring » est le contrôle technique obligatoire en Belgique. Aux Pays-Bas, on dit « apk ».','«De keuring» أو «autokeuring» هو الفحص الفني الإلزامي للسيارات في بلجيكا. وفي هولندا يسمى «apk».')]}
+ ];
 })();
