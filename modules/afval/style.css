@@ -111,3 +111,5 @@
 :root[data-theme="dark"] .afv-note{background:#162a4a;color:#cfe0ff}
 :root[data-theme="dark"] .afv-fines.has-fine{background:#4a1d19;color:#ffd9d4}
 @media (prefers-reduced-motion:reduce){.afv-bin{transition:none}.afv-bin:active,.afv-bin.is-over{transform:none}}
+
+.afv-item-pic img,.afv-ghost img,.afv-fb-pic img,.afv-end-pic img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;border-radius:12%}

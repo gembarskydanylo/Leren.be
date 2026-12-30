@@ -4856,7 +4856,7 @@ function gameEstimate(id){
 let gameMuted=false;
 function gameVoiceOff(){return gameMuted&&view==="games"&&!!document.querySelector("#card .g-voice:not(.g-room-voice)")}
 function gameToolbar(top,id,title){
- const art=el("img","g-mini");art.src=gameArt(id);art.alt="";art.width=72;art.height=48;
+ const art=el("img","g-mini");art.src=id==="wb"?"./img/lexi/states/thinking.webp":gameArt(id);art.alt="";art.width=72;art.height=48;
  const body=el("div","g-center"),meter=el("progress","g-meter");
  meter.max=100;meter.value=0;meter.setAttribute("aria-label",title);
  body.append(el("small","",gameEstimate(id)),meter);
@@ -5038,7 +5038,7 @@ function kamerStart(){
   done:xp=>{if(xp)toast(gU().pts(xp));gameDone("kamer",xp)},home:renderGamesHome});
 }
 // --- 14. «In welke bak?»: sort Belgian waste (modules/afval). The game and its pictures load only when it is opened. ---
-const AFVAL_JS=["./modules/afval/art.js?v=297","./modules/afval/game.js?v=297"];
+const AFVAL_JS=["./modules/afval/art.js?v=297","./modules/afval/game.js?v=318"];
 const AFVAL_FAIL={uk:"Гру не вдалося завантажити. Перевір інтернет і спробуй ще раз.",en:"The game could not load. Check your connection and try again.",fr:"Le jeu n’a pas pu se charger. Vérifie ta connexion et réessaie.",ar:"تعذّر تحميل اللعبة. تحقّق من الاتصال وحاول مرة أخرى."};
 const AFVAL_TILE={uk:"Сортуй сміття, як у Бельгії: PMD, GFT, папір, скло",en:"Sort waste the Belgian way: PMD, GFT, paper, glass",fr:"Trie tes déchets à la belge : PMD, GFT, papier, verre",ar:"افرز النفايات على الطريقة البلجيكية: PMD وGFT والورق والزجاج"};
 function afvalStart(){
@@ -6778,12 +6778,12 @@ const UPD_UI={uk:{t:"Вийшла нова версія застосунку",ve
  fr:{t:"Une nouvelle version de l’application est disponible",ver:"version",go:"Mettre à jour",done:"✓ Application mise à jour vers la version "},
  ar:{t:"يتوفر إصدار جديد من التطبيق",ver:"الإصدار",go:"تحديث",done:"✓ تم تحديث التطبيق إلى الإصدار "}};
 const updU=()=>UPD_UI[uiLang]||UPD_UI.uk;
-const RELEASE_VERSION="317";
+const RELEASE_VERSION="318";
 const RELEASE_UI={
- uk:["Що нового","Закрити","Оновили ілюстрації на 162 картках.","Додали 48 нових 3D-малюнків.","У вправах на кількість тепер легше порахувати предмети."],
- en:["What’s new","Close","Updated the pictures on 162 cards.","Added 48 new 3D illustrations.","Counting exercises now show clearer groups of objects."],
- fr:["Nouveautés","Fermer","Les images de 162 cartes ont été mises à jour.","48 nouvelles illustrations 3D.","Les objets sont plus faciles à compter dans les exercices."],
- ar:["ما الجديد","إغلاق","حدّثنا صور 162 بطاقة.","أضفنا 48 رسماً جديداً ثلاثي الأبعاد.","أصبح عدّ الأشياء في التمارين أسهل."]
+ uk:["Що нового","Закрити","Оновили 95 карток у грі на складання слів.","Додали 3D-ілюстрації для 37 предметів у грі на сортування сміття.","Замінили старі підказки до слів рівня A1.2."],
+ en:["What’s new","Close","Updated 95 spelling cards.","Added 3D pictures for 37 items in the waste sorting game.","Refreshed picture clues for A1.2 words."],
+ fr:["Nouveautés","Fermer","95 cartes mises à jour dans le jeu d’orthographe.","37 objets en 3D dans le jeu de tri des déchets.","Nouveaux indices visuels pour les mots du niveau A1.2."],
+ ar:["ما الجديد","إغلاق","حدّثنا 95 بطاقة في لعبة التهجئة.","أضفنا صورًا ثلاثية الأبعاد لـ 37 عنصرًا في لعبة فرز النفايات.","جدّدنا التلميحات المصوّرة لكلمات المستوى A1.2."]
 };
 // The running build, not the previous notes revision, determines what this device has seen.
 function announceRelease(){

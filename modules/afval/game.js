@@ -85,7 +85,59 @@
  function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n }
  function btn(text, cls, on) { const b = el('button', cls, text); b.type = 'button'; if (on) b.onclick = on; return b }
  const nlSpan = (text, cls) => { const s = el('span', cls, text); s.lang = 'nl'; s.dir = 'ltr'; return s };
- const art = (key, cls) => { const d = el('div', cls); d.setAttribute('aria-hidden', 'true'); const A = globalThis.LerenAfvalArt; d.innerHTML = A && A.ART[key] || ''; return d };
+ const pictures = Object.freeze({
+  "milk": "./img/study-313/pak-melk.webp",
+  "newspaper": "./img/emoji/kb-krant.png",
+  "glassbottle": "./img/study-302/bw_fles.webp",
+  "cardboard": "./img/study-302/bw_kartonnendoos.webp",
+  "battery": "./img/study-302/bw_batterij.webp",
+  "yoghurt": "./img/games/cards/yoghurt.webp",
+  "eggshell": "./img/games/cards/eggshell.webp",
+  "eggbox": "./img/games/cards/eggbox.webp",
+  "foil": "./img/games/cards/foil.webp",
+  "diaper": "./img/games/cards/diaper.webp",
+  "butter": "./img/games/cards/butter.webp",
+  "bag": "./img/games/cards/bag.webp",
+  "can": "./img/games/cards/can.webp",
+  "banana": "./img/games/cards/banana.webp",
+  "toothbrush": "./img/games/cards/toothbrush.webp",
+  "pizzabox": "./img/games/cards/pizzabox.webp",
+  "chips": "./img/games/cards/chips.webp",
+  "capsule": "./img/games/cards/capsule.webp",
+  "kitchenpaper": "./img/games/cards/kitchenpaper.webp",
+  "bakingpaper": "./img/games/cards/bakingpaper.webp",
+  "deodorant": "./img/games/cards/deodorant.webp",
+  "catlitter": "./img/games/cards/catlitter.webp",
+  "clingfilmroll": "./img/games/cards/clingfilmroll.webp",
+  "foodscraps": "./img/games/cards/foodscraps.webp",
+  "alutray": "./img/games/cards/alutray.webp",
+  "flyer": "./img/games/cards/flyer.webp",
+  "glassjar": "./img/games/cards/glassjar.webp",
+  "bulb": "./img/games/cards/bulb.webp",
+  "paint": "./img/games/cards/paint.webp",
+  "medicines": "./img/games/cards/medicines.webp",
+  "isomo": "./img/games/cards/isomo.webp",
+  "mirror": "./img/games/cards/mirror.webp",
+  "hazardbottle": "./img/games/cards/hazardbottle.webp",
+  "jacket": "./img/games/cards/jacket.webp",
+  "shoes": "./img/games/cards/shoes.webp",
+  "drinkglass": "./img/games/cards/drinkglass.webp",
+  "applecore": "./img/games/cards/applecore.webp"
+});
+ const art = (key, cls) => {
+  const d = el('div', cls);
+  d.setAttribute('aria-hidden', 'true');
+  const fallback = () => { d.innerHTML = globalThis.LerenAfvalArt?.ART[key] || '' };
+  if (Object.hasOwn(pictures, key)) {
+   const img = el('img');
+   img.alt = '';
+   img.draggable = false;
+   img.addEventListener('error', fallback, {once: true});
+   img.src = pictures[key];
+   d.appendChild(img);
+  } else fallback();
+  return d;
+ };
  const binArt = id => { const d = el('span', 'afv-bin-pic'); d.setAttribute('aria-hidden', 'true'); const A = globalThis.LerenAfvalArt; d.innerHTML = A ? A.bin(id) : ''; return d };
  let keyHandler = null;
  const unbindKeys = () => { if (keyHandler) document.removeEventListener('keydown', keyHandler); keyHandler = null };
@@ -226,5 +278,5 @@
 
  // Titles for the games list, in the UI language (the game itself is Dutch-only content).
  const TILE = {uk: 'Сортуй сміття, як у Бельгії: PMD, GFT, папір, скло', en: 'Sort waste the Belgian way: PMD, GFT, paper, glass', fr: 'Trie tes déchets à la belge : PMD, GFT, papier, verre', ar: 'افرز النفايات على الطريقة البلجيكية: PMD وGFT والورق والزجاج'};
- globalThis.LerenAfval = {start, LEVELS, BINS, T, TILE, KEY, sentence, binsOf, stop: unbindKeys};
+ globalThis.LerenAfval = {start, LEVELS, BINS, T, TILE, KEY, pictures, sentence, binsOf, stop: unbindKeys};
 })();

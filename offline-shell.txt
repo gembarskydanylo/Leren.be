@@ -58,7 +58,7 @@
 <link rel="preload" as="script" fetchpriority="low" href="./modules/emoji/cards.js?v=146">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/emoji/variants.js?v=147">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/emoji/renderer.js?v=311">
-<link rel="preload" as="script" fetchpriority="low" href="./modules/word-builder/game.js?v=290">
+<link rel="preload" as="script" fetchpriority="low" href="./modules/word-builder/game.js?v=318">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/kamer/game.js?v=306">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/learning-path/invitation.js?v=301">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/home-showcase/ui.js?v=305">
@@ -68,7 +68,7 @@
 <link rel="preload" as="script" fetchpriority="low" href="./modules/learning-path/ui.js?v=314">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/dialogues/translations.js?v=177">
 <link rel="preload" as="script" fetchpriority="low" href="./course-curriculum.js?v=301">
-<link rel="preload" as="script" fetchpriority="low" href="./app.js?v=317">
+<link rel="preload" as="script" fetchpriority="low" href="./app.js?v=318">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/exam/exam-core.js?v=316">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/exam/exam11.js?v=305">
 <link rel="preload" as="script" fetchpriority="low" href="./modules/exam/exam12-data.js?v=173">
@@ -1132,9 +1132,9 @@ button.om-chip{cursor:pointer}button.om-chip:hover{border-color:var(--role-v)}
 <link rel="stylesheet" href="./modules/home-v2/style.css?v=6">
 <link rel="stylesheet" href="./modules/desktop-home/style.css?v=290">
 <link rel="stylesheet" href="./modules/home-showcase/style.css?v=283" data-lazy="home-showcase" disabled>
-<link rel="stylesheet" href="./modules/word-builder/style.css?v=172" data-lazy="word-builder" disabled>
+<link rel="stylesheet" href="./modules/word-builder/style.css?v=318" data-lazy="word-builder" disabled>
 <link rel="stylesheet" href="./modules/kamer/style.css?v=282" data-lazy="kamer" disabled>
-<link rel="stylesheet" href="./modules/afval/style.css?v=297" data-lazy="afval" disabled>
+<link rel="stylesheet" href="./modules/afval/style.css?v=318" data-lazy="afval" disabled>
 <link rel="stylesheet" href="./modules/grammar/style.css?v=314" data-lazy="grammar" disabled>
 <link rel="stylesheet" href="./modules/test-library/style.css?v=109">
 <link rel="stylesheet" href="./modules/game-gallery/style.css?v=301">
@@ -1460,7 +1460,7 @@ header .hdr-btn{min-width:44px;min-height:44px}main>header .hdr-stats .streak-pi
 <script src="./modules/emoji/cards.js?v=146"></script>
 <script src="./modules/emoji/variants.js?v=147"></script>
 <script src="./modules/emoji/renderer.js?v=311"></script>
-<script src="./modules/word-builder/game.js?v=290" defer></script>
+<script src="./modules/word-builder/game.js?v=318" defer></script>
 <script src="./modules/kamer/game.js?v=306" defer></script>
 <script src="./modules/learning-path/invitation.js?v=301"></script>
 <script src="./modules/home-showcase/ui.js?v=305"></script>
@@ -1470,7 +1470,7 @@ header .hdr-btn{min-width:44px;min-height:44px}main>header .hdr-stats .streak-pi
 <script src="./modules/learning-path/ui.js?v=314"></script>
 <script src="./modules/dialogues/translations.js?v=177"></script>
 <script src="./course-curriculum.js?v=301"></script>
-<script src="./app.js?v=317"></script>
+<script src="./app.js?v=318"></script>
   <div class="modes-wrapper" id="modeButtons"></div>
    <script src="./modules/exam/exam-core.js?v=316" defer></script>
 <script src="./modules/exam/exam11.js?v=305" defer></script>
