@@ -21,12 +21,12 @@ const IMAGES = {
   icon: ["store/play-icon-512.png"],
   featureGraphic: ["store/feature-graphic-1024x500.png"],
   phoneScreenshots: [
-    "store/play-screenshots/1-chat-1080x1920.png",
-    "store/play-screenshots/2-ask-1080x1920.png",
-    "store/play-screenshots/3-study-1080x1920.png",
-    "store/play-screenshots/4-toets-1080x1920.png",
-    "store/play-screenshots/5-games-1080x1920.png",
-    "store/play-screenshots/6-dict-1080x1920.png",
+    "store/play-screenshots-311/1-today.png",
+    "store/play-screenshots-311/2-lesson.png",
+    "store/play-screenshots-311/3-professions.png",
+    "store/play-screenshots-311/4-kok.png",
+    "store/play-screenshots-311/5-tests.png",
+    "store/play-screenshots-311/6-games.png",
   ],
 };
 const SIZES = { icon: [512, 512], featureGraphic: [1024, 500], phoneScreenshots: [1080, 1920] };

@@ -1413,7 +1413,7 @@ function rewardFacts(){
   chapters:course.chapters.filter(c=>c.lessons.length&&c.lessons.every(l=>Object.hasOwn(done||{},l.id))).length,
   perfect:TOETS.filter(t=>best[t.id]===t.questions.length&&t.questions.length>0).length,streak:Math.max(streakState().n,streakState().best),
   // Words learned (2 right answers in a row), final exams passed (mock exam 60% or more), whole courses completed.
-  words:learnedCount(),exams:["leren_exam11","leren_exam12"].filter(k=>{const e=lsGet(k,{});return !!(e&&e.best&&e.best.proef>=LerenRewards.EXAM_BADGE_PCT)}).length,
+  words:learnedCount(),exams:["leren_exam11","leren_exam12","leren_exam21"].filter(k=>{const e=lsGet(k,{});return !!(e&&e.best&&e.best.proef>=LerenRewards.EXAM_BADGE_PCT)}).length,
   a11:full("A1.1")?1:0,a12:full("A1.2")?1:0};
 }
 function rewardCheck(celebrate=false){
@@ -1443,9 +1443,7 @@ function itemsFor(k=tab){
 }
 
 // TEST-055B (QA-054-005): four separate languages — the interface (uiLang: menus, buttons, hints), the language the learner
-// studies (the course: learnLang), the explanation language (translations of words and sentences, examples, the dictionary and
-// Lexi's explanations; «auto» = the interface) and the microphone language (Lexi: leren_lexi_mic_v1). Explanations are never in
-// the studied language itself (English explained in English): then they use the interface, or Ukrainian.
+// (details: docs/APP-JS-NOTES.md)
 const EXPLAIN_KEY="leren_explain_lang";
 const learnLang=()=>{try{return window.LerenCourses?LerenCourses.current(localStorage):"nl"}catch(e){return "nl"}};
 function explainLang(){let l=validStored(EXPLAIN_KEY,UI_LANGS,"")||uiLang;const s=learnLang();if(l===s)l=uiLang!==s?uiLang:"uk";return l}
@@ -1595,7 +1593,7 @@ globalThis.addEventListener?.("pageshow",e=>{if(e.persisted)progressRepair()});
 globalThis.document?.addEventListener?.("visibilitychange",()=>{if(document.visibilityState==="visible")progressRepair()});
 // ========== INSIGHTS: skills, active study minutes, daily goal, streak, Lexi's advice (logic: modules/insights/core.js) ==========
 // Progress by skill is kept per course (A1.1 / A1.2): the course of the exam, otherwise the course being studied.
-const examCourse=key=>key==="leren_exam12"?"a12":"a11";
+const examCourse=key=>key==="leren_exam21"?"a21":key==="leren_exam12"?"a12":"a11";
 function skillLog(skill,ok,lv=curLevel){lsSet("leren_skills_v2",LerenMerge.skillAdd(lsGet("leren_skills_v2",{}),DEVICE_ID,lv,skill,ok))}
 function skillSpoke(lv=curLevel){lsSet("leren_skills_v2",LerenMerge.skillAdd(lsGet("leren_skills_v2",{}),DEVICE_ID,lv,"spreken"))}
 function slipLog(tag,ok,lv=curLevel){lsSet("leren_slips_v2",LerenMerge.slipAdd(lsGet("leren_slips_v2",{}),DEVICE_ID,lv,tag,ok))}
@@ -1628,8 +1626,10 @@ function goalCheck(){
  rewardCheck(true);queueProgressSync();if(typeof pushSync==="function")pushSync();updateStats();return true;
 }
 // Facts for Peter's advice, from results already saved on this device.
-// TEST-027: the exam of a course (A1.1, A1.2). A2 has no exam: before, it showed and advised the A1.1 exam.
-function examOf(lv){return lv==="a12"?{E:window.EXAM12,key:"leren_exam12"}:lv==="a11"?{E:window.EXAM11,key:"leren_exam11"}:{E:null,key:null}}
+// The exam of a course. The A2.1 exam loads when it is opened (openExam21): until then its E is undefined, its saved results count.
+function examOf(lv){return lv==="a12"?{E:window.EXAM12,key:"leren_exam12"}:lv==="a11"?{E:window.EXAM11,key:"leren_exam11"}:lv==="a21"?{E:window.EXAM21,key:"leren_exam21"}:{E:null,key:null}}
+const EXAM21_JS=["./modules/exam/exam21-data.js?v=316","./modules/exam/exam21.js?v=316"];
+async function openExam21(){for(const f of EXAM21_JS)if(!window.EXAM21&&!await window.LerenLazy?.script(f))break;if(curLevel!=="a21")return;if(window.EXAM21)EXAM21.open();else{startToets();toast(({uk:"Іспит не завантажився. Перевір інтернет.",fr:"L’examen n’a pas pu se charger. Vérifie ta connexion.",ar:"تعذّر تحميل الامتحان. تحقّق من الاتصال."})[uiLang]||"The exam could not load. Check your connection.")}}
 function adviceFor(lv=curLevel){
  const {E,key:ek}=examOf(lv),exam=ek?lsGet(ek,{}):{},best=lsGet("poly_toetsbest",{});
  const tests=TOETS.filter(t=>t.kind!=="leveltest"&&(t.lvl||"a11")===lv&&Number.isFinite(best[t.id])).map(t=>({id:t.id,title:t.title[uiLang]||t.title.en||t.id,best:best[t.id],total:t.questions.length}));
@@ -2036,8 +2036,7 @@ function afterLangChange(){
  if(typeof acctRender==="function")acctRender();if(typeof renderPushRow==="function")renderPushRow(); // blocks built once at start
 }
 // TEST-055B (QA-054-005): «Мова, яку вчу» → English / Français opens that course (Beta), exactly as the onboarding does; Dutch
-// closes it. It no longer turns the Dutch cards into English / French answers. A course in the interface language is refused
-// (QA-054-023: English explained in English): its option is disabled in Settings.
+// (details: docs/APP-JS-NOTES.md)
 function changeTargetLang(l){
  if(!LANGS.includes(l))return;const R=window.LerenCourses,P=window.LerenCoursePlayer;targetLang="nl";
  if(l!=="nl"&&(l===uiLang||!R||!P||!R.choose(localStorage,l))){renderLangRows();return}
@@ -2358,8 +2357,7 @@ function makeOptions(cur){
  // are never offered as a wrong answer: they are linked (book words «=id») or mean the same once «(BE)», «(NL)» … are dropped.
  const bare=v=>String(v||"").toLowerCase().replace(/\([^)]*\)/g,"").replace(/\s+/g," ").trim();
  // TEST-055B (QA-054-002): a word that shares a whole meaning with the asked one (het afval «сміття, відходи» / het vuilnis «сміття»,
- // de balie «стійка, віконце» / het loket «віконце / каса») is a right answer too. Brackets stay part of the meaning
- // («рука (кисть)» and «рука (від плеча)» differ), so only true synonyms are left out.
+ // (details: docs/APP-JS-NOTES.md)
  const whole=v=>String(v||"").toLowerCase().replace(/\([^)]*\)/g,m=>m.replace(/[\/,;]/g," ")).split(/[\/,;]|\s[–-]\s/).map(z=>z.replace(/\s+/g," ").trim()).filter(Boolean);
  const mine=new Set(whole(meaningFor(cur))),shares=x=>whole(meaningFor(x)).some(z=>mine.has(z));
  const same=(a,b)=>a.pair===b.id||b.pair===a.id||(a.pair&&a.pair===b.pair)||bare(meaningFor(a))===bare(meaningFor(b))||bare(labelFor(a))===bare(labelFor(b))||shares(a);
@@ -2524,12 +2522,7 @@ function answer(ok,btn){
  lessonFlow(ok);
 }
 // TEST-052 · the learning flow of the topic lessons (quiz, listening, review), as in the learning path:
-// · a right answer: praise and the word are heard, then the next question opens by itself;
-// · a wrong answer: the right answer is shown and said, «Далі» waits for the learner, and the word comes back once,
-//   two questions later in the same round.
-// TEST-053: the move is planned by the audio manager (LerenAudio.advance): the answer stays at least 2 / 3 / 5 s (Fast /
-// Normal / Slow, more for long sentences), never while the word is still loading or playing, with reading time after it;
-// Manual = only «Далі». A tap in the answer (🔊 again, Lexi), leaving the lesson, a newer card or a hidden tab stop it.
+// (details: docs/APP-JS-NOTES.md)
 function lessonFlow(ok){
  clearTimeout(autoNextTimer);if(window.LerenAudio)LerenAudio.cancelAdvance();
  if(!ok){if(mode!=="study"&&item&&!requeued.has(item.id)){requeued.add(item.id);deck.splice(Math.max(0,deck.length-2),0,item);roundTotal++;$("prog").textContent=getUI().lessonProgress+" "+q+" / "+roundTotal}return}
@@ -3216,7 +3209,7 @@ function startToets(){
   $("barfill").style.width="0%";$("barfill").parentElement.setAttribute("aria-valuenow","0");
   LerenTestLibrary.render({card:$("card"),el,tests:TOETS,level:curLevel,lang:uiLang,best:lsGet("poly_toetsbest",{}),
     topicInfo:(id,lang)=>LerenCurriculum.topicInfo(id,lang),unlocked:levelUnlocked,
-    exam:curLevel==="a11"&&window.EXAM11?()=>EXAM11.open():curLevel==="a12"&&window.EXAM12?()=>EXAM12.open():null,
+    exam:curLevel==="a11"&&window.EXAM11?()=>EXAM11.open():curLevel==="a12"&&window.EXAM12?()=>EXAM12.open():curLevel==="a21"&&targetLang==="nl"?openExam21:null,
     changeLevel:id=>{if(!levelUnlocked(id)){$("card").classList.remove("test-library");showLevelLocked(levelById(id));return}curLevel=id;const c=levelCats()[0];currentCat=c.id;tab=c.tabs.find(tabVisible)||"all";saveStore();buildNav();startToets()},
     open:t=>{toetsId=t.id;toetsQ=0;toetsRight=0;toetsLocked=false;if(t.id==="diphthongs")diphTheory();else nextToetsQuestion()}
   });
@@ -4331,6 +4324,7 @@ function renderShellText(){
  const n=navU(),u=getUI(),p=pgU();
  const sb=$("settingsBtn");sb.replaceChildren(ico("settings"));sb.title=n.settings;sb.setAttribute("aria-label",n.settings);
  $("settingsTitle").textContent=n.settings;$("topicsTitle").textContent=n.topics;$("lblLevel").textContent=n.level;
+ document.querySelector(".bar[role=progressbar]")?.setAttribute("aria-label",n.progress);
  document.querySelectorAll(".sheet-x").forEach(x=>{x.replaceChildren(ico("close"));x.setAttribute("aria-label",n.close)});
  renderLangRows();
  $("voiceRowLabel").textContent=n.voice;
@@ -5044,7 +5038,7 @@ function kamerStart(){
   done:xp=>{if(xp)toast(gU().pts(xp));gameDone("kamer",xp)},home:renderGamesHome});
 }
 // --- 14. «In welke bak?»: sort Belgian waste (modules/afval). The game and its pictures load only when it is opened. ---
-const AFVAL_JS=["./modules/afval/art.js?v=297","./modules/afval/game.js?v=315"];
+const AFVAL_JS=["./modules/afval/art.js?v=297","./modules/afval/game.js?v=318"];
 const AFVAL_FAIL={uk:"Гру не вдалося завантажити. Перевір інтернет і спробуй ще раз.",en:"The game could not load. Check your connection and try again.",fr:"Le jeu n’a pas pu se charger. Vérifie ta connexion et réessaie.",ar:"تعذّر تحميل اللعبة. تحقّق من الاتصال وحاول مرة أخرى."};
 const AFVAL_TILE={uk:"Сортуй сміття, як у Бельгії: PMD, GFT, папір, скло",en:"Sort waste the Belgian way: PMD, GFT, paper, glass",fr:"Trie tes déchets à la belge : PMD, GFT, papier, verre",ar:"افرز النفايات على الطريقة البلجيكية: PMD وGFT والورق والزجاج"};
 function afvalStart(){
@@ -5061,17 +5055,16 @@ function afvalStart(){
 }
 // --- 15. EDU-001 «Leercentrum»: grammar, sentence builder, verbs, listening, day plan (modules/grammar). Nothing of it is on the
 // first screen: scripts and styles load when it is opened, the Service Worker keeps them for offline. Dutch course only.
-const GRAMMAR_JS=["./modules/smart/engine.js?v=306","./modules/grammar/core.js?v=312","./modules/grammar/notes.js?v=312","./modules/grammar/lessons.js?v=312","./modules/grammar/verbs.js?v=306","./modules/grammar/talk.js?v=311","./modules/grammar/jobs.js?v=311","./modules/grammar/ui.js?v=311"];
+const GRAMMAR_JS=["./modules/smart/engine.js?v=306","./modules/grammar/core.js?v=314","./modules/grammar/notes.js?v=314","./modules/grammar/lessons.js?v=314","./modules/grammar/verbs.js?v=306","./modules/grammar/talk.js?v=314","./modules/grammar/jobs.js?v=317","./modules/grammar/ui.js?v=314"];
 const GRAMMAR_FAIL={uk:"Навчальний центр не вдалося завантажити. Перевір інтернет і спробуй ще раз.",en:"The learning centre could not load. Check your connection and try again.",fr:"Le centre d’apprentissage n’a pas pu se charger. Vérifie ta connexion et réessaie.",ar:"تعذّر تحميل مركز التعلّم. تحقّق من الاتصال وحاول مرة أخرى."};
 const GRAMMAR_KEY="leren_grammar_v1";
 // EDU-003: the trades by name [icon, uk, en, fr, ar] for the first-run setup and the cards on Today / Learn (jobs.js itself loads on demand).
-const TRADES={bouw:["👷","Будівельник","Builder","Ouvrier du bâtiment","عامل بناء"],kapper:["💇","Перукар","Hairdresser","Coiffeur, coiffeuse","حلاق"],kok:["🧑‍🍳","Кухар","Cook","Cuisinier, cuisinière","طبّاخ"],poets:["🧽","Прибирання","Cleaner","Nettoyage","عامل تنظيف"],magazijn:["📦","Працівник складу","Warehouse worker","Magasinier","عامل مستودع"],zorg:["🩺","Догляд за людьми","Care worker","Aide-soignant(e)","عامل رعاية"],koerier:["🚚","Кур’єр, доставка","Delivery driver","Livreur, livreuse","عامل توصيل"]};
+const TRADES={bouw:["👷","Будівельник","Builder","Ouvrier du bâtiment","عامل بناء"],kapper:["💇","Перукар","Hairdresser","Coiffeur, coiffeuse","حلاق"],kok:["🧑‍🍳","Кухар","Cook","Cuisinier, cuisinière","طبّاخ"],poets:["🧽","Прибирання","Cleaner","Nettoyage","عامل تنظيف"],magazijn:["📦","Працівник складу","Warehouse worker","Magasinier","عامل مستودع"],zorg:["🩺","Догляд за людьми","Care worker","Aide-soignant(e)","عامل رعاية"],koerier:["🚚","Кур’єр, доставка","Delivery driver","Livreur, livreuse","عامل توصيل"],elektricien:["🔌","Електрик","Electrician","Électricien","كهربائي"],loodgieter:["🚰","Сантехнік","Plumber","Plombier","سبّاك"],schilder:["🎨","Маляр","Painter","Peintre en bâtiment","دهّان"],schrijnwerker:["🪚","Столяр","Joiner","Menuisier","نجّار"],automecanicien:["🔧","Автомеханік","Car mechanic","Mécanicien auto","ميكانيكي سيارات"],tuinier:["🌳","Садівник","Gardener","Jardinier","بستاني"],kelner:["☕","Офіціант","Waiter","Serveur","نادل"],winkel:["🛍️","Продавець","Shop assistant","Vendeur","بائع"],vrachtwagen:["🚛","Водій вантажівки","Lorry driver","Chauffeur poids lourd","سائق شاحنة"],productie:["🏭","Оператор виробництва","Production worker","Ouvrier de production","عامل إنتاج"],hotel:["🛎️","Працівник готелю","Hotel worker","Employé d’hôtel","عامل فندق"],landbouw:["🚜","Працівник ферми","Farm worker","Ouvrier agricole","عامل زراعي"],it:["💻","Системний адміністратор","System administrator","Administrateur système","مدير أنظمة"],kinderen:["🧸","Вихователь у дитсадку","Childcare worker","Accueillant d’enfants","مربّي أطفال"]};
 const tradeName=id=>TRADES[id]&&TRADES[id][1+Math.max(0,["uk","en","fr","ar"].indexOf(uiLang))];
 const myTrade=()=>{const id=lsGet("leren_grammar_job","");return Object.hasOwn(TRADES,id)?{id,icon:TRADES[id][0],name:tradeName(id)}:null};
 let jobLink=(/[?&]beroep=([a-z]{2,12})\b/.exec(location.search)||[])[1]||"",jobOpening=false,jobFrom=""; // …/?beroep=kapper (firstVisit)
 // 309: a review is asked after 3 finished lessons / trade parts, not again for 14 days after «Later», never after one was sent.
-// 311: the learner's own trade also works without a connection. An update empties the cache, so ten seconds after the start its file and
-// pictures (0.3–0.5 MB, the worker answers from its cache when they are there) are read once, one by one; never on data saver.
+// (details: docs/APP-JS-NOTES.md)
 async function tradeOffline(){const own=myTrade();if(!own||targetLang!=="nl"||navigator.onLine===false||navigator.connection?.saveData||!navigator.serviceWorker?.controller||!window.LerenLazy)return false;
  if(!await LerenLazy.script(GRAMMAR_JS.find(f=>f.includes("/jobs.js"))))return false;const file=LerenGrammarJobs.find(j=>j.id===own.id)?.file;if(!file||!await LerenLazy.script(file))return false;
  // The file itself is read with fetch too, so that it surely goes through the worker.
@@ -6112,8 +6105,7 @@ const aiMemory=()=>String(lsGet("leren_ai_memory","")||"");
 const aiMemRev=()=>Number(lsGet("leren_ai_memrev",0))||0;
 function aiForget(){lsSet("leren_ai_memory","");lsSet("leren_ai_memrev",aiMemRev()+1);if(gState&&Array.isArray(gState.msgs)){gState.memoFrom=gState.msgs.length;gState.memoAt=gState.msgs.filter(m=>m.role==="user").length}}
 // TEST-055B (UX-054-05, owner: AI only where it is needed; the Worker counts a notes request like a reply): the notes are asked
-// for once per conversation, when it is closed, only with the learner's memory consent (without it the answer was thrown
-// away) and only after at least 3 new messages of the learner (a short chat has nothing new to note).
+// (details: docs/APP-JS-NOTES.md)
 const AI_MEMO_MIN=3;
 async function aiRemember(s){
  if(!s||!Array.isArray(s.msgs))return;
@@ -6266,7 +6258,7 @@ function askStart(opts){ // TEST-032: questions open the Lexi chat; the exam wri
  return askStartExam(opts)}
 function askStartExam(opts){
  const g=aiU();gState={lexiRetry:()=>askStartExam(opts)};if(lexiBlocked(g.askTitle))return;if(!aiConsent(g.askTitle,()=>askStartExam(opts),true))return;
- gState={ask:true,msgs:[],busy:false,focus:opts&&opts.focus||null,scenario:opts&&opts.scenario==="lesson"?"lesson":"grammar",lexiCtx:opts&&opts.lexiCtx||null,fromExam:opts&&opts.focus==="exam11"?"EXAM11":opts&&opts.focus==="exam12"?"EXAM12":false};askRender();
+ gState={ask:true,msgs:[],busy:false,focus:opts&&opts.focus||null,scenario:opts&&opts.scenario==="lesson"?"lesson":"grammar",lexiCtx:opts&&opts.lexiCtx||null,fromExam:opts&&opts.focus==="exam11"?"EXAM11":opts&&opts.focus==="exam12"?opts.from||"EXAM12":false};askRender();
  if(opts&&opts.send)askSend(opts.send);
 }
 function askRender(){
@@ -6552,8 +6544,7 @@ async function acctDelete(){
  }catch(e){toast(e&&/popup-closed|cancelled-popup|user-mismatch|user-cancelled/.test(e.code||"")?u.delCancel:u.err)}
 }
 // FIX-061C: the account copy and its marker deleted/{uid} change in ONE commit, and only the server's answer counts: a failed or
-// unanswered request leaves the copy as it was, the deletion stays pending and success is never shown. A new registration has a new
-// uid. 403 → the plain deletion of the own copy (tests/firestore-account-deletion.cjs covers both sets of Rules).
+// (details: docs/APP-JS-NOTES.md)
 const fsRoot=()=>"projects/"+PUSH_CONFIG.projectId+"/databases/(default)/documents";
 async function fsErase(){
  prodOnly();const t=await acct.user.getIdToken(),base=fsRoot(),uid=acct.user.uid;
@@ -6787,7 +6778,7 @@ const UPD_UI={uk:{t:"Вийшла нова версія застосунку",ve
  fr:{t:"Une nouvelle version de l’application est disponible",ver:"version",go:"Mettre à jour",done:"✓ Application mise à jour vers la version "},
  ar:{t:"يتوفر إصدار جديد من التطبيق",ver:"الإصدار",go:"تحديث",done:"✓ تم تحديث التطبيق إلى الإصدار "}};
 const updU=()=>UPD_UI[uiLang]||UPD_UI.uk;
-const RELEASE_VERSION="315";
+const RELEASE_VERSION="318";
 const RELEASE_UI={
  uk:["Що нового","Закрити","Оновили 95 карток у грі на складання слів.","Додали 3D-ілюстрації для 37 предметів у грі на сортування сміття.","Замінили старі підказки до слів рівня A1.2."],
  en:["What’s new","Close","Updated 95 spelling cards.","Added 3D pictures for 37 items in the waste sorting game.","Refreshed picture clues for A1.2 words."],
@@ -6813,8 +6804,7 @@ function announceRelease(){
  details.append(summary,el("strong","",u[0]),list);
  box.append(details,close);
  // Above Today when there is room. If it would push «Почати навчання» under the bottom bar or out of the first screen (short
- // phones, 360×780 with wide system fonts, large text), it goes right after the learning path block instead — outside it,
- // because the path re-renders its own children. Still marked as seen only once it is on screen (below).
+ // (details: docs/APP-JS-NOTES.md)
  header.after(box);
  const path=document.getElementById('learningPath'),go=path&&path.querySelector('[data-action=start]');
  if(go&&go.getClientRects().length){
@@ -7032,10 +7022,7 @@ $("helpBtn").addEventListener("click",()=>{closeSheet("settingsSheet");setTimeou
 function updateHelpBtn(){}
 if(targetLang!=="nl")setTimeout(firstRun,600);
 // The Dutch route has its own home (next lesson, "I already know some Dutch"), so brand-new learners only get the welcome screen: no level question, no legacy tour.
-// TEST-055B (deferred onboarding): it used to open 600 ms after start-up, while «Почати навчання» was already on screen for 0.6–0.9 s
-// (emulated phone): a quick tap started a lesson and skipped the onboarding for good, a slightly later one landed on a course chip
-// of the opening dialog (French instead of the tap on «Почати навчання»). A new learner now gets the dialog at the end of start(),
-// in the same task that first draws the home, so the home is never painted without it (600 ms stays only as a safety net).
+// (details: docs/APP-JS-NOTES.md)
 function firstVisit(){
  // TEST-060B: on a real first visit the language screen (splash.js) is open. The onboarding used to open over it (<dialog> is in
  // the top layer), in Ukrainian, and the language screen came back after «Пропустити й почати урок». It waits for the choice now.
