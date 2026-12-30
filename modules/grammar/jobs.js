@@ -308,7 +308,7 @@
   q:[['Waarom is de koerier te laat?',T('Чому кур’єр запізнився?','Why is the delivery driver late?','Pourquoi le livreur est-il en retard ?','لماذا تأخر عامل التوصيل؟'),'Er is file.|Hij heeft geen adres.|De lift is kapot.'],['Wat doet de klant?',T('Що робить клієнтка?','What does the customer do?','Que fait la cliente ?','ماذا تفعل الزبونة؟'),'Zij tekent voor het pakje.|Zij betaalt het pakje.|Zij belt de politie.']],
   be:['Ik woon op het gelijkvloers.','standard',T('У Бельгії перший поверх (на рівні вулиці) — «het gelijkvloers», а «de eerste verdieping» — уже наш другий. У Нідерландах кажуть «de begane grond».','In Belgium the ground floor is “het gelijkvloers”; “de eerste verdieping” is one floor up. In the Netherlands people say “de begane grond”.','En Belgique, le rez-de-chaussée est « het gelijkvloers » ; « de eerste verdieping » est le premier étage. Aux Pays-Bas, on dit « de begane grond ».','في بلجيكا الطابق الأرضي هو «het gelijkvloers» و«de eerste verdieping» هو الطابق الأول فوقه. في هولندا يقولون «de begane grond».')]},
 
- {id:'elektricien',icon:'🔌',nl:'Bij de elektricien',tr:T('Електрик','Electrician','Électricien','كهربائي'),
+ {id:'elektricien',icon:'🔌',file:'./modules/grammar/jobs/elektricien.js?v=317',parts:25,nl:'Bij de elektricien',tr:T('Електрик','Electrician','Électricien','كهربائي'),
   words:W(`de kabel|кабель|cable|câble|كابل
    de draad|дріт|wire|fil|سلك
    de stekker|вилка (електрична)|plug|fiche|قابس
@@ -351,7 +351,7 @@
   q:[['Waar is er geen licht?',T('Де немає світла?','Where is there no light?','Où n’y a-t-il pas de lumière ?','أين لا يوجد ضوء؟'),'In de gang.|In de keuken.|In de tuin.'],['Wat is het probleem?',T('Яка проблема?','What is the problem?','Quel est le problème ?','ما المشكلة؟'),'Een draad zit los.|De lamp is te duur.|De meter is weg.']],
   be:['Den elektriek is uitgevallen.','regional',T('У Фландрії електрику часто називають «den elektriek». Стандартно: «de elektriciteit» або «de stroom».','In Flanders people often say “den elektriek”. Standard: “de elektriciteit” or “de stroom”.','En Flandre, on dit souvent « den elektriek ». Standard : « de elektriciteit » ou « de stroom ».','في فلاندرز يقولون كثيرًا «den elektriek». الفصيح: «de elektriciteit» أو «de stroom».')]},
 
- {id:'loodgieter',icon:'🚰',nl:'Bij de loodgieter',tr:T('Сантехнік','Plumber','Plombier','سبّاك'),
+ {id:'loodgieter',icon:'🚰',file:'./modules/grammar/jobs/loodgieter.js?v=317',parts:25,nl:'Bij de loodgieter',tr:T('Сантехнік','Plumber','Plombier','سبّاك'),
   words:W(`de kraan|кран|tap|robinet|صنبور
    de buis|труба|pipe|tuyau|أنبوب
    het lek|протікання|leak|fuite|تسرّب
@@ -394,7 +394,7 @@
   q:[['Wat is er versleten?',T('Що зносилося?','What is worn?','Qu’est-ce qui est usé ?','ما الذي استُهلك؟'),'De dichting.|De radiator.|De boiler.'],['Hoe krijgt de klant de factuur?',T('Як клієнт отримає рахунок?','How does the customer get the invoice?','Comment le client reçoit-il la facture ?','كيف يحصل الزبون على الفاتورة؟'),'Per mail.|Per post.|Aan de deur.']],
   be:['De chauffage werkt niet.','spoken',T('У Фландрії опалення часто називають «de chauffage». Стандартно: «de verwarming».','In Flanders people often call the heating “de chauffage”. Standard: “de verwarming”.','En Flandre, on dit souvent « de chauffage ». Standard : « de verwarming ».','في فلاندرز يسمّون التدفئة كثيرًا «de chauffage». الفصيح: «de verwarming».')]},
 
- {id:'schilder',icon:'🎨',nl:'Bij de schilder',tr:T('Маляр','Painter','Peintre en bâtiment','دهّان'),
+ {id:'schilder',icon:'🎨',file:'./modules/grammar/jobs/schilder.js?v=317',parts:25,nl:'Bij de schilder',tr:T('Маляр','Painter','Peintre en bâtiment','دهّان'),
   words:W(`de verf|фарба|paint|peinture|دهان
    de borstel|щітка, пензель|brush|pinceau|فرشاة
    de verfrol|валик|paint roller|rouleau|رولة الدهان
@@ -437,7 +437,7 @@
   q:[['Welke kleur krijgen de muren?',T('Якого кольору будуть стіни?','What colour will the walls be?','De quelle couleur seront les murs ?','بأي لون ستكون الجدران؟'),'Lichtgrijs.|Wit.|Donkerblauw.'],['Waarmee begint de schilder?',T('З чого починає маляр?','What does the painter start with?','Par quoi le peintre commence-t-il ?','بماذا يبدأ الدهّان؟'),'Met het plafond.|Met de deur.|Met de vloer.']],
   be:['Opgelet, natte verf!','standard',T('«Opgelet» у Бельгії часто пишуть на попередженнях. Те саме: «Pas op» або «Let op».','In Belgium warnings often start with “Opgelet”. The same: “Pas op” or “Let op”.','En Belgique, les avertissements commencent souvent par « Opgelet ». Même sens : « Pas op » ou « Let op ».','في بلجيكا تبدأ التحذيرات كثيرًا بكلمة «Opgelet». وبالمعنى نفسه: «Pas op» أو «Let op».')]},
 
- {id:'schrijnwerker',icon:'🪚',nl:'Bij de schrijnwerker',tr:T('Столяр','Joiner','Menuisier','نجّار'),
+ {id:'schrijnwerker',icon:'🪚',file:'./modules/grammar/jobs/schrijnwerker.js?v=317',parts:25,nl:'Bij de schrijnwerker',tr:T('Столяр','Joiner','Menuisier','نجّار'),
   words:W(`het hout|деревина|wood|bois|خشب
    de plank|дошка|board|planche|لوح
    de zaag|пила|saw|scie|منشار
@@ -480,7 +480,7 @@
   q:[['Wat wil de klant?',T('Чого хоче клієнт?','What does the customer want?','Que veut le client ?','ماذا يريد الزبون؟'),'Een boekenkast.|Een trap.|Een tafel.'],['Wanneer krijgt de klant de offerte?',T('Коли клієнт отримає кошторис?','When does the customer get the quote?','Quand le client reçoit-il le devis ?','متى يحصل الزبون على عرض السعر؟'),'Morgen.|Over drie weken.|Vandaag.']],
   be:['Hij is schrijnwerker.','standard',T('У Бельгії столяра називають «schrijnwerker». У Нідерландах кажуть «timmerman» або «meubelmaker».','In Belgium a joiner is called “schrijnwerker”. In the Netherlands people say “timmerman” or “meubelmaker”.','En Belgique, le menuisier s’appelle « schrijnwerker ». Aux Pays-Bas, on dit « timmerman » ou « meubelmaker ».','في بلجيكا يسمى النجّار «schrijnwerker». وفي هولندا يقولون «timmerman» أو «meubelmaker».')]},
 
- {id:'automecanicien',icon:'🔧',nl:'In de garage',tr:T('Автомеханік','Car mechanic','Mécanicien auto','ميكانيكي سيارات'),
+ {id:'automecanicien',icon:'🔧',file:'./modules/grammar/jobs/automecanicien.js?v=317',parts:25,nl:'In de garage',tr:T('Автомеханік','Car mechanic','Mécanicien auto','ميكانيكي سيارات'),
   words:W(`de motor|двигун|engine|moteur|المحرّك
    de band|шина|tyre|pneu|إطار
    het wiel|колесо|wheel|roue|عجلة
@@ -523,7 +523,7 @@
   q:[['Wat doet de auto?',T('Що робить авто?','What does the car do?','Que fait la voiture ?','ماذا تفعل السيارة؟'),'Hij trekt naar rechts.|Hij start niet.|Hij verliest olie.'],['Hoelang duurt de controle?',T('Скільки триватиме перевірка?','How long does the check take?','Combien de temps dure le contrôle ?','كم يستغرق الفحص؟'),'Ongeveer een uur.|Een hele dag.|Vijf minuten.']],
   be:['Mijn auto staat in panne.','spoken',T('У Бельгії про поломку часто кажуть «in panne». Стандартно також: «Ik heb pech met de auto».','In Belgium people often say “in panne” for a breakdown. Also standard: “Ik heb pech met de auto”.','En Belgique, on dit souvent « in panne ». Aussi standard : « Ik heb pech met de auto ».','في بلجيكا يقولون كثيرًا «in panne» عند العطل. والفصيح أيضًا: «Ik heb pech met de auto».')]},
 
- {id:'tuinier',icon:'🌳',nl:'In de tuin',tr:T('Садівник','Gardener','Jardinier','بستاني'),
+ {id:'tuinier',icon:'🌳',file:'./modules/grammar/jobs/tuinier.js?v=317',parts:25,nl:'In de tuin',tr:T('Садівник','Gardener','Jardinier','بستاني'),
   words:W(`het gras|трава|grass|herbe|عشب
    de boom|дерево|tree|arbre|شجرة
    de struik|кущ|bush|buisson|شجيرة
@@ -566,7 +566,7 @@
   q:[['Hoe hoog moet de haag zijn?',T('Якої висоти має бути живопліт?','How high should the hedge be?','Quelle doit être la hauteur de la haie ?','كم يجب أن يكون ارتفاع السياج؟'),'Anderhalve meter.|Een meter.|Twee meter.'],['Wie doet het onkruid?',T('Хто прибере бур’ян?','Who does the weeds?','Qui s’occupe des mauvaises herbes ?','من يزيل الأعشاب الضارة؟'),'De klant zelf.|De tuinier.|Niemand.']],
   be:['Ik rij het gras af.','regional',T('У Фландрії замість «maaien» часто кажуть «het gras afrijden». Стандартно: «het gras maaien».','In Flanders people often say “het gras afrijden” for “maaien”. Standard: “het gras maaien”.','En Flandre, on dit souvent « het gras afrijden » pour « maaien ». Standard : « het gras maaien ».','في فلاندرز يقولون كثيرًا «het gras afrijden» بدل «maaien». الفصيح: «het gras maaien».')]},
 
- {id:'kelner',icon:'☕',nl:'In het café en restaurant',tr:T('Офіціант','Waiter','Serveur','نادل'),
+ {id:'kelner',icon:'☕',file:'./modules/grammar/jobs/kelner.js?v=317',parts:25,nl:'In het café en restaurant',tr:T('Офіціант','Waiter','Serveur','نادل'),
   words:W(`het menu|меню|menu|menu|قائمة الطعام
    de tafel|стіл|table|table|طاولة
    de gast|гість|guest|client|ضيف
@@ -609,7 +609,7 @@
   q:[['Voor hoeveel personen is de tafel?',T('На скількох осіб стіл?','How many people is the table for?','Pour combien de personnes est la table ?','لكم شخصًا الطاولة؟'),'Voor twee.|Voor vier.|Voor zes.'],['Wat drinken de gasten?',T('Що п’ють гості?','What are the guests drinking?','Que boivent les clients ?','ماذا يشرب الضيوف؟'),'Water.|Koffie.|Bier.']],
   be:['Een pintje, alstublieft.','spoken',T('У Бельгії «een pintje» — склянка світлого пива. Кажуть і «een pint».','In Belgium “een pintje” is a glass of lager. People also say “een pint”.','En Belgique, « een pintje » est un verre de bière blonde. On dit aussi « een pint ».','في بلجيكا «een pintje» كأس من البيرة الفاتحة. ويقولون أيضًا «een pint».')]},
 
- {id:'winkel',icon:'🛍️',nl:'In de winkel',tr:T('Продавець','Shop assistant','Vendeur','بائع'),
+ {id:'winkel',icon:'🛍️',file:'./modules/grammar/jobs/winkel.js?v=317',parts:25,nl:'In de winkel',tr:T('Продавець','Shop assistant','Vendeur','بائع'),
   words:W(`de klant|клієнт, покупець|customer|client|زبون
    de kassa|каса|till|caisse|صندوق الدفع
    het product|товар|product|produit|منتج
@@ -652,7 +652,7 @@
   q:[['Wat zoekt de klant?',T('Що шукає клієнт?','What is the customer looking for?','Que cherche le client ?','عمّ يبحث الزبون؟'),'Een zwarte broek.|Een blauwe broek.|Een zwarte jas.'],['Waarom past de eerste broek niet?',T('Чому перші штани не підходять?','Why don’t the first trousers fit?','Pourquoi le premier pantalon ne va-t-il pas ?','لماذا لا يناسب البنطال الأول؟'),'Hij is te klein.|Hij is te groot.|Hij is te duur.']],
   be:['De solden beginnen in januari.','standard',T('У Бельгії сезонні знижки називають «de solden». У Нідерландах кажуть «de uitverkoop».','In Belgium the seasonal sales are called “de solden”. In the Netherlands people say “de uitverkoop”.','En Belgique, les soldes s’appellent « de solden ». Aux Pays-Bas, on dit « de uitverkoop ».','في بلجيكا تسمى التخفيضات الموسمية «de solden». وفي هولندا يقولون «de uitverkoop».')]},
 
- {id:'vrachtwagen',icon:'🚛',nl:'Met de vrachtwagen',tr:T('Водій вантажівки','Lorry driver','Chauffeur poids lourd','سائق شاحنة'),
+ {id:'vrachtwagen',icon:'🚛',file:'./modules/grammar/jobs/vrachtwagen.js?v=317',parts:25,nl:'Met de vrachtwagen',tr:T('Водій вантажівки','Lorry driver','Chauffeur poids lourd','سائق شاحنة'),
   words:W(`de vrachtwagen|вантажівка|lorry|camion|شاحنة
    de aanhangwagen|причіп|trailer|remorque|مقطورة
    de lading|вантаж|load|chargement|حمولة
@@ -695,7 +695,7 @@
   q:[['Naar welke kade moet de chauffeur?',T('До якої рампи їхати водієві?','Which dock does the driver have to go to?','À quel quai le chauffeur doit-il aller ?','إلى أي رصيف يذهب السائق؟'),'Kade vijf.|Kade twee.|Kade drie.'],['Wat komt de chauffeur doen?',T('Що приїхав робити водій?','What has the driver come to do?','Que vient faire le chauffeur ?','ماذا جاء السائق ليفعل؟'),'Laden.|Lossen.|Tanken.']],
   be:['Hij rijdt met een camion.','spoken',T('У Фландрії вантажівку часто називають «de camion», а водія — «de camionneur». Стандартно: «de vrachtwagen», «de vrachtwagenchauffeur».','In Flanders people often say “de camion” and “de camionneur”. Standard: “de vrachtwagen”, “de vrachtwagenchauffeur”.','En Flandre, on dit souvent « de camion » et « de camionneur ». Standard : « de vrachtwagen », « de vrachtwagenchauffeur ».','في فلاندرز يقولون كثيرًا «de camion» و«de camionneur». الفصيح: «de vrachtwagen» و«de vrachtwagenchauffeur».')]},
 
- {id:'productie',icon:'🏭',nl:'In de fabriek',tr:T('Оператор виробництва','Production worker','Ouvrier de production','عامل إنتاج'),
+ {id:'productie',icon:'🏭',file:'./modules/grammar/jobs/productie.js?v=317',parts:25,nl:'In de fabriek',tr:T('Оператор виробництва','Production worker','Ouvrier de production','عامل إنتاج'),
   words:W(`de fabriek|завод|factory|usine|مصنع
    de machine|верстат, машина|machine|machine|آلة
    de transportband|конвеєр|conveyor belt|chaîne|سير ناقل
@@ -738,7 +738,7 @@
   q:[['Waar gaan de kapotte flessen naartoe?',T('Куди кладуть розбиті пляшки?','Where do the broken bottles go?','Où vont les bouteilles cassées ?','أين توضع الزجاجات المكسورة؟'),'In de rode bak.|In de groene bak.|Op de band.'],['Hoelang duurt de pauze?',T('Скільки триває перерва?','How long is the break?','Combien de temps dure la pause ?','كم تستغرق الاستراحة؟'),'Een kwartier.|Een halfuur.|Een uur.']],
   be:['Ik sta met de vroege.','spoken',T('У Бельгії так кажуть про робочі зміни: «de vroege», «de late», «de nacht». Повністю: «Ik werk in de vroege shift».','In Belgium people talk about shifts this way: “de vroege”, “de late”, “de nacht”. In full: “Ik werk in de vroege shift”.','En Belgique, on parle ainsi des équipes : « de vroege », « de late », « de nacht ». Forme complète : « Ik werk in de vroege shift ».','في بلجيكا يقولون هكذا عن الورديات: «de vroege» و«de late» و«de nacht». والصيغة الكاملة: «Ik werk in de vroege shift».')]},
 
- {id:'hotel',icon:'🛎️',nl:'In het hotel',tr:T('Працівник готелю','Hotel worker','Employé d’hôtel','عامل فندق'),
+ {id:'hotel',icon:'🛎️',file:'./modules/grammar/jobs/hotel.js?v=317',parts:25,nl:'In het hotel',tr:T('Працівник готелю','Hotel worker','Employé d’hôtel','عامل فندق'),
   words:W(`de receptie|рецепція|reception|réception|الاستقبال
    de gast|гість|guest|client|ضيف
    de kamer|номер, кімната|room|chambre|غرفة
@@ -781,7 +781,7 @@
   q:[['Hoelang blijft de gast?',T('На скільки залишається гість?','How long is the guest staying?','Combien de temps reste le client ?','كم سيبقى الضيف؟'),'Twee nachten.|Een nacht.|Een week.'],['Waar staat het wachtwoord van de wifi?',T('Де написано пароль від вай-фаю?','Where is the Wi-Fi password?','Où est le mot de passe du wifi ?','أين كلمة سر الواي فاي؟'),'Op de kaart.|In de lift.|Op de rekening.']],
   be:['Uw kamer is op het gelijkvloers.','standard',T('У Бельгії перший (наземний) поверх називають «het gelijkvloers». У Нідерландах — «de begane grond». Отже «de eerste verdieping» — це наш другий поверх.','In Belgium the ground floor is “het gelijkvloers”. In the Netherlands it is “de begane grond”. “De eerste verdieping” is one floor higher.','En Belgique, le rez-de-chaussée s’appelle « het gelijkvloers ». Aux Pays-Bas : « de begane grond ». « De eerste verdieping » est un étage plus haut.','في بلجيكا يسمى الطابق الأرضي «het gelijkvloers». وفي هولندا «de begane grond». أما «de eerste verdieping» فهو الطابق الذي فوقه.')]},
 
- {id:'landbouw',icon:'🚜',nl:'Op de boerderij',tr:T('Працівник ферми','Farm worker','Ouvrier agricole','عامل زراعي'),
+ {id:'landbouw',icon:'🚜',file:'./modules/grammar/jobs/landbouw.js?v=317',parts:25,nl:'Op de boerderij',tr:T('Працівник ферми','Farm worker','Ouvrier agricole','عامل زراعي'),
   words:W(`de boerderij|ферма|farm|ferme|مزرعة
    de boer|фермер|farmer|agriculteur|مزارع
    het veld|поле|field|champ|حقل
@@ -824,7 +824,7 @@
   q:[['Welke tomaten moet hij plukken?',T('Які помідори треба збирати?','Which tomatoes does he have to pick?','Quelles tomates doit-il cueillir ?','أي طماطم يجب أن يقطف؟'),'Alleen de rode.|Alleen de groene.|Alle tomaten.'],['Tot hoe laat werken ze?',T('До котрої вони працюють?','What time do they work until?','Jusqu’à quelle heure travaillent-ils ?','حتى أي ساعة يعملون؟'),'Tot twee uur.|Tot drie uur.|Tot zes uur.']],
   be:['Voor seizoenswerk krijg je een plukkaart.','standard',T('«De plukkaart» — картка сезонного працівника в Бельгії, у якій записують відпрацьовані дні.','“De plukkaart” is the seasonal worker’s card in Belgium. The days worked are written on it.','« De plukkaart » est la carte du travailleur saisonnier en Belgique. On y note les jours travaillés.','«de plukkaart» هي بطاقة العامل الموسمي في بلجيكا، وتُسجَّل فيها أيام العمل.')]},
 
- {id:'it',icon:'💻',nl:'Bij de IT-dienst',tr:T('Системний адміністратор','System administrator','Administrateur système','مدير أنظمة'),
+ {id:'it',icon:'💻',file:'./modules/grammar/jobs/it.js?v=317',parts:25,nl:'Bij de IT-dienst',tr:T('Системний адміністратор','System administrator','Administrateur système','مدير أنظمة'),
   words:W(`de computer|комп’ютер|computer|ordinateur|حاسوب
    de laptop|ноутбук|laptop|ordinateur portable|حاسوب محمول
    het scherm|екран|screen|écran|شاشة
@@ -867,7 +867,7 @@
   q:[['Wat is het probleem met de printer?',T('Яка проблема з принтером?','What is the problem with the printer?','Quel est le problème de l’imprimante ?','ما مشكلة الطابعة؟'),'Er is geen papier.|Hij staat uit.|De kabel is kapot.'],['Waar werkt de collega?',T('Де працює колега?','Where does the colleague work?','Où travaille le collègue ?','أين يعمل الزميل؟'),'In de boekhouding.|In het magazijn.|Aan de receptie.']],
   be:['Mijn gsm is plat.','spoken',T('У Бельгії мобільний телефон — «de gsm», у Нідерландах — «het mobieltje» або «de mobiel». «Plat» означає розряджений.','In Belgium a mobile phone is “de gsm”, in the Netherlands “het mobieltje” or “de mobiel”. “Plat” means out of battery.','En Belgique, le portable s’appelle « de gsm », aux Pays-Bas « het mobieltje » ou « de mobiel ». « Plat » veut dire déchargé.','في بلجيكا الهاتف المحمول هو «de gsm»، وفي هولندا «het mobieltje» أو «de mobiel». و«plat» تعني فارغ البطارية.')]},
 
- {id:'kinderen',icon:'🧸',nl:'In de kinderopvang',tr:T('Вихователь у дитсадку','Childcare worker','Accueillant d’enfants','مربّي أطفال'),
+ {id:'kinderen',icon:'🧸',file:'./modules/grammar/jobs/kinderen.js?v=317',parts:25,nl:'In de kinderopvang',tr:T('Вихователь у дитсадку','Childcare worker','Accueillant d’enfants','مربّي أطفال'),
   words:W(`het kind|дитина|child|enfant|طفل
    de baby|немовля|baby|bébé|رضيع
    de peuter|малюк (1–3 роки)|toddler|tout-petit|طفل دارج (1–3 سنوات)

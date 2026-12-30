@@ -1,6 +1,6 @@
 # lerenbe.com — Google Play: сторінка застосунку й форми Play Console
 
-Оновлено 25.12.2026 для релізу 311: викладачка Lexi, професії, граматика, усі рівні відкриті.
+Оновлено 30.12.2026 для релізу 317: 21 професія, 24 уроки граматики, фінальний іспит A2.1, «Автомобіль», 16 ситуацій.
 
 Ліміти Google Play: назва ≤ 30 символів, короткий опис ≤ 80, повний опис ≤ 4000.
 Основна мова сторінки — українська; нідерландську та англійську додай як переклади («Переклади» → «Додати мову»).
@@ -49,10 +49,10 @@ AI-чат — для дорослих, працює онлайн; на будь-
 Усі рівні відкриті одразу. A2 — окремий курс: робота, житло, здоров’я, документи, школа, гроші, новини й життя поруч з іншими. Виконуй ціль дня й тримай серію днів 🔥.
 
 👷 НІДЕРЛАНДСЬКА ДЛЯ РОБОТИ
-Сім професій: будівельник, перукар, кухар, прибирання, склад, догляд за людьми, доставка. У кожній — 50 слів, фрази, розмови робочого дня й завдання на слух. Обрана професія працює без інтернету.
+21 професія: будівельник, електрик, сантехнік, маляр, столяр, автомеханік, садівник, кухар, офіціант, продавець, готель, прибирання, склад, виробництво, водій вантажівки, доставка, догляд за людьми, робота з дітьми, перукар, ферма, IT. У кожній — 50 слів, фрази, розмови робочого дня й завдання на слух. Обрана професія працює без інтернету.
 
 🧩 ГРАМАТИКА
-13 коротких уроків: порядок слів, zijn і hebben, niet і geen, множина та інше. Після помилки — просте пояснення.
+24 короткі уроки: порядок слів, zijn і hebben, niet і geen, множина, минулий час, підрядні речення та інше. Після помилки — просте пояснення.
 
 📚 УРОКИ ЗА ТЕМАМИ
 Привітання, питання, займенники, дієслова, артиклі de/het, числа й години, погода, сім’я, професії, тіло й лікар, дім, покупки, місто й транспорт, муніципалітет, школа CVO, робота й банк; на рівні A1.2 — мій день, модальні дієслова, perfectum, житло, телефон і лист.
@@ -105,10 +105,10 @@ De AI-chat is voor volwassenen en werkt online; elk antwoord kun je melden met �
 Alle niveaus staan meteen open. A2 is een aparte cursus: werk, wonen, gezondheid, administratie, school, geld, nieuws en samenleven. Haal je dagdoel en houd je reeks 🔥 vol.
 
 👷 NEDERLANDS VOOR JE WERK
-Zeven beroepen: bouw, kapper, keuken, schoonmaak, magazijn, zorg en pakjes leveren. Elk met 50 woorden, zinnen, gesprekken van een werkdag en luisteroefeningen. Je gekozen beroep werkt offline.
+21 beroepen: bouw, elektriciteit, loodgieterij, schilderwerk, schrijnwerk, garage, tuin, keuken, bediening, winkel, hotel, schoonmaak, magazijn, productie, vrachtwagen, pakjes, zorg, kinderopvang, kapper, landbouw en IT. Elk met 50 woorden, zinnen, gesprekken van een werkdag en luisteroefeningen. Je gekozen beroep werkt offline.
 
 🧩 GRAMMATICA
-13 korte lessen: woordvolgorde, zijn en hebben, niet en geen, meervoud en meer. Na een fout krijg je een eenvoudige uitleg.
+24 korte lessen: woordvolgorde, zijn en hebben, niet en geen, meervoud, verleden tijd, bijzinnen en meer. Na een fout krijg je een eenvoudige uitleg.
 
 📚 LESSEN PER THEMA
 Begroetingen, vragen, voornaamwoorden, werkwoorden, de/het, getallen en de klok, het weer, familie, beroepen, lichaam en dokter, het huis, boodschappen, de stad en vervoer, de gemeente, school (CVO), werk en bank; op A1.2 ook mijn dag, modale werkwoorden, het perfectum, wonen, telefoon en mail.
@@ -160,10 +160,10 @@ The AI chat is for adults and works online; you can report any answer with “�
 All levels are open from the start. A2 is a separate course: work, housing, health, paperwork, school, money, news and living together. Hit your daily goal and keep your 🔥 streak.
 
 👷 DUTCH FOR YOUR JOB
-Seven professions: construction, hairdresser, kitchen, cleaning, warehouse, care and delivery. Each has 50 words, phrases, conversations from a working day and listening tasks. Your chosen profession works offline.
+21 jobs: construction, electrician, plumber, painter, joiner, car mechanic, gardener, kitchen, waiter, shop, hotel, cleaning, warehouse, production, lorry driver, delivery, care, childcare, hairdresser, farm and IT. Each has 50 words, phrases, conversations from a working day and listening tasks. Your chosen job works offline.
 
 🧩 GRAMMAR
-13 short lessons: word order, zijn and hebben, niet and geen, plurals and more. A simple explanation after a mistake.
+24 short lessons: word order, zijn and hebben, niet and geen, plurals, past tenses, subordinate clauses and more. A simple explanation after a mistake.
 
 📚 LESSONS BY TOPIC
 Greetings, questions, pronouns, verbs, de/het, numbers and time, weather, family, jobs, body and doctor, home, shopping, the city and transport, the municipality, school (CVO), work and bank; at A1.2 also my day, modal verbs, the perfect tense, housing, phone and e-mail.
